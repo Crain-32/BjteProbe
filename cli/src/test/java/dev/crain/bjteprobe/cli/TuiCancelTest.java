@@ -150,7 +150,9 @@ class TuiCancelTest {
             assertThat(outcome.out()).isEmpty();
             assertThat(outcome.err()).matches("bprobe: cancelled after \\d+\\.\\d s, in statement 1 of 1 on boot-4\\.2\\n");
             Tui.Snapshot shown = tui.settle();
-            assertThat(shown.resultsHeader()).matches("results: F5 on boot-4\\.2 · text · cancelled after \\d+\\.\\d s · 1 line");
+            assertThat(shown.resultsHeader())
+                    .matches("results: F5 on boot-4\\.2 · cancelled after \\d+\\.\\d s · standard error \\(1 of 1\\) "
+                    + "· row 1/1");
             assertThat(shown.message()).matches("F5: cancelled after \\d+\\.\\d s");
             assertThat(shown.results()).containsExactly(outcome.err().strip());
             assertThat(tui.screen()).contains("cancelled after ");

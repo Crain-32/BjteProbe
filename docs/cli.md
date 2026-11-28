@@ -485,29 +485,28 @@ bprobe: --output-file is not used with --tui: the results show in the TUI (see b
 ─ defs (2) ─────────────│from named("greetingController") b select b.name
   named(n: String)      │
     lib/shared.query:2  │from method m, m.calls c where m.owner.name == "fixture.web.GreetingCon
-  controllers()         │─ results: F5 on boot-4.2 · text · exit 0 · 7 ms · 41 lines ───────────
-    controllers.query:3 │from controllers() c
-                        │select c.name
-                        │-- 19 rows, complete: c.name
-                        │"anyMethodController"
-                        │"bindingController"
-                        │"catalogController"
-                        │"conditionsController"
-                        │"conventionController"
-                        │"greetingApiController"
-                        │"greetingController"
-                        │"headController"
+  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 7 ms · #1 (1 of 4) · row 1/19 ────
+    controllers.query:3 │ #1 19 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
+                        │from controllers() c … — 19 rows, complete
+                        │#  │ c.name
+                        │ 1 │ "anyMethodController"
+                        │ 2 │ "bindingController"
+                        │ 3 │ "catalogController"
+                        │ 4 │ "conditionsController"
+                        │ 5 │ "conventionController"
+                        │ 6 │ "greetingApiController"
+                        │ 7 │ "greetingController"
+                        │ 8 │ "headController"
 F5: exit 0 in 7 ms
 ```
 
 - **The editor** (top right) holds the query file.
-- **The results** (bottom right) show exactly what the one-shot command prints for the same buffer, scans and format: standard output, then standard error under a `── standard error ──` line.
-  The header says what ran, on which scans, the format, the exit status the one-shot command would give, the time, and the line count.
+- **The results** (bottom right) show the last run as a table per statement (see [The results](#the-results)), or, after F4, exactly what the one-shot command prints for the same buffer, scans and format: standard output, then standard error under a `── standard error ──` line.
+  The header says what ran, on which scans, the exit status the one-shot command would give and the time; then, in the table view, the statement shown and the cursor's row, or, in the raw view, the format and the line count.
 - **The side list** (left): the scans, each `loading`, `indexing (n/m)`, `ready` or its error, with `▶` on the active one; then the definitions the buffer has or imports, each with its file and line.
 - The title bar names the file (`*` when unsaved), the active scan, the format and the number of syntax errors.
   The bottom line is a question, the last message, or a summary of the keys.
 
-Long rows scroll sideways.
 Below 40x10 the screen says it is too small; the keys still work.
 
 ### Keys
@@ -525,6 +524,7 @@ As F1 lists them (a fallback after the slash, for terminals that don't send the 
 | Ctrl-O | show the def under the cursor, or the def selected in the defs pane |
 | F2 / Ctrl-N | switch the active scan |
 | F3 / Ctrl-T | toggle the format: text or jsonl (the next run prints it) |
+| F4 | toggle the results between the table view and the raw output |
 | Tab / Shift-Tab | next or previous pane: editor, results, scans, defs |
 | Ctrl-L | add a scan (a path, as `--sources` takes it) |
 | F8 | drop the active scan, after a y/n question |
@@ -556,12 +556,13 @@ Cmd keys never reach a terminal program: Cmd-C and Cmd-V are the terminal's own 
 
 In the panes:
 
-- **Results**: arrows, PgUp/PgDn and Home/End scroll; Ctrl-Home and Ctrl-End go to the top and bottom; `c` (or Ctrl-C) copies the whole output.
+- **Results**, in the table view: arrows move the cursor by row and column, PgUp/PgDn by a page, Home/End to the first and last column, Ctrl-Home and Ctrl-End to the first and last row; `[` and `]` (or `p` and `n`, or a digit) choose the statement; Enter shows the cell whole; `c` (or Ctrl-C) copies the cell, `r` the row and `t` the table, as tab-separated values; `v` toggles the raw view.
+  In the raw view: arrows, PgUp/PgDn and Home/End scroll; Ctrl-Home and Ctrl-End go to the top and bottom; `c` copies the whole output.
 - **Scans**: Enter makes the selected scan active; Delete or `d` drops it; Insert or `a` adds one.
 - **Defs**: Enter, Space or Ctrl-O shows the selected def's text, from the buffer or the file it is imported from; Ctrl-C copies it.
 - **A question** (a path, or y/n) takes Enter or y/n; Esc, Ctrl-C or Ctrl-Q cancel it; Ctrl-U clears the answer, and a paste fills it with its first line.
   Ctrl-B still cancels the running statement while a question is open, and the question stays.
-- **A view** (a def) scrolls with the arrows and PgUp/PgDn; Ctrl-C copies it; Esc, `q` or Enter close it, and Enter on a def in the buffer goes to it.
+- **A view** (a def, a cell) scrolls with the arrows and PgUp/PgDn; Ctrl-C copies it; Esc, `q` or Enter close it, and Enter on a def in the buffer goes to it.
 
 The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive, and its extended input keys off (`stty -iexten`), so Ctrl-V and, on macOS, Ctrl-O arrive rather than being taken by the terminal driver; it restores the terminal on exit.
 
@@ -579,6 +580,44 @@ The TUI never reads the system clipboard: paste from it with the terminal's own 
 The TUI asks the terminal for bracketed paste, so a pasted text lands in the editor as text, line breaks and tabs included, as one undo step, whichever pane has the focus; nothing in it is taken for a key.
 
 The TUI doesn't capture the mouse, so the terminal's own mouse selection and copy keep working everywhere on the screen (the results too).
+
+### The results
+
+A run shows as one table per statement, so a large result doesn't push the others out of view:
+
+```
+  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 7 ms · #1 (1 of 4) · row 1/19 ────
+    controllers.query:3 │ #1 19 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
+                        │from controllers() c … — 19 rows, complete
+                        │#  │ c.name
+                        │ 1 │ "anyMethodController"
+                        │ 2 │ "bindingController"
+                        │ 3 │ "catalogController"
+```
+
+- The first line has a tab per statement (per scan and statement when a run covers several scans), the current one highlighted; then the statement and the summary the text format writes after `--`; then the column names, from the statement's `select`.
+- A cell reads as the text format writes it.
+  A row's truth when it isn't TRUE, `[AMBIGUOUS]`, `[partial]` and what it assumes are its `note` column, shown when a row has one.
+- A column is at most 40 cells wide, a longer cell ends in `…`, and the columns scroll sideways to the cursor (` │ …` says more follow).
+- Warnings and what the run wrote to standard error are tabs of their own, so a run with errors shows them here too.
+- Enter shows the cell whole, with the statement and the row's evidence (`because …`):
+
+```
+ bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
+─ cell ─────────────────────────────────────────────────────────────────────────────────────────
+ targets(c), row 1 of 2, in
+   from method m, m.calls c
+   where m.owner.name == "fixture.web.GreetingController"
+   select m.name, c.target, targets(c)
+
+ [java.lang.Object#new()]
+
+ because invokespecial (super, or a private method in old class files) runs the method
+   itself, never through a proxy @ fixture.web.GreetingController#<init>()V:13@1
+```
+
+A rerun keeps the statement in view.
+F4 (or `v` in the results pane) shows the raw output instead, text or jsonl as F3 chose, as the one-shot command prints it; the one-shot command's output is the same either way.
 
 ### Defs
 
@@ -628,7 +667,7 @@ F5, Ctrl-E and Shift-F5 run off the screen's thread, so the TUI stays usable.
 Runs queue and run in the order asked (`F5: the buffer on boot-4.2, queued after 1`); none replaces another.
 
 **Esc** (or **Ctrl-B**) cancels the running statement, usually within milliseconds.
-The results show what the one-shot command would have printed up to it, and say where it stopped; the queue then carries on:
+The results show what the one-shot command would have printed up to it (here the raw view, F4), and say where it stopped; the queue then carries on:
 
 ```
 ─ results: F5 on boot-4.2 · text · cancelled after 5.7 s · 7 lines ──────────────────────────────────

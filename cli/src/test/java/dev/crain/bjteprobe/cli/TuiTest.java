@@ -476,7 +476,8 @@ class TuiTest {
             tui.key(KeyType.F5);
             TuiRunner.Outcome outcome = tui.awaitOutcome(1);
             assertThat(outcome.out().lines().mapToInt(String::length).max().orElse(0)).isGreaterThan(300);
-            tui.key(KeyType.Tab);
+            // The raw output (F4) scrolls sideways by eight cells.
+            tui.key(KeyType.F4).key(KeyType.Tab);
             tui.await("results focused", s -> s.focus() == Tui.Pane.RESULTS);
             String before = tui.screen();
             tui.times(10, KeyType.ArrowRight);
@@ -605,6 +606,7 @@ class TuiTest {
         sent.put("\u000e", Tui.Action.NEXT_SCAN);         // Ctrl-N
         sent.put("\u001bOR", Tui.Action.FORMAT);          // F3
         sent.put("\u0014", Tui.Action.FORMAT);            // Ctrl-T
+        sent.put("\u001bOS", Tui.Action.VIEW);            // F4
         sent.put("\t", Tui.Action.NEXT_PANE);             // Tab
         sent.put("\u001b[Z", Tui.Action.PREVIOUS_PANE);   // Shift-Tab
         sent.put("\u0011", Tui.Action.QUIT);              // Ctrl-Q
@@ -804,7 +806,7 @@ class TuiTest {
         try (TuiDriver tui = TuiDriver.start(dir, "--sources", boot42.toString(), "--query-file", "wide.query", "--no-index")) {
             tui.key(KeyType.F5);
             tui.awaitOutcome(1);
-            tui.key(KeyType.Tab).key(KeyType.End);
+            tui.key(KeyType.F4).key(KeyType.Tab).key(KeyType.End);
             String atEnd = tui.settle() == null ? "" : tui.screen();
             tui.times(2, KeyType.ArrowRight);
             tui.settle();

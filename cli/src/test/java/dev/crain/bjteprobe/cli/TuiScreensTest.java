@@ -60,6 +60,12 @@ class TuiScreensTest {
 
             tui.key(KeyType.F5);
             tui.awaitOutcome(1);
+            String table = tui.screen();
+            write("2-results-table", table);
+            assertThat(table).contains("results: F5 on boot-4.2 · exit 0").contains("#1 (1 of 4)").contains(" #4 ");
+
+            tui.key(KeyType.F4);
+            tui.await("raw", s -> s.view() == Tui.View.RAW);
             String text = tui.screen();
             write("2-results-text", text);
             assertThat(text).contains("results: F5 on boot-4.2 · text · exit 0");
@@ -71,10 +77,22 @@ class TuiScreensTest {
             String jsonl = tui.screen();
             write("3-results-jsonl", jsonl);
             assertThat(jsonl).contains("{\"kind\":\"statement\",\"scan\":\"boot-4.2\"");
-            tui.key(KeyType.F3);
+
+            // The table again: the flow statement's, a cell shown whole.
+            tui.key(KeyType.F4).key(KeyType.F3).key(KeyType.F5);
+            tui.awaitOutcome(4);
+            tui.key(KeyType.Tab).type("4").key(KeyType.ArrowRight).key(KeyType.ArrowRight);
+            tui.settle();
+            write("5-results-table-flow", tui.screen());
+            tui.key(KeyType.Enter);
+            tui.await("cell", s -> s.overlay().isPresent());
+            String cell = tui.screen();
+            write("6-cell-view", cell);
+            assertThat(cell).contains("targets(c), row 1 of");
+            tui.key(KeyType.Escape);
 
             // The defs pane: Ctrl-O shows the imported def.
-            tui.key(KeyType.ReverseTab).ctrl('o');
+            tui.key(KeyType.Tab).key(KeyType.Tab).ctrl('o');
             tui.await("def", s -> s.overlay().isPresent());
             String def = tui.screen();
             write("7-def-view", def);
@@ -90,10 +108,10 @@ class TuiScreensTest {
             write("10-selection", tui.screen());
 
             tui.key(KeyType.F5);
-            tui.awaitOutcome(4);
+            tui.awaitOutcome(5);
             String broken = tui.screen();
             write("4-broken-buffer", broken);
-            assertThat(broken).contains("controllers.query:");
+            assertThat(broken).contains("standard error");
         }
     }
 }
