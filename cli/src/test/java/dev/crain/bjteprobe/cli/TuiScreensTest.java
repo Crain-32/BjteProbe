@@ -73,8 +73,16 @@ class TuiScreensTest {
             assertThat(jsonl).contains("{\"kind\":\"statement\",\"scan\":\"boot-4.2\"");
             tui.key(KeyType.F3);
 
+            // The defs pane: Ctrl-O shows the imported def.
+            tui.key(KeyType.ReverseTab).ctrl('o');
+            tui.await("def", s -> s.overlay().isPresent());
+            String def = tui.screen();
+            write("7-def-view", def);
+            assertThat(def).contains("def named(n: String) · lib/shared.query:2");
+            tui.key(KeyType.Escape);
+
             // A selection.
-            tui.key(new com.googlecode.lanterna.input.KeyStroke(KeyType.End, true, false))
+            tui.key(KeyType.Tab).key(new com.googlecode.lanterna.input.KeyStroke(KeyType.End, true, false))
                     .key(KeyType.ArrowUp).key(KeyType.End)
                     .type("\nfrom bean b where b.");
             tui.key(KeyType.Home).shift(KeyType.End).shift(KeyType.ArrowUp);

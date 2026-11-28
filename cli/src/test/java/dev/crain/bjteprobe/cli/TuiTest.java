@@ -510,8 +510,10 @@ class TuiTest {
                             org.assertj.core.groups.Tuple.tuple("other", "nowhere.query", java.util.Optional.of("no such file")),
                             org.assertj.core.groups.Tuple.tuple("controllers()", "q.query", java.util.Optional.empty()));
             assertThat(tui.screen()).contains("named(n: String)").contains("controllers()").contains("q.query:4");
-            // Enter on a def in the buffer goes to it.
+            // Enter on a def in the buffer shows it; Enter again goes to it.
             tui.key(KeyType.ReverseTab).times(3, KeyType.ArrowDown).key(KeyType.Enter);
+            tui.await("shown", s -> s.overlay().isPresent());
+            tui.key(KeyType.Enter);
             assertThat(tui.await("at the def", s -> s.focus() == Tui.Pane.EDITOR && s.row() == 3).row()).isEqualTo(3);
         }
     }
@@ -597,6 +599,7 @@ class TuiTest {
         sent.put("\u0007", Tui.Action.RUN_ALL);           // Ctrl-G
         sent.put("\u0013", Tui.Action.SAVE);              // Ctrl-S
         sent.put("\u0010", Tui.Action.OPEN);              // Ctrl-P
+        sent.put("\u000f", Tui.Action.PEEK);              // Ctrl-O
         sent.put("\u001bOQ", Tui.Action.NEXT_SCAN);       // F2, xterm
         sent.put("\u001b[12~", Tui.Action.NEXT_SCAN);     // F2, vt220
         sent.put("\u000e", Tui.Action.NEXT_SCAN);         // Ctrl-N

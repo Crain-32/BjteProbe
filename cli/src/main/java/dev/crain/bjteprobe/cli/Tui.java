@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -52,7 +53,7 @@ public final class Tui {
     /** What the keys do. */
     enum Action {
         RUN, RUN_CURSOR, RUN_ALL, CANCEL, SAVE, OPEN, NEXT_SCAN, FORMAT, NEXT_PANE, PREVIOUS_PANE, QUIT, END_OF_INPUT,
-        ADD_SCAN, DROP_SCAN, HELP, COPY, CUT, PASTE, SELECT_ALL, UNDO, REDO
+        ADD_SCAN, DROP_SCAN, HELP, COPY, CUT, PASTE, SELECT_ALL, UNDO, REDO, PEEK
     }
 
     static final String HELP = """
@@ -64,15 +65,15 @@ public final class Tui {
               Esc / Ctrl-B       cancel the run      Ctrl-V             paste a copy
               F2 / Ctrl-N        switch the scan     Ctrl-Z / Ctrl-Y    undo / redo
               F3 / Ctrl-T        text or jsonl       Alt-Bksp / Ctrl-W  delete a word
-              Ctrl-S             save                Ctrl-U             delete to start
-              Ctrl-P             open a .query file  Alt+arrows         move by word
-              F1 / Ctrl-K        these keys          Tab / Shift-Tab    move between panes
-              Ctrl-Q / F10       quit                Ctrl-L / F8        add / drop a scan
+              Ctrl-O             show the def        Ctrl-U             delete to start
+              Ctrl-S             save                Alt+arrows         move by word
+              Ctrl-P             open a .query file  Tab / Shift-Tab    move between panes
+              F1 / Ctrl-K        these keys          Ctrl-L / F8        add / drop a scan
+              Ctrl-Q / F10       quit (twice when there are unsaved changes)
 
-            Quit asks again when there are unsaved changes. Runs queue.
             Results: arrows, PgUp/PgDn, Home/End scroll; c copies the output.
-            Scans: Enter makes one active, Delete drops it. Defs: Enter goes to a def.
-            The terminal's own paste lands as text. Press any key.
+            Scans: Enter makes one active, Delete drops it. Defs: Enter shows one.
+            The terminal's own paste lands as text. Runs queue. Press any key.
             """;
 
     /** The command line, checked: what the TUI starts with. */
@@ -266,7 +267,8 @@ public final class Tui {
     record Snapshot(String buffer, Optional<String> file, boolean modified, int row, int column, Pane focus, Arguments.Format format,
             List<TuiScans.Entry> scans, List<String> scanStatuses, Optional<String> active, List<String> results, String resultsHeader,
             Optional<TuiRunner.Outcome> outcome, boolean busy, String message, Optional<String> prompt, List<TuiDefs.Def> defs, long keys,
-            long frames, boolean helpShown, boolean quit, String selected) {
+            long frames, boolean helpShown, boolean quit, String selected,
+            Optional<String> overlay, List<String> overlayLines) {
     }
 
     private final Config config;
@@ -319,11 +321,14 @@ public final class Tui {
     private TuiClipboard clipboard;
     /** The text of a bracketed paste under way; null when none is. */
     private StringBuilder pasting;
+    /** A text shown over the panes (a def, a cell), when one is open. */
+    private TextView textView;
     /** The layout of the last frame. */
     private int editorRows = 1;
     private int resultsRows = 1;
     private int rightWidth = 1;
     private int sideRows = 1;
+    private int overlayRows = 1;
 
     /** A TUI on {@code terminal}. {@link #run} loads the scans and shows it until it quits. */
     Tui(Config config, Terminal terminal) {
@@ -456,6 +461,7 @@ public final class Tui {
                 case 'g' -> Action.RUN_ALL;
                 case 's' -> Action.SAVE;
                 case 'p' -> Action.OPEN;
+                case 'o' -> Action.PEEK;
                 case 'n' -> Action.NEXT_SCAN;
                 case 't' -> Action.FORMAT;
                 case 'q' -> Action.QUIT;
@@ -543,6 +549,7 @@ public final class Tui {
         if (prompt != null) {
             prompt.paste(text);
         } else {
+            textView = null;
             focus = Pane.EDITOR;
             buffer.insert(text);
             edited();
@@ -563,6 +570,10 @@ public final class Tui {
         }
         if (key.getKeyType() == KeyType.EOF) {
             quit = true;
+            return;
+        }
+        if (textView != null) {
+            textView.key(key);
             return;
         }
         Optional<Action> action = action(key);
@@ -648,6 +659,7 @@ public final class Tui {
                 message(buffer.redo() ? "redone" : "nothing to redo");
                 edited();
             }
+            case PEEK -> peek();
         }
     }
 
@@ -680,7 +692,9 @@ public final class Tui {
                         : Optional.of(String.join("\n", results) + "\n");
                 text.ifPresentOrElse(value -> message(clipboard.copy(value)), () -> message("no results to copy"));
             }
-            case DEFS -> message("nothing to copy in the defs pane");
+            case DEFS -> selectedDef().flatMap(TuiDefs.Def::text)
+                    .ifPresentOrElse(value -> message(clipboard.copy(value)),
+                    () -> message("no def text to copy"));
             case SCANS -> message("nothing to copy in the scans pane");
         }
     }
@@ -882,22 +896,116 @@ public final class Tui {
         switch (key.getKeyType()) {
             case ArrowUp -> defSelected--;
             case ArrowDown -> defSelected++;
-            case Enter -> {
-                if (defSelected < defs.size()) {
-                    TuiDefs.Def def = defs.get(defSelected);
-                    if (def.from().equals(sourceName()) && def.line().isPresent()) {
-                        buffer.unmark();
-                        buffer.moveTo(def.line().get() - 1, 0);
-                        focus = Pane.EDITOR;
-                    } else {
-                        message(def.signature() + " is in " + def.from());
-                    }
+            case Enter -> selectedDef().ifPresent(this::showDef);
+            case Character -> {
+                if (!key.isCtrlDown() && !key.isAltDown() && key.getCharacter() == ' ') {
+                    selectedDef().ifPresent(this::showDef);
                 }
             }
             default -> {
             }
         }
         defSelected = Math.max(0, Math.min(defSelected, defs.size() - 1));
+    }
+
+    private Optional<TuiDefs.Def> selectedDef() {
+        return defSelected < defs.size() ? Optional.of(defs.get(defSelected)) : Optional.empty();
+    }
+
+    /** Shows {@code def}'s text, from the buffer or the file it is imported from; Enter goes to one in the buffer. */
+    private void showDef(TuiDefs.Def def) {
+        if (def.text().isEmpty()) {
+            message(def.signature() + " (" + def.from() + "): " + def.problem().orElse("its text can't be read"));
+            return;
+        }
+        List<String> lines = new ArrayList<>(lines(def.text().get()));
+        boolean here = def.from().equals(sourceName()) && def.line().isPresent();
+        Optional<Runnable> go = here ? Optional.of(() -> {
+            buffer.unmark();
+            buffer.moveTo(def.line().get() - 1, 0);
+            focus = Pane.EDITOR;
+        }) : Optional.empty();
+        textView = new TextView("def " + def.signature() + " · " + def.from() + def.line().map(line -> ":" + line)
+                .orElse(""), lines, go);
+    }
+
+    /** Ctrl-O: the selected def in the defs pane; in the editor, the def under the cursor. */
+    private void peek() {
+        if (focus == Pane.DEFS) {
+            selectedDef().ifPresentOrElse(this::showDef, () -> message("no defs"));
+            return;
+        }
+        Optional<String> word = buffer.wordAtCursor().map(Map.Entry::getValue);
+        if (word.isEmpty()) {
+            message("Ctrl-O shows the def under the cursor; there is none");
+            return;
+        }
+        Optional<TuiDefs.Def> def = defs.stream().filter(each -> each.name().equals(word.get())).findFirst();
+        if (def.isPresent()) {
+            showDef(def.get());
+        } else {
+            message("no def named " + word.get() + " in the buffer or its imports");
+        }
+    }
+
+    // ---- views over the panes ----
+
+    /**
+     * A text shown over the panes until Esc (or Enter, q) closes it: a def, a cell. Long lines wrap; arrows,
+     * PgUp/PgDn and Home/End scroll; Ctrl-C (or c) copies it; Enter does {@code enter} when there is one (go to a def
+     * in the buffer).
+     */
+    private final class TextView {
+        final String title;
+        final List<String> lines;
+        final Optional<Runnable> enter;
+        int top;
+        /** The lines as drawn, wrapped to the width of the last frame. */
+        List<String> shown = List.of();
+
+        TextView(String title, List<String> lines, Optional<Runnable> enter) {
+            this.title = title;
+            this.lines = List.copyOf(lines);
+            this.enter = enter;
+        }
+
+        void key(KeyStroke key) {
+            int page = Math.max(1, overlayRows - 1);
+            switch (key.getKeyType()) {
+                case Escape -> textView = null;
+                case Enter -> {
+                    textView = null;
+                    enter.ifPresent(Runnable::run);
+                }
+                case ArrowUp -> top--;
+                case ArrowDown -> top++;
+                case PageUp -> top -= page;
+                case PageDown -> top += page;
+                case Home -> top = 0;
+                case End -> top = shown.size();
+                case Character -> {
+                    char c = lower(key);
+                    if (c == 'q' && !key.isCtrlDown() && !key.isAltDown()) {
+                        textView = null;
+                    } else if (c == 'c' && !key.isAltDown()) {
+                        message(clipboard.copy(String.join("\n", lines) + "\n"));
+                    } else if (c == 'b' && key.isCtrlDown()) {
+                        perform(Action.CANCEL);
+                    } else if (c == 'q' && key.isCtrlDown()) {
+                        textView = null;
+                        perform(Action.QUIT);
+                    }
+                }
+                default -> {
+                }
+            }
+            top = Math.max(0, Math.min(top, shown.size() - overlayRows));
+        }
+
+        String footer() {
+            return "Esc closes · arrows scroll · Ctrl-C copies"
+                    + (enter.isPresent() ? " · Enter goes to it in the editor" : "");
+        }
     }
 
     // ---- actions ----
@@ -1237,7 +1345,7 @@ public final class Tui {
                         SGR.REVERSE);
             }
         }
-        if (focus == Pane.EDITOR && prompt == null && !help) {
+        if (focus == Pane.EDITOR && prompt == null && !help && textView == null) {
             cursor = new TerminalPosition(x + cursorColumn - editorLeft, 2 + buffer.row() - editorTop);
         }
 
@@ -1315,6 +1423,31 @@ public final class Tui {
                     put(g, 0, row2, width, " " + lines.get(line), 0);
                 }
             }
+        }
+
+        // A def or a cell, over the whole screen but the title and status lines.
+        overlayRows = Math.max(1, height - 4);
+        if (textView != null) {
+            List<String> shown = new ArrayList<>();
+            for (String line : textView.lines) {
+                String indent = visible(line.substring(0, line.length() - line.stripLeading().length()));
+                List<String> parts = wrap(visible(line.stripLeading()), Math.max(1, width - 2 - columns(indent) - 2),
+                        Integer.MAX_VALUE);
+                for (int i = 0; i < parts.size(); i++) {
+                    shown.add(indent + (i == 0 ? "" : "  ") + parts.get(i));
+                }
+            }
+            textView.shown = shown;
+            textView.top = Math.max(0, Math.min(textView.top, shown.size() - overlayRows));
+            blank(g, width, height);
+            header(g, 0, 1, width, textView.title, true);
+            for (int i = 0; i < overlayRows; i++) {
+                int line = textView.top + i;
+                if (line < shown.size()) {
+                    put(g, 0, 2 + i, width, " " + shown.get(line), 0);
+                }
+            }
+            header(g, 0, height - 2, width, textView.footer(), false);
         }
 
         // Status line: a question, or the last message, or the keys.
@@ -1488,6 +1621,13 @@ public final class Tui {
         return widest;
     }
 
+    /** Blanks the body of the screen, under the title and over the status line. */
+    private static void blank(TextGraphics g, int width, int height) {
+        for (int row = 1; row < height - 1; row++) {
+            put(g, 0, row, width, " ".repeat(width), 0);
+        }
+    }
+
     /** As {@link #put}, with the cells [{@code from}, {@code to}) of {@code shown} (before skipping) in {@code sgr}. */
     private static void putStyled(TextGraphics g, int x, int y, int width, String shown, int skip, int from, int to,
             SGR sgr) {
@@ -1530,6 +1670,16 @@ public final class Tui {
         }
     }
 
+    /** The title of the view that is open, for the snapshot. */
+    private Optional<String> overlayTitle() {
+        return Optional.ofNullable(textView).map(view -> view.title);
+    }
+
+    /** The lines of the view that is open, for the snapshot. */
+    private List<String> overlayLines() {
+        return textView == null ? List.of() : textView.lines;
+    }
+
     private void publish() {
         List<TuiScans.Entry> entries = scans.entries();
         if (publishedVersion != buffer.version()) {
@@ -1539,6 +1689,7 @@ public final class Tui {
         snapshot = new Snapshot(publishedText, Optional.ofNullable(fileName), buffer.modified(), buffer.row(), buffer.column(), focus, format, entries,
                 entries.stream().map(entry -> entry.name() + ": " + entry.status()).toList(), scans.active().map(TuiScans.Entry::name), results,
                 resultsHeader(), Optional.ofNullable(outcome), runner.busy(), message,
-                Optional.ofNullable(prompt).map(p -> p.label + p.text), defs, keys, frames, help, quit, buffer.selected());
+                Optional.ofNullable(prompt).map(p -> p.label + p.text), defs, keys, frames, help, quit, buffer.selected(),
+                overlayTitle(), overlayLines());
     }
 }

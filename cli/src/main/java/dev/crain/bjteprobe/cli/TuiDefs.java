@@ -20,8 +20,16 @@ import java.util.stream.Collectors;
  * read is listed with what's wrong.
  */
 final class TuiDefs {
-    /** One def: {@code name(params)}, the file it comes from (and its line, when it is in the buffer), or a problem. */
-    record Def(String name, String signature, String from, Optional<Integer> line, Optional<String> problem) {
+    /**
+      * One def: {@code name(params)}, the file it comes from and its line there, its text (with the {@code //} comment
+      * lines
+     * just above it), or a problem.
+     */
+    record Def(String name, String signature, String from, Optional<Integer> line, Optional<String> problem,
+            Optional<String> text) {
+        Def(String name, String signature, String from, Optional<Integer> line, Optional<String> problem) {
+            this(name, signature, from, line, problem, Optional.empty());
+        }
     }
 
     private TuiDefs() {
@@ -57,7 +65,9 @@ final class TuiDefs {
             for (String name : imported.members()) {
                 Optional<Statement.Definition> found = there.stream().filter(definition -> definition.name().equals(name)).findFirst();
                 defs.add(found.map(definition -> new Def(name, signature(definition), from,
-                                Optional.of(other.source().line(Math.max(0, other.span(definition).start()))), Optional.<String>empty()))
+                                Optional.of(other.source().line(Math.max(0, other.span(definition).start()))),
+                                        Optional.<String>empty(),
+                                text(other, definition)))
                         .orElse(new Def(name, name, from, Optional.empty(), Optional.of("not defined there"))));
             }
         }
@@ -66,9 +76,35 @@ final class TuiDefs {
         for (Statement.Definition definition : own) {
             int start = parsed.span(definition).start();
             defs.add(new Def(definition.name(), signature(definition), source.name(), start < 0 ? Optional.empty() : Optional.of(source.line(start)),
-                    Optional.empty()));
+                    Optional.empty(), text(parsed, definition)));
         }
         return defs;
+    }
+
+    /**
+     * The text of {@code definition}: from the start of its first line to its end, with the comment lines just above
+     * it.
+     */
+    static Optional<String> text(Parsed parsed, Statement.Definition definition) {
+        int start = parsed.span(definition).start();
+        int end = parsed.span(definition).end();
+        String text = parsed.source().text();
+        if (start < 0 || end < start || end > text.length()) {
+            return Optional.empty();
+        }
+        int from = text.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+        if (start == 0) {
+            from = 0;
+        }
+        while (from > 0) {
+            int previous = text.lastIndexOf('\n', from - 2) + 1;
+            String line = text.substring(previous, from - 1).strip();
+            if (!line.startsWith("//")) {
+                break;
+            }
+            from = previous;
+        }
+        return Optional.of(text.substring(from, end).replace("\r\n", "\n").stripTrailing());
     }
 
     private static String shown(Path file, Path cwd) {

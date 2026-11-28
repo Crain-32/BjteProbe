@@ -485,7 +485,7 @@ bprobe: --output-file is not used with --tui: the results show in the TUI (see b
 ─ defs (2) ─────────────│from named("greetingController") b select b.name
   named(n: String)      │
     lib/shared.query:2  │from method m, m.calls c where m.owner.name == "fixture.web.GreetingCon
-  controllers()         │─ results: F5 on boot-4.2 · text · exit 0 · 13 ms · 41 lines ──────────
+  controllers()         │─ results: F5 on boot-4.2 · text · exit 0 · 7 ms · 41 lines ───────────
     controllers.query:3 │from controllers() c
                         │select c.name
                         │-- 19 rows, complete: c.name
@@ -497,7 +497,7 @@ bprobe: --output-file is not used with --tui: the results show in the TUI (see b
                         │"greetingApiController"
                         │"greetingController"
                         │"headController"
-F5: exit 0 in 13 ms
+F5: exit 0 in 7 ms
 ```
 
 - **The editor** (top right) holds the query file.
@@ -519,9 +519,10 @@ As F1 lists them (a fallback after the slash, for terminals that don't send the 
 | F5 / Ctrl-R | run the buffer on the active scan |
 | Ctrl-E | run the statement at the cursor |
 | Shift-F5 / Ctrl-G | run the buffer on every scan (also F17, which a Linux console sends for Shift-F5) |
-| Esc / Ctrl-B | cancel the running statement (the queue goes on) |
+| Esc / Ctrl-B | cancel the running statement (the queue goes on); Esc first closes a view that is open |
 | Ctrl-S | save (asks for a file when there is none) |
 | Ctrl-P | open a `.query` file (asks first if the buffer is unsaved); a missing file, a directory or a file that isn't UTF-8 is refused and the buffer is unchanged |
+| Ctrl-O | show the def under the cursor, or the def selected in the defs pane |
 | F2 / Ctrl-N | switch the active scan |
 | F3 / Ctrl-T | toggle the format: text or jsonl (the next run prints it) |
 | Tab / Shift-Tab | next or previous pane: editor, results, scans, defs |
@@ -557,9 +558,10 @@ In the panes:
 
 - **Results**: arrows, PgUp/PgDn and Home/End scroll; Ctrl-Home and Ctrl-End go to the top and bottom; `c` (or Ctrl-C) copies the whole output.
 - **Scans**: Enter makes the selected scan active; Delete or `d` drops it; Insert or `a` adds one.
-- **Defs**: Enter goes to a definition that is in the buffer.
+- **Defs**: Enter, Space or Ctrl-O shows the selected def's text, from the buffer or the file it is imported from; Ctrl-C copies it.
 - **A question** (a path, or y/n) takes Enter or y/n; Esc, Ctrl-C or Ctrl-Q cancel it; Ctrl-U clears the answer, and a paste fills it with its first line.
   Ctrl-B still cancels the running statement while a question is open, and the question stays.
+- **A view** (a def) scrolls with the arrows and PgUp/PgDn; Ctrl-C copies it; Esc, `q` or Enter close it, and Enter on a def in the buffer goes to it.
 
 The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive, and its extended input keys off (`stty -iexten`), so Ctrl-V and, on macOS, Ctrl-O arrive rather than being taken by the terminal driver; it restores the terminal on exit.
 
@@ -577,6 +579,20 @@ The TUI never reads the system clipboard: paste from it with the terminal's own 
 The TUI asks the terminal for bracketed paste, so a pasted text lands in the editor as text, line breaks and tabs included, as one undo step, whichever pane has the focus; nothing in it is taken for a key.
 
 The TUI doesn't capture the mouse, so the terminal's own mouse selection and copy keep working everywhere on the screen (the results too).
+
+### Defs
+
+The defs pane lists the defs the buffer has and imports.
+Enter (or Ctrl-O, or Space) shows the selected def's text, with the comment lines just above it, from the buffer or from the file it is imported from:
+
+```
+ bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
+─ def named(n: String) · lib/shared.query:2 ────────────────────────────────────────────────────
+ def named(n: String) = from bean b where b.name == n select b
+```
+
+Enter in that view goes to a def that is in the buffer.
+In the editor, Ctrl-O on a def's name shows it the same way.
 
 ### The buffer is a `.query` file
 
