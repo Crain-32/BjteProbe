@@ -116,18 +116,18 @@ class TuiParallelPrimeTest {
             tui.key(KeyType.F5);
             tui.await("run 1", s -> tui.tui.runner().running().isPresent());
             // Drop copy1 (one of the five at the gate), then let the primes go, beside the long statement.
-            tui.times(3, KeyType.F2).ctrl('d').type("y");
+            tui.times(3, KeyType.F2).key(KeyType.F8).type("y");
             tui.await("dropped", s -> s.scans().size() == 5);
             gate.countDown();
             tui.await("four or more priming", s -> scans.priming.get() >= 4);
             // 2: the buffer on every scan left, queued behind 1; then 1 is cancelled, and 2 runs while they prime.
-            tui.ctrl('o').type("q.query\n");
+            tui.ctrl('p').type("q.query\n");
             tui.await("opened", s -> s.buffer().equals(TuiTest.QUERY));
             tui.shift(KeyType.F5);
             tui.key(KeyType.Escape);
             TuiRunner.Outcome during = tui.awaitOutcome(2);
             // 3: the long statement again, on copy2 (active since the drop), cancelled.
-            tui.ctrl('o').type("long.query\n");
+            tui.ctrl('p').type("long.query\n");
             tui.await("opened", s -> s.buffer().equals(TuiCancelTest.LONG + "\n"));
             tui.key(KeyType.F5);
             tui.await("run 3", s -> tui.tui.runner().running().map(r -> r.request().id() == 3).orElse(false));
@@ -147,7 +147,7 @@ class TuiParallelPrimeTest {
             // boot-2.7's statement started before its prime: its warming was dropped, never run.
             assertThat(ready.scans().getFirst().primes().getFirst().warming()).isEqualTo(Prime.Warming.DROPPED);
 
-            tui.ctrl('o').type("q.query\n");
+            tui.ctrl('p').type("q.query\n");
             tui.await("opened", s -> s.buffer().equals(TuiTest.QUERY));
             tui.shift(KeyType.F5);
             TuiRunner.Outcome after = tui.awaitOutcome(4);

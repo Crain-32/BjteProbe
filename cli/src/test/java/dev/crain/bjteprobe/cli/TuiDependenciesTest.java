@@ -33,7 +33,7 @@ class TuiDependenciesTest {
     /** Opens {@code text} as {@code name}, puts the cursor at the start of {@code line} (1-based) and presses Ctrl-E. */
     private static TuiRunner.Outcome cursorRun(TuiDriver tui, long id, String name, String text, int line) {
         Cli.write(dir.resolve(name), text);
-        tui.ctrl('o').type(name + "\n");
+        tui.ctrl('p').type(name + "\n");
         tui.await("opened " + name, s -> s.buffer().equals(text));
         tui.key(new KeyStroke(KeyType.Home, true, false)).times(line - 1, KeyType.ArrowDown).ctrl('e');
         return tui.awaitOutcome(id);

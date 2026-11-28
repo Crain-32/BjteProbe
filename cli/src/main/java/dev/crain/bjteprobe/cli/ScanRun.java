@@ -89,15 +89,34 @@ public final class ScanRun {
         }
     }
 
+    /** Told each scan's results as they are printed, while its scan is in use: the TUI's table view reads them. */
+    @FunctionalInterface
+    public interface Listener {
+        Listener NONE = (target, scan, ran, warnings) -> { };
+
+        /** {@code warnings} are the run's warnings as the text format writes their first lines. */
+        void printed(String target, Scan scan, Queries.Ran ran, List<String> warnings);
+    }
+
+    /**
+     * As {@link #run(QueryDocument, Library, List, Arguments.Format, Output, PrintStream, Listener)}, telling no one.
+     */
+    public static int run(QueryDocument document, Library library, List<? extends Target> targets,
+            Arguments.Format format, Output output,
+            PrintStream err) {
+        return run(document, library, targets, format, output, err, Listener.NONE);
+    }
+
     /**
      * Runs {@code document} on each target in order and prints it to {@code output} (results) and {@code err}
      * (problems, internal errors). Returns {@link Main#OK}, {@link Main#QUERY_ERRORS} (it stops at the first scan whose
      * check has errors) or {@link Main#INTERNAL}; throws {@link UsageException} for an I/O failure (exit 2). A statement
      * cancelled by an interrupt (only the TUI sends one) throws {@link Cancelled}, after printing the statements before
-     * it; a cancel outside a statement throws {@link Cancellation.Cancelled}.
+     * it; a cancel outside a statement throws {@link Cancellation.Cancelled}. {@code listener} is told what each scan
+     * printed, the cancelled scan's statements before the cancel too.
      */
     public static int run(QueryDocument document, Library library, List<? extends Target> targets, Arguments.Format format, Output output,
-            PrintStream err) {
+            PrintStream err, Listener listener) {
         boolean jsonl = format == Arguments.Format.JSONL;
         if (document.hasSyntaxErrors()) {
             return errors(document, document.syntaxProblems(), Optional.empty(), format, output, err);
@@ -126,11 +145,15 @@ public final class ScanRun {
                         } catch (Cancellation.Cancelled cancelled) {
                             // What the one-shot command prints up to the cancelled statement: the document's warnings (the
                             // check's, whichever statement they are about), then the results before it.
-                            print(document, target, scan, new Queries.Ran(results, checked.problems()), jsonl, banner, first, output);
+                            Queries.Ran ran = new Queries.Ran(results, checked.problems());
+                            print(document, target, scan, ran, jsonl, banner, first, output);
+                            listener.printed(target.name(), scan, ran, warnings(document, ran));
                             throw new Cancelled(target.name(), results.size(), checked.statements().size(), cancelled);
                         }
                     }
-                    print(document, target, scan, new Queries.Ran(results, checked.problems()), jsonl, banner, first, output);
+                    Queries.Ran ran = new Queries.Ran(results, checked.problems());
+                    print(document, target, scan, ran, jsonl, banner, first, output);
+                    listener.printed(target.name(), scan, ran, warnings(document, ran));
                     return Main.OK;
                 });
                 if (status != Main.OK) {
@@ -147,6 +170,10 @@ public final class ScanRun {
             }
         }
         return Main.OK;
+    }
+
+    private static List<String> warnings(QueryDocument document, Queries.Ran ran) {
+        return ran.warnings().stream().map(warning -> document.render(warning).lines().findFirst().orElse("")).toList();
     }
 
     /** One scan's warnings and results, as the goldens print them (with a banner when there are several scans). */

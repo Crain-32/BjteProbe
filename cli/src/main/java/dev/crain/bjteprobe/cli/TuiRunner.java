@@ -57,7 +57,11 @@ final class TuiRunner {
      * What a request printed: the results pane's text, its exit status as the one-shot command's ({@link #CANCELLED} if
      * it was cancelled), and how long it took.
      */
-    record Outcome(Request request, int status, String out, String err, long millis) {
+    record Outcome(Request request, int status, String out, String err, long millis, List<TuiTable.Set> sets) {
+        Outcome {
+            sets = List.copyOf(sets);
+        }
+
         boolean cancelled() {
             return status == CANCELLED;
         }
@@ -192,11 +196,12 @@ final class TuiRunner {
         ByteArrayOutputStream errBytes = new ByteArrayOutputStream();
         PrintStream err = new PrintStream(errBytes, true, StandardCharsets.UTF_8);
         int status;
+        TuiTable.Collector collector = new TuiTable.Collector();
         Throwable stopped = null;
         // The scan the request was using when it stopped, and whether it was still loading then.
         TuiScans.Entry loading = null;
         try {
-            status = run(request, Output.to(out, "the results pane"), err);
+            status = run(request, Output.to(out, "the results pane"), err, collector);
         } catch (Cancellation.Cancelled | ScanRun.Cancelled e) {
             stopped = e;
             status = CANCELLED;
@@ -232,7 +237,9 @@ final class TuiRunner {
             err.println("bprobe: cancelled after " + seconds(millis) + where(stopped, request, loading));
         }
         err.flush();
-        Outcome outcome = new Outcome(request, status, out.toString(StandardCharsets.UTF_8), errBytes.toString(StandardCharsets.UTF_8), millis);
+        Outcome outcome = new Outcome(request, status, out.toString(StandardCharsets.UTF_8),
+                errBytes.toString(StandardCharsets.UTF_8), millis,
+                collector.sets());
         Consumer<Outcome> watching = observer;
         if (watching != null) {
             watching.accept(outcome);
@@ -286,7 +293,7 @@ final class TuiRunner {
     /** Tests only: called with each outcome, in order, on the worker thread. */
     volatile Consumer<Outcome> observer;
 
-    private int run(Request request, Output output, PrintStream err) {
+    private int run(Request request, Output output, PrintStream err, ScanRun.Listener listener) {
         Runnable first = beforeRun;
         if (first != null) {
             first.run();
@@ -303,7 +310,7 @@ final class TuiRunner {
         }
         QueryDocument whole = QueryDocument.of(request.buffer(), with, assume);
         if (request.kind() != Kind.CURSOR) {
-            return ScanRun.run(whole, request.library(), targets, request.format(), output, err);
+            return ScanRun.run(whole, request.library(), targets, request.format(), output, err, listener);
         }
         TuiStatement.Found found = TuiStatement.at(whole.parsed(), request.cursor());
         if (found instanceof TuiStatement.None none) {
@@ -339,7 +346,7 @@ final class TuiRunner {
                     + " that the statement at the cursor doesn't depend on, which don't stop it:");
             elsewhere.forEach(problem -> err.println(whole.render(problem)));
         }
-        return ScanRun.run(alone, request.library(), targets, request.format(), output, err);
+        return ScanRun.run(alone, request.library(), targets, request.format(), output, err, listener);
     }
 
     /** {@code scan}, marked as the one the request is on while it is used, for the waiting status. */

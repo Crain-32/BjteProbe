@@ -455,7 +455,7 @@ To keep it when you install `bprobe` elsewhere, copy both files together, keepin
 ```sh
 $ bprobe --tui --sources boot-4.2.classpath shop-app.jar --query-file q/main.query --path lib
 $ bprobe --tui --sources app.jar --with 'domain spring, callDepth 10' --no-index
-$ bprobe --tui                  # no scans and no file: Ctrl-L adds a scan, Ctrl-O opens a file
+$ bprobe --tui                  # no scans and no file: Ctrl-L adds a scan, Ctrl-P opens a file
 ```
 
 The command line is checked as for the one-shot command; a mistake is exit 2 before the screen opens.
@@ -472,65 +472,207 @@ bprobe: --output-file is not used with --tui: the results show in the TUI (see b
 ### The screen
 
 ```
- bprobe │ q/main.query │ scan: boot-4.2 │ text │ F1 keys
-─ scans (2) ─────────────│─ editor: q/main.query · line 1, column 1 ────────────────────────────────
-▶ boot-4.2               │import def named from "shared.query"
-    ready                │with domain spring {
-  shop-app               │    from named("greetingController") b select b.name, b.class
-    ready                │}
-─ defs (1) ──────────────│
-  named(n: String)       │
-    lib/shared.query:2   │
-                         │
-                         │─ results: F5 on boot-4.2 · text · exit 0 · 4 ms · 4 lines ───────────────
-                         │from named("greetingController") b
-                         │select b.name, b.class
-                         │-- 1 row, complete: b.name | b.class
-                         │"greetingController" | fixture.web.GreetingController
-                         │
-F5: exit 0 in 4 ms
+ bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
+─ scans (3) ────────────│─ editor: controllers.query · line 1, column 1 ────────────────────────
+▶ boot-4.2              │import def named from "shared.query"
+    ready               │with domain spring {
+  boot-3.5              │def controllers() = from bean b where b.class has @RestController selec
+    ready               │
+  gone                  │from controllers() c select c.name
+    error: --sources: no│
+    such file or        │exists bean b where b.name == "greetingController"
+    directory: gone.jar │
+─ defs (2) ─────────────│from named("greetingController") b select b.name
+  named(n: String)      │
+    lib/shared.query:2  │from method m, m.calls c where m.owner.name == "fixture.web.GreetingCon
+  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 7 ms · #1 (1 of 4) · row 1/19 ────
+    controllers.query:3 │ #1 19 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
+                        │from controllers() c … — 19 rows, complete
+                        │#  │ c.name
+                        │ 1 │ "anyMethodController"
+                        │ 2 │ "bindingController"
+                        │ 3 │ "catalogController"
+                        │ 4 │ "conditionsController"
+                        │ 5 │ "conventionController"
+                        │ 6 │ "greetingApiController"
+                        │ 7 │ "greetingController"
+                        │ 8 │ "headController"
+F5: exit 0 in 7 ms
 ```
 
 - **The editor** (top right) holds the query file.
-- **The results** (bottom right) show exactly what the one-shot command prints for the same buffer, scans and format: standard output, then standard error under a `── standard error ──` line.
-  The header says what ran, on which scans, the format, the exit status the one-shot command would give, the time, and the line count.
+- **The results** (bottom right) show the last run as a table per statement (see [The results](#the-results)), or, after F4, exactly what the one-shot command prints for the same buffer, scans and format: standard output, then standard error under a `── standard error ──` line.
+  The header says what ran, on which scans, the exit status the one-shot command would give and the time; then, in the table view, the statement shown and the cursor's row, or, in the raw view, the format and the line count.
 - **The side list** (left): the scans, each `loading`, `indexing (n/m)`, `ready` or its error, with `▶` on the active one; then the definitions the buffer has or imports, each with its file and line.
 - The title bar names the file (`*` when unsaved), the active scan, the format and the number of syntax errors.
   The bottom line is a question, the last message, or a summary of the keys.
 
-Long rows scroll sideways.
 Below 40x10 the screen says it is too small; the keys still work.
 
 ### Keys
 
-As F1 lists them (a fallback after the slash, for terminals that don't send the first key):
+As F1 lists them (a fallback after the slash, for terminals that don't send the first key; on a Mac keyboard an F key may need Fn):
 
 | Key | Action |
 |---|---|
 | F5 / Ctrl-R | run the buffer on the active scan |
 | Ctrl-E | run the statement at the cursor |
 | Shift-F5 / Ctrl-G | run the buffer on every scan (also F17, which a Linux console sends for Shift-F5) |
-| Esc / Ctrl-X | cancel the running statement (the queue goes on) |
+| Esc / Ctrl-B | cancel the running statement (the queue goes on); Esc first closes a view or a completion that is open |
 | Ctrl-S | save (asks for a file when there is none) |
-| Ctrl-O | open a `.query` file (asks first if the buffer is unsaved); a missing file, a directory or a file that isn't UTF-8 is refused and the buffer is unchanged |
+| Ctrl-P | open a `.query` file (asks first if the buffer is unsaved); a missing file, a directory or a file that isn't UTF-8 is refused and the buffer is unchanged |
+| Ctrl-O | show the def or the name under the cursor, or the def selected in the defs pane |
 | F2 / Ctrl-N | switch the active scan |
 | F3 / Ctrl-T | toggle the format: text or jsonl (the next run prints it) |
+| F4 | toggle the results between the table view and the raw output |
+| F6 / Ctrl-F | the names browser: what the installed domains export |
+| Ctrl-Space | complete after `x.` (or browse the names matching the word at the cursor) |
 | Tab / Shift-Tab | next or previous pane: editor, results, scans, defs |
 | Ctrl-L | add a scan (a path, as `--sources` takes it) |
-| Ctrl-D | drop the active scan, after a y/n question |
+| F8 | drop the active scan, after a y/n question |
 | F1 / Ctrl-K | the keys; any key closes them |
-| Ctrl-Q / Ctrl-C | quit (twice with unsaved changes) |
+| Ctrl-Q / F10 | quit (twice with unsaved changes) |
+
+The editor's keys are a text field's:
+
+| Key | Action |
+|---|---|
+| Shift with an arrow, Home, End, PgUp or PgDn | select; Ctrl-Shift-Home and Ctrl-Shift-End select to the top and the bottom |
+| Ctrl-A | select all |
+| Ctrl-C / Ctrl-X | copy / cut the selection (see [The clipboard](#the-clipboard)) |
+| Ctrl-V | paste what was copied or cut in this session |
+| Backspace / Delete | delete the selection, or a character |
+| Ctrl-Z / Ctrl-Y | undo / redo |
+| Alt-Backspace / Ctrl-W | delete the word before the cursor; Alt-Delete and Alt-d the word after it |
+| Ctrl-U | delete to the start of the line (nothing at its start) |
+| Alt-Left / Alt-Right (also Ctrl, and Alt-b / Alt-f) | move by word; with Shift, select |
+| Ctrl-Home / Ctrl-End | the top and the bottom |
+
+Typing replaces the selection.
+Typed characters undo a word at a time; a paste, a cut or a delete is one step.
+Ctrl-C with nothing selected doesn't quit: it says so, and Ctrl-Q quits.
+Ctrl-D no longer drops a scan; it says that F8 does.
+
+macOS terminals send Option with an arrow as Alt-b and Alt-f (Terminal.app) or as Alt with the arrow (iTerm2), and Option-Delete as Alt-Backspace (with "Use Option as Meta key") or as Ctrl-W (iTerm2's "Natural text editing"); each of these works.
+Cmd keys never reach a terminal program: Cmd-C and Cmd-V are the terminal's own copy and paste.
 
 In the panes:
 
-- **Editor**: arrows, PgUp/PgDn, Home/End; Ctrl-Home and Ctrl-End go to the top and bottom.
-- **Results**: arrows, PgUp/PgDn and Home/End scroll; Ctrl-Home and Ctrl-End go to the top and bottom.
+- **Results**, in the table view: arrows move the cursor by row and column, PgUp/PgDn by a page, Home/End to the first and last column, Ctrl-Home and Ctrl-End to the first and last row; `[` and `]` (or `p` and `n`, or a digit) choose the statement; Enter shows the cell whole; `c` (or Ctrl-C) copies the cell, `r` the row and `t` the table, as tab-separated values; `v` toggles the raw view.
+  In the raw view: arrows, PgUp/PgDn and Home/End scroll; Ctrl-Home and Ctrl-End go to the top and bottom; `c` copies the whole output.
 - **Scans**: Enter makes the selected scan active; Delete or `d` drops it; Insert or `a` adds one.
-- **Defs**: Enter goes to a definition that is in the buffer.
-- **A question** (a path, or y/n) takes Enter or y/n; Esc, Ctrl-C or Ctrl-Q cancel it.
-  Ctrl-X still cancels the running statement while a question is open, and the question stays.
+- **Defs**: Enter, Space or Ctrl-O shows the selected def's text, from the buffer or the file it is imported from; Ctrl-C copies it.
+- **A question** (a path, or y/n) takes Enter or y/n; Esc, Ctrl-C or Ctrl-Q cancel it; Ctrl-U clears the answer, and a paste fills it with its first line.
+  Ctrl-B still cancels the running statement while a question is open, and the question stays.
+- **A view** (a def, a cell) scrolls with the arrows and PgUp/PgDn; Ctrl-C copies it; Esc, `q` or Enter close it, and Enter on a def in the buffer goes to it.
 
-The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive, and restores the terminal on exit.
+The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive; its extended input keys (`stty -iexten`), so Ctrl-V and, on macOS, Ctrl-O arrive rather than being taken by the terminal driver; and its signal keys (`stty -isig`), so Ctrl-Z undoes rather than suspending the TUI, and on macOS Ctrl-Y redoes rather than suspending it at its next read.
+It restores the terminal on exit.
+
+### The clipboard
+
+Ctrl-C and Ctrl-X send the selection to the system clipboard, and keep it for Ctrl-V in the session:
+
+- always as an OSC 52 escape sequence to the terminal, which sets the clipboard of the machine the terminal runs on, over ssh too, in terminals that allow it (among them iTerm2 with "Applications in terminal may access clipboard" on, kitty, WezTerm, Alacritty, foot and Windows Terminal; tmux passes it on with `set-clipboard on`; Terminal.app ignores it);
+- and, when the session is local (no `SSH_CONNECTION`), through the platform's clipboard command if one is installed: `pbcopy` on macOS, `wl-copy` under Wayland, `xclip` or `xsel` under X.
+
+The status line says what happened: `copied 5 characters: pbcopy, and OSC 52 to the terminal` when a clipboard command took it, or `copied 5 characters: OSC 52 to the terminal (if nothing arrives, the terminal doesn't allow OSC 52)`.
+A text over about 75,000 bytes of UTF-8 (100,000 characters of base64) is too long for OSC 52 and is kept for Ctrl-V only, unless the clipboard command took it.
+
+The TUI never reads the system clipboard: paste from it with the terminal's own paste (Cmd-V on macOS).
+The TUI asks the terminal for bracketed paste, so a pasted text lands in the editor as text, line breaks and tabs included, as one undo step, whichever pane has the focus; nothing in it is taken for a key.
+
+The TUI doesn't capture the mouse, so the terminal's own mouse selection and copy keep working everywhere on the screen (the results too).
+
+### The results
+
+A run shows as one table per statement, so a large result doesn't push the others out of view:
+
+```
+  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 7 ms · #1 (1 of 4) · row 1/19 ────
+    controllers.query:3 │ #1 19 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
+                        │from controllers() c … — 19 rows, complete
+                        │#  │ c.name
+                        │ 1 │ "anyMethodController"
+                        │ 2 │ "bindingController"
+                        │ 3 │ "catalogController"
+```
+
+- The first line has a tab per statement (per scan and statement when a run covers several scans), the current one highlighted; then the statement and the summary the text format writes after `--`; then the column names, from the statement's `select`.
+- A cell reads as the text format writes it.
+  A row's truth when it isn't TRUE, `[AMBIGUOUS]`, `[partial]` and what it assumes are its `note` column, shown when a row has one.
+- A column is at most 40 cells wide, a longer cell ends in `…`, and the columns scroll sideways to the cursor (` │ …` says more follow).
+- Warnings and what the run wrote to standard error are tabs of their own, so a run with errors shows them here too.
+- Enter shows the cell whole, with the statement and the row's evidence (`because …`):
+
+```
+ bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
+─ cell ─────────────────────────────────────────────────────────────────────────────────────────
+ targets(c), row 1 of 2, in
+   from method m, m.calls c
+   where m.owner.name == "fixture.web.GreetingController"
+   select m.name, c.target, targets(c)
+
+ [java.lang.Object#new()]
+
+ because invokespecial (super, or a private method in old class files) runs the method
+   itself, never through a proxy @ fixture.web.GreetingController#<init>()V:13@1
+```
+
+A rerun keeps the statement in view.
+F4 (or `v` in the results pane) shows the raw output instead, text or jsonl as F3 chose, as the one-shot command prints it; the one-shot command's output is the same either way.
+
+### Defs
+
+The defs pane lists the defs the buffer has and imports.
+Enter (or Ctrl-O, or Space) shows the selected def's text, with the comment lines just above it, from the buffer or from the file it is imported from:
+
+```
+ bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
+─ def named(n: String) · lib/shared.query:2 ────────────────────────────────────────────────────
+ def named(n: String) = from bean b where b.name == n select b
+```
+
+Enter in that view goes to a def that is in the buffer.
+In the editor, Ctrl-O on a def's name shows it the same way.
+
+### Names and completion
+
+F6 (or Ctrl-F) opens the names browser: everything the installed domains export, read from the schema the engine installed (`Schema.installed()`), so a domain on the class path shows up without the TUI naming it.
+It lists the relations with their types, the functions with their signatures, the definitions domains export, each type with its attributes and navigations (`many`), and the settings and assumptions, each with the domains that register it.
+Typing filters it (each word anywhere in the line, in any order); Enter inserts the name at the cursor; Ctrl-C copies the line; Esc closes it:
+
+```
+ bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
+─ names: 3 of 527 · filter: bean decl ──────────────────────────────────────────────────────────
+ attribute  Bean.declaredBy: Type  · spring.beans, spring.security
+ attribute  BeanRegistration.declaredBy: Type  · spring.beans
+ attribute  ComponentScan.declaredOn: Type  · spring.beans
+```
+
+The schema has no descriptions for its names yet, so the browser shows types and signatures, without a line of documentation.
+
+Typing a dot after a variable whose type can be told offers that type's members under the cursor; typing on narrows them, Up/Down choose, Enter or Tab inserts, Esc closes:
+
+```
+─ defs (2) ─────────────│from method m, m.calls c where m.owner.name == "fixture.web.GreetingCon
+  named(n: String)      │}
+    lib/shared.query:2  │from bean b where b.
+  controllers()         │─ results: F5 on boo id: String              4 (4 of 4) · row 1/2 ─────
+    controllers.query:3 │ #1 19 rows │ #2 TRU name: String
+                        │from method m, m.cal kind: String            , under callDepth 8, scope
+                        │# │ targets(c)       class: Type
+                        │1 │ [java.lang.Objec type: String
+                        │2 │ [fixture.web.Gre factoryMethod: String
+                        │                     declaredBy: Type
+                        │                     mode: String
+                        │
+```
+
+The type of a variable is that of what binds it in the nearest `from` (or `,`) before the cursor: a relation, a function, a navigation from another variable (`m.calls c`), or a def that selects one variable; a dotted name (`b.declaredBy.`) follows the attributes from there.
+Nothing is offered in a string or a comment, or when the type can't be told.
+Ctrl-Space offers the members at the cursor, or, elsewhere, opens the browser on the word at the cursor.
+Ctrl-O on a name that isn't a def opens the browser on it too.
 
 ### The buffer is a `.query` file
 
@@ -548,7 +690,7 @@ The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-
 - A source that can't be read is listed with its error, and the others load.
   Running on it is exit 2 with that error, as the one-shot command would give; so is Shift-F5 while the list holds it.
 - Ctrl-L adds a scan; a second scan with the same name is refused.
-  Ctrl-D (then y) drops the active scan at once and frees its memory once no statement uses it.
+  F8 (then y) drops the active scan at once and frees its memory once no statement uses it.
   A queued run that reaches a dropped scan stops with exit 2, `the scan <name> was dropped`; a finished run's results header adds `scan dropped since`.
 
 ### Background indexing
@@ -565,8 +707,8 @@ A scan whose index failed reads `ready (index failed: …)`; with `--with` or `-
 F5, Ctrl-E and Shift-F5 run off the screen's thread, so the TUI stays usable.
 Runs queue and run in the order asked (`F5: the buffer on boot-4.2, queued after 1`); none replaces another.
 
-**Esc** (or **Ctrl-X**) cancels the running statement, usually within milliseconds.
-The results show what the one-shot command would have printed up to it, and say where it stopped; the queue then carries on:
+**Esc** (or **Ctrl-B**) cancels the running statement, usually within milliseconds.
+The results show what the one-shot command would have printed up to it (here the raw view, F4), and say where it stopped; the queue then carries on:
 
 ```
 ─ results: F5 on boot-4.2 · text · cancelled after 5.7 s · 7 lines ──────────────────────────────────
