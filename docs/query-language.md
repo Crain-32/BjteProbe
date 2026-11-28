@@ -1008,9 +1008,19 @@ The `method` relation lists no compiler-made method (bridges, lambda bodies, acc
 | `kind` | `String` | `CLASS`, `INTERFACE`, `ENUM`, `RECORD` or `ANNOTATION`; `MISSING` when the scan can't read it; `PRIMITIVE` or `ARRAY` for a type that is no class. |
 | `origin` | `String` | `APPLICATION`, `LIBRARY`, `JDK` or `MISSING`; a primitive's is `JDK`, an array's its element class's. |
 | `module` | `String` | The jar it is read from (`spring-web-6.2.1.jar`), or the application's classes; empty for the JDK and a primitive. |
+| `visibility` | `Visibility` | `PUBLIC`, `PROTECTED`, `PACKAGE` (no modifier written) or `PRIVATE`, as the source declared it. |
+| `public`, `protected`, `private` | `Bool` | The same, one at a time. |
+| `static` | `Bool` | A nested class declared `static`, or implicitly so (a member interface, enum or record); FALSE for a top-level, inner, local or anonymous class. |
+| `final`, `abstract` | `Bool` | Declared, or implicit: a record and an enum whose constants have no body are final; an interface, an annotation type and an enum with an abstract method are abstract. |
+| `synthetic` | `Bool` | Written by the compiler (the class javac writes for a switch on another class's enum). |
+| `sealed` | `Bool` | Its class file lists the subclasses it permits (Java 17 and later). |
 | `supertype` (rows) | `Type` | Every supertype, classes and interfaces, transitively, without the class itself. Partial when the class or a supertype can't be read. |
 
 `==` against a symbol is FALSE for a primitive, and for an array TRUE only against `Object`, `Cloneable` and `Serializable` (JLS 4.10.3), whatever the classpath; no class file is looked for.
+
+A class's modifiers are UNKNOWN where the scan can't read it.
+A nested class's `private`, `protected` and `static` are recorded only in its `InnerClasses` entry (its own flags say package-private or public), so every modifier of a nested class is read from there.
+A primitive or an array has the modifiers `Class#getModifiers` gives it: `final` and `abstract`, a primitive `PUBLIC`, an array as visible as its element class, and nothing else.
 
 **`Method`** (`m`):
 
@@ -1021,7 +1031,10 @@ The `method` relation lists no compiler-made method (bridges, lambda bodies, acc
 | `params` | `Int` | The number of parameters. |
 | `returns` | `String` | The erased return type's name (`java.util.Optional`, `void`). |
 | `returnType` | `Type` | The erased return type, so `m.returnType == org.reactivestreams.Publisher` is "returns a Publisher or a subtype". Its generic arguments aren't readable from text. |
-| `static`, `public`, `private`, `abstract`, `synthetic`, `bridge` | `Bool` | Modifiers; UNKNOWN where the method can't be read. `synthetic` is compiler-written: a bridge, a lambda's body, an accessor (javac copies a method's annotations onto its bridges). |
+| `visibility` | `Visibility` | `PUBLIC`, `PROTECTED`, `PACKAGE` (no modifier written) or `PRIVATE`; no value (UNKNOWN) where the method can't be read. |
+| `public`, `protected`, `private`, `static`, `final`, `abstract`, `synchronized`, `native`, `varargs` | `Bool` | Modifiers; UNKNOWN where the method can't be read. `abstract` includes an interface's methods without a body; `final` is the method's own modifier, whatever its class's (`m.owner.final`); `varargs` is a last parameter declared `T...`. |
+| `default` | `Bool` | An interface's default method: an instance method with a body, neither private nor abstract. FALSE for a class's methods. |
+| `synthetic`, `bridge` | `Bool` | `synthetic` is compiler-written: a bridge, a lambda's body, an accessor (javac copies a method's annotations onto its bridges). |
 | `source` | `Location` | The method. |
 | `overridden` (rows) | `Method` | The supertype methods it overrides or implements, by name and descriptor, none static, private or a constructor; a generic method overridden through a bridge isn't listed. |
 | `parameters` (rows) | `Parameter` | Its parameters, in declaration order. |
@@ -1033,7 +1046,10 @@ A method an instruction names in a class that only inherits it (`WebClient.Reque
 A constructor only in its own class.
 Matching (`c.target == A#x(..)`) is the method on the type or a subtype.
 
-**`Field`** (`f`): `owner` (`Type`), `name` (`String`), `type` (`Type`: declared, erased), `static` (`Bool`), `source` (`Location`), and the rows `reads` and `writes` (`FieldAccess`): where the application's code reads (`getfield`, `getstatic`) and writes (`putfield`, `putstatic`) the field, naming it directly or through a subtype (JVMS 5.4.3.2).
+**`Field`** (`f`): `owner` (`Type`), `name` (`String`), `type` (`Type`: declared, erased), `source` (`Location`), and the rows `reads` and `writes` (`FieldAccess`): where the application's code reads (`getfield`, `getstatic`) and writes (`putfield`, `putstatic`) the field, naming it directly or through a subtype (JVMS 5.4.3.2).
+Its modifiers are `visibility` (`Visibility`, as a method's) and the `Bool`s `public`, `protected`, `private`, `static`, `final`, `volatile`, `transient`, `synthetic` and `enumConstant`.
+`final` includes an interface's fields, a record's components and an enum's constants; `synthetic` is a field the compiler wrote (an inner class's `this$0`, a captured local, an enum's `$VALUES`, a switch map), which the `field` relation lists too; `enumConstant` is one of an enum's constants, not its other fields.
+A field an instruction names through a subtype (`a.field`) is read where the JVM resolves it, as a method is; its modifiers are UNKNOWN where a class on the way can't be read.
 
 **`Parameter`** (`p`, from `m.parameters`), read from the descriptor (an inner class constructor's outer instance first), complete: `method` (`Method`), `index` (`Int`, from 0), `type` (`Type`, erased), `name` (`String`, as the class file records it; UNKNOWN where it records none) and `nameSource` (`METHOD_PARAMETERS` from `javac -parameters`, `LOCAL_VARIABLE_TABLE` from `javac -g`, or `NONE`).
 A parameter prints as `fixture.web.GreetingController#greet(java.lang.String) param 0`.

@@ -237,6 +237,72 @@ fixture.generics.Repository#findById(java.lang.Object) | TRUE | FALSE | FALSE | 
 fixture.generics.Repository#findAll() | TRUE | FALSE | FALSE | TRUE | FALSE | FALSE
 fixture.generics.Repository#count() | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE
 
+from method m
+where m.owner.package == "fixture.modifiers"
+select m, m.visibility, m.protected, m.final, m.synchronized, m.native, m.varargs, m.default, m.abstract, m.static
+-- 21 rows, complete, under scope App: m | m.visibility | m.protected | m.final | m.synchronized | m.native | m.varargs | m.default | m.abstract | m.static
+fixture.modifiers.Helper#new() | PACKAGE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Helper#weight(fixture.modifiers.Modifiers$Mode, int) | PACKAGE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | TRUE
+fixture.modifiers.Modifiers#new() | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers#locked() | PUBLIC | FALSE | TRUE | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers#hook() | PROTECTED | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE
+fixture.modifiers.Modifiers#clock() | PACKAGE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE | FALSE | TRUE
+fixture.modifiers.Modifiers#join(java.lang.String[]) | PRIVATE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE | TRUE
+fixture.modifiers.Modifiers$Callback#call() | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE
+fixture.modifiers.Modifiers$Callback#twice() | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE
+fixture.modifiers.Modifiers$Inner#new(fixture.modifiers.Modifiers) | PRIVATE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers$Inner#id() | PACKAGE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers$Mode#values() | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | TRUE
+fixture.modifiers.Modifiers$Mode#valueOf(java.lang.String) | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | TRUE
+fixture.modifiers.Modifiers$Mode#new(java.lang.String, int) | PRIVATE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers$Nested#new() | PROTECTED | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal$Start#new(java.lang.String) | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal$Start#toString() | PUBLIC | FALSE | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal$Start#hashCode() | PUBLIC | FALSE | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal$Start#equals(java.lang.Object) | PUBLIC | FALSE | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal$Start#reason() | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal$Stop#new() | PUBLIC | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE
+
+from field f
+where f.owner.package == "fixture.modifiers"
+select f, f.visibility, f.public, f.protected, f.private, f.static, f.final, f.volatile, f.transient, f.synthetic, f.enumConstant
+-- 11 rows, complete, under scope App: f | f.visibility | f.public | f.protected | f.private | f.static | f.final | f.volatile | f.transient | f.synthetic | f.enumConstant
+fixture.modifiers.Helper#LIMIT | PACKAGE | FALSE | FALSE | FALSE | TRUE | TRUE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Helper$1#$SwitchMap$fixture$modifiers$Modifiers$Mode | PACKAGE | FALSE | FALSE | FALSE | TRUE | TRUE | FALSE | FALSE | TRUE | FALSE
+fixture.modifiers.Modifiers#NAME | PUBLIC | TRUE | FALSE | FALSE | TRUE | TRUE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers#count | PROTECTED | FALSE | TRUE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers#cache | PACKAGE | FALSE | FALSE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE
+fixture.modifiers.Modifiers#id | PRIVATE | FALSE | FALSE | TRUE | FALSE | TRUE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers$Inner#this$0 | PACKAGE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE | TRUE | FALSE
+fixture.modifiers.Modifiers$Mode#ON | PUBLIC | TRUE | FALSE | FALSE | TRUE | TRUE | FALSE | FALSE | FALSE | TRUE
+fixture.modifiers.Modifiers$Mode#OFF | PUBLIC | TRUE | FALSE | FALSE | TRUE | TRUE | FALSE | FALSE | FALSE | TRUE
+fixture.modifiers.Modifiers$Mode#$VALUES | PRIVATE | FALSE | FALSE | TRUE | TRUE | TRUE | FALSE | FALSE | TRUE | FALSE
+fixture.modifiers.Signal$Start#reason | PRIVATE | FALSE | FALSE | TRUE | FALSE | TRUE | FALSE | FALSE | FALSE | FALSE
+
+from type t
+where t.package == "fixture.modifiers"
+select t, t.visibility, t.public, t.protected, t.private, t.static, t.final, t.abstract, t.synthetic, t.sealed
+-- 10 rows, complete, under scope App: t | t.visibility | t.public | t.protected | t.private | t.static | t.final | t.abstract | t.synthetic | t.sealed
+fixture.modifiers.Helper | PACKAGE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE | FALSE
+fixture.modifiers.Helper$1 | PACKAGE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE | TRUE | FALSE
+fixture.modifiers.Modifiers | PUBLIC | TRUE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE | FALSE
+fixture.modifiers.Modifiers$Callback | PACKAGE | FALSE | FALSE | FALSE | TRUE | FALSE | TRUE | FALSE | FALSE
+fixture.modifiers.Modifiers$Inner | PRIVATE | FALSE | FALSE | TRUE | FALSE | TRUE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers$Mode | PUBLIC | TRUE | FALSE | FALSE | TRUE | TRUE | FALSE | FALSE | FALSE
+fixture.modifiers.Modifiers$Nested | PROTECTED | FALSE | TRUE | FALSE | TRUE | FALSE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal | PUBLIC | TRUE | FALSE | FALSE | FALSE | FALSE | TRUE | FALSE | TRUE
+fixture.modifiers.Signal$Start | PUBLIC | TRUE | FALSE | FALSE | TRUE | TRUE | FALSE | FALSE | FALSE
+fixture.modifiers.Signal$Stop | PUBLIC | TRUE | FALSE | FALSE | TRUE | FALSE | FALSE | FALSE | FALSE
+
+from method m, m.parameters p
+where m == fixture.modifiers.Modifiers#join(..) or m == fixture.modifiers.Helper#weight(..) or m == fixture.web.Greeting#new(..)
+select m, p.index, p.type, p.type.visibility, p.type.final, p.type.abstract, p.type.static
+-- 4 rows, complete, under scope App: m | p.index | p.type | p.type.visibility | p.type.final | p.type.abstract | p.type.static
+fixture.modifiers.Helper#weight(fixture.modifiers.Modifiers$Mode, int) | 0 | fixture.modifiers.Modifiers$Mode | PUBLIC | TRUE | FALSE | TRUE
+fixture.modifiers.Helper#weight(fixture.modifiers.Modifiers$Mode, int) | 1 | int | PUBLIC | TRUE | TRUE | FALSE
+fixture.modifiers.Modifiers#join(java.lang.String[]) | 0 | java.lang.String[] | PUBLIC | TRUE | TRUE | FALSE
+fixture.web.Greeting#new(java.lang.String) | 0 | java.lang.String | PUBLIC | TRUE | FALSE | FALSE
+
 from method m, m.calls c
 where m.owner == fixture.client.Clients or m.owner == fixture.generics.Repository
 select m, c.kind, c.target, c.receiver, c.location

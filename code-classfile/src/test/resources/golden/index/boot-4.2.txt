@@ -1672,6 +1672,81 @@ record fixture.modern.Shape$Square [final public super] java major 65 (classes/j
   method equals(Ljava/lang/Object;)Z [final public] returns boolean
     param o (METHOD_PARAMETERS) java.lang.Object
   method side()D [public] returns double
+class fixture.modifiers.Helper [final super] java major 65 (classes/java/main)
+  extends java.lang.Object
+  field LIMIT int [final static] = 3
+  method <init>()V [] returns void
+  method weight(Lfixture/modifiers/Modifiers$Mode;I)I [static] returns int
+    param mode (METHOD_PARAMETERS) fixture.modifiers.Modifiers$Mode
+    param base (METHOD_PARAMETERS) int
+class fixture.modifiers.Helper$1 [super synthetic] java major 65 (classes/java/main)
+  extends java.lang.Object
+  nested in - as (anonymous), static true, enclosing fixture.modifiers.Helper#-, nest host fixture.modifiers.Helper
+  field $SwitchMap$fixture$modifiers$Modifiers$Mode int[] [final static synthetic]
+  method <clinit>()V [static] returns void
+class fixture.modifiers.Modifiers [abstract public super] java major 65 (classes/java/main)
+  extends java.lang.Object
+  field NAME java.lang.String [final public static] = modifiers
+  field count int [protected volatile]
+  field cache java.lang.Object [transient]
+  field id long [final private]
+  method <init>()V [public] returns void
+  method locked()V [final public synchronized] returns void
+  method hook()V [abstract protected] no-code returns void
+  method clock()J [native static] no-code returns long
+  method join([Ljava/lang/String;)Ljava/lang/String; [private static varargs] returns java.lang.String
+    param parts (METHOD_PARAMETERS) java.lang.String[]
+interface fixture.modifiers.Modifiers$Callback [abstract interface] java major 65 (classes/java/main)
+  extends java.lang.Object
+  nested in fixture.modifiers.Modifiers as Callback, static true, enclosing -#-, nest host fixture.modifiers.Modifiers
+  method call()V [abstract public] no-code returns void
+  method twice()V [public] returns void
+class fixture.modifiers.Modifiers$Inner [final super] java major 65 (classes/java/main)
+  extends java.lang.Object
+  nested in fixture.modifiers.Modifiers as Inner, static false, enclosing -#-, nest host fixture.modifiers.Modifiers
+  field this$0 fixture.modifiers.Modifiers [final synthetic]
+  method <init>(Lfixture/modifiers/Modifiers;)V [private] returns void
+    param this$0 (METHOD_PARAMETERS) fixture.modifiers.Modifiers
+  method id()J [] returns long
+enum fixture.modifiers.Modifiers$Mode [enum final public super] java major 65 (classes/java/main)
+  extends java.lang.Enum<fixture.modifiers.Modifiers$Mode>
+  nested in fixture.modifiers.Modifiers as Mode, static true, enclosing -#-, nest host fixture.modifiers.Modifiers
+  field ON fixture.modifiers.Modifiers$Mode [enum final public static]
+  field OFF fixture.modifiers.Modifiers$Mode [enum final public static]
+  field $VALUES fixture.modifiers.Modifiers$Mode[] [final private static synthetic]
+  method values()[Lfixture/modifiers/Modifiers$Mode; [public static] returns fixture.modifiers.Modifiers$Mode[]
+  method valueOf(Ljava/lang/String;)Lfixture/modifiers/Modifiers$Mode; [public static] returns fixture.modifiers.Modifiers$Mode
+    param name (METHOD_PARAMETERS) java.lang.String
+  method <init>(Ljava/lang/String;I)V [private] returns void
+    param $enum$name (METHOD_PARAMETERS) java.lang.String
+    param $enum$ordinal (METHOD_PARAMETERS) int
+  method $values()[Lfixture/modifiers/Modifiers$Mode; [private static synthetic] returns fixture.modifiers.Modifiers$Mode[]
+  method <clinit>()V [static] returns void
+class fixture.modifiers.Modifiers$Nested [public super] java major 65 (classes/java/main)
+  extends java.lang.Object
+  nested in fixture.modifiers.Modifiers as Nested, static true, enclosing -#-, nest host fixture.modifiers.Modifiers
+  method <init>()V [protected] returns void
+interface fixture.modifiers.Signal [abstract interface public] java major 65 (classes/java/main)
+  extends java.lang.Object
+  permits fixture.modifiers.Signal$Start, fixture.modifiers.Signal$Stop
+record fixture.modifiers.Signal$Start [final public super] java major 65 (classes/java/main)
+  extends java.lang.Record
+  implements fixture.modifiers.Signal
+  nested in fixture.modifiers.Signal as Start, static true, enclosing -#-, nest host fixture.modifiers.Signal
+  component reason java.lang.String
+  field reason java.lang.String [final private]
+  method <init>(Ljava/lang/String;)V [public] returns void
+    param reason (METHOD_PARAMETERS) java.lang.String
+  method toString()Ljava/lang/String; [final public] returns java.lang.String
+  method hashCode()I [final public] returns int
+  method equals(Ljava/lang/Object;)Z [final public] returns boolean
+    param o (METHOD_PARAMETERS) java.lang.Object
+  method reason()Ljava/lang/String; [public] returns java.lang.String
+class fixture.modifiers.Signal$Stop [public super] java major 65 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.modifiers.Signal
+  nested in fixture.modifiers.Signal as Stop, static true, enclosing -#-, nest host fixture.modifiers.Signal
+  method <init>()V [public] returns void
 class fixture.notify.Alerts [public super] java major 65 (classes/java/main)
   extends java.lang.Object
   @org.springframework.stereotype.Component

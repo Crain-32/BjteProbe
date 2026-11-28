@@ -31,6 +31,7 @@ import java.lang.classfile.attribute.RecordComponentInfo;
 import java.lang.classfile.constantpool.ClassEntry;
 import java.lang.reflect.AccessFlag;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -227,10 +228,25 @@ final class ClassReader {
                 annotations(component));
     }
 
+    /**
+     * The flags an {@code InnerClasses} entry records, ignoring bits not defined there: Kotlin writes
+     * {@code ACC_SUPER} into some entries, which {@link InnerClassInfo#flags()} rejects.
+     */
+    private static Set<AccessFlag> innerFlags(int mask) {
+        Set<AccessFlag> flags = EnumSet.noneOf(AccessFlag.class);
+        for (AccessFlag flag : AccessFlag.values()) {
+            if (flag.locations().contains(AccessFlag.Location.INNER_CLASS) && (mask & flag.mask()) != 0) {
+                flags.add(flag);
+            }
+        }
+        return flags;
+    }
+
     private static Nesting nesting(ClassModel model, TypeName name) {
         Optional<TypeName> outer = Optional.empty();
         Optional<String> simpleName = Optional.empty();
         boolean isStatic = true;
+        Optional<Set<AccessFlag>> flags = Optional.empty();
         Optional<InnerClassInfo> self = model.findAttribute(Attributes.innerClasses()).flatMap(attribute -> attribute.classes().stream()
                 .filter(info -> typeName(info.innerClass()).equals(name))
                 .findFirst());
@@ -238,6 +254,7 @@ final class ClassReader {
             outer = self.get().outerClass().map(ClassReader::typeName);
             simpleName = self.get().innerName().map(entry -> entry.stringValue());
             isStatic = self.get().has(AccessFlag.STATIC) || model.flags().has(AccessFlag.INTERFACE);
+            flags = Optional.of(innerFlags(self.get().flagsMask()));
         }
         Optional<TypeName> enclosingClass = Optional.empty();
         Optional<MethodKey> enclosingMethod = Optional.empty();
@@ -251,7 +268,7 @@ final class ClassReader {
         if (self.isEmpty() && enclosing.isEmpty() && nestHost.isEmpty()) {
             return Nesting.TOP_LEVEL;
         }
-        return new Nesting(outer, simpleName, isStatic, enclosingClass, enclosingMethod, nestHost);
+        return new Nesting(outer, simpleName, isStatic, enclosingClass, enclosingMethod, nestHost, flags);
     }
 
     static List<AnnotationInfo> annotations(AttributedElement element) {

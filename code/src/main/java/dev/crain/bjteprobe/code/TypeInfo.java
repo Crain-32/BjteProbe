@@ -41,6 +41,15 @@ public record TypeInfo(TypeName name, Origin origin, String source, Kind kind, L
         return flags.contains(flag);
     }
 
+    /**
+     * The modifiers its source declared: a nested class's from its {@code InnerClasses} entry
+     * ({@link Nesting#flags()}), where alone {@code private}, {@code protected} and {@code static} are recorded; a
+     * top-level class's from its class file.
+     */
+    public Set<AccessFlag> declaredFlags() {
+        return nesting.flags().orElse(flags);
+    }
+
     public boolean isInterface() {
         return kind == Kind.INTERFACE || kind == Kind.ANNOTATION;
     }

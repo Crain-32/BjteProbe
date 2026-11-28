@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.crain.bjteprobe.classfile.Inputs;
 import dev.crain.bjteprobe.code.MethodRef;
+import dev.crain.bjteprobe.code.TypeName;
 import dev.crain.bjteprobe.code.ir.FieldRef;
 import dev.crain.bjteprobe.codequery.CallSite;
 import dev.crain.bjteprobe.codequery.CodeFacts;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.codequery.FieldAccess;
 import dev.crain.bjteprobe.codequery.Parameter;
+import dev.crain.bjteprobe.codequery.Visibility;
 import dev.crain.bjteprobe.query.Queries;
 import dev.crain.bjteprobe.query.dsl.Query;
 import dev.crain.bjteprobe.query.dsl.TypeRef;
@@ -100,6 +102,51 @@ class CodeBuiltinTest {
                 where f.owner == fixture.client.Clients
                 select f, a.method, a.kind, a.field, w.location
                 """, fixture.bootMajor() == 2 ? 3 : 4);
+    }
+
+    /** Methods', fields' and classes' modifiers, read alike from Java and text over fixture.modifiers. */
+    @ParameterizedTest
+    @FixtureSource
+    void javaReadsModifiersAsTextDoes(Fixture fixture) {
+        scan = FixtureScan.of(fixture, true);
+        Var<MethodRef> m = CodeFacts.METHOD.as("m");
+        assertSame(from(m).where(m.get(CodeTypes.METHOD_OWNER).get(CodeTypes.PACKAGE).eq("fixture.modifiers")
+                                .and(m.get(CodeTypes.METHOD_VISIBILITY).eq(Visibility.PROTECTED)))
+                        .select(m, m.get(CodeTypes.METHOD_FINAL), m.get(CodeTypes.METHOD_DEFAULT),
+                                m.get(CodeTypes.METHOD_SYNCHRONIZED), m.get(CodeTypes.METHOD_NATIVE),
+                                m.get(CodeTypes.METHOD_VARARGS), m.get(CodeTypes.METHOD_PROTECTED)),
+                """
+                from method m
+                where m.owner.package == "fixture.modifiers" and m.visibility == "PROTECTED"
+                select m, m.final, m.default, m.synchronized, m.native, m.varargs, m.protected
+                """, 2);
+        Var<FieldRef> f = CodeFacts.FIELD.as("f");
+        assertSame(from(f).where(f.get(CodeTypes.FIELD_OWNER).get(CodeTypes.PACKAGE).eq("fixture.modifiers")
+                                .and(f.get(CodeTypes.FIELD_SYNTHETIC)))
+                        .select(f, f.get(CodeTypes.FIELD_VISIBILITY), f.get(CodeTypes.FIELD_PUBLIC),
+                                f.get(CodeTypes.FIELD_PROTECTED), f.get(CodeTypes.FIELD_PRIVATE),
+                                f.get(CodeTypes.FIELD_FINAL),
+                                f.get(CodeTypes.FIELD_VOLATILE), f.get(CodeTypes.FIELD_TRANSIENT),
+                                f.get(CodeTypes.FIELD_ENUM_CONSTANT)),
+                """
+                from field f
+                where f.owner.package == "fixture.modifiers" and f.synthetic
+                select f, f.visibility, f.public, f.protected, f.private, f.final, f.volatile, f.transient,
+                    f.enumConstant
+                """, 3);
+        Var<TypeName> t = CodeFacts.TYPE.as("t");
+        assertSame(from(t).where(t.get(CodeTypes.PACKAGE).eq("fixture.modifiers")
+                                .and(t.get(CodeTypes.TYPE_VISIBILITY).ne(Visibility.PUBLIC)))
+                        .select(t, t.get(CodeTypes.TYPE_PUBLIC), t.get(CodeTypes.TYPE_PROTECTED),
+                                t.get(CodeTypes.TYPE_PRIVATE),
+                                t.get(CodeTypes.TYPE_STATIC), t.get(CodeTypes.TYPE_FINAL),
+                                t.get(CodeTypes.TYPE_ABSTRACT),
+                                t.get(CodeTypes.TYPE_SYNTHETIC), t.get(CodeTypes.TYPE_SEALED)),
+                """
+                from type t
+                where t.package == "fixture.modifiers" and t.visibility != "PUBLIC"
+                select t, t.public, t.protected, t.private, t.static, t.final, t.abstract, t.synthetic, t.sealed
+                """, 5);
     }
 
     /** {@code p.annotation} is the spring domain's, so the Java query's text brings it in. */

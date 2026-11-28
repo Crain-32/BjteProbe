@@ -78,6 +78,24 @@ from method m where m.returnType == org.reactivestreams.Publisher select m, m.re
 // Modifiers, each UNKNOWN where the class can't be read. The method relation lists no compiler-made method (a bridge,
 // a lambda's body), so m.synthetic and m.bridge show on methods reached otherwise (below).
 from method m where m.owner.package == "fixture.generics" select m, m.public, m.private, m.static, m.abstract, m.synthetic, m.bridge
+// Every modifier a method declares. m.visibility is PUBLIC, PROTECTED, PACKAGE (none written) or PRIVATE; m.default is
+// an interface's default method; m.final is the method's own modifier, whatever its class's.
+from method m where m.owner.package == "fixture.modifiers"
+select m, m.visibility, m.protected, m.final, m.synchronized, m.native, m.varargs, m.default, m.abstract, m.static
+// A field's: the field relation lists compiler-written fields too (this$0, $VALUES, a switch map), which f.synthetic
+// tells apart; f.enumConstant is an enum's constants, not its other fields.
+from field f where f.owner.package == "fixture.modifiers"
+select f, f.visibility, f.public, f.protected, f.private, f.static, f.final, f.volatile, f.transient, f.synthetic, f.enumConstant
+// A class's, as its source declared them: a nested class's private, protected and static are read from its
+// InnerClasses entry. An interface is abstract, a record final, and a member interface, enum or record static.
+// t.sealed is a class whose class file permits its subclasses; non-sealed leaves no mark.
+from type t where t.package == "fixture.modifiers"
+select t, t.visibility, t.public, t.protected, t.private, t.static, t.final, t.abstract, t.synthetic, t.sealed
+// A primitive or an array has the modifiers Class#getModifiers gives it: final and abstract, a primitive public, an
+// array as visible as its element class.
+from method m, m.parameters p where m == fixture.modifiers.Modifiers#join(..) or m == fixture.modifiers.Helper#weight(..)
+    or m == fixture.web.Greeting#new(..)
+select m, p.index, p.type, p.type.visibility, p.type.final, p.type.abstract, p.type.static
 
 // ---- Calls ----
 

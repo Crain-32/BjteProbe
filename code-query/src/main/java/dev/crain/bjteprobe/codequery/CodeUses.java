@@ -310,7 +310,7 @@ public final class CodeUses {
      * then its superinterfaces, then its superclass. Empty when a class on the way can't be read; an empty optional
      * inside when no class declares it.
      */
-    private static Optional<Optional<TypeName>> declaring(FieldRef field, CodeIndex code, Set<TypeName> seen) {
+    static Optional<Optional<TypeName>> declaring(FieldRef field, CodeIndex code, Set<TypeName> seen) {
         TypeName type = field.owner();
         if (!seen.add(type)) {
             return Optional.of(Optional.empty());
