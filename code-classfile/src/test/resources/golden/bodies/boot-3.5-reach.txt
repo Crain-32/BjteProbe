@@ -1,0 +1,431 @@
+fixture.reach.Checksums#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Checksums#of(Ljava/lang/String;)J
+  params v0(text)
+  b0:
+    v1 = virtual java.lang.String#isEmpty()Z on v0()
+    if v1 eq 0/null then b2 else b1
+  b1:
+    v2 = 0
+    goto b3
+  b2:
+    v3 = virtual java.lang.String#getBytes()[B on v0()
+    v4 = static fixture.reach.Checksums#sum([B)J(v3)
+    goto b3
+  b3:
+    v5 = phi(b1: v2, b2: v4)
+    return v5
+
+fixture.reach.Chisel#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Chisel#use(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("chisel ", v1)
+    return v2
+
+fixture.reach.Directory#<init>(Lfixture/reach/Gateway;)V
+  params v0(this) v1(gateway)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.reach.Directory#gateway = v1
+    return
+
+fixture.reach.Directory#lookup(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.reach.Directory#gateway
+    v3 = concat("/users/", v1)
+    v4 = virtual fixture.reach.Gateway#call(Ljava/lang/String;)Ljava/lang/String; on v2(v3)
+    return v4
+
+fixture.reach.Drill#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Drill#use(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("drill ", v1)
+    return v2
+
+fixture.reach.FlatPricing#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.FlatPricing#price(I)J
+  params v0(this) v1(items)
+  b0:
+    v2 = 10
+    v3 = i2l(v1)
+    v4 = lmul(v2, v3)
+    return v4
+
+fixture.reach.Gateway#<init>(Lorg/springframework/web/client/RestClient$Builder;)V
+  params v0(this) v1(builder)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v2 = "http://users-service"
+    v3 = interface org.springframework.web.client.RestClient$Builder#baseUrl(Ljava/lang/String;)Lorg/springframework/web/client/RestClient$Builder; on v1(v2)
+    v4 = interface org.springframework.web.client.RestClient$Builder#build()Lorg/springframework/web/client/RestClient; on v3()
+    v0.fixture.reach.Gateway#rest = v4
+    return
+
+fixture.reach.Gateway#call(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(path)
+  b0:
+    v2 = getfield v0.fixture.reach.Gateway#rest
+    v3 = interface org.springframework.web.client.RestClient#get()Lorg/springframework/web/client/RestClient$RequestHeadersUriSpec; on v2()
+    v4 = 0
+    v5 = newarray java.lang.Object(v4)
+    v6 = interface org.springframework.web.client.RestClient$RequestHeadersUriSpec#uri(Ljava/lang/String;[Ljava/lang/Object;)Lorg/springframework/web/client/RestClient$RequestHeadersSpec; on v3(v1, v5)
+    v7 = interface org.springframework.web.client.RestClient$RequestHeadersSpec#retrieve()Lorg/springframework/web/client/RestClient$ResponseSpec; on v6()
+    v8 = java.lang.String.class
+    v9 = interface org.springframework.web.client.RestClient$ResponseSpec#body(Ljava/lang/Class;)Ljava/lang/Object; on v7(v8)
+    v10 = (java.lang.String) v9
+    return v10
+
+fixture.reach.Hammer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Hammer#use(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("hammer ", v1)
+    return v2
+
+fixture.reach.LogNotifier#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.LogNotifier#send(Ljava/lang/String;)V
+  params v0(this) v1(message)
+  b0:
+    v2 = getstatic java.lang.System#err
+    v3 = concat("log ", v1)
+    virtual java.io.PrintStream#println(Ljava/lang/String;)V on v2(v3)
+    return
+
+fixture.reach.MailNotifier#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.MailNotifier#send(Ljava/lang/String;)V
+  params v0(this) v1(message)
+  b0:
+    v2 = getstatic java.lang.System#out
+    v3 = concat("mail ", v1)
+    virtual java.io.PrintStream#println(Ljava/lang/String;)V on v2(v3)
+    return
+
+fixture.reach.PremiumPricing#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.PremiumPricing#price(I)J
+  params v0(this) v1(items)
+  b0:
+    v2 = 25
+    v3 = i2l(v1)
+    v4 = lmul(v2, v3)
+    v5 = static fixture.reach.Recursion#factorial(I)J(v1)
+    v6 = ladd(v4, v5)
+    return v6
+
+fixture.reach.ReachApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.ReachApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.reach.ReachApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.reach.ReachController#<init>(Lfixture/reach/Notifier;Lfixture/reach/Directory;Lfixture/reach/Toolbox;)V
+  params v0(this) v1(notifier) v2(directory) v3(toolbox)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.reach.ReachController#notifier = v1
+    v0.fixture.reach.ReachController#directory = v2
+    v0.fixture.reach.ReachController#toolbox = v3
+    v4 = new fixture.reach.FlatPricing()V()
+    v0.fixture.reach.ReachController#pricing = v4
+    return
+
+fixture.reach.ReachController#usePricing(Lfixture/reach/Pricing;)V
+  params v0(this) v1(pricing)
+  b0:
+    v0.fixture.reach.ReachController#pricing = v1
+    return
+
+fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.reach.ReachController#directory
+    v3 = virtual fixture.reach.Directory#lookup(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(message)
+  b0:
+    v2 = getfield v0.fixture.reach.ReachController#notifier
+    interface fixture.reach.Notifier#send(Ljava/lang/String;)V on v2(v1)
+    v3 = "sent"
+    return v3
+
+fixture.reach.ReachController#price(I)J
+  params v0(this) v1(items)
+  b0:
+    v2 = getfield v0.fixture.reach.ReachController#pricing
+    v3 = interface fixture.reach.Pricing#price(I)J on v2(v1)
+    return v3
+
+fixture.reach.ReachController#count(I)J
+  params v0(this) v1(n)
+  b0:
+    v2 = static fixture.reach.Recursion#factorial(I)J(v1)
+    v3 = static fixture.reach.Recursion#even(I)Z(v1)
+    if v3 eq 0/null then b2 else b1
+  b1:
+    v4 = 1
+    goto b3
+  b2:
+    v5 = 0
+    goto b3
+  b3:
+    v6 = phi(b1: v4, b2: v5)
+    v7 = i2l(v6)
+    v8 = ladd(v2, v7)
+    return v8
+
+fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;
+  params v0(this) v1(ids)
+  b0:
+    v2 = new java.lang.StringBuilder()V()    // all
+    v3 = fn java.util.function.Consumer.accept -> virtual fixture.reach.ReachController#lambda$each$0(Ljava/lang/StringBuilder;Ljava/lang/String;)V capturing(v0, v2)
+    interface java.util.List#forEach(Ljava/util/function/Consumer;)V on v1(v3)
+    v4 = virtual java.lang.StringBuilder#toString()Ljava/lang/String; on v2()
+    return v4
+
+fixture.reach.ReachController#tools(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.reach.ReachController#toolbox
+    v3 = static fixture.reach.Toolbox#pick(Ljava/lang/String;)Lfixture/reach/Tool;(v1)
+    v4 = virtual fixture.reach.Toolbox#apply(Lfixture/reach/Tool;Ljava/lang/String;)Ljava/lang/String; on v2(v3, v1)
+    return v4
+
+fixture.reach.ReachController#checksum(Ljava/lang/String;)J
+  params v0(this) v1(text)
+  b0:
+    v2 = static fixture.reach.Checksums#of(Ljava/lang/String;)J(v1)
+    return v2
+
+fixture.reach.ReachController#local(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(text)
+  b0:
+    v2 = virtual java.lang.String#trim()Ljava/lang/String; on v1()
+    return v2
+
+fixture.reach.ReachController#lambda$each$0(Ljava/lang/StringBuilder;Ljava/lang/String;)V
+  params v0(this) v1(all) v2(id)
+  b0:
+    v3 = getfield v0.fixture.reach.ReachController#directory
+    v4 = virtual fixture.reach.Directory#lookup(Ljava/lang/String;)Ljava/lang/String; on v3(v2)
+    v5 = virtual java.lang.StringBuilder#append(Ljava/lang/String;)Ljava/lang/StringBuilder; on v1(v4)
+    return
+
+fixture.reach.Recursion#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Recursion#factorial(I)J
+  params v0(n)
+  b0:
+    v1 = 1
+    if v0 gt v1 then b2 else b1
+  b1:
+    v2 = 1
+    goto b3
+  b2:
+    v3 = i2l(v0)
+    v4 = 1
+    v5 = isub(v0, v4)
+    v6 = static fixture.reach.Recursion#factorial(I)J(v5)
+    v7 = lmul(v3, v6)
+    goto b3
+  b3:
+    v8 = phi(b1: v2, b2: v7)
+    return v8
+
+fixture.reach.Recursion#even(I)Z
+  params v0(n)
+  b0:
+    if v0 eq 0/null then b3 else b1
+  b1:
+    v1 = 1
+    v2 = isub(v0, v1)
+    v3 = static fixture.reach.Recursion#odd(I)Z(v2)
+    if v3 eq 0/null then b2 else b3
+  b2:
+    v4 = 0
+    goto b4
+  b3:
+    v5 = 1
+    goto b4
+  b4:
+    v6 = phi(b2: v4, b3: v5)
+    return v6
+
+fixture.reach.Recursion#odd(I)Z
+  params v0(n)
+  b0:
+    if v0 eq 0/null then b3 else b1
+  b1:
+    v1 = 1
+    v2 = isub(v0, v1)
+    v3 = static fixture.reach.Recursion#even(I)Z(v2)
+    if v3 eq 0/null then b3 else b2
+  b2:
+    v4 = 1
+    goto b4
+  b3:
+    v5 = 0
+    goto b4
+  b4:
+    v6 = phi(b2: v4, b3: v5)
+    return v6
+
+fixture.reach.Saw#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Saw#use(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("saw ", v1)
+    return v2
+
+fixture.reach.SmsNotifier#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.SmsNotifier#send(Ljava/lang/String;)V
+  params v0(this) v1(message)
+  b0:
+    v2 = getstatic java.lang.System#out
+    v3 = concat("sms ", v1)
+    virtual java.io.PrintStream#println(Ljava/lang/String;)V on v2(v3)
+    return
+
+fixture.reach.Toolbox#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Toolbox#pick(Ljava/lang/String;)Lfixture/reach/Tool;
+  params v0(what)
+  b0:
+    v1 = -1
+    v2 = virtual java.lang.String#hashCode()I on v0()
+    switch v2 {3029653->b7, 3208384->b5, 3373590->b3, 106748514->b1} default b9
+  b1:
+    v3 = "plank"
+    v4 = virtual java.lang.String#equals(Ljava/lang/Object;)Z on v0(v3)
+    if v4 eq 0/null then b9 else b2
+  b2:
+    v5 = 2
+    goto b9
+  b3:
+    v6 = "nail"
+    v7 = virtual java.lang.String#equals(Ljava/lang/Object;)Z on v0(v6)
+    if v7 eq 0/null then b9 else b4
+  b4:
+    v8 = 0
+    goto b9
+  b5:
+    v9 = "hole"
+    v10 = virtual java.lang.String#equals(Ljava/lang/Object;)Z on v0(v9)
+    if v10 eq 0/null then b9 else b6
+  b6:
+    v11 = 3
+    goto b9
+  b7:
+    v12 = "bolt"
+    v13 = virtual java.lang.String#equals(Ljava/lang/Object;)Z on v0(v12)
+    if v13 eq 0/null then b9 else b8
+  b8:
+    v14 = 1
+    goto b9
+  b9:
+    v15 = phi(b0: v1, b1: v1, b2: v5, b3: v1, b4: v8, b5: v1, b6: v11, b7: v1, b8: v14)
+    switch v15 {0->b14, 1->b13, 2->b12, 3->b11} default b10
+  b10:
+    v16 = new fixture.reach.Chisel()V()
+    goto b15
+  b11:
+    v17 = new fixture.reach.Drill()V()
+    goto b15
+  b12:
+    v18 = new fixture.reach.Saw()V()
+    goto b15
+  b13:
+    v19 = new fixture.reach.Wrench()V()
+    goto b15
+  b14:
+    v20 = new fixture.reach.Hammer()V()
+    goto b15
+  b15:
+    v21 = phi(b10: v16, b11: v17, b12: v18, b13: v19, b14: v20)
+    return v21
+
+fixture.reach.Toolbox#apply(Lfixture/reach/Tool;Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(tool) v2(what)
+  b0:
+    v3 = interface fixture.reach.Tool#use(Ljava/lang/String;)Ljava/lang/String; on v1(v2)
+    return v3
+
+fixture.reach.Wrench#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.Wrench#use(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("wrench ", v1)
+    return v2
+

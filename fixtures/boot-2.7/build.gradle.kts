@@ -26,6 +26,9 @@ fixture {
     sourceSet("grammarreads", release = 11, standalone = true)
     // Spring's choice of injected bean (fixture.beanparity): its own scan, read by BeanParityTest.
     sourceSet("beanparity", release = 11, standalone = true)
+    // Call paths for the code built-in's reaches(a, b) (fixture.reach): its own scan, read by ReachesTest only, so the
+    // main application's answers don't move.
+    sourceSet("reach", release = 11, standalone = true)
 }
 
 dependencies {
@@ -69,4 +72,6 @@ dependencies {
     "beanparityImplementation"("javax.annotation:javax.annotation-api:1.3.2")
     "beanparityImplementation"("jakarta.annotation:jakarta.annotation-api:2.1.1")
     "beanparityImplementation"("jakarta.inject:jakarta.inject-api:2.0.1")
+    // The reach application (fixture.reach): MVC, and a RestTemplate for its outbound call.
+    "reachImplementation"("org.springframework.boot:spring-boot-starter-web")
 }

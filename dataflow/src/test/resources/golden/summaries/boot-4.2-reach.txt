@@ -1,0 +1,176 @@
+fixture.reach.Checksums#<init>()V
+  call L5 this.Object#<init>()
+
+fixture.reach.Checksums#of(Ljava/lang/String;)J
+  call L9 p0(text).String#isEmpty()
+  call L9 p0(text).String#getBytes()
+  call L9 Checksums#sum(p0(text).String#getBytes())
+  returns oneof(0L | Checksums#sum(p0(text).String#getBytes()))
+
+fixture.reach.Chisel#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.Chisel#use(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("chisel ", p0(what))
+
+fixture.reach.Directory#<init>(Lfixture/reach/Gateway;)V
+  call L10 this.Object#<init>()
+  write L11 this.gateway = p0(gateway)
+
+fixture.reach.Directory#lookup(Ljava/lang/String;)Ljava/lang/String;
+  call L15 this.gateway.Gateway#call(concat("/users/", p0(id)))
+  returns this.gateway.rest.RestClient#get().RequestHeadersUriSpec#uri(concat("/users/", p0(id)), Object[]{}).RequestHeadersSpec#retrieve().ResponseSpec#body(String.class)
+
+fixture.reach.Drill#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.Drill#use(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("drill ", p0(what))
+
+fixture.reach.FlatPricing#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.FlatPricing#price(I)J
+  returns opaque(lmul){p0(items)}
+
+fixture.reach.Gateway#<init>(Lorg/springframework/web/client/RestClient$Builder;)V
+  call L11 this.Object#<init>()
+  call L12 p0(builder).Builder#baseUrl("http://users-service")
+  call L12 p0(builder).Builder#baseUrl("http://users-service").Builder#build()
+  write L12 this.rest = p0(builder).Builder#baseUrl("http://users-service").Builder#build()
+
+fixture.reach.Gateway#call(Ljava/lang/String;)Ljava/lang/String;
+  call L16 this.rest.RestClient#get()
+  call L16 this.rest.RestClient#get().RequestHeadersUriSpec#uri(p0(path), Object[]{})
+  call L16 this.rest.RestClient#get().RequestHeadersUriSpec#uri(p0(path), Object[]{}).RequestHeadersSpec#retrieve()
+  call L16 this.rest.RestClient#get().RequestHeadersUriSpec#uri(p0(path), Object[]{}).RequestHeadersSpec#retrieve().ResponseSpec#body(String.class)
+  returns this.rest.RestClient#get().RequestHeadersUriSpec#uri(p0(path), Object[]{}).RequestHeadersSpec#retrieve().ResponseSpec#body(String.class)
+
+fixture.reach.Hammer#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.Hammer#use(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("hammer ", p0(what))
+
+fixture.reach.LogNotifier#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.LogNotifier#send(Ljava/lang/String;)V
+  call L7 System.err.PrintStream#println(concat("log ", p0(message)))
+
+fixture.reach.MailNotifier#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.reach.MailNotifier#send(Ljava/lang/String;)V
+  call L12 System.out.PrintStream#println(concat("mail ", p0(message)))
+
+fixture.reach.PremiumPricing#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.PremiumPricing#price(I)J
+  call L7 Recursion#factorial(p0(items))
+  returns opaque(ladd){Recursion#factorial()@Recursion#factorial@L9, p0(items)}
+
+fixture.reach.ReachApplication#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.reach.ReachApplication#main([Ljava/lang/String;)V
+  call L10 SpringApplication#run(ReachApplication.class, p0(args))
+
+fixture.reach.ReachController#<init>(Lfixture/reach/Notifier;Lfixture/reach/Directory;Lfixture/reach/Toolbox;)V
+  call L21 this.Object#<init>()
+  write L22 this.notifier = p0(notifier)
+  write L23 this.directory = p1(directory)
+  write L24 this.toolbox = p2(toolbox)
+  write L25 this.pricing = new FlatPricing()
+
+fixture.reach.ReachController#usePricing(Lfixture/reach/Pricing;)V
+  write L30 this.pricing = p0(pricing)
+
+fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;
+  call L35 this.directory.Directory#lookup(p0(id))
+  returns this.directory.gateway.rest.RestClient#get().RequestHeadersUriSpec#uri(concat("/users/", p0(id)), Object[]{}).RequestHeadersSpec#retrieve().ResponseSpec#body(String.class)
+
+fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;
+  call L40 this.notifier.Notifier#send(p0(message))
+  returns "sent"
+
+fixture.reach.ReachController#price(I)J
+  call L46 this.pricing.Pricing#price(p0(items))
+  returns oneof(opaque(ladd){Recursion#factorial()@Recursion#factorial@L9, p0(items)} | opaque(lmul){p0(items)})
+
+fixture.reach.ReachController#count(I)J
+  call L51 Recursion#factorial(p0(n))
+  call L51 Recursion#even(p0(n))
+  returns opaque(ladd){Recursion#factorial()@Recursion#factorial@L9, p0(n)}
+
+fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;
+  call L57 p0(ids).List#forEach(fn ReachController#lambda$each$0(this, new StringBuilder()))
+  call L58 new StringBuilder().StringBuilder#toString()
+  returns new StringBuilder().StringBuilder#toString()
+
+fixture.reach.ReachController#tools(Ljava/lang/String;)Ljava/lang/String;
+  call L63 Toolbox#pick(p0(what))
+  call L63 this.toolbox.Toolbox#apply(oneof(new Chisel() | new Drill() | new Hammer() | new Saw() | new Wrench()), p0(what))
+  returns oneof(new Chisel() | new Drill() | new Hammer() | new Saw() | new Wrench()).Tool#use(p0(what))
+
+fixture.reach.ReachController#checksum(Ljava/lang/String;)J
+  call L68 Checksums#of(p0(text))
+  returns oneof(0L | Checksums#sum(p0(text).String#getBytes()))
+
+fixture.reach.ReachController#local(Ljava/lang/String;)Ljava/lang/String;
+  call L73 p0(text).String#trim()
+  returns p0(text).String#trim()
+
+fixture.reach.ReachController#lambda$each$0(Ljava/lang/StringBuilder;Ljava/lang/String;)V
+  call L57 this.directory.Directory#lookup(p1(id))
+  call L57 p0(all).StringBuilder#append(this.directory.gateway.rest.RestClient#get().RequestHeadersUriSpec#uri(concat("/users/", p1(id)), Object[]{}).RequestHeadersSpec#retrieve().ResponseSpec#body(String.class))
+
+fixture.reach.Recursion#<init>()V
+  call L5 this.Object#<init>()
+
+fixture.reach.Recursion#factorial(I)J
+  call L9 Recursion#factorial(opaque(isub){p0(n)})
+  returns oneof(1L | opaque(lmul){Recursion#factorial()@Recursion#factorial@L9, p0(n)})
+
+fixture.reach.Recursion#even(I)Z
+  call L13 Recursion#odd(opaque(isub){p0(n)})
+  returns oneof(0 | 1)
+
+fixture.reach.Recursion#odd(I)Z
+  call L17 Recursion#even(opaque(isub){p0(n)})
+  returns oneof(0 | 1)
+
+fixture.reach.Saw#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.Saw#use(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("saw ", p0(what))
+
+fixture.reach.SmsNotifier#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.reach.SmsNotifier#send(Ljava/lang/String;)V
+  call L12 System.out.PrintStream#println(concat("sms ", p0(message)))
+
+fixture.reach.Toolbox#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.reach.Toolbox#pick(Ljava/lang/String;)Lfixture/reach/Tool;
+  call L9 p0(what).String#hashCode()
+  call L9 p0(what).String#equals("plank")
+  call L9 p0(what).String#equals("nail")
+  call L9 p0(what).String#equals("hole")
+  call L9 p0(what).String#equals("bolt")
+  returns oneof(new Chisel() | new Drill() | new Hammer() | new Saw() | new Wrench())
+
+fixture.reach.Toolbox#apply(Lfixture/reach/Tool;Ljava/lang/String;)Ljava/lang/String;
+  call L19 p0(tool).Tool#use(p1(what))
+  returns p0(tool).Tool#use(p1(what))
+
+fixture.reach.Wrench#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.Wrench#use(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("wrench ", p0(what))
+

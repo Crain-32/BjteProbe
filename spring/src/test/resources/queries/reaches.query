@@ -1,0 +1,69 @@
+// reaches(a, b): whether method a's code may reach b through one or more calls. Outside every domain the calls are
+// dispatched by the class hierarchy; under with domain spring, by targets(c). The first statements read the main
+// application (fixture.proxies); the rest the fixture's reach application (fixture.reach, a scan of its own:
+// boot-*-reach), and find nothing in the other. The classes are named by package and simple name, so the file reads
+// the same on both scans; b is a method bound from the method relation, or a reference to a library's method.
+def inReach(name: String) = from method m where m.owner.package == "fixture.reach" and m.owner.simpleName == name select m
+
+// The main application: OrderService#place records through AuditPort, an interface no class implements. The class
+// hierarchy reaches the interface method (the call names it), and not AuditHandler; under the domain, AuditPort is a
+// JDK proxy bean, and the call runs its InvocationHandler's invoke.
+from method m, method port, method handler
+where m.owner.simpleName == "OrderController" and m.name == "place" and m.owner.package == "fixture.proxies"
+    and port.owner.simpleName == "AuditPort" and port.name == "record" and handler.owner.simpleName == "AuditHandler" and handler.name == "invoke"
+select m, reaches(m, port), reaches(m, handler)
+with domain spring {
+    from method m, method port, method handler
+    where m.owner.simpleName == "OrderController" and m.name == "place" and m.owner.package == "fixture.proxies"
+        and port.owner.simpleName == "AuditPort" and port.name == "record" and handler.owner.simpleName == "AuditHandler" and handler.name == "invoke"
+    select m, reaches(m, port), reaches(m, handler)
+}
+
+// The reach application. The outbound call is RestTemplate#getForObject on Boot 2.7 and RestClient#get on 3.5 and 4.2.
+
+// The class hierarchy. fetch reaches the outbound call three calls down (TRUE, the shortest path as evidence); each
+// makes a lambda whose body reaches it (UNKNOWN: the function object is made, and whether it is called isn't read);
+// checksum calls native code (UNKNOWN, partial: nothing is ruled out past it); local reaches nothing (FALSE).
+from inReach("ReachController") m
+where m.name != "new"
+select m, reaches(m, RestTemplate#getForObject(..)), reaches(m, RestClient#get(..))
+
+// Notifier#send has three implementations: two beans and LogNotifier, which no one makes a bean of. The hierarchy
+// lists all three, each UNKNOWN; the call itself names Notifier#send, so reaching that is TRUE. price's field is
+// FlatPricing or PremiumPricing, and only PremiumPricing computes a factorial. tools passes a Tool, one of five.
+from inReach("ReachController") m, inReach("Notifier") send, inReach("LogNotifier") log, inReach("Recursion") factorial, inReach("Chisel") chisel
+where (m.name == "notify" or m.name == "price" or m.name == "tools") and send.name == "send" and log.name == "send"
+    and factorial.name == "factorial" and chisel.name == "use"
+select m, reaches(m, send), reaches(m, log), reaches(m, factorial), reaches(m, chisel)
+
+// Recursion: a method reaches itself only through a cycle, one call (factorial) or two (even and odd).
+from inReach("Recursion") m select m, reaches(m, m)
+
+// What a method reaches is a join, walked once for the start and tested against each method.
+from inReach("ReachController") m, method n where m.name == "fetch" and reaches(m, n) select n, reaches(m, n)
+exists inReach("ReachController") m, inReach("Gateway") call where m.name == "local" and call.name == "call" and reaches(m, call)
+
+with domain spring {
+
+// Through Spring: a handler reaches what targets(c) says its calls run. tools now passes the call resolution's bound
+// (five implementations of Tool, at most four listed), so nothing past it is ruled out (UNKNOWN, partial).
+from handler h
+where h.type.package == "fixture.reach"
+select h.method, reaches(h.method, RestTemplate#getForObject(..)), reaches(h.method, RestClient#get(..))
+
+// The injected Notifier is one of two beans, each under a profile: each may run (TRUE, [AMBIGUOUS]); LogNotifier, no
+// bean, never does (FALSE). price's field is written outside the constructor, so targets(c) is the class hierarchy's
+// list, UNKNOWN, and so is the factorial PremiumPricing computes.
+from handler h, inReach("MailNotifier") mail, inReach("LogNotifier") log, inReach("Recursion") factorial
+where h.type.package == "fixture.reach" and (h.method.name == "notify" or h.method.name == "price") and mail.name == "send" and log.name == "send"
+    and factorial.name == "factorial"
+select h.method, reaches(h.method, mail), reaches(h.method, log), reaches(h.method, factorial)
+
+// Under the mail profile only MailNotifier is a bean: the call runs it, and the label goes.
+from handler h, inReach("MailNotifier") mail, inReach("SmsNotifier") sms
+where h.type.package == "fixture.reach" and h.method.name == "notify" and mail.name == "send" and sms.name == "send"
+select h.method, reaches(h.method, mail), reaches(h.method, sms)
+assuming profiles("mail")
+
+from inReach("ReachController") m, method n where m.name == "notify" and reaches(m, n) select n, reaches(m, n)
+}
