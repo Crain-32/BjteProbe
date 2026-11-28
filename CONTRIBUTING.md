@@ -1,91 +1,93 @@
 # Contributing to BjteProbe
 
+Thanks for your interest in BjteProbe!
+Bug reports, documentation fixes, and code are all welcome.
+Please file a GitHub Issue before starting on ambitious contributions.
+This page explains how the project is built and tested, and what to expect when you send a change.
+If you're an agent, you should have read AGENTS.md already, so ignore this file.
+
+## Reporting a problem
+
+The most useful report is a wrong answer: a query that says TRUE where the service clearly does otherwise, or UNKNOWN where the bytecode should decide.
+Open one with the [wrong answer](https://github.com/Crain-32/BjteProbe/issues/new?template=wrong-answer.yml) issue template, which asks for everything a report needs.
+If you use Claude Code in this repository, `/reporting-a-problem` walks you through gathering it and drafts the issue.
+Before you file, check [docs/limitations.md](docs/limitations.md): many UNKNOWN answers are deliberate, and that page says why.
+
 ## Building
 
-You need JDK 25; Gradle's toolchain support finds it (or downloads one through the Foojay resolver). Use the wrapper:
+You need JDK 25; Gradle's toolchain support finds it.
+Build and test with the usual Gradle tasks.
+The one worth knowing about builds just the `bprobe` executable, so you can try your change on a real query:
 
 ```sh
-./gradlew build                    # compile, test every module against every fixture, build cli/build/bprobe
-./gradlew :spring:test             # one module's tests
-./gradlew :cli:bprobe              # the executable only
+./gradlew :cli:bprobe              # writes cli/build/bprobe
 ```
 
-`gradle.properties` turns on the configuration cache, the build cache and parallel execution. If a build behaves
-oddly after you change build logic, `./gradlew clean build --no-build-cache` rebuilds from nothing; run it before
-you send a change that touches `build-logic/`, `settings.gradle.kts` or a fixture.
+[docs/cli.md](docs/cli.md) explains how to run it.
 
-The fixture builds print javac notes about deprecated APIs. That is expected: each fixture uses its Spring generation's
-own API, including the parts later generations deprecate.
+The fixture builds print javac notes about deprecated APIs.
+That is expected: each fixture uses its Spring generation's own API, including the parts later generations deprecate.
 
-## The fixture matrix
+## How BjteProbe is tested
 
-`fixtures/boot-2.7`, `fixtures/boot-3.5` and `fixtures/boot-4.2` are small Spring applications, one per Spring Boot
-generation, compiled but never run. Each holds the same scenarios written in its generation's idiom, in several source
-sets (`main`, `reactive`, `findings`, …) where scenarios can't share one application. Every engine test that reads a
-scan is parameterised over all of them, through the manifest each fixture publishes
-(`fixtures/<name>/build/fixture/manifest.txt`: its source sets, their class directories and their libraries in
-classpath order).
+### The fixture matrix
 
-When you add behaviour, add the scenario that exercises it to every fixture where the generation supports it, so the
-next generation is checked against it too. Adding a fixture for a new generation is described in
-[docs/spring-versions.md](docs/spring-versions.md).
+BjteProbe has to give correct answers for services built with Spring Boot 2.7, 3.x and 4.x, which write the same ideas in different code.
+So the tests don't run against one application but against three: `fixtures/boot-2.7`, `fixtures/boot-3.5` and `fixtures/boot-4.2`.
+Each is a small Spring application, compiled but never run, holding the same scenarios written in its generation's idiom.
+Every test that reads a scan runs once per fixture.
 
-## Goldens
+When you add behaviour, add a scenario that exercises it to every fixture whose generation supports it.
+That way the next generation is checked against it too.
+Adding a fixture for a new generation is described in [docs/spring-versions.md](docs/spring-versions.md).
 
-Most tests compare their output with a golden file under `<module>/src/test/resources/golden/`, one per fixture where
-the answer depends on the generation. The Spring goldens are mostly the results of the query files in
-`spring/src/test/resources/queries/`.
+### Goldens
+
+Most tests compare their output with a golden file under `<module>/src/test/resources/golden/`, one per fixture where the answer depends on the generation.
+The Spring goldens are mostly the results of the query files in `spring/src/test/resources/queries/`, so a golden diff reads like a change in what a query answers.
 
 ```sh
 ./gradlew test -PupdateGolden      # rewrite the goldens from the actual output
 git diff -- '*/golden/*'           # then read every change
 ```
 
-**Read every golden diff before committing.** Each difference is either the change you meant (say so in the commit
-message) or a regression. A change that is meant for one generation must leave the other generations' goldens alone.
-A build without `-PupdateGolden` must pass before you commit.
+Please read every golden diff before you commit.
+Each difference is either the change you meant, which is worth a line in the commit message, or a regression.
+A change meant for one generation should leave the other generations' goldens alone.
 
-## Where Spring knowledge belongs
+If you're fixing a wrong answer, add the fixture scenario that shows it, so the golden change proves the fix.
 
-Only the fact layer knows which Spring generation it is looking at. Functions and queries are never written for a
-version. Put what you know about Spring in one of these places:
+## Where Spring knowledge goes
 
-- **Vocabulary tables** (`spring/.../vocabulary/`, and each library module's `*Vocabulary`): a class or method name,
-  with the version range it exists in (`moved`, `since`, `before`). Every strategy and grammar that uses the symbol
-  follows.
-- **Grammars** (`spring/.../grammar/`): the shape of a builder DSL such as `HttpSecurity`, as transitions with typed
-  effects.
-- **A `FactStrategy` with an `Applicability`** (`InRange(component, range)`, `Present(symbol)`, `Absent(symbol)`):
-  when how a fact is derived changes between releases, add a strategy whose range starts at that release and end the
-  old one's there; don't edit one strategy to branch on the version.
+BjteProbe keeps everything it knows about Spring's versions in one layer, the facts, so queries and functions can be written once and work on every generation.
+If you're teaching it something new about Spring, it belongs in one of three places:
 
-Inside `spring`, each area (`security`, and in future `outbound` and `lineage`) registers its names under its own
-domain, `spring.<area>`, and uses no other area (only `lineage` may use `outbound`). The shared packages (`beans`,
-`grammar`, `vocabulary`, `web`, …) use no area, and every area may use them; `SpringSchema`, which registers every
-area's names, is the one exception. `AreaDependencyTest` enforces this.
+- **A vocabulary table**, for a class or method name and the versions it exists in.
+  This is how `javax.servlet` becoming `jakarta.servlet` is handled, and why the code never spells a class name as a string.
+- **A grammar**, for the shape of a builder DSL such as `HttpSecurity`.
+- **A fact strategy**, for a fact whose derivation changes between releases.
+  Rather than branching on the version inside one strategy, add a new strategy for the new range.
 
-Never put a fully-qualified Spring class name as a string constant in engine code, and never check a version above
-the fact layer. See [docs/extending.md](docs/extending.md) for the extension points.
-
-## Tests
-
-- Unit tests sit next to the code they test (`<module>/src/test/java`). Engine tests that need a scan use the fixture
-  matrix through `testkit` (`Fixture`, `Golden`; spring's tests read a scan with `FixtureScan`).
-- The test task sets `bjteprobe.checkReads`: a relation, function or attribute that reads partitions it doesn't
-  declare fails the tests.
-- A fix for a wrong answer comes with the fixture scenario that shows it, and the golden change it makes.
-- The `cli` module's `ExecutableTest` runs the built `bprobe` file as a process.
+[docs/extending.md](docs/extending.md) walks through each of these, and through adding a domain for a new library.
+[docs/architecture.md](docs/architecture.md) explains why the layers are split this way.
 
 ## Performance
 
-`spring/src/perfAudit` is a benchmark harness, run with `./gradlew :spring:perfAudit`. Measure before and after a
-change to the evaluator, the dataflow or the call-site index, and say what changed in the pull request.
-[docs/performance.md](docs/performance.md) describes the entry points and the current figures.
+BjteProbe is meant to be fast enough to use interactively.
+If you change the evaluator, the dataflow or the call-site index, please run the benchmark harness before and after (`./gradlew :spring:perfAudit`) and include the figures in your pull request.
+[docs/performance.md](docs/performance.md) describes the harness and the current numbers.
 
-## Commits and pull requests
+## Sending a change
 
-- Commit in reviewable steps; each commit builds and passes its tests.
-- Commit messages say what changed and why, in plain words.
-- Pull requests are merged with a merge commit, not squashed, so each step stays in the history.
-- Code style: 4-space indentation, lines wrapped at 120 columns, Javadoc on public types that says what they mean
-  rather than how they came about.
+- Keep commits to reviewable steps that each build and pass their tests.
+- Write commit messages that say what changed and why, in plain words.
+- Pull requests are merged with a merge commit rather than squashed, so your individual commits stay in the history.
+- Java code uses 4-space indentation and 120-column lines.
+  Javadoc on public types should say what they mean, not how they came about.
+- Documentation is written one sentence per line, so a pull request's diff shows exactly which sentences changed.
+- If your change alters what BjteProbe can or can't answer, update [docs/limitations.md](docs/limitations.md) or [ROADMAP.md](ROADMAP.md) to match.
+
+## License
+
+BjteProbe is licensed under the LGPL-3.0 ([LICENSE](LICENSE), with the GPL-3.0 it adds to in [COPYING](COPYING)).
+By sending a contribution you agree that it is licensed the same way.

@@ -1,24 +1,24 @@
 # BjteProbe
 
-BjteProbe is a static-analysis engine for compiled Spring services. It answers questions such as "what is this
-service's security configuration?", "what are its endpoints, and which security rule governs each?" and "can request
-data reach this sink?" from bytecode, without running the service. A scan is read as **facts** (typed relations such
-as `bean`, `handler` and `property`), **functions** (computations such as merged-annotation lookup, call resolution
-and dataflow) and **queries** over both, written in a small text language or a Java DSL. Only the facts depend on the
-Spring generation the service was built with, and recognising that generation's shapes lives in one place:
+BjteProbe is a static-analysis tool for compiled Spring services.
+It answers questions such as "what is this service's security configuration?", "what are its endpoints, and which security rule governs each?" and "can request data reach this sink?" from bytecode, without running the service.
+A scan is read as **facts** (typed relations such as `bean`, `handler` and `property`), **functions** (computations such as merged-annotation lookup, call resolution and dataflow) and **queries** over both, written in a small text language or a Java DSL.
+
+The **engine** (the code model, dataflow, and the query language with its evaluator) knows plain Java bytecode only.
+Everything BjteProbe knows about Spring and its libraries comes from **domains**: extensions that plug into the engine and register relations, functions and vocabulary with it.
+The spring domain is the main one; `jackson`, `servlet`, `validation`, `jpa` and `springData` are library domains.
+Only the facts depend on the Spring generation the service was built with, and the spring domain keeps what recognises that generation's shapes in one place:
 
 - **Vocabulary**: names that moved between versions (javax → jakarta, Boot 4's module split, Jackson 2 → 3).
-- **Grammars and fact strategies**: code that takes a different shape (`WebSecurityConfigurerAdapter` vs a
-  `SecurityFilterChain` bean, `antMatchers` vs `requestMatchers`).
+- **Grammars and fact strategies**: code that takes a different shape (`WebSecurityConfigurerAdapter` vs a `SecurityFilterChain` bean, `antMatchers` vs `requestMatchers`).
 - **Semantics**: the same API meaning something different, read from the scanned jars where possible.
 
-Every answer is TRUE, FALSE or UNKNOWN, and an UNKNOWN says why: what the bytecode alone can't decide (a property set
-at deploy time, a library the scan doesn't have, a call too deep to follow) is never guessed.
+Every answer is TRUE, FALSE or UNKNOWN, and an UNKNOWN says why: what the bytecode alone can't decide (a property set at deploy time, a library the scan doesn't have, a call too deep to follow) is never guessed.
 
 ## Quick start
 
-You need JDK 25, and network access (or a warm Gradle cache) for the first build. Build the `bprobe` executable and one of the test fixtures (a small Spring Boot 4.2 application), then
-describe the fixture to `bprobe` with a `.classpath` file listing its classes, resources and library jars:
+You need JDK 25, and network access (or a warm Gradle cache) for the first build.
+Build the `bprobe` executable and one of the test fixtures (a small Spring Boot 4.2 application), then describe the fixture to `bprobe` with a `.classpath` file listing its classes, resources and library jars:
 
 ```sh
 ./gradlew :cli:bprobe :fixtures:boot-4.2:fixtureManifest
@@ -51,19 +51,21 @@ Or run one of the shipped queries, such as the security rules:
 cli/build/bprobe --sources build/boot-4.2.classpath --query-file spring/src/test/resources/queries/security-rules.query
 ```
 
-On your own service, pass its Boot jar or war directly (`bprobe --sources my-service.jar`), or a `.classpath` file
-for a build directory. `--with 'domain spring'` brings the Spring relations into scope, as `with domain spring { … }`
-does in a query file. `bprobe --tui` opens a full-screen editor where you write and rerun queries against loaded
-scans. See [docs/cli.md](docs/cli.md) for every option, and [docs/writing-queries.md](docs/writing-queries.md) to
-write your own queries.
+On your own service, pass its Boot jar or war directly (`bprobe --sources my-service.jar`), or a `.classpath` file for a build directory.
+`--with 'domain spring'` brings the Spring relations into scope, as `with domain spring { … }` does in a query file.
+`bprobe --tui` opens a full-screen editor where you write and rerun queries against loaded scans.
+See [docs/cli.md](docs/cli.md) for every option, and [docs/writing-queries.md](docs/writing-queries.md) to write your own queries.
 
 ## Supported versions
 
-Spring Boot 2.7 → 4.x (Framework 5.3 → 7, Security 5.7 → 7), javax and jakarta, Jackson 2 and 3. Every test runs
-against three fixture applications built with Boot 2.7.18, 3.5.16 and 4.2.0. The engine runs on JDK 25 and reads class
-files with the JDK's ClassFile API. See [docs/spring-versions.md](docs/spring-versions.md).
+Spring Boot 2.7 → 4.x (Framework 5.3 → 7, Security 5.7 → 7), javax and jakarta, Jackson 2 and 3.
+Every test runs against three fixture applications built with Boot 2.7.18, 3.5.16 and 4.2.0.
+The engine runs on JDK 25 and reads class files with the JDK's ClassFile API.
+See [docs/spring-versions.md](docs/spring-versions.md).
 
 ## Modules
+
+`core` through `dataflow` are the engine; the library modules and `spring` are domains, which the engine finds on the class path and loads (see [docs/extending.md](docs/extending.md)); `testkit`, `cli` and the fixtures belong to neither.
 
 | Module | What it is |
 |---|---|
@@ -73,8 +75,8 @@ files with the JDK's ClassFile API. See [docs/spring-versions.md](docs/spring-ve
 | `code-query` | The code model as queryable relations (`type`, `method`, `field`, call sites, uses), and the live-code SPI behind `ignoreDeadCode` |
 | `code-classfile` | Reading class files with the ClassFile API: archives (including Boot jars and wars), the index, the lifter to IR |
 | `dataflow` | Abstract values with provenance, the intraprocedural fixpoint, summaries, call resolution, method models, builder grammars |
-| `jackson`, `servlet`, `validation`, `jpa`, `spring-data` | Library domains: each library's vocabulary and what it keeps alive for `ignoreDeadCode` |
-| `spring` | Everything about Spring, registered in `SpringSchema`: platform detection, vocabulary tables, annotation semantics, beans, environment, request handling, proxies, Reactor models, the HttpSecurity and HTTP client grammars, `flow` |
+| `jackson`, `servlet`, `validation`, `jpa`, `spring-data` | Library domains, extensions of the engine: each library's vocabulary and what it keeps alive for `ignoreDeadCode` |
+| `spring` | The spring domain, an extension of the engine holding everything about Spring, registered in `SpringSchema`: platform detection, vocabulary tables, annotation semantics, beans, environment, request handling, proxies, Reactor models, the HttpSecurity and HTTP client grammars, `flow` |
 | `testkit` | Fixture manifests, golden files, synthetic archives |
 | `cli` | The `bprobe` command line and its TUI |
 | `build-logic/` | Convention plugins, including the fixture plugins |
@@ -82,9 +84,11 @@ files with the JDK's ClassFile API. See [docs/spring-versions.md](docs/spring-ve
 
 ## Build
 
+Build and test with the usual Gradle tasks.
+These two are specific to this project:
+
 ```sh
-./gradlew build                    # compile, test every module against every fixture, build cli/build/bprobe
-./gradlew :cli:bprobe              # build only the executable
+./gradlew :cli:bprobe              # build only the executable, cli/build/bprobe
 ./gradlew test -PupdateGolden      # rewrite golden files after an intended change
 ```
 
@@ -96,8 +100,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before sending a change.
 - [docs/writing-queries.md](docs/writing-queries.md): a guide with worked examples.
 - [docs/query-language.md](docs/query-language.md): the query language reference.
 - [docs/java-dsl.md](docs/java-dsl.md): queries from Java.
-- [docs/domains.md](docs/domains.md): the domains and what each lets you query.
-- [docs/architecture.md](docs/architecture.md): how the engine works.
+- [docs/domains.md](docs/domains.md): the domains (the engine's Spring and library extensions) and what each lets you query.
+- [docs/architecture.md](docs/architecture.md): how the engine works, and how domains plug into it.
 - [docs/extending.md](docs/extending.md): the extension points, and adding a library domain.
 - [docs/spring-versions.md](docs/spring-versions.md): supported versions and adding a new Spring generation.
 - [docs/limitations.md](docs/limitations.md): bounds, what answers UNKNOWN, and known wrong or missing answers.
@@ -106,6 +110,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before sending a change.
 
 ## License
 
-BjteProbe is licensed under the GNU Lesser General Public License, version 3 ([LICENSE](LICENSE), which adds to the
-GPL-3.0 in [COPYING](COPYING)). The `bprobe` executable bundles Lanterna (LGPL-3.0) and SnakeYAML (Apache-2.0); see
-[THIRD-PARTY.md](THIRD-PARTY.md).
+BjteProbe is licensed under the GNU Lesser General Public License, version 3 ([LICENSE](LICENSE), which adds to the GPL-3.0 in [COPYING](COPYING)).
+The `bprobe` executable bundles Lanterna (LGPL-3.0) and SnakeYAML (Apache-2.0); see [THIRD-PARTY.md](THIRD-PARTY.md).

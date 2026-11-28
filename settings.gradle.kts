@@ -19,7 +19,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "bjteprobe"
 
-// Engine modules, in dependency order.
+// In dependency order: the engine (core … dataflow), the domains that extend it (the library domains, then spring),
+// then test support and the command line.
 listOf("core", "query", "code", "code-query", "code-classfile", "dataflow", "jackson", "servlet", "validation", "jpa", "spring-data", "spring", "testkit", "cli")
     .filter { file("$it/build.gradle.kts").exists() }
     .forEach { include(it) }

@@ -1,0 +1,57 @@
+name: Wrong answer
+description: A query answered TRUE, FALSE or UNKNOWN where the service clearly does otherwise.
+title: "Wrong answer: "
+labels: ["wrong answer"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The most useful report is a wrong answer: a query that says TRUE where the service clearly does otherwise, or UNKNOWN where the bytecode should decide.
+        Before you file, check [docs/limitations.md](https://github.com/Crain-32/BjteProbe/blob/main/docs/limitations.md): many UNKNOWN answers are deliberate, and that page says why.
+  - type: checkboxes
+    id: limitations
+    attributes:
+      label: Limitations
+      options:
+        - label: I checked docs/limitations.md and this answer isn't listed there as expected.
+          required: true
+  - type: textarea
+    id: query
+    attributes:
+      label: The query
+      description: The query you ran, exactly as you ran it, and the `bprobe` command line (flags such as `--with` or `--assume` included).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: The output
+      description: The full output, including the evidence lines under each row.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The answer you expected, and what in the service's code shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Detected versions
+      description: |
+        The versions BjteProbe detected in the service, from:
+        `echo 'with domain spring { from component c select c.name, c.version }' | bprobe --sources <your service>`
+        and the output of `bprobe --version`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Smallest code that shows it
+      description: The smallest piece of code that shows the problem, if you can share one.
+      render: java

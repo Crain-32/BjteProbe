@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Known limitations
+    url: https://github.com/Crain-32/BjteProbe/blob/main/docs/limitations.md
+    about: Many UNKNOWN answers are deliberate; this page says which and why.

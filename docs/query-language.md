@@ -1,13 +1,11 @@
 # Query language reference
 
-This is the reference for BjteProbe's text query language: what the lexer, parser, printer, type checker and
-evaluator in the `query` module accept, and what a statement means. It is precise rather than friendly; for worked
-examples start with [writing queries](writing-queries.md). The relations, functions and attributes each domain
-registers (spring, servlet, jackson, jpa, spring-data, validation) are listed in [domains](domains.md); the Java DSL,
-which builds the same trees, is in [Java DSL](java-dsl.md); running a query file is in [the CLI](cli.md).
+This is the reference for BjteProbe's text query language: what the lexer, parser, printer, type checker and evaluator in the `query` module accept, and what a statement means.
+It is precise rather than friendly; for worked examples start with [writing queries](writing-queries.md).
+The relations, functions and attributes each domain registers (spring, servlet, jackson, jpa, spring-data, validation) are listed in [domains](domains.md); the Java DSL, which builds the same trees, is in [Java DSL](java-dsl.md); running a query file is in [the CLI](cli.md).
 
-A query file is a sequence of statements. Each top-level statement runs against a scan and gives a result: rows with a
-truth each, or a single truth, with the result's completeness, the settings it was read under, and its diagnostics.
+A query file is a sequence of statements.
+Each top-level statement runs against a scan and gives a result: rows with a truth each, or a single truth, with the result's completeness, the settings it was read under, and its diagnostics.
 
 ```
 with domain spring {
@@ -24,20 +22,22 @@ fixture.methodsecurity.ReportService#export() | "hasRole('ADMIN'"
 …
 ```
 
-(The second row's text is the fixture's deliberately malformed SpEL.) Every example in this file was run with
-`bprobe` on the Boot 4.2 fixture, results trimmed with `…`, except the names marked illustrative.
+(The second row's text is the fixture's deliberately malformed SpEL.)
+Every example in this file was run with `bprobe` on the Boot 4.2 fixture, results trimmed with `…`, except the names marked illustrative.
 
 ## Lexical structure
 
 Text is read one character at a time.
 
-- **Whitespace** separates tokens. `//` starts a comment that runs to the end of the line.
-- **Names**: a letter, `_` or `$`, then letters, digits, `_` or `$`. Case matters.
+- **Whitespace** separates tokens.
+  `//` starts a comment that runs to the end of the line.
+- **Names**: a letter, `_` or `$`, then letters, digits, `_` or `$`.
+  Case matters.
 - **Strings**: double-quoted, on one line, with the escapes `\"`, `\\`, `\n`, `\t` and `\r`.
 - **Integers**: decimal digits, up to `Long.MAX_VALUE` (`NUMBER_TOO_LARGE` beyond it).
-- **Punctuation**: `@ # . .. , : ( ) { } [ ] = == === ! != !== * *= < >`, matched longest first. `===` is one token,
-  and so is `*=`, so a spread compared without a space, `x*==y`, reads `*=`; write `x* == y`. `!` only marks a call
-  (`!f(x)`); anywhere else it is `EXPECTED_CALL`, whose message says to write `not` or `!=`.
+- **Punctuation**: `@ # . .. , : ( ) { } [ ] = == === ! != !== * *= < >`, matched longest first.
+  `===` is one token, and so is `*=`, so a spread compared without a space, `x*==y`, reads `*=`; write `x* == y`.
+  `!` only marks a call (`!f(x)`); anywhere else it is `EXPECTED_CALL`, whose message says to write `not` or `!=`.
 
 **Reserved words** can never be names:
 
@@ -47,10 +47,9 @@ import def with from where select exists flow assuming and or not has in true fa
 
 A package named `in` is still written after a dot (`@com.in.X`), but not first.
 
-The words `config`, `closed`, `source`, `sink`, `param`, `return`, `groupedBy`, `orderedBy`, `then` and `assumptions`
-mean something only in place, and are ordinary names elsewhere. `count` is the built-in aggregate: no relation,
-function or definition may take that name. Any word, reserved or not, may follow a dot or a `#`, so `b.source`,
-`a.select` and `A#from` read attributes and members.
+The words `config`, `closed`, `source`, `sink`, `param`, `return`, `groupedBy`, `orderedBy`, `then` and `assumptions` mean something only in place, and are ordinary names elsewhere.
+`count` is the built-in aggregate: no relation, function or definition may take that name.
+Any word, reserved or not, may follow a dot or a `#`, so `b.source`, `a.select` and `A#from` read attributes and members.
 
 ## Grammar
 
@@ -112,21 +111,19 @@ methodRef   = typeName "#" name "(" ( ".." | [ paramType { "," paramType } ] ) "
 literal     = string | integer | "true" | "false" ;
 ```
 
-Statements need no separator: a query ends where the next statement's first word begins (`def`, `with`, `from`,
-`exists`, `flow`, `import`, or `assumptions` followed by a name and `=`). Imports come before every statement
-(`IMPORT_AFTER_STATEMENT` otherwise). `assumptions` means something only as a statement and as a `with` setting.
+Statements need no separator: a query ends where the next statement's first word begins (`def`, `with`, `from`, `exists`, `flow`, `import`, or `assumptions` followed by a name and `=`).
+Imports come before every statement (`IMPORT_AFTER_STATEMENT` otherwise).
+`assumptions` means something only as a statement and as a `with` setting.
 
 **References to code:**
 
-- `A#x(..)` is any overload of method `x` of type `A`; `A#x(String, int[])` is one overload; `A#x()` the one with no
-  parameters. `A#new(..)` names the constructors.
+- `A#x(..)` is any overload of method `x` of type `A`; `A#x(String, int[])` is one overload; `A#x()` the one with no parameters.
+  `A#new(..)` names the constructors.
 - `B#foo` is field `foo`, distinct from an accessor `B#foo()`.
 - The type before `#` is a type name as written (`RestTemplate`, `com.acme.Orders`, `com.acme.Orders$Line`).
-  Parameter types are written as Java writes them: simple (`String`), dotted (`java.util.List`), primitive (`int`),
-  arrays with `[]`.
+  Parameter types are written as Java writes them: simple (`String`), dotted (`java.util.List`), primitive (`int`), arrays with `[]`.
 
-**Not supported:** recursive definitions (`RECURSION_NOT_SUPPORTED`), aggregates other than `count()`, descending
-order, a `select` with no `from`, and `<=` and `>=` (write `not a > b`; `<=` is a syntax error whose message says so).
+**Not supported:** recursive definitions (`RECURSION_NOT_SUPPORTED`), aggregates other than `count()`, descending order, a `select` with no `from`, and `<=` and `>=` (write `not a > b`; `<=` is a syntax error whose message says so).
 See [the roadmap](../ROADMAP.md).
 
 ### Expressions
@@ -139,31 +136,25 @@ See [the roadmap](../ROADMAP.md).
 | 4 | `==` `!=` `===` `!==` `<` `>` `has` `in` `*=` | none: `a == b == c` is `COMPARISONS_DONT_CHAIN` |
 | 5 | `.name`, `.@X.name`, `.*g.name`, `[...]`, `*` (postfix), then `#member` | left |
 
-`not a == b` is `not (a == b)`; `not a and b` is `(not a) and b`. `list *= value` is `value in list` with the list
-first ("contains", as CSS's `[attr*=v]`); the two spellings are one operator and parse to one tree. `!` belongs to
-the call it marks: `!f(x).name` reads `name` of `!f(x)`. There is no `subtypeOf` operator: against a type symbol,
-`==` already means "this type or a subtype" (see [Equality](#equality)).
+`not a == b` is `not (a == b)`; `not a and b` is `(not a) and b`.
+`list *= value` is `value in list` with the list first ("contains", as CSS's `[attr*=v]`); the two spellings are one operator and parse to one tree.
+`!` belongs to the call it marks: `!f(x).name` reads `name` of `!f(x)`.
+There is no `subtypeOf` operator: against a type symbol, `==` already means "this type or a subtype" (see [Equality](#equality)).
 
 ### Canonical text
 
-The printer writes text that parses back to an equal tree, and printing that tree again gives the same text. `bprobe`
-echoes each statement this way before its result.
+The printer writes text that parses back to an equal tree, and printing that tree again gives the same text.
+`bprobe` echoes each statement this way before its result.
 
-- A top-level query puts `from`/`exists`, `where`, `select`, `groupedBy`, `orderedBy` and `assuming` on separate
-  lines; a flow puts `source`, `sink` (with its `param` or `return`) and `assuming` on separate lines.
+- A top-level query puts `from`/`exists`, `where`, `select`, `groupedBy`, `orderedBy` and `assuming` on separate lines; a flow puts `source`, `sink` (with its `param` or `return`) and `assuming` on separate lines.
 - A definition's body follows `=` on the next lines, indented four spaces.
 - A subquery is written on one line in parentheses.
-- An expression gets only the parentheses its precedence needs, plus a comparison operand that is itself a
-  comparison.
-- A typed attribute is written qualified (`a.@PreAuthorize.value`) only when the tree carries its annotation, as the
-  Java DSL's always does; a bare `a.value` stays bare. After a fully qualified id the printer writes `:`
-  (`a.@web.bind.annotation.RequestMapping:value`), after a simple name `.`.
-- `orderedBy` keys are separated by commas, whether the text wrote a comma or `then`; merged keys are written with
-  `and`, left-nested, and a key that is a boolean `and` or `or` is parenthesised.
+- An expression gets only the parentheses its precedence needs, plus a comparison operand that is itself a comparison.
+- A typed attribute is written qualified (`a.@PreAuthorize.value`) only when the tree carries its annotation, as the Java DSL's always does; a bare `a.value` stays bare.
+  After a fully qualified id the printer writes `:` (`a.@web.bind.annotation.RequestMapping:value`), after a simple name `.`.
+- `orderedBy` keys are separated by commas, whether the text wrote a comma or `then`; merged keys are written with `and`, left-nested, and a key that is a boolean `and` or `or` is parenthesised.
 - List membership is written `value in list`, whether the text wrote `in` or `*=`.
-- A Java DSL variable narrowed where it is bound (`TRACE.of(HttpSecurityGrammar.GRAMMAR).as("s")`) is written as the
-  where conjunct that narrows it, first in the where clause (`where s.grammar == "httpSecurity" and ...`; a union
-  `(s.grammar == "a" or s.grammar == "b") and ...`), inside the `with domain` block its names need.
+- A Java DSL variable narrowed where it is bound (`TRACE.of(HttpSecurityGrammar.GRAMMAR).as("s")`) is written as the where conjunct that narrows it, first in the where clause (`where s.grammar == "httpSecurity" and ...`; a union `(s.grammar == "a" or s.grammar == "b") and ...`), inside the `with domain` block its names need.
 - A method reference is written `A#x(..)` or `A#x(T, U)`, its types as written.
 
 ```
@@ -183,64 +174,48 @@ orderedBy m.params, m.name
 
 ### How a name resolves
 
-- A **bare name** in an expression is a variable (a binding of this query or an enclosing one, or a definition's
-  parameter) when one is in scope. Otherwise it is a **type name**, resolved as `@Name` is (below): `Repository`,
-  `RestTemplate`.
-- A **dotted bare name** (`com.acme.Orders`) is read as attributes of a variable when its first part is a variable or
-  a relation, or when its last part starts with a lower-case letter (`b.name`, and `j.name` for a mistyped variable).
+- A **bare name** in an expression is a variable (a binding of this query or an enclosing one, or a definition's parameter) when one is in scope.
+  Otherwise it is a **type name**, resolved as `@Name` is (below): `Repository`, `RestTemplate`.
+- A **dotted bare name** (`com.acme.Orders`) is read as attributes of a variable when its first part is a variable or a relation, or when its last part starts with a lower-case letter (`b.name`, and `j.name` for a mistyped variable).
   Otherwise it is a type name: a symbol id, or a literal binary class name.
-- A **name before `(`** is a definition declared earlier in the document (or imported with `import def`), a built-in,
-  or a function or definition of a domain in scope (see [Domains](#domains)). The operator `has` calls the function
-  of that name in the domains in scope (the spring domain's); without one, `t has @X` is `UNKNOWN_FUNCTION`.
-- A **dotted name before `(`** is a name qualified by its domain (`web.covers(p, q)`), unless its first part is a
-  variable: `a.value(x)` is an attribute with arguments, which nothing is (`EXPECTED_ATTRIBUTE`). The parser can't
-  tell a domain from a variable, so the checker reports it.
-- **Resolution order:** a variable; a definition of the document (declared earlier, or imported); a built-in; a name
-  of a domain in scope.
-- Relation, function and definition names share one namespace per domain. A definition may not take a built-in's
-  name, nor a name that a domain in scope where it is declared registers (`NAME_TAKEN`); outside that domain it may.
+- A **name before `(`** is a definition declared earlier in the document (or imported with `import def`), a built-in, or a function or definition of a domain in scope (see [Domains](#domains)).
+  The operator `has` calls the function of that name in the domains in scope (the spring domain's); without one, `t has @X` is `UNKNOWN_FUNCTION`.
+- A **dotted name before `(`** is a name qualified by its domain (`web.covers(p, q)`), unless its first part is a variable: `a.value(x)` is an attribute with arguments, which nothing is (`EXPECTED_ATTRIBUTE`).
+  The parser can't tell a domain from a variable, so the checker reports it.
+- **Resolution order:** a variable; a definition of the document (declared earlier, or imported); a built-in; a name of a domain in scope.
+- Relation, function and definition names share one namespace per domain.
+  A definition may not take a built-in's name, nor a name that a domain in scope where it is declared registers (`NAME_TAKEN`); outside that domain it may.
 
 ### Attributes
 
 - An **attribute** after a dot (`a.value`) is the entity's own attribute when its type has one by that name.
-  Otherwise, on a variable whose type a narrowing matcher relates to annotation symbols (an `annotation` row), it is a
-  typed attribute of the symbol the where clause narrowed the variable to (see [Narrowing](#narrowing)). A schema
-  never gives a typed attribute the name of one of the row's own attributes, so `a.source` means the same whatever
-  `a` is narrowed to.
-- A **qualified attribute** `a.@PreAuthorize.value` names the annotation whose typed attribute it is. After a fully
-  qualified id, `:` marks where the attribute starts (`a.@web.bind.annotation.RequestMapping:value`); after a simple
-  or imported name, `.` and `:` both do. Written with dots only, the parser takes the first name as the annotation and
-  the rest as attributes, and when that name is no symbol's simple name the checker reads the names at the longest
-  symbol id they start with (`a.@web.bind.annotation.RequestMapping.value` is
-  `a.@web.bind.annotation.RequestMapping:value`); a binary class name needs its `:`.
-- On a variable whose type has **variants** (a `trace` row, whose `grammar` names its grammar), an attribute that
-  isn't the row's own is an attribute of the variant the where clause narrowed the variable to (see
-  [Variants](#variants)): `s.matcherKind` after `where s.grammar == "httpSecurity"`. A domain's variant is read only
-  where that domain is in scope.
-- A **grammar attribute** `s.*httpSecurity.matcherKind` names the variant that declares it, with `*` where an
-  annotation has `@`: that variant's attribute, read at the point of use.
-- **The `value` shorthand** (text only): on a variable narrowed to one annotation, `a.text` is `a.value.text`, any
-  attribute of the type of the annotation's `value`. A row's own attributes come first (`a.source` is the row's), then
-  the annotation's typed attributes, then the shorthand. It holds only on an annotation with one attribute, which is
-  checked as the query runs (see [Narrowing](#narrowing)).
+  Otherwise, on a variable whose type a narrowing matcher relates to annotation symbols (an `annotation` row), it is a typed attribute of the symbol the where clause narrowed the variable to (see [Narrowing](#narrowing)).
+  A schema never gives a typed attribute the name of one of the row's own attributes, so `a.source` means the same whatever `a` is narrowed to.
+- A **qualified attribute** `a.@PreAuthorize.value` names the annotation whose typed attribute it is.
+  After a fully qualified id, `:` marks where the attribute starts (`a.@web.bind.annotation.RequestMapping:value`); after a simple or imported name, `.` and `:` both do.
+  Written with dots only, the parser takes the first name as the annotation and the rest as attributes, and when that name is no symbol's simple name the checker reads the names at the longest symbol id they start with (`a.@web.bind.annotation.RequestMapping.value` is `a.@web.bind.annotation.RequestMapping:value`); a binary class name needs its `:`.
+- On a variable whose type has **variants** (a `trace` row, whose `grammar` names its grammar), an attribute that isn't the row's own is an attribute of the variant the where clause narrowed the variable to (see [Variants](#variants)): `s.matcherKind` after `where s.grammar == "httpSecurity"`.
+  A domain's variant is read only where that domain is in scope.
+- A **grammar attribute** `s.*httpSecurity.matcherKind` names the variant that declares it, with `*` where an annotation has `@`: that variant's attribute, read at the point of use.
+- **The `value` shorthand** (text only): on a variable narrowed to one annotation, `a.text` is `a.value.text`, any attribute of the type of the annotation's `value`.
+  A row's own attributes come first (`a.source` is the row's), then the annotation's typed attributes, then the shorthand.
+  It holds only on an annotation with one attribute, which is checked as the query runs (see [Narrowing](#narrowing)).
 
 ### Type names and symbols
 
 `@Name` is a type symbol, read as an annotation, and every type name follows the same rules:
 
-- A simple name is looked up among imported symbols first, then among every vocabulary symbol. One match is the
-  symbol; two or more are `AMBIGUOUS_NAME`, listing them, settled by an `import` or by writing the id. No match is
-  `UNKNOWN_ANNOTATION` for `@Name` and `UNKNOWN_NAME` otherwise.
-- A dotted name is a symbol id (`@web.bind.annotation.RestController`), or else a literal binary class name
-  (`@com.acme.Audited`). A literal is matched as written, with no version awareness, and the checker warns
-  (`LITERAL_CLASS_ABSENT`) when the scan has no such class.
+- A simple name is looked up among imported symbols first, then among every vocabulary symbol.
+  One match is the symbol; two or more are `AMBIGUOUS_NAME`, listing them, settled by an `import` or by writing the id.
+  No match is `UNKNOWN_ANNOTATION` for `@Name` and `UNKNOWN_NAME` otherwise.
+- A dotted name is a symbol id (`@web.bind.annotation.RestController`), or else a literal binary class name (`@com.acme.Audited`).
+  A literal is matched as written, with no version awareness, and the checker warns (`LITERAL_CLASS_ABSENT`) when the scan has no such class.
 - The type in a method or field reference (`A#x(..)`, `B#foo`) is a type name too.
 
-A vocabulary symbol stands for a class under every spelling it has across the supported library versions (a class
-that moved package is one symbol), so `@PreAuthorize` matches whichever class the scanned version has.
+A vocabulary symbol stands for a class under every spelling it has across the supported library versions (a class that moved package is one symbol), so `@PreAuthorize` matches whichever class the scanned version has.
 
-**Imports** make vocabulary symbols visible by simple name: `import a.b.C` (one id), `import a.b.*` (every id directly
-in `a.b`), `import a.b.{C, D}`. An id no symbol has is `UNKNOWN_SYMBOL`.
+**Imports** make vocabulary symbols visible by simple name: `import a.b.C` (one id), `import a.b.*` (every id directly in `a.b`), `import a.b.{C, D}`.
+An id no symbol has is `UNKNOWN_SYMBOL`.
 
 ```
 import web.bind.annotation.RestController
@@ -255,16 +230,11 @@ with domain spring {
 
 Only the **built-ins** are in scope without a setting:
 
-- the language's own: the built-in functions (`type`, `str`, `startsWith`, `endsWith`, `contains`, `matches`,
-  `exists`, `size`, and the aggregate `count`) and the reference types `Annotation`, `TypeRef`, `MethodRef`,
-  `FieldRef` and `Location`;
-- the **code built-in**: the relations `type`, `method` and `field`, their attributes and navigations, the
-  `Parameter`, `CallSite` and `FieldAccess` entities those reach (see [The code built-in](#the-code-built-in)), `==`
-  and `===` against type, method and field references, and the settings `scope`, `callDepth`, `flowDepth` and
-  `ignoreDeadCode`.
+- the language's own: the built-in functions (`type`, `str`, `startsWith`, `endsWith`, `contains`, `matches`, `exists`, `size`, and the aggregate `count`) and the reference types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`;
+- the **code built-in**: the relations `type`, `method` and `field`, their attributes and navigations, the `Parameter`, `CallSite` and `FieldAccess` entities those reach (see [The code built-in](#the-code-built-in)), `==` and `===` against type, method and field references, and the settings `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode`.
 
-Everything else a schema provider registers belongs to a **domain**, an area such as `spring.beans` whose path's
-first part is the namespace that bundles it (`spring`). A query brings domains in with the `domain` setting:
+Everything else a schema provider registers belongs to a **domain**, an area such as `spring.beans` whose path's first part is the namespace that bundles it (`spring`).
+A query brings domains in with the `domain` setting:
 
 ```
 with domain spring, scope (App or Beans) {
@@ -273,86 +243,61 @@ with domain spring, scope (App or Beans) {
 }
 ```
 
-The domains of a full build are `spring` (with the areas `spring.annotations`, `spring.autoconfig`, `spring.beans`,
-`spring.dataflow`, `spring.environment`, `spring.grammar`, `spring.platform`, `spring.security`, `spring.spel` and
-`spring.web`), `servlet`, `jackson`, `jpa`, `springData` and `validation`. What each registers is in
-[domains](domains.md).
+The domains of a full build are `spring` (with the areas `spring.annotations`, `spring.autoconfig`, `spring.beans`, `spring.dataflow`, `spring.environment`, `spring.grammar`, `spring.platform`, `spring.security`, `spring.spel` and `spring.web`), `servlet`, `jackson`, `jpa`, `springData` and `validation`.
+What each registers is in [domains](domains.md).
 
-- **What a domain registers:** relations, functions and definitions (one namespace per domain); settings;
-  assumptions (`profiles(...)`, `config closed`); what `flow` means; the type names a definition's parameter may write
-  (`b: Bean`); multi-valued attributes it adds to a built-in's type (`t.annotation`); the variants and families of an
-  entity type, its own or another's (`spring.grammar`'s grammars, the variants of `trace`'s rows), with their
-  attributes' types (`MatcherKind`); and words it predefines for another's setting (`Beans` for `scope`). Each is
-  visible only where its domain is in scope. A setting's, assumption's or type's name is unique across domains; a
-  relation's, function's or definition's may be shared. Vocabulary symbols, their typed attributes and what `==`
-  means between two types belong to no domain.
-- **Variants and families** are read as navigations are: an attribute a domain's variant or family declares, narrowed
-  to it (`s.matcherKind`) or qualified (`s.*httpSecurity.matcherKind`), needs that domain in scope; otherwise it is
-  `NO_SUCH_ATTRIBUTE`, saying which to bring in. Narrowing itself (`s.grammar == "httpSecurity"`) needs no domain:
-  the discriminator is the type's own attribute. In the spring module `trace`, its grammars and their types are all
-  `spring.grammar`'s, so a trace query is written inside `with domain spring`.
-- **`with domain`** names one domain bare, several as a list: `with domain spring`, `with domain spring.beans`,
-  `with domain [spring.beans, spring.annotations]`. A namespace brings in every area under it. Unlike other settings,
-  the domains of a nested block **add** to those around it (a nested `scope` replaces the outer one), and they apply
-  to the other settings of their own block: `with domain spring, scope Beans` and `with scope Beans, domain spring`
-  both read `Beans` as the spring domain's word. An unknown domain is `SETTING_VALUE`, listing the domains.
-- **Checking, not running.** The domain setting is read when names are resolved. A definition's body resolves its
-  names with the domains in scope where the definition is declared, wherever it is called; `callDepth` and `scope`,
-  which change how a statement runs, come from the statement that calls it. A result doesn't list the domains among
-  its settings.
-- **Out of scope:** a name only domains out of scope register is an error that says which to bring in:
-  `UNKNOWN_RELATION`, `UNKNOWN_FUNCTION`, `UNKNOWN_SETTING`, `UNKNOWN_ASSUMPTION`, `UNKNOWN_TYPE`, `NO_FLOW`,
-  `NO_SUCH_ATTRIBUTE` (a navigation, or a variant's or family's attribute) or `SETTING_VALUE` (a word):
+- **What a domain registers:** relations, functions and definitions (one namespace per domain); settings; assumptions (`profiles(...)`, `config closed`); what `flow` means; the type names a definition's parameter may write (`b: Bean`); multi-valued attributes it adds to a built-in's type (`t.annotation`); the variants and families of an entity type, its own or another's (`spring.grammar`'s grammars, the variants of `trace`'s rows), with their attributes' types (`MatcherKind`); and words it predefines for another's setting (`Beans` for `scope`).
+  Each is visible only where its domain is in scope.
+  A setting's, assumption's or type's name is unique across domains; a relation's, function's or definition's may be shared.
+  Vocabulary symbols, their typed attributes and what `==` means between two types belong to no domain.
+- **Variants and families** are read as navigations are: an attribute a domain's variant or family declares, narrowed to it (`s.matcherKind`) or qualified (`s.*httpSecurity.matcherKind`), needs that domain in scope; otherwise it is `NO_SUCH_ATTRIBUTE`, saying which to bring in.
+  Narrowing itself (`s.grammar == "httpSecurity"`) needs no domain: the discriminator is the type's own attribute.
+  In the spring module `trace`, its grammars and their types are all `spring.grammar`'s, so a trace query is written inside `with domain spring`.
+- **`with domain`** names one domain bare, several as a list: `with domain spring`, `with domain spring.beans`, `with domain [spring.beans, spring.annotations]`.
+  A namespace brings in every area under it.
+  Unlike other settings, the domains of a nested block **add** to those around it (a nested `scope` replaces the outer one), and they apply to the other settings of their own block: `with domain spring, scope Beans` and `with scope Beans, domain spring` both read `Beans` as the spring domain's word.
+  An unknown domain is `SETTING_VALUE`, listing the domains.
+- **Checking, not running.** The domain setting is read when names are resolved.
+  A definition's body resolves its names with the domains in scope where the definition is declared, wherever it is called; `callDepth` and `scope`, which change how a statement runs, come from the statement that calls it.
+  A result doesn't list the domains among its settings.
+- **Out of scope:** a name only domains out of scope register is an error that says which to bring in: `UNKNOWN_RELATION`, `UNKNOWN_FUNCTION`, `UNKNOWN_SETTING`, `UNKNOWN_ASSUMPTION`, `UNKNOWN_TYPE`, `NO_FLOW`, `NO_SUCH_ATTRIBUTE` (a navigation, or a variant's or family's attribute) or `SETTING_VALUE` (a word):
 
   ```
   error UNKNOWN_RELATION: There is no relation named bean here: bean is in domain spring (spring.beans): add 'with domain spring'
   ```
 
-- **Collisions are qualified.** A name two domains in scope register is `AMBIGUOUS_NAME`, whose message offers each
-  qualified spelling. A qualifier names the area by its path or its trailing parts: `web.covers(p, q)`,
-  `spring.web.covers(p, q)`, `from web.handler h`, `!web.covers(p, q)`. A qualifier that
-  names several areas with the name is ambiguous too; one that names none in scope says so. There is no overloading by
-  type. A built-in can't be qualified, and no domain may take a built-in's name. `has`, navigations, `flow`,
-  assumptions and setting words can't be qualified in text.
+- **Collisions are qualified.** A name two domains in scope register is `AMBIGUOUS_NAME`, whose message offers each qualified spelling.
+  A qualifier names the area by its path or its trailing parts: `web.covers(p, q)`, `spring.web.covers(p, q)`, `from web.handler h`, `!web.covers(p, q)`.
+  A qualifier that names several areas with the name is ambiguous too; one that names none in scope says so.
+  There is no overloading by type.
+  A built-in can't be qualified, and no domain may take a built-in's name.
+  `has`, navigations, `flow`, assumptions and setting words can't be qualified in text.
 
 ### Versions and bodies
 
-A domain fixes each name and its signature, which is what checking reads; the scan picks the body, as a relation's
-strategies' applicability does. A strategy says which versions of a library it is the body for
-(`FactStrategy.covers`, declared with its applicability), and so does a Java function (`Fn1.covering(...)`,
-`Fn2.covering(...)`). Read against the scan's version facts, narrowed by the statement's `assuming version(...)`:
+A domain fixes each name and its signature, which is what checking reads; the scan picks the body, as a relation's strategies' applicability does.
+A strategy says which versions of a library it is the body for (`FactStrategy.covers`, declared with its applicability), and so does a Java function (`Fn1.covering(...)`, `Fn2.covering(...)`).
+Read against the scan's version facts, narrowed by the statement's `assuming version(...)`:
 
-- **The library is present at a version no body covers:** the relation has no rows from those bodies and is
-  **incomplete**, with the warning `NO_BODY` naming the qualified name, the library and the version
-  (`spring.beans.defaultOrder has no body for spring-framework 5.2.0`); a function call is undetermined, with that
-  reason as evidence and the same warning.
-- **The library is absent** from a classpath the scan was given whole: the relation has no rows and is **complete**; a
-  function call has **no value** (a FALSE fact, which drops the row; `!f(x)` keeps it), and the result carries the
-  warning `LIBRARY_ABSENT`, once per function per statement. In a comparison such a call is UNKNOWN, unlike a call with
-  no value, which equals nothing (see [Values that don't exist](#values-that-dont-exist)).
-- **A version range inferred from the code that the bodies cover only part of:** the relation keeps the rows of bodies
-  that may apply (UNKNOWN) and is incomplete, its `NO_BODY` naming the part no body covers (`... has no body for
-  test-lib [2.0,2.5), part of the scan's [1.5,2.5)`, an illustrative library); a function call keeps its body's value,
-  UNKNOWN, with that evidence.
-- **The scan can't tell** whether the library is there (not given every library, no version shown): incomplete, and a
-  function's value UNKNOWN, with `NO_BODY` saying "may have no body".
+- **The library is present at a version no body covers:** the relation has no rows from those bodies and is **incomplete**, with the warning `NO_BODY` naming the qualified name, the library and the version (`spring.beans.defaultOrder has no body for spring-framework 5.2.0`); a function call is undetermined, with that reason as evidence and the same warning.
+- **The library is absent** from a classpath the scan was given whole: the relation has no rows and is **complete**; a function call has **no value** (a FALSE fact, which drops the row; `!f(x)` keeps it), and the result carries the warning `LIBRARY_ABSENT`, once per function per statement.
+  In a comparison such a call is UNKNOWN, unlike a call with no value, which equals nothing (see [Values that don't exist](#values-that-dont-exist)).
+- **A version range inferred from the code that the bodies cover only part of:** the relation keeps the rows of bodies that may apply (UNKNOWN) and is incomplete, its `NO_BODY` naming the part no body covers (`... has no body for test-lib [2.0,2.5), part of the scan's [1.5,2.5)`, an illustrative library); a function call keeps its body's value, UNKNOWN, with that evidence.
+- **The scan can't tell** whether the library is there (not given every library, no version shown): incomplete, and a function's value UNKNOWN, with `NO_BODY` saying "may have no body".
 
-A name with no coverage declared has one body for every scan: a relation whose strategies don't apply has no rows and
-is complete. Fact rows from a strategy the scan can't confirm applies (no version information) are UNKNOWN and carry
-the requirement they rest on as an assumption.
+A name with no coverage declared has one body for every scan: a relation whose strategies don't apply has no rows and is complete.
+Fact rows from a strategy the scan can't confirm applies (no version information) are UNKNOWN and carry the requirement they rest on as an assumption.
 
 ### Importing definitions from another file
 
-`import def chainRoots, chainOf from "security-rules.query"` makes another query file's definitions this document's, by
-name. Each is checked in its own file, with the domains around it there; the file's queries don't run. A definition
-imported this way has one body whatever the scan.
+`import def chainRoots, chainOf from "security-rules.query"` makes another query file's definitions this document's, by name.
+Each is checked in its own file, with the domains around it there; the file's queries don't run.
+A definition imported this way has one body whatever the scan.
 
-The caller supplies the files: `Queries.run(name, text, scan, library)` takes a `Library`, which resolves each import
-knowing which file writes it (`Library.read(file, importer)`), so an import can be relative to the importing file, as
-`bprobe`'s are (see [the CLI](cli.md) for `--path`). A cycle is found by the id each import resolves to, not by the
-name it writes. Without a library, or without the file, the import is `UNKNOWN_FILE`; a name the file doesn't define is
-`UNKNOWN_DEFINITION`; a file with errors is `IMPORTED_ERRORS`, giving the first; a file that imports itself through
-others is `IMPORT_CYCLE`. Messages name each file as its import wrote it.
+The caller supplies the files: `Queries.run(name, text, scan, library)` takes a `Library`, which resolves each import knowing which file writes it (`Library.read(file, importer)`), so an import can be relative to the importing file, as `bprobe`'s are (see [the CLI](cli.md) for `--path`).
+A cycle is found by the id each import resolves to, not by the name it writes.
+Without a library, or without the file, the import is `UNKNOWN_FILE`; a name the file doesn't define is `UNKNOWN_DEFINITION`; a file with errors is `IMPORTED_ERRORS`, giving the first; a file that imports itself through others is `IMPORT_CYCLE`.
+Messages name each file as its import wrote it.
 
 ```
 // lib.query
@@ -373,17 +318,16 @@ from greetingTypes() t select t.simpleName
 
 ### Domains in the Java DSL's text
 
-A Java query prints as a document that wraps the query, and the Java definitions it copies in, in one `with` block
-whose first setting brings in the namespaces its names come from (`with domain spring, scope Beans { ... }`). A
-definition a domain exports is called by name, not copied. The verbose print, `toText(true)`, lists each area instead
-(`with domain [spring.annotations, spring.beans]`) and writes every relation, function and definition a domain
-registers qualified (`from beans.bean b where beans.enabled(b)`). Both parse back to the tree they print and run alike.
+A Java query prints as a document that wraps the query, and the Java definitions it copies in, in one `with` block whose first setting brings in the namespaces its names come from (`with domain spring, scope Beans { ... }`).
+A definition a domain exports is called by name, not copied.
+The verbose print, `toText(true)`, lists each area instead (`with domain [spring.annotations, spring.beans]`) and writes every relation, function and definition a domain registers qualified (`from beans.bean b where beans.enabled(b)`).
+Both parse back to the tree they print and run alike.
 
 ## Types
 
-`String`, `Int` (64-bit), `Bool` (TRUE, FALSE or UNKNOWN), `Location`, lists (`List<String>`), enums, and the entity
-types the schema registers (`Type`, `Method`, `Bean`, `Property`, ...). Entity types have attributes, read with
-`.name`. The language's own references:
+`String`, `Int` (64-bit), `Bool` (TRUE, FALSE or UNKNOWN), `Location`, lists (`List<String>`), enums, and the entity types the schema registers (`Type`, `Method`, `Bean`, `Property`, ...).
+Entity types have attributes, read with `.name`.
+The language's own references:
 
 | Written | Type | Attributes |
 |---|---|---|
@@ -395,26 +339,24 @@ types the schema registers (`Type`, `Method`, `Bean`, `Property`, ...). Entity t
 A `Location` has `text`, its rendering.
 
 **Enums.** An attribute may hold a Java enum's constants (`matcherKind`, a `MatcherKind`; `c.kind`, a `CallKind`).
-Text writes a constant as a string, `s.matcherKind == "ANT"`, which the checker reads as the constant; a string that
-names none is `UNKNOWN_CONSTANT`, listing them. A constant prints by name, unquoted (`ANT`); `type()` gives the enum's
-simple name and `str()` the constant's; `orderedBy` orders constants as the enum declares them. A definition's
-parameter may name an enum type that a domain in scope registers (`k: MatcherKind`, inside `with domain spring`); its
-argument is a value of that type (`s.matcherKind`) or a string literal naming a constant (`matching("ANT")`). The
-same holds for a Java function's enum-typed parameter.
+Text writes a constant as a string, `s.matcherKind == "ANT"`, which the checker reads as the constant; a string that names none is `UNKNOWN_CONSTANT`, listing them.
+A constant prints by name, unquoted (`ANT`); `type()` gives the enum's simple name and `str()` the constant's; `orderedBy` orders constants as the enum declares them.
+A definition's parameter may name an enum type that a domain in scope registers (`k: MatcherKind`, inside `with domain spring`); its argument is a value of that type (`s.matcherKind`) or a string literal naming a constant (`matching("ANT")`).
+The same holds for a Java function's enum-typed parameter.
 
-**Lists.** A `List<E>` holds values of one type, as a `String[]` annotation element does, and prints as JSON writes an
-array (`["a", "b"]`). Selecting from a list works as in JSON paths and SpEL:
+**Lists.** A `List<E>` holds values of one type, as a `String[]` annotation element does, and prints as JSON writes an array (`["a", "b"]`).
+Selecting from a list works as in JSON paths and SpEL:
 
-- `x[0]` is the element at 0. Past the end there is none, and in a column the row drops, as for a function with no
-  value;
-- `x[0:2]` is a list of the elements from 0 up to 2, exclusive; either bound may be left out (`x[1:]`, `x[:2]`), and
-  both stop at the end;
-- indices are literal integers. `x[*]` is a syntax error (`EXPECTED_SELECTOR`); the spread `x*` gives the elements as
-  rows (see [Spreads](#spreads)). Selecting from anything but a list is `TYPE_MISMATCH`.
+- `x[0]` is the element at 0.
+  Past the end there is none, and in a column the row drops, as for a function with no value;
+- `x[0:2]` is a list of the elements from 0 up to 2, exclusive; either bound may be left out (`x[1:]`, `x[:2]`), and both stop at the end;
+- indices are literal integers.
+  `x[*]` is a syntax error (`EXPECTED_SELECTOR`); the spread `x*` gives the elements as rows (see [Spreads](#spreads)).
+  Selecting from anything but a list is `TYPE_MISMATCH`.
 
-Text can't write a list type. `value in list` (or `list *= value`) asks whether a list holds a value (see [List
-membership](#list-membership)). An element past the end doesn't exist: in a comparison it equals nothing; an element of
-an undetermined list is undetermined and compares as UNKNOWN.
+Text can't write a list type.
+`value in list` (or `list *= value`) asks whether a list holds a value (see [List membership](#list-membership)).
+An element past the end doesn't exist: in a comparison it equals nothing; an element of an undetermined list is undetermined and compares as UNKNOWN.
 
 ```
 with domain spring {
@@ -431,18 +373,16 @@ with domain spring {
 …
 ```
 
-**Unions.** A value may have one of several types, written `Int | String` in messages: a narrowed row's attribute when
-the annotations it may be give it different types, or a function parameter that accepts several (`evaluate(text:
-String | Spel)`). A union of one type is that type. A value of a member type, or of a union of members, is accepted
-where the union is expected; `==` compares a union with any of its members; a value prints as the member whose Java
-class it has. Unions can't be written in text, and a union value has no attributes. An attribute whose union members
-declare it with different types is `MIXED_TYPES` wherever it is read, except as the argument of a parameter that
-accepts all of them: the built-ins below, or a union parameter.
+**Unions.** A value may have one of several types, written `Int | String` in messages: a narrowed row's attribute when the annotations it may be give it different types, or a function parameter that accepts several (`evaluate(text: String | Spel)`).
+A union of one type is that type.
+A value of a member type, or of a union of members, is accepted where the union is expected; `==` compares a union with any of its members; a value prints as the member whose Java class it has.
+Unions can't be written in text, and a union value has no attributes.
+An attribute whose union members declare it with different types is `MIXED_TYPES` wherever it is read, except as the argument of a parameter that accepts all of them: the built-ins below, or a union parameter.
 
 ### Built-in functions
 
-Built-in functions are in every schema. No schema function or definition may take their names; a relation may (the
-code built-in's `type`), since a call and a relation are never written in one place.
+Built-in functions are in every schema.
+No schema function or definition may take their names; a relation may (the code built-in's `type`), since a call and a relation are never written in one place.
 
 | Function | Result | Meaning |
 |---|---|---|
@@ -456,16 +396,15 @@ code built-in's `type`), since a call and a relation are never written in one pl
 | `matches(s, regex)` | `Bool` | Whether a Java regular expression (`java.util.regex`) is **found** in `s`, anchored only where the pattern says so: `matches(p, "^/api/v[0-9]+/.*")`. |
 | `count()` | `Int` | The aggregate; see [groupedBy and count()](#groupedby-and-count). |
 
-- `type` and `str` take a value of any type, a mixed attribute's included. No value in, or the `Bool` UNKNOWN's text,
-  is no value out.
+- `type` and `str` take a value of any type, a mixed attribute's included.
+  No value in, or the `Bool` UNKNOWN's text, is no value out.
 - `exists` is a reserved word, read as this call where `(` follows it in an expression, where no query can start.
   `exists(priorityOrdered(b))` is "b is `PriorityOrdered`".
-- The string tests take two `String`s. Each is UNKNOWN when either argument is undetermined, and FALSE when either
-  doesn't exist. Any other type is `TYPE_MISMATCH`. A literal pattern given to `matches` is compiled when the query is
-  checked, and one that isn't a Java regular expression is `INVALID_REGEX`; a pattern that isn't a literal (a
-  definition's parameter) and turns out invalid as the query runs makes the test UNKNOWN, with the reason as evidence.
-- The string tests, `in` and `*=` compare text, not the requests a pattern matches: on a handler's patterns,
-  `startsWith(p, "/greet")` holds for `"/greetings"`, as `startsWith(p, "/admin")` would for `"/administrators"`.
+- The string tests take two `String`s.
+  Each is UNKNOWN when either argument is undetermined, and FALSE when either doesn't exist.
+  Any other type is `TYPE_MISMATCH`.
+  A literal pattern given to `matches` is compiled when the query is checked, and one that isn't a Java regular expression is `INVALID_REGEX`; a pattern that isn't a literal (a definition's parameter) and turns out invalid as the query runs makes the test UNKNOWN, with the reason as evidence.
+- The string tests, `in` and `*=` compare text, not the requests a pattern matches: on a handler's patterns, `startsWith(p, "/greet")` holds for `"/greetings"`, as `startsWith(p, "/admin")` would for `"/administrators"`.
   Compare request sets with the spring domain's `covers`, `overlaps` and `moreSpecific` ([domains](domains.md)).
 
 ```
@@ -483,12 +422,11 @@ fixture.handlers.MappingFormsController#getPath() | "Int" | "0"
 ### Operator types
 
 - `where`, `and`, `or` and `not` need `Bool`.
-- `==`, `!=`, `===` and `!==` take two values of one type (or a union and a member of it), or an entity and a
-  reference the schema relates (a `Type` and a `TypeRef`, an annotation row and an `Annotation`). Comparing a row with
-  a bare type name where an annotation is meant is `TYPE_MISMATCH`, with a hint to write `@Name`.
+- `==`, `!=`, `===` and `!==` take two values of one type (or a union and a member of it), or an entity and a reference the schema relates (a `Type` and a `TypeRef`, an annotation row and an `Annotation`).
+  Comparing a row with a bare type name where an annotation is meant is `TYPE_MISMATCH`, with a hint to write `@Name`.
 - `<` and `>` take two `Int`s, or two values of one type with a partial order (see [`<` and `>`](#-and-)).
-- `in` (and `*=`) takes a value and a `List` whose elements it may equal as `==` would compare them; a string literal
-  names an enum element's constant. A right side that isn't a list, or elements of another type, is `TYPE_MISMATCH`.
+- `in` (and `*=`) takes a value and a `List` whose elements it may equal as `==` would compare them; a string literal names an enum element's constant.
+  A right side that isn't a list, or elements of another type, is `TYPE_MISMATCH`.
 
 Types are checked before anything runs, and every error is reported with its span.
 
@@ -496,33 +434,30 @@ Types are checked before anything runs, and every error is reported with its spa
 
 ### Rows, truth and labels
 
-- A **row** of a query binds each variable to a row of its source. It holds when every binding's fact holds and
-  `where` is TRUE. Rows whose truth is FALSE are dropped; UNKNOWN rows are kept and say why (their `because` lines).
-- Each row carries a **label**: completeness, evidence, and the assumptions its truth relied on, gathered from the
-  facts that settled it. For `a and b` that is FALSE because `a` is, only `a`'s label counts; likewise an `or` that is
-  TRUE.
-- A result is **complete** when every relation it read was complete where it read it, and **partial** otherwise, with
-  diagnostics saying why. A row is `[partial]` when its own facts were.
-- **`[AMBIGUOUS]`: a row that holds on one branch.** Where several candidates could serve a call (several beans could
-  be injected into the field it is made on), the call is read as an `if`: a flow, a caller or a target through it is
-  TRUE, meaning "may", with an `AMBIGUOUS: ...` note among its evidence naming the candidates. The row prints
-  `[AMBIGUOUS]` after its truth (`... DIRECT  [AMBIGUOUS]`, or `[UNKNOWN]  [AMBIGUOUS]` where the note is why a single
-  value such as `proxied(c)` isn't settled). Java reads it as `row.ambiguous()` and `row.ambiguities()`.
+- A **row** of a query binds each variable to a row of its source.
+  It holds when every binding's fact holds and `where` is TRUE.
+  Rows whose truth is FALSE are dropped; UNKNOWN rows are kept and say why (their `because` lines).
+- Each row carries a **label**: completeness, evidence, and the assumptions its truth relied on, gathered from the facts that settled it.
+  For `a and b` that is FALSE because `a` is, only `a`'s label counts; likewise an `or` that is TRUE.
+- A result is **complete** when every relation it read was complete where it read it, and **partial** otherwise, with diagnostics saying why.
+  A row is `[partial]` when its own facts were.
+- **`[AMBIGUOUS]`: a row that holds on one branch.** Where several candidates could serve a call (several beans could be injected into the field it is made on), the call is read as an `if`: a flow, a caller or a target through it is TRUE, meaning "may", with an `AMBIGUOUS: ...` note among its evidence naming the candidates.
+  The row prints `[AMBIGUOUS]` after its truth (`... DIRECT  [AMBIGUOUS]`, or `[UNKNOWN]  [AMBIGUOUS]` where the note is why a single value such as `proxied(c)` isn't settled).
+  Java reads it as `row.ambiguous()` and `row.ambiguities()`.
 
 ### Equality
 
-Between two values of one type, `==` and `===` are both equality, and `!=` and `!==` both its negation. Against a
-symbol they differ:
+Between two values of one type, `==` and `===` are both equality, and `!=` and `!==` both its negation.
+Against a symbol they differ:
 
-- `t == Repository` is the **branch**: `t` is that type or a subtype. It is UNKNOWN when a supertype of `t` is missing
-  from the classpath.
+- `t == Repository` is the **branch**: `t` is that type or a subtype.
+  It is UNKNOWN when a supertype of `t` is missing from the classpath.
 - `t === Repository` is the **node**: `t` is exactly that type (one of the symbol's spellings in this scan).
-- `a == @PreAuthorize`, for an `annotation` row, is the branch: the row is that annotation, written on its element
-  directly or through a meta-annotation (a composed `@IsAdmin` carrying it). `a === @PreAuthorize` is the node:
-  written directly.
-- `!=` and `!==` negate them. Either side may be the symbol.
-- Which entity and reference types relate, and how, is the schema's (a `Matcher`): `Type` against `TypeRef`,
-  `MergedAnnotation` against `Annotation`, `Method` against `MethodRef`.
+- `a == @PreAuthorize`, for an `annotation` row, is the branch: the row is that annotation, written on its element directly or through a meta-annotation (a composed `@IsAdmin` carrying it).
+  `a === @PreAuthorize` is the node: written directly.
+- `!=` and `!==` negate them.
+  Either side may be the symbol.
+- Which entity and reference types relate, and how, is the schema's (a `Matcher`): `Type` against `TypeRef`, `MergedAnnotation` against `Annotation`, `Method` against `MethodRef`.
 
 ```
 with domain spring {
@@ -541,39 +476,28 @@ fixture.methodsecurity.TenantService#purge(java.lang.String) | fixture.methodsec
 
 ### Narrowing
 
-A where clause that compares a variable with an annotation symbol through a matcher that narrows (`a == @PreAuthorize`
-or `a === @PreAuthorize`, either side) narrows the variable to that symbol wherever the comparison has been TRUE, so
-the symbol's typed attributes can be read: `a.value`.
+A where clause that compares a variable with an annotation symbol through a matcher that narrows (`a == @PreAuthorize` or `a === @PreAuthorize`, either side) narrows the variable to that symbol wherever the comparison has been TRUE, so the symbol's typed attributes can be read: `a.value`.
 
-- It holds for the rest of its `and` chain (the right operand of an `and` is evaluated only where the left isn't
-  FALSE), for the `select`, and for the sources of the bindings after the variable (`from method m, m.annotation a,
-  a.value* role where a == @Secured`), which are read only where the narrowing isn't FALSE. Not before it, and not on
-  the other side of an `or`: `a == @X or a.value ...` is an error.
+- It holds for the rest of its `and` chain (the right operand of an `and` is evaluated only where the left isn't FALSE), for the `select`, and for the sources of the bindings after the variable (`from method m, m.annotation a, a.value* role where a == @Secured`), which are read only where the narrowing isn't FALSE.
+  Not before it, and not on the other side of an `or`: `a == @X or a.value ...` is an error.
 - `l and r` narrows what either side narrows; a variable both narrow is narrowed to the symbols both allow.
-- `a == @X or a == @Y` narrows `a` to the disjoint union `@X | @Y`: `or` narrows a variable only when both sides do, to
-  either side's symbols. A row reads the attribute of the member it is. An attribute is **aligned** when every member
-  declares it with one type, and only then reads bare:
-  - one that some members lack needs further narrowing: a later where conjunct (`and a == @X`), or a qualifier at the
-    point of use (`a.@X.note`), which narrows the value while the rows stay (other members' rows have no value).
+- `a == @X or a == @Y` narrows `a` to the disjoint union `@X | @Y`: `or` narrows a variable only when both sides do, to either side's symbols.
+  A row reads the attribute of the member it is.
+  An attribute is **aligned** when every member declares it with one type, and only then reads bare:
+  - one that some members lack needs further narrowing: a later where conjunct (`and a == @X`), or a qualifier at the point of use (`a.@X.note`), which narrows the value while the rows stay (other members' rows have no value).
     Without either it is `NEEDS_NARROWING`, whose message offers both;
-  - one the members declare with different types (an `Int` on `@Marker`, a `String` on `@Other`) is `MIXED_TYPES`:
-    read one annotation's (`m.@Marker.level`), narrow further, or convert with `type()` and `str()`. A parameter that
-    accepts every member's type may take it too.
-- `not`, `!=` and `!==` don't narrow, nor does a comparison with a variable or parameter of type `Annotation` (which
-  symbol it is isn't known before the query runs).
-- Narrowing belongs to the query that writes it: a definition returning narrowed rows, or a subquery, returns plain
-  rows. `select a.value` inside such a definition's body works; reading `.value` on its rows needs a narrowing in the
-  caller.
-- Reading `a.value` where `a` isn't narrowed is `NEEDS_NARROWING`, whose message says what to add
-  (`'a == @Secured and ...'`) and which annotations have a `value`. Narrowed to symbols none of which has it, it is
-  `NO_SUCH_ATTRIBUTE`, naming them.
+  - one the members declare with different types (an `Int` on `@Marker`, a `String` on `@Other`) is `MIXED_TYPES`: read one annotation's (`m.@Marker.level`), narrow further, or convert with `type()` and `str()`.
+    A parameter that accepts every member's type may take it too.
+- `not`, `!=` and `!==` don't narrow, nor does a comparison with a variable or parameter of type `Annotation` (which symbol it is isn't known before the query runs).
+- Narrowing belongs to the query that writes it: a definition returning narrowed rows, or a subquery, returns plain rows.
+  `select a.value` inside such a definition's body works; reading `.value` on its rows needs a narrowing in the caller.
+- Reading `a.value` where `a` isn't narrowed is `NEEDS_NARROWING`, whose message says what to add (`'a == @Secured and ...'`) and which annotations have a `value`.
+  Narrowed to symbols none of which has it, it is `NO_SUCH_ATTRIBUTE`, naming them.
 
-**Qualified attributes.** Every single-element annotation's element is `value` (JLS §9.7.3), so `a.value` alone
-doesn't say whose it is. `a.@PreAuthorize.value` does: the where clause must narrow `a` to `@PreAuthorize`, alone or
-in a union (`a == @PreAuthorize or a == @Secured`); otherwise it is `NEEDS_NARROWING`, and an annotation with no such
-attribute is `NO_SUCH_ATTRIBUTE`. At the point of use the value narrows and the rows stay: a row that is another
-member of the union has no value; it prints `UNKNOWN`, and in a comparison it equals nothing. Narrowed to that
-annotation alone, `a.@PreAuthorize.value` and `a.value` are the same plan.
+**Qualified attributes.** Every single-element annotation's element is `value` (JLS §9.7.3), so `a.value` alone doesn't say whose it is.
+`a.@PreAuthorize.value` does: the where clause must narrow `a` to `@PreAuthorize`, alone or in a union (`a == @PreAuthorize or a == @Secured`); otherwise it is `NEEDS_NARROWING`, and an annotation with no such attribute is `NO_SUCH_ATTRIBUTE`.
+At the point of use the value narrows and the rows stay: a row that is another member of the union has no value; it prints `UNKNOWN`, and in a comparison it equals nothing.
+Narrowed to that annotation alone, `a.@PreAuthorize.value` and `a.value` are the same plan.
 
 ```
 with domain spring {
@@ -589,34 +513,28 @@ with domain spring {
 …FamiliesService#documents() | …PostFilter | "filterObject.startsWith('public-')" | UNKNOWN
 ```
 
-**The shorthand** `a.text` for `a.value.text` needs `a` narrowed to one annotation (narrowed to several,
-`NO_SUCH_ATTRIBUTE` says so) and that annotation to have one attribute. That is the scan's to say, so it is checked
-as the query runs: the schema's narrowing matcher says which elements an annotation declares (the spring module's: the
-merged attributes, defaults included). With more than one, the value is UNKNOWN, saying why, and the result has the
-error `AMBIGUOUS_SHORTHAND`. Where they can't be read (the class is missing), the value is UNKNOWN.
+**The shorthand** `a.text` for `a.value.text` needs `a` narrowed to one annotation (narrowed to several, `NO_SUCH_ATTRIBUTE` says so) and that annotation to have one attribute.
+That is the scan's to say, so it is checked as the query runs: the schema's narrowing matcher says which elements an annotation declares (the spring module's: the merged attributes, defaults included).
+With more than one, the value is UNKNOWN, saying why, and the result has the error `AMBIGUOUS_SHORTHAND`.
+Where they can't be read (the class is missing), the value is UNKNOWN.
 
 ### Variants
 
-An entity type may have a **discriminator**, one of its `String` attributes whose value names the **variant** a row is:
-`trace`'s `grammar` (`"httpSecurity"`, `"httpClient"`, ...). Each variant declares attributes of its own, and a
-**family** declares attributes for every variant of a kind (for traces, a parent effect type: an attribute it declares
-reads on every grammar whose effects extend it). Every row's discriminator names a declared variant. Text narrows in
-the where clause, and the checker verifies it, as for annotation symbols:
+An entity type may have a **discriminator**, one of its `String` attributes whose value names the **variant** a row is: `trace`'s `grammar` (`"httpSecurity"`, `"httpClient"`, ...).
+Each variant declares attributes of its own, and a **family** declares attributes for every variant of a kind (for traces, a parent effect type: an attribute it declares reads on every grammar whose effects extend it).
+Every row's discriminator names a declared variant.
+Text narrows in the where clause, and the checker verifies it, as for annotation symbols:
 
-- A where conjunct `s.grammar == "httpSecurity"` (either side; `==` or `===`) narrows `s` to that variant for the rest
-  of its `and` chain and the `select`; `or` narrows to the union of both sides' variants, `and` to those both allow.
-  `!=`, `not`, and a comparison with anything but a string literal narrow nothing. A string that names no variant, in
-  `==` or `!=`, is `UNKNOWN_VARIANT`: no row could have it.
+- A where conjunct `s.grammar == "httpSecurity"` (either side; `==` or `===`) narrows `s` to that variant for the rest of its `and` chain and the `select`; `or` narrows to the union of both sides' variants, `and` to those both allow.
+  `!=`, `not`, and a comparison with anything but a string literal narrow nothing.
+  A string that names no variant, in `==` or `!=`, is `UNKNOWN_VARIANT`: no row could have it.
 - On a variable narrowed to one variant, `s.matcherKind` reads that variant's attribute, its own or its family's.
-  Narrowed to several, an attribute is **aligned** when each member declares it with one type, itself or through a
-  family they share, and reads bare: each row reads its own variant's. One some members lack is `NEEDS_NARROWING`;
-  one members declare with different types is `MIXED_TYPES`. Not narrowed, an attribute some variant declares is
-  `NEEDS_NARROWING`, naming the variants and the conjunct to write; one no variant declares is `NO_SUCH_ATTRIBUTE`.
-- **The grammar qualifier** `s.*httpSecurity.matcherKind` reads that variant's attribute at the point of use and
-  needs no narrowing in the where clause: the value narrows and the rows stay, so a row of another variant has no
-  value (it prints `UNKNOWN` and equals nothing in a comparison; a family's attribute read this way has no value on
-  the family's other members either). Where the where clause narrows `s` to variants without the attribute, it can
-  never have a value: `NO_SUCH_ATTRIBUTE`. A variant no type has is `UNKNOWN_VARIANT`.
+  Narrowed to several, an attribute is **aligned** when each member declares it with one type, itself or through a family they share, and reads bare: each row reads its own variant's.
+  One some members lack is `NEEDS_NARROWING`; one members declare with different types is `MIXED_TYPES`.
+  Not narrowed, an attribute some variant declares is `NEEDS_NARROWING`, naming the variants and the conjunct to write; one no variant declares is `NO_SUCH_ATTRIBUTE`.
+- **The grammar qualifier** `s.*httpSecurity.matcherKind` reads that variant's attribute at the point of use and needs no narrowing in the where clause: the value narrows and the rows stay, so a row of another variant has no value (it prints `UNKNOWN` and equals nothing in a comparison; a family's attribute read this way has no value on the family's other members either).
+  Where the where clause narrows `s` to variants without the attribute, it can never have a value: `NO_SUCH_ATTRIBUTE`.
+  A variant no type has is `UNKNOWN_VARIANT`.
 - A union is written as the `or` of its members' conjuncts; there is no spelling for a family in text.
 
 ```
@@ -641,28 +559,23 @@ The `trace` relation, its grammars and their attributes are the spring domain's;
 A value that doesn't exist, with nothing in doubt, is:
 
 - an element past the end of a list that has a value (`x[5]` of a list of two);
-- a call whose function answers no value (a FALSE fact) for certain, its library present and its body covering the
-  scan: `getOrder(b.class) == 3` is FALSE for a class that isn't `Ordered`;
-- a qualified attribute on a row that is another annotation (`a.@PreFilter.filterTarget == "x"` is FALSE on a
-  `@PostFilter` row; on a row the where clause left UNKNOWN it may be the annotation, so there it is in doubt); likewise
-  a grammar-qualified attribute on a row of another variant, or of a family's other member;
+- a call whose function answers no value (a FALSE fact) for certain, its library present and its body covering the scan: `getOrder(b.class) == 3` is FALSE for a class that isn't `Ordered`;
+- a qualified attribute on a row that is another annotation (`a.@PreFilter.filterTarget == "x"` is FALSE on a `@PostFilter` row; on a row the where clause left UNKNOWN it may be the annotation, so there it is in doubt); likewise a grammar-qualified attribute on a row of another variant, or of a family's other member;
 - anything read from one: its attribute, element or slice, and `type(..)` or `str(..)` of it.
 
-In a comparison it **equals nothing**: `==` is FALSE and `!=` TRUE (as `not ==` is), `<` and `>` are FALSE, `==`
-against a symbol is FALSE, `in` is FALSE (as the value or as the list), and so are the string tests. The row stays, and
-in an `or` the other side decides. Two values that don't exist aren't equal either. Selected, nothing changes: an
-element or a call drops the row, and a qualified attribute prints `UNKNOWN`.
+In a comparison it **equals nothing**: `==` is FALSE and `!=` TRUE (as `not ==` is), `<` and `>` are FALSE, `==` against a symbol is FALSE, `in` is FALSE (as the value or as the list), and so are the string tests.
+The row stays, and in an `or` the other side decides.
+Two values that don't exist aren't equal either.
+Selected, nothing changes: an element or a call drops the row, and a qualified attribute prints `UNKNOWN`.
 
 These compare as **UNKNOWN** instead:
 
 - an undetermined value (it may have one);
-- a reading a variant's effect doesn't have (a `trace` step attribute that doesn't apply to the step's kind), which
-  can't be told apart from a value the code doesn't fix;
+- a reading a variant's effect doesn't have (a `trace` step attribute that doesn't apply to the step's kind), which can't be told apart from a value the code doesn't fix;
 - a call whose library is absent from the classpath, or whose body may not cover the scan;
 - `!f(x)`, whose missing value is UNKNOWN by design.
 
-A value the engine **can't determine** (`evaluate(...)` of SpEL only the running application can work out) prints as
-`UNKNOWN`, unquoted, in every column type, distinct from the string `"UNKNOWN"`; `==` or `!=` against it is UNKNOWN.
+A value the engine **can't determine** (`evaluate(...)` of SpEL only the running application can work out) prints as `UNKNOWN`, unquoted, in every column type, distinct from the string `"UNKNOWN"`; `==` or `!=` against it is UNKNOWN.
 The Java DSL sees null.
 
 ```
@@ -680,15 +593,13 @@ with domain spring {
 …
 ```
 
-A column whose value doesn't exist (a function returning a FALSE fact, such as `propertyValue` of a property that
-`config closed` says is missing) drops its row.
+A column whose value doesn't exist (a function returning a FALSE fact, such as `propertyValue` of a property that `config closed` says is missing) drops its row.
 
 ### List membership
 
-`value in list`, or `list *= value`, is the `or` of `==` between the value and each element: TRUE if an element equals
-the value; FALSE if the list has a value and none does (an empty list holds nothing, so that is FALSE even for an
-undetermined value); UNKNOWN if the list is undetermined, or if no element equals it but the value or an element is
-undetermined. A value or list that doesn't exist makes it FALSE. It narrows nothing.
+`value in list`, or `list *= value`, is the `or` of `==` between the value and each element: TRUE if an element equals the value; FALSE if the list has a value and none does (an empty list holds nothing, so that is FALSE even for an undetermined value); UNKNOWN if the list is undetermined, or if no element equals it but the value or an element is undetermined.
+A value or list that doesn't exist makes it FALSE.
+It narrows nothing.
 
 ```
 with domain spring {
@@ -710,11 +621,9 @@ The statement prints back with `"/api/**" in s.patterns`.
 
 `<` and `>` compare two `Int`s: UNKNOWN when either is undetermined, FALSE when either doesn't exist.
 
-On a **partially ordered type** (one that declares a `PartialOrder` with `EntityType.ordered`, as the spring domain's
-`Role` and `BeanRegistration` do), they follow its order: TRUE or FALSE where it decides, UNKNOWN where it leaves the
-two incomparable, with its reason as evidence (`role("ADMIN") > role("USER")` when no role hierarchy joins them). Both
-sides have one type; anything else is `TYPE_MISMATCH`. `a > b` is `b < a`, so its reason names them the other way
-round.
+On a **partially ordered type** (one that declares a `PartialOrder` with `EntityType.ordered`, as the spring domain's `Role` and `BeanRegistration` do), they follow its order: TRUE or FALSE where it decides, UNKNOWN where it leaves the two incomparable, with its reason as evidence (`role("ADMIN") > role("USER")` when no role hierarchy joins them).
+Both sides have one type; anything else is `TYPE_MISMATCH`.
+`a > b` is `b < a`, so its reason names them the other way round.
 
 ```
 with domain spring { exists bean b where role("ADMIN") > role("USER") }
@@ -728,9 +637,9 @@ with domain spring { exists bean b where role("ADMIN") > role("USER") }
 
 ### `!f(x)`
 
-`!f(x)` is a call whose "no value" (a FALSE fact, which drops the row) is UNKNOWN instead, keeping the row with the
-call's evidence. Without `!`, no value drops the row. In a comparison too: `!getOrder(b.class) == 3` is UNKNOWN where
-`getOrder(b.class) == 3` is FALSE.
+`!f(x)` is a call whose "no value" (a FALSE fact, which drops the row) is UNKNOWN instead, keeping the row with the call's evidence.
+Without `!`, no value drops the row.
+In a comparison too: `!getOrder(b.class) == 3` is UNKNOWN where `getOrder(b.class) == 3` is FALSE.
 
 ```
 with domain spring {
@@ -750,49 +659,40 @@ with domain spring {
 
 ### `orderedBy`
 
-`orderedBy` orders a select's rows by its keys, ascending. `Int`s compare as numbers, `String`s by their characters,
-`FALSE` before `TRUE`, enum constants in declaration order, and anything else as it prints, except a type with a
-**partial order**: its values are listed in the order it gives, and a row tied on every earlier key with a row whose
-value it leaves undetermined is `[UNKNOWN]`, with the reason as evidence (bean registration, `registered(b)`, is one).
+`orderedBy` orders a select's rows by its keys, ascending.
+`Int`s compare as numbers, `String`s by their characters, `FALSE` before `TRUE`, enum constants in declaration order, and anything else as it prints, except a type with a **partial order**: its values are listed in the order it gives, and a row tied on every earlier key with a row whose value it leaves undetermined is `[UNKNOWN]`, with the reason as evidence (bean registration, `registered(b)`, is one).
 
-A key may be any expression over the row (in a grouped select, a `groupedBy` key or `count()`), and a key with no value
-never drops a row. For one key, the rows it has a value for come first, in its order; then the rows whose value is
-**undetermined** (the `Bool` UNKNOWN too); then the rows it has **no value** for. Every row keeps its label.
+A key may be any expression over the row (in a grouped select, a `groupedBy` key or `count()`), and a key with no value never drops a row.
+For one key, the rows it has a value for come first, in its order; then the rows whose value is **undetermined** (the `Bool` UNKNOWN too); then the rows it has **no value** for.
+Every row keeps its label.
 
-- **Keys in turn.** `orderedBy k1, k2` and `orderedBy k1 then k2` are one query. The rows are ordered by `k1`, and
-  `k2` breaks `k1`'s ties. The rows `k1` has no value for move on to `k2`, in `k2`'s order. A row whose `k1` is
-  undetermined stays with `k1`'s rows, after their values, which is what makes `orderedBy priorityOrdered(b),
-  order(b)` Spring's order for a `PriorityOrdered` bean whose order is undetermined. Rows a key puts together are tied
-  for the next key: equal values, both undetermined, or both without a value, so the next key orders the undetermined
-  rows as it breaks other ties. Rows equal on every key keep the order they came in.
-- **`k1 and k2`** puts both keys' values in one order; they must have one type (`TYPE_MISMATCH` otherwise). A row with
-  both values is ordered by `k1`'s, and an undetermined `k1` makes the merged key undetermined. `and` binds tighter than
-  the comma and `then`, left-associative, and a key binds at least as tightly as `not`, so a boolean `and` or `or` key
-  is parenthesised (`orderedBy (a or b)`); an unparenthesised `or` is `EXPECTED_ORDER_KEY`.
+- **Keys in turn.** `orderedBy k1, k2` and `orderedBy k1 then k2` are one query.
+  The rows are ordered by `k1`, and `k2` breaks `k1`'s ties.
+  The rows `k1` has no value for move on to `k2`, in `k2`'s order.
+  A row whose `k1` is undetermined stays with `k1`'s rows, after their values, which is what makes `orderedBy priorityOrdered(b), order(b)` Spring's order for a `PriorityOrdered` bean whose order is undetermined.
+  Rows a key puts together are tied for the next key: equal values, both undetermined, or both without a value, so the next key orders the undetermined rows as it breaks other ties.
+  Rows equal on every key keep the order they came in.
+- **`k1 and k2`** puts both keys' values in one order; they must have one type (`TYPE_MISMATCH` otherwise).
+  A row with both values is ordered by `k1`'s, and an undetermined `k1` makes the merged key undetermined.
+  `and` binds tighter than the comma and `then`, left-associative, and a key binds at least as tightly as `not`, so a boolean `and` or `or` key is parenthesised (`orderedBy (a or b)`); an unparenthesised `or` is `EXPECTED_ORDER_KEY`.
 
 ### Spreads
 
-`x*`, after a list, is one row per element. (`mark`, `m.tags` and `m.roles` below are illustrative names, not a
-shipped relation.)
+`x*`, after a list, is one row per element. (`mark`, `m.tags` and `m.roles` below are illustrative names, not a shipped relation.)
 
-- **In a select** (a column, or a `groupedBy` or `orderedBy` key), each row the where clause keeps gives a row per
-  element: `from method m, m.annotation a where a == @Secured select m, a.value*` is a row per role. The spread is read
-  in the scope the where clause narrows, so it never reads a row the where clause drops.
-- **The same spread written twice is one element** (`select m.tags*, str(m.tags*)`), and **two different ones give a
-  row per pair**, the product (`select m.tags*, m.roles*`). A spread inside another (`f(m.tags*)*`) reads each element
-  of the inner one.
-- **An empty list gives no rows** for that row, nor does a list with no value and nothing in doubt, nor a FALSE one. A
-  list whose value is undetermined (it may have elements) gives one row whose element has no value, UNKNOWN, with the
-  list's evidence.
-- **Grouped or ordered by a spread**, the rows are counted or sorted per element: `select m.tags*, count() groupedBy
-  m.tags*` counts the rows each tag is on.
-- **As a binding's source** (`from mark m, m.tags* t`), a spread is a variable over the elements, which the where clause
-  can filter (`where t != "y"`). The list is read where the variable is bound, and the where clause's narrowing of a
-  variable bound before it counts there, so an annotation's typed attribute can be spread. A row the narrowing
-  excludes doesn't read the source at all, so it adds no diagnostics and leaves the result as complete as it was. A
-  variant's attribute can be spread too, narrowed or qualified (`from trace s, s.*httpSecurity.patterns* p`).
-- **Anywhere else** (a where clause, a source's arguments) a spread is `MISPLACED_SPREAD`, whose message says to bind
-  it. Spreading what isn't a list is `TYPE_MISMATCH`.
+- **In a select** (a column, or a `groupedBy` or `orderedBy` key), each row the where clause keeps gives a row per element: `from method m, m.annotation a where a == @Secured select m, a.value*` is a row per role.
+  The spread is read in the scope the where clause narrows, so it never reads a row the where clause drops.
+- **The same spread written twice is one element** (`select m.tags*, str(m.tags*)`), and **two different ones give a row per pair**, the product (`select m.tags*, m.roles*`).
+  A spread inside another (`f(m.tags*)*`) reads each element of the inner one.
+- **An empty list gives no rows** for that row, nor does a list with no value and nothing in doubt, nor a FALSE one.
+  A list whose value is undetermined (it may have elements) gives one row whose element has no value, UNKNOWN, with the list's evidence.
+- **Grouped or ordered by a spread**, the rows are counted or sorted per element: `select m.tags*, count() groupedBy m.tags*` counts the rows each tag is on.
+- **As a binding's source** (`from mark m, m.tags* t`), a spread is a variable over the elements, which the where clause can filter (`where t != "y"`).
+  The list is read where the variable is bound, and the where clause's narrowing of a variable bound before it counts there, so an annotation's typed attribute can be spread.
+  A row the narrowing excludes doesn't read the source at all, so it adds no diagnostics and leaves the result as complete as it was.
+  A variant's attribute can be spread too, narrowed or qualified (`from trace s, s.*httpSecurity.patterns* p`).
+- **Anywhere else** (a where clause, a source's arguments) a spread is `MISPLACED_SPREAD`, whose message says to bind it.
+  Spreading what isn't a list is `TYPE_MISMATCH`.
 
 ```
 with domain spring {
@@ -810,18 +710,19 @@ fixture.methodsecurity.families.FamiliesService#rotateKeys() | "ROLE_OPS"
 
 ### `groupedBy` and `count()`
 
-`groupedBy` makes each row of a select a **group**: the rows with equal `groupedBy` values, in the order groups first
-appear. Each column (and `orderedBy` key) is then one of the `groupedBy` expressions, written as it is there, or
-**`count()`**, the only aggregate; anything else is `NOT_GROUPED`. A `count()` column without `groupedBy` makes all the
-rows one group, even none (`count()` is then 0). `count()` anywhere else is `MISPLACED_COUNT`.
+`groupedBy` makes each row of a select a **group**: the rows with equal `groupedBy` values, in the order groups first appear.
+Each column (and `orderedBy` key) is then one of the `groupedBy` expressions, written as it is there, or **`count()`**, the only aggregate; anything else is `NOT_GROUPED`.
+A `count()` column without `groupedBy` makes all the rows one group, even none (`count()` is then 0).
+`count()` anywhere else is `MISPLACED_COUNT`.
 
-- `count()` is how many of the group's rows are TRUE. A group that also has UNKNOWN rows keeps its count, with an
-  `[UNKNOWN]` label and those rows as evidence (`may also count: b = userService`): "3, maybe more". A group of only
-  UNKNOWN rows counts 0, UNKNOWN. When the relations read are partial, each count is `[partial]` too.
-- A group holds (TRUE) when one of its rows is TRUE, and is UNKNOWN when they all are. A group whose key is
-  undetermined is UNKNOWN, since its rows may belong to any group.
-- `groupedBy` and `orderedBy` come after `select`, in that order. Either before `select` is `EXPECTED_SELECT`; a
-  `groupedBy` after `orderedBy` is `EXPECTED_STATEMENT`, since the statement ended there.
+- `count()` is how many of the group's rows are TRUE.
+  A group that also has UNKNOWN rows keeps its count, with an `[UNKNOWN]` label and those rows as evidence (`may also count: b = userService`): "3, maybe more".
+  A group of only UNKNOWN rows counts 0, UNKNOWN.
+  When the relations read are partial, each count is `[partial]` too.
+- A group holds (TRUE) when one of its rows is TRUE, and is UNKNOWN when they all are.
+  A group whose key is undetermined is UNKNOWN, since its rows may belong to any group.
+- `groupedBy` and `orderedBy` come after `select`, in that order.
+  Either before `select` is `EXPECTED_SELECT`; a `groupedBy` after `orderedBy` is `EXPECTED_STATEMENT`, since the statement ended there.
 
 ```
 with domain spring {
@@ -843,17 +744,14 @@ with domain spring {
 
 ### `exists`
 
-`exists` is TRUE if a row is TRUE; FALSE only if there are no rows and every relation it read (itself, or through the
-definitions and subqueries whose rows it binds) was complete where it read it; UNKNOWN otherwise. What the rest of the
-statement read doesn't decide it, though it does decide the statement's completeness.
+`exists` is TRUE if a row is TRUE; FALSE only if there are no rows and every relation it read (itself, or through the definitions and subqueries whose rows it binds) was complete where it read it; UNKNOWN otherwise.
+What the rest of the statement read doesn't decide it, though it does decide the statement's completeness.
 
-- An `exists` called in a where clause (a definition whose body is `exists`) answers for what it read: TRUE, FALSE
-  only where its own reads were complete, or UNKNOWN, which keeps the row UNKNOWN. An outer `exists` reads that answer,
-  and the inner one's reads don't decide it again; they still make the statement partial.
-- It **stops at its first TRUE row**, an `exists` statement and a definition whose body is `exists` alike. The answer
-  is that row's; the rows after it aren't read, so the statement's completeness and diagnostics are those of what was
-  read, and the result says so with the info diagnostic `STOPPED_AT_MATCH`, naming the statement's `exists` or the
-  definition, once each per statement. FALSE and UNKNOWN read every row.
+- An `exists` called in a where clause (a definition whose body is `exists`) answers for what it read: TRUE, FALSE only where its own reads were complete, or UNKNOWN, which keeps the row UNKNOWN.
+  An outer `exists` reads that answer, and the inner one's reads don't decide it again; they still make the statement partial.
+- It **stops at its first TRUE row**, an `exists` statement and a definition whose body is `exists` alike.
+  The answer is that row's; the rows after it aren't read, so the statement's completeness and diagnostics are those of what was read, and the result says so with the info diagnostic `STOPPED_AT_MATCH`, naming the statement's `exists` or the definition, once each per statement.
+  FALSE and UNKNOWN read every row.
 
 ```
 exists method m where m == fixture.web.GreetingController#greet(..)
@@ -867,19 +765,19 @@ diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows
 ### Navigation
 
 A binding may range over a **multi-valued attribute** of an earlier binding's value: `from method m, m.annotation a`.
-The source is a variable bound before it (in this query or an enclosing one), then any single-valued attributes, then
-the multi-valued one (`from bean b, b.class.annotation a`). Each row of the outer variable gives the inner one its rows
-of that attribute, which carry their own labels; when some may be missing, the result is partial and says why, as for
-a relation. A navigated variable is like any other: a where clause narrows it, and `exists` and subqueries may bind
-one. A multi-valued attribute is rows, not a value: reading it in an expression is `NOT_A_VALUE`, and binding a
-single-valued one is `NOT_ROWS`. The schema declares them (`EntityType.many`).
+The source is a variable bound before it (in this query or an enclosing one), then any single-valued attributes, then the multi-valued one (`from bean b, b.class.annotation a`).
+Each row of the outer variable gives the inner one its rows of that attribute, which carry their own labels; when some may be missing, the result is partial and says why, as for a relation.
+A navigated variable is like any other: a where clause narrows it, and `exists` and subqueries may bind one.
+A multi-valued attribute is rows, not a value: reading it in an expression is `NOT_A_VALUE`, and binding a single-valued one is `NOT_ROWS`.
+The schema declares them (`EntityType.many`).
 
 ### Definitions
 
-A definition is visible to the statements after it. One whose body is a `select` returns rows and must select one
-column (`DEFINITION_COLUMNS`); one whose body is `exists` returns a `Bool`. Definitions see only their parameters, may
-not state assumptions (`ASSUMING_IN_DEFINITION`), and may not call themselves. A subquery bound to a variable selects
-one column too (`SUBQUERY_COLUMNS`). A definition used as a relation without `(...)` is `NOT_A_RELATION`.
+A definition is visible to the statements after it.
+One whose body is a `select` returns rows and must select one column (`DEFINITION_COLUMNS`); one whose body is `exists` returns a `Bool`.
+Definitions see only their parameters, may not state assumptions (`ASSUMING_IN_DEFINITION`), and may not call themselves.
+A subquery bound to a variable selects one column too (`SUBQUERY_COLUMNS`).
+A definition used as a relation without `(...)` is `NOT_A_RELATION`.
 
 ```
 def hasField(t: Type) = exists field f where f.owner == t
@@ -893,63 +791,42 @@ from type t where t.package == "fixture.web" and not hasField(t) select t.name
 diagnostic INFO STOPPED_AT_MATCH: hasField's exists stopped at its first TRUE row: …
 ```
 
-A parameter's type is `String`, `Int`, `Bool`, `Annotation`, `TypeRef`, `MethodRef`, `FieldRef`, `Location`, an entity
-type (`Type`, `Method`, `Bean`, ...) or an enum type a domain in scope registers; another name is `UNKNOWN_TYPE`.
-Definitions run under the settings of the statement that calls them; see [Java DSL](java-dsl.md) for `Def0`-`Def3`
-and `Def.exists`, which print as `def`.
+A parameter's type is `String`, `Int`, `Bool`, `Annotation`, `TypeRef`, `MethodRef`, `FieldRef`, `Location`, an entity type (`Type`, `Method`, `Bean`, ...) or an enum type a domain in scope registers; another name is `UNKNOWN_TYPE`.
+Definitions run under the settings of the statement that calls them; see [Java DSL](java-dsl.md) for `Def0`-`Def3` and `Def.exists`, which print as `def`.
 
 ### `flow`
 
-`flow` follows a **subject** between methods: a field (`B#foo`), or every instance field a class declares (`B`);
-anything else is `FLOW_SUBJECT`. A class that isn't the application's (`String`, `UUID`: a library's or the JDK's) is
-followed as a **value**: the subject is a value of that class or a subtype, and a row for it has no `field`. `flow` is
-the spring domain's (`NO_FLOW` without it in scope).
+`flow` follows a **subject** between methods: a field (`B#foo`), or every instance field a class declares (`B`); anything else is `FLOW_SUBJECT`.
+A class that isn't the application's (`String`, `UUID`: a library's or the JDK's) is followed as a **value**: the subject is a value of that class or a subtype, and a row for it has no `field`.
+`flow` is the spring domain's (`NO_FLOW` without it in scope).
 
 A **source** is where a value comes out of a method (its return), a **sink** where it goes into one (its parameters).
-An endpoint is a method reference, matched as `m == A#x(..)` matches (that method on the type or a subtype: overrides,
-implementations, `new` for constructors), or a definition call or subquery selecting methods (`Method`; anything else
-is `TYPE_MISMATCH`). `param n` pins the sink's parameter.
+An endpoint is a method reference, matched as `m == A#x(..)` matches (that method on the type or a subtype: overrides, implementations, `new` for constructors), or a definition call or subquery selecting methods (`Method`; anything else is `TYPE_MISMATCH`).
+`param n` pins the sink's parameter.
 
-- **A source of parameters:** a definition call or subquery selecting `Parameter`s (`m.parameters p`) is where values
-  **enter** those methods. A value is followed up from where it ends, through callers, until it is one of those
-  parameters; `start` is the parameter's method.
-- **A sink of parameters:** a definition call or subquery selecting `Parameter`s is where values **reach** those
-  parameters, as calls' arguments: a call of a listed parameter's method is a sink at that argument only. A row's
-  `end` and `param` are the parameter's, and it carries the parameter row's label. It takes no `param n` and no
-  `return` (`FLOW_PARAM`).
-- **A sink's returns:** `sink endpoint return` is where values leave its methods (the application's, with code):
-  `param` is `-1` and `at` starts `return`. `return` and `param` don't mix (`RETURN_AND_PARAM`), and `return` needs a
-  sink (`EXPECTED_SINK`).
-- **What a call's result holds:** where a value is a call nothing here analyses (a library's repository), its declared
-  generic return type says what it holds, type variables bound through the hierarchy as the class the call names binds
-  them (`findAll()` declared `List<T>` in a `CrudRepository<Order, Long>`): the subject in its elements is at
-  `return[].total`.
-- **Sink only:** what reaches a sink's parameters, wherever the subject was read. **Source and sink:** the same,
-  keeping only what came out of a source's return. **Source only:** where the subject goes once a source returns it,
-  up to where it leaves analysed code: a parameter of a call nothing models, the return of a method nothing here calls,
-  a static field, or a field of `this` in such a method.
-- It analyses the application's own methods, whatever the `scope`; calls into libraries are followed only where a
-  model says what they do. Calls are resolved by the spring domain's `targets(c)` (Spring's choice of injected bean),
-  so a call with several candidate targets gives each target its own row, `[AMBIGUOUS]` where the candidates are a
-  branch and UNKNOWN with the reason where they aren't known. Where Spring injects nothing into the receiver,
-  `targets(c)` is `[]`, UNKNOWN, since only a bean the scan doesn't read (a library's) could fill it: the call matches
-  none of the application's methods, and the method it names is a row only as UNKNOWN. The dispatch rules are in
-  [domains](domains.md).
+- **A source of parameters:** a definition call or subquery selecting `Parameter`s (`m.parameters p`) is where values **enter** those methods.
+  A value is followed up from where it ends, through callers, until it is one of those parameters; `start` is the parameter's method.
+- **A sink of parameters:** a definition call or subquery selecting `Parameter`s is where values **reach** those parameters, as calls' arguments: a call of a listed parameter's method is a sink at that argument only.
+  A row's `end` and `param` are the parameter's, and it carries the parameter row's label.
+  It takes no `param n` and no `return` (`FLOW_PARAM`).
+- **A sink's returns:** `sink endpoint return` is where values leave its methods (the application's, with code): `param` is `-1` and `at` starts `return`.
+  `return` and `param` don't mix (`RETURN_AND_PARAM`), and `return` needs a sink (`EXPECTED_SINK`).
+- **What a call's result holds:** where a value is a call nothing here analyses (a library's repository), its declared generic return type says what it holds, type variables bound through the hierarchy as the class the call names binds them (`findAll()` declared `List<T>` in a `CrudRepository<Order, Long>`): the subject in its elements is at `return[].total`.
+- **Sink only:** what reaches a sink's parameters, wherever the subject was read.
+  **Source and sink:** the same, keeping only what came out of a source's return.
+  **Source only:** where the subject goes once a source returns it, up to where it leaves analysed code: a parameter of a call nothing models, the return of a method nothing here calls, a static field, or a field of `this` in such a method.
+- It analyses the application's own methods, whatever the `scope`; calls into libraries are followed only where a model says what they do.
+  Calls are resolved by the spring domain's `targets(c)` (Spring's choice of injected bean), so a call with several candidate targets gives each target its own row, `[AMBIGUOUS]` where the candidates are a branch and UNKNOWN with the reason where they aren't known.
+  Where Spring injects nothing into the receiver, `targets(c)` is `[]`, UNKNOWN, since only a bean the scan doesn't read (a library's) could fill it: the call matches none of the application's methods, and the method it names is a row only as UNKNOWN.
+  The dispatch rules are in [domains](domains.md).
 
-A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method
-whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1
-for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy,
-`DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via`
-(`Method`: whose code connects them) and `origin` (`String`: what the subject was read from). A bare `flow` statement
-lists its rows in one column, `flow`; a definition may return them; `from (flow ...) f` binds them.
+A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1 for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via` (`Method`: whose code connects them) and `origin` (`String`: what the subject was read from).
+A bare `flow` statement lists its rows in one column, `flow`; a definition may return them; `from (flow ...) f` binds them.
 
-A row is a flow that **may** happen. The result's completeness tells "no flow" (complete) from "maybe hidden"
-(partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth`
-deep (`FLOW_CUT`); a value followed `callDepth` callers up still depended on parameters (`FLOW_DEPTH`); an object
-holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); or the search ran out of steps
-(`FLOW_BUDGET`). Objects that refer to each other are read once on each path, so a cycle alone leaves the result
-complete. Not followed: a value one method stores in the heap (a field, a library's collection) and another reads
-back; see [limitations](limitations.md).
+A row is a flow that **may** happen.
+The result's completeness tells "no flow" (complete) from "maybe hidden" (partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth` deep (`FLOW_CUT`); a value followed `callDepth` callers up still depended on parameters (`FLOW_DEPTH`); an object holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); or the search ran out of steps (`FLOW_BUDGET`).
+Objects that refer to each other are read once on each path, so a cycle alone leaves the result complete.
+Not followed: a value one method stores in the heap (a field, a library's collection) and another reads back; see [limitations](limitations.md).
 
 ```
 with domain spring {
@@ -969,23 +846,16 @@ fixture.proxies.OrderController#search(java.lang.String) -> org.springframework.
 ### Assumptions
 
 `assuming` belongs to a top-level statement (`ASSUMING_NOT_TOP_LEVEL` elsewhere) and applies to everything it calls.
-Its arguments are literals (`ASSUMPTION_ARGUMENTS` otherwise). A no-argument assumption is written as a call,
-`name()`, except `config closed`. Assumptions are registered by domains; the spring domain's are `profiles(...)`,
-`config closed`, `autoconfigured(...)` and `notAutoconfigured(...)` (see [domains](domains.md)), and `version(...)`
-is built in.
+Its arguments are literals (`ASSUMPTION_ARGUMENTS` otherwise).
+A no-argument assumption is written as a call, `name()`, except `config closed`.
+Assumptions are registered by domains; the spring domain's are `profiles(...)`, `config closed`, `autoconfigured(...)` and `notAutoconfigured(...)` (see [domains](domains.md)), and `version(...)` is built in.
 
-- **One intent per key.** Each kind of assumption declares its intent key, and each intent may be stated once per
-  statement or configuration (`DUPLICATE_ASSUMPTION` otherwise): `profiles` and `config closed` have one key each,
-  `version` one per component, and `autoconfigured`/`notAutoconfigured` one per class, shared by the two, with a
-  class's simple and binary names one key. So `autoconfigured("A", "B")` is two intents, and
-  `notAutoconfigured("A"), autoconfigured("A", "B")` is `DUPLICATE_ASSUMPTION`.
-- **`version("component", "3.2.0")`** (or a range, `"[3.0,4.0)"`) is built in, for every component the schema
-  registers. It narrows the platform before fact strategies are chosen, so the statement reads the facts that version
-  would give; when it contradicts the scanned version the result carries a `HYPOTHETICAL_VERSION` warning.
-- **`autoconfigured("X", ...)`** and **`notAutoconfigured("X", ...)`** state that Boot does or doesn't apply those
-  auto-configurations when the application runs, whatever the scanned classpath has. A name that no registration file
-  on the scan's classpath lists is the warning `UNKNOWN_AUTOCONFIGURATION`, with "did you mean" where one is close; the
-  assumption still holds, of the deployment.
+- **One intent per key.** Each kind of assumption declares its intent key, and each intent may be stated once per statement or configuration (`DUPLICATE_ASSUMPTION` otherwise): `profiles` and `config closed` have one key each, `version` one per component, and `autoconfigured`/`notAutoconfigured` one per class, shared by the two, with a class's simple and binary names one key.
+  So `autoconfigured("A", "B")` is two intents, and `notAutoconfigured("A"), autoconfigured("A", "B")` is `DUPLICATE_ASSUMPTION`.
+- **`version("component", "3.2.0")`** (or a range, `"[3.0,4.0)"`) is built in, for every component the schema registers.
+  It narrows the platform before fact strategies are chosen, so the statement reads the facts that version would give; when it contradicts the scanned version the result carries a `HYPOTHETICAL_VERSION` warning.
+- **`autoconfigured("X", ...)`** and **`notAutoconfigured("X", ...)`** state that Boot does or doesn't apply those auto-configurations when the application runs, whatever the scanned classpath has.
+  A name that no registration file on the scan's classpath lists is the warning `UNKNOWN_AUTOCONFIGURATION`, with "did you mean" where one is close; the assumption still holds, of the deployment.
 
 ```
 with domain spring {
@@ -999,29 +869,20 @@ with domain spring {
 diagnostic WARNING HYPOTHETICAL_VERSION: The scan has spring-boot 4.2.0, but the statement assumes version("spring-boot", "3.5.0"): strategies are chosen for the assumed version, and the classes are still the scanned ones @ -
 ```
 
-**Assumption configurations.** `assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"), config closed`
-declares a configuration once, by name; `with assumptions noTx { ... }`, or a list `with assumptions [noTx, prod] {
-... }`, switches it on for every statement in the block, as if each wrote them in its `assuming`.
+**Assumption configurations.** `assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"), config closed` declares a configuration once, by name; `with assumptions noTx { ... }`, or a list `with assumptions [noTx, prod] { ... }`, switches it on for every statement in the block, as if each wrote them in its `assuming`.
 
-- It is **checked where it is switched on**, with that block's domains, so a declaration outside `with domain spring`
-  works; errors point at the declaration.
-- **The nearest wins, per intent:** a nested block's configuration adds to the outer one's and replaces an intent with
-  the same key; a statement's own `assuming` replaces the block's likewise. A statement's
-  `autoconfigured("TransactionAutoConfiguration")` leaves a block's `notAutoconfigured("TransactionAutoConfiguration",
-  "DataSourceAutoConfiguration")` holding for `DataSourceAutoConfiguration` only. A list, `with assumptions [a, b]`,
-  reads its configurations in turn, as nested blocks would. Two intents of one configuration with one key are
-  `DUPLICATE_ASSUMPTION`.
-- It is **visible after its declaration**, document-wide. A name declared twice is `DUPLICATE_ASSUMPTIONS`, one with no
-  declaration `UNKNOWN_ASSUMPTIONS`, and a value that isn't a name or a list of names `SETTING_VALUE`. One declared and
-  never switched on is the warning `UNUSED_ASSUMPTIONS`: it is never checked, so a mistake in it would otherwise be
-  silent.
+- It is **checked where it is switched on**, with that block's domains, so a declaration outside `with domain spring` works; errors point at the declaration.
+- **The nearest wins, per intent:** a nested block's configuration adds to the outer one's and replaces an intent with the same key; a statement's own `assuming` replaces the block's likewise.
+  A statement's `autoconfigured("TransactionAutoConfiguration")` leaves a block's `notAutoconfigured("TransactionAutoConfiguration", "DataSourceAutoConfiguration")` holding for `DataSourceAutoConfiguration` only.
+  A list, `with assumptions [a, b]`, reads its configurations in turn, as nested blocks would.
+  Two intents of one configuration with one key are `DUPLICATE_ASSUMPTION`.
+- It is **visible after its declaration**, document-wide.
+  A name declared twice is `DUPLICATE_ASSUMPTIONS`, one with no declaration `UNKNOWN_ASSUMPTIONS`, and a value that isn't a name or a list of names `SETTING_VALUE`.
+  One declared and never switched on is the warning `UNUSED_ASSUMPTIONS`: it is never checked, so a mistake in it would otherwise be silent.
 
-**A result's header names the configurations in force**, after its count, completeness and settings:
-`assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")` per configuration, `; ` between two, each with
-those of its intents still in force, printed one intent at a time. The statement's own `assuming` is in its text, so
-the header doesn't repeat it, and a configuration it (or a nearer one) wholly replaced is left out. Rows list the
-assumptions their truth relied on, wherever they were stated; some rows rely on none that shows, so the header is where
-the premise always shows.
+**A result's header names the configurations in force**, after its count, completeness and settings: `assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")` per configuration, `; ` between two, each with those of its intents still in force, printed one intent at a time.
+The statement's own `assuming` is in its text, so the header doesn't repeat it, and a configuration it (or a nearer one) wholly replaced is left out.
+Rows list the assumptions their truth relied on, wherever they were stated; some rows rely on none that shows, so the header is where the premise always shows.
 
 ```
 assumptions prod = profiles("prod"), config closed
@@ -1039,12 +900,10 @@ The same assumptions can be given to every statement from the command line with 
 
 ### Settings
 
-Settings change precision, cost and which classes are looked at, never what a fact means. A `with` block's settings
-apply to every statement in it, including nested blocks, which may override them; a setting appears once per `with`
-(`DUPLICATE_SETTING`). The schema registers each setting and says what it accepts (`SETTING_VALUE` otherwise; a literal
-of the wrong type is `TYPE_MISMATCH`; a name no domain in scope registers is `UNKNOWN_SETTING`). Only a `Bool` setting
-may be written bare, which switches it on: `with callDepth { ... }` is `SETTING_VALUE`, "callDepth needs a value, an
-Int: with callDepth 8 { ... }".
+Settings change precision, cost and which classes are looked at, never what a fact means.
+A `with` block's settings apply to every statement in it, including nested blocks, which may override them; a setting appears once per `with` (`DUPLICATE_SETTING`).
+The schema registers each setting and says what it accepts (`SETTING_VALUE` otherwise; a literal of the wrong type is `TYPE_MISMATCH`; a name no domain in scope registers is `UNKNOWN_SETTING`).
+Only a `Bool` setting may be written bare, which switches it on: `with callDepth { ... }` is `SETTING_VALUE`, "callDepth needs a value, an Int: with callDepth 8 { ... }".
 
 | Setting | Value | Default | Meaning |
 |---|---|---|---|
@@ -1055,26 +914,21 @@ Int: with callDepth 8 { ... }".
 | `ignoreDeadCode` | `Bool` | `false` | Whether code the analysis can't show runs is ignored (below). |
 | `assumptions` | a configuration, or a list | none | Switches on [assumption configurations](#assumptions). |
 
-`callDepth`, `flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`,
-which reads them, is still the spring domain's. The spring domain registers no settings of its own.
+`callDepth`, `flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`, which reads them, is still the spring domain's.
+The spring domain registers no settings of its own.
 
-**`scope`** is a condition over the classpath's classes, as `select * from <classes> where <condition>` would choose
-them:
+**`scope`** is a condition over the classpath's classes, as `select * from <classes> where <condition>` would choose them:
 
 - `App` is the application's own classes; `All` every class on the classpath (not the JDK);
-- a string ending in `.*` is a package and its subpackages (`"com.acme.*"`); any other string a module, a jar named by
-  its file name (`"spring-web-6.2.1.jar"`) or its artifact name (`"spring-web"`);
-- `Beans`, a word the spring domain predefines, is the `class` of each `bean` row whose truth isn't FALSE, whatever its
-  conditions (a scope chooses which classes to look at; `enabled(b)` asks about conditions). A `@Bean` method
-  contributes its declared return type; the configuration class declaring it is a bean of its own. Under a partial
-  `bean` relation, the code relations are partial too;
-- conditions compose with `and` and `or` (`and` binds tighter; parentheses group), and a list is a union:
-  `with scope [App, "spring-web"]` is `App or "spring-web"`, and `with scope Beans and "com.acme.*"` lists the beans'
-  classes in that package. A result writes a union as a list, and a lone package or module as a list of one.
+- a string ending in `.*` is a package and its subpackages (`"com.acme.*"`); any other string a module, a jar named by its file name (`"spring-web-6.2.1.jar"`) or its artifact name (`"spring-web"`);
+- `Beans`, a word the spring domain predefines, is the `class` of each `bean` row whose truth isn't FALSE, whatever its conditions (a scope chooses which classes to look at; `enabled(b)` asks about conditions).
+  A `@Bean` method contributes its declared return type; the configuration class declaring it is a bean of its own.
+  Under a partial `bean` relation, the code relations are partial too;
+- conditions compose with `and` and `or` (`and` binds tighter; parentheses group), and a list is a union: `with scope [App, "spring-web"]` is `App or "spring-web"`, and `with scope Beans and "com.acme.*"` lists the beans' classes in that package.
+  A result writes a union as a list, and a lone package or module as a list of one.
 
-A scope that matches no class gives the warning `SCOPE_UNMATCHED`. The scope decides which classes the relations
-list, not what is on a class reached another way: navigations such as `t.annotation` and `m.callers` don't depend on
-it, and `flow` analyses the application's code whatever it is.
+A scope that matches no class gives the warning `SCOPE_UNMATCHED`.
+The scope decides which classes the relations list, not what is on a class reached another way: navigations such as `t.annotation` and `m.callers` don't depend on it, and `flow` analyses the application's code whatever it is.
 
 ```
 with scope ["spring-web"] {
@@ -1087,30 +941,24 @@ with scope ["spring-web"] {
 "org.springframework.web.client.RestTemplate" | "spring-web-7.1.0.jar" | "LIBRARY"
 ```
 
-**`ignoreDeadCode`.** Off (the default), code the analysis can't show runs still counts as code that may run, so the
-default is the safest reading of the application. On, such code contributes nothing: for example, a `new O(..)` in a
-method no entry point reaches is no longer a way for `O`'s fields to be set, and an `ignoring()` in a helper nothing
-calls no longer makes a request's ignore UNKNOWN. It is an engine setting, not an assumption: no `assuming` names it.
-Text writes it bare to switch it on, and `false` only to override a block around it (`with ignoreDeadCode { with
-ignoreDeadCode false { ... } }`); `with ignoreDeadCode true` is the same as bare. A result read with it on says
-`under ignoreDeadCode`; off, it says nothing of it.
+**`ignoreDeadCode`.** Off (the default), code the analysis can't show runs still counts as code that may run, so the default is the safest reading of the application.
+On, such code contributes nothing: for example, a `new O(..)` in a method no entry point reaches is no longer a way for `O`'s fields to be set, and an `ignoring()` in a helper nothing calls no longer makes a request's ignore UNKNOWN.
+It is an engine setting, not an assumption: no `assuming` names it.
+Text writes it bare to switch it on, and `false` only to override a block around it (`with ignoreDeadCode { with ignoreDeadCode false { ... } }`); `with ignoreDeadCode true` is the same as bare.
+A result read with it on says `under ignoreDeadCode`; off, it says nothing of it.
 
 What counts as an entry point:
 
-- **The engine's own** (plain Java only): `main(String[])`, every static initializer, and every class the application
-  lists in `META-INF/services`. From code reached, a call reaches its target and, virtual or interface, every
-  application override; a lambda or method reference its target; a `new X(..)` or `X::new` every method of `X` and its
-  application supertypes, which a library may call back; and a lambda or method reference of an application interface
-  that interface's default methods. Where reached code can't be read, nothing is dead.
-- **A domain's**, for the domains in scope (and those a definition the statement calls brings in, and the domains those
-  include): each contributes entry points in Java through `LiveCodeContributor`. With the setting off, none runs. The
-  spring domain's (beans, classes Spring makes by name, what Spring binds) and the library domains' (jackson, servlet,
-  validation, jpa, springData) rules are in [domains](domains.md); writing one is in [extending](extending.md).
+- **The engine's own** (plain Java only): `main(String[])`, every static initializer, and every class the application lists in `META-INF/services`.
+  From code reached, a call reaches its target and, virtual or interface, every application override; a lambda or method reference its target; a `new X(..)` or `X::new` every method of `X` and its application supertypes, which a library may call back; and a lambda or method reference of an application interface that interface's default methods.
+  Where reached code can't be read, nothing is dead.
+- **A domain's**, for the domains in scope (and those a definition the statement calls brings in, and the domains those include): each contributes entry points in Java through `LiveCodeContributor`.
+  With the setting off, none runs.
+  The spring domain's (beans, classes Spring makes by name, what Spring binds) and the library domains' (jackson, servlet, validation, jpa, springData) rules are in [domains](domains.md); writing one is in [extending](extending.md).
 
-**A result says which settings it was computed under**: those the relations and functions it read depend on, after
-its summary line (`-- 3 rows, complete, under callDepth 8, scope App: ...`), so an absence under `App` doesn't read as
-an absence everywhere. A statement that reads no setting says nothing. `--with` on the command line gives settings to
-every statement (see [the CLI](cli.md)).
+**A result says which settings it was computed under**: those the relations and functions it read depend on, after its summary line (`-- 3 rows, complete, under callDepth 8, scope App: ...`), so an absence under `App` doesn't read as an absence everywhere.
+A statement that reads no setting says nothing.
+`--with` on the command line gives settings to every statement (see [the CLI](cli.md)).
 
 ```
 with domain spring, ignoreDeadCode, callDepth 10 {
@@ -1126,44 +974,33 @@ java.lang.Object#new() | [java.lang.Object#new()]
 
 ### Partitions and completeness
 
-A relation may keep its completeness per value of a key (`trace`'s, per chain, by `root`), so one partial chain
-doesn't make every question about the others UNKNOWN.
+A relation may keep its completeness per value of a key (`trace`'s, per chain, by `root`), so one partial chain doesn't make every question about the others UNKNOWN.
 
-- A read of the whole relation is partial when any partition is. A binding's read is **restricted to one partition**
-  when a top-level conjunct of the where clause equates its key with a value known before it is bound (`s.root ==
-  root`, a definition's parameter; `s.root == c.root`, an earlier binding), written with nothing but variables and
-  attributes; it is then as complete as that partition. `!=`, `or` and functions don't restrict.
-- A relation may declare attributes its partitions' rows share (a chain's steps share its `grammar`) and the rows that
-  head each partition (a chain's `ROOT` step, present however partial the rest of the chain is). A top-level conjunct
-  that equates a shared attribute with known values, or an `or` of such equalities on one attribute
-  (`s.grammar == "httpSecurity"`), makes the read as complete as the partitions whose rows have those values. A
-  conjunct equating the head's attribute with its value (`c.outcome == "ROOT"`) makes the read as complete as the
-  relation's strategies.
-- A relation may declare a scope attribute (`trace`'s `kind`), and a partition may be partial except in some of its
-  values: a security chain that read past calls none of which can set its request matcher is partial in every kind but
-  `SecurityMatcher`. A read narrowed by equalities, `or`s and `and`s to values a partition has all of is complete
-  there. A kind the partition isn't said to have all of stays partial, even one no step has.
-- **Problems by partition.** A diagnostic may be about one partition (`trace`'s `TRACE_*` diagnostics are each about
-  their chain). A statement shows it only where a read may keep a row of that partition by the shared attributes,
-  narrowed as above: a statement over `httpSecurity` doesn't list an `httpClient` chain's `TRACE_HANDED`. Where the
-  grammars can't be told (no such conjunct, `!=`, a function of the grammar, a value that can't be determined) it
-  shows every problem. Only the shared attributes narrow problem lists, not the key, head or scope.
-- A relation, function, attribute, navigation, matcher or `flow` that reads partitions besides the statement's own
-  reads declares them where it is registered (`Schema.Area#reads`), and a statement shows those partitions' problems
-  too: a statement comparing `role(..)`s lists the `authority` chains' problems. Only problem lists change, and only by
-  gaining these.
+- A read of the whole relation is partial when any partition is.
+  A binding's read is **restricted to one partition** when a top-level conjunct of the where clause equates its key with a value known before it is bound (`s.root == root`, a definition's parameter; `s.root == c.root`, an earlier binding), written with nothing but variables and attributes; it is then as complete as that partition.
+  `!=`, `or` and functions don't restrict.
+- A relation may declare attributes its partitions' rows share (a chain's steps share its `grammar`) and the rows that head each partition (a chain's `ROOT` step, present however partial the rest of the chain is).
+  A top-level conjunct that equates a shared attribute with known values, or an `or` of such equalities on one attribute (`s.grammar == "httpSecurity"`), makes the read as complete as the partitions whose rows have those values.
+  A conjunct equating the head's attribute with its value (`c.outcome == "ROOT"`) makes the read as complete as the relation's strategies.
+- A relation may declare a scope attribute (`trace`'s `kind`), and a partition may be partial except in some of its values: a security chain that read past calls none of which can set its request matcher is partial in every kind but `SecurityMatcher`.
+  A read narrowed by equalities, `or`s and `and`s to values a partition has all of is complete there.
+  A kind the partition isn't said to have all of stays partial, even one no step has.
+- **Problems by partition.** A diagnostic may be about one partition (`trace`'s `TRACE_*` diagnostics are each about their chain).
+  A statement shows it only where a read may keep a row of that partition by the shared attributes, narrowed as above: a statement over `httpSecurity` doesn't list an `httpClient` chain's `TRACE_HANDED`.
+  Where the grammars can't be told (no such conjunct, `!=`, a function of the grammar, a value that can't be determined) it shows every problem.
+  Only the shared attributes narrow problem lists, not the key, head or scope.
+- A relation, function, attribute, navigation, matcher or `flow` that reads partitions besides the statement's own reads declares them where it is registered (`Schema.Area#reads`), and a statement shows those partitions' problems too: a statement comparing `role(..)`s lists the `authority` chains' problems.
+  Only problem lists change, and only by gaining these.
 
 The rows, truths and completeness are the same however the read is planned.
 
 ### The code built-in
 
-The code built-in is pure Java, read from class files: none of it knows a library. Its relations are `type`, `method`
-and `field`, which list the classes `scope` chooses and their declared methods and fields. The `method` relation lists
-no compiler-made method (bridges, lambda bodies, accessors); those show on methods reached otherwise (`c.target`,
-`c.method`, `m.enclosing`, a trace step's `method`).
+The code built-in is pure Java, read from class files: none of it knows a library.
+Its relations are `type`, `method` and `field`, which list the classes `scope` chooses and their declared methods and fields.
+The `method` relation lists no compiler-made method (bridges, lambda bodies, accessors); those show on methods reached otherwise (`c.target`, `c.method`, `m.enclosing`, a trace step's `method`).
 
-**`Type`** (`t`): a class by binary name; as the type a declaration has (`p.type`, `m.returnType`, `f.type`) it may also
-be a primitive, by its keyword (`int`, `void`), or an array, as Java writes it (`java.lang.String[]`).
+**`Type`** (`t`): a class by binary name; as the type a declaration has (`p.type`, `m.returnType`, `f.type`) it may also be a primitive, by its keyword (`int`, `void`), or an array, as Java writes it (`java.lang.String[]`).
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -1173,8 +1010,7 @@ be a primitive, by its keyword (`int`, `void`), or an array, as Java writes it (
 | `module` | `String` | The jar it is read from (`spring-web-6.2.1.jar`), or the application's classes; empty for the JDK and a primitive. |
 | `supertype` (rows) | `Type` | Every supertype, classes and interfaces, transitively, without the class itself. Partial when the class or a supertype can't be read. |
 
-`==` against a symbol is FALSE for a primitive, and for an array TRUE only against `Object`, `Cloneable` and
-`Serializable` (JLS 4.10.3), whatever the classpath; no class file is looked for.
+`==` against a symbol is FALSE for a primitive, and for an array TRUE only against `Object`, `Cloneable` and `Serializable` (JLS 4.10.3), whatever the classpath; no class file is looked for.
 
 **`Method`** (`m`):
 
@@ -1193,50 +1029,32 @@ be a primitive, by its keyword (`int`, `void`), or an array, as Java writes it (
 | `callers` (rows) | `CallSite` | The call sites in the application's code that name it. |
 | `enclosing` (rows) | `Method` | For a lambda's body, the method whose code makes the lambda; none for any other method. |
 
-A method an instruction names in a class that only inherits it (`WebClient.RequestHeadersUriSpec#uri`, declared in
-`UriSpec`) is read where the JVM resolves the reference (JVMS 5.4.3.3): its modifiers, parameter names and code. A
-constructor only in its own class. Matching (`c.target == A#x(..)`) is the method on the type or a subtype.
+A method an instruction names in a class that only inherits it (`WebClient.RequestHeadersUriSpec#uri`, declared in `UriSpec`) is read where the JVM resolves the reference (JVMS 5.4.3.3): its modifiers, parameter names and code.
+A constructor only in its own class.
+Matching (`c.target == A#x(..)`) is the method on the type or a subtype.
 
-**`Field`** (`f`): `owner` (`Type`), `name` (`String`), `type` (`Type`: declared, erased), `static` (`Bool`),
-`source` (`Location`), and the rows `reads` and `writes` (`FieldAccess`): where the application's code reads
-(`getfield`, `getstatic`) and writes (`putfield`, `putstatic`) the field, naming it directly or through a subtype
-(JVMS 5.4.3.2).
+**`Field`** (`f`): `owner` (`Type`), `name` (`String`), `type` (`Type`: declared, erased), `static` (`Bool`), `source` (`Location`), and the rows `reads` and `writes` (`FieldAccess`): where the application's code reads (`getfield`, `getstatic`) and writes (`putfield`, `putstatic`) the field, naming it directly or through a subtype (JVMS 5.4.3.2).
 
-**`Parameter`** (`p`, from `m.parameters`), read from the descriptor (an inner class constructor's outer instance
-first), complete: `method` (`Method`), `index` (`Int`, from 0), `type` (`Type`, erased), `name` (`String`, as the class
-file records it; UNKNOWN where it records none) and `nameSource` (`METHOD_PARAMETERS` from `javac -parameters`,
-`LOCAL_VARIABLE_TABLE` from `javac -g`, or `NONE`). A parameter prints as
-`fixture.web.GreetingController#greet(java.lang.String) param 0`.
+**`Parameter`** (`p`, from `m.parameters`), read from the descriptor (an inner class constructor's outer instance first), complete: `method` (`Method`), `index` (`Int`, from 0), `type` (`Type`, erased), `name` (`String`, as the class file records it; UNKNOWN where it records none) and `nameSource` (`METHOD_PARAMETERS` from `javac -parameters`, `LOCAL_VARIABLE_TABLE` from `javac -g`, or `NONE`).
+A parameter prints as `fixture.web.GreetingController#greet(java.lang.String) param 0`.
 
-**`CallSite`** (`c`, from `m.calls` and `m.callers`): `method` (`Method`: whose code), `target` (`Method`: what the
-instruction names, not what runs; Spring's resolution of it is the spring domain's `targets(c)`), `kind` (`CallKind`:
-`VIRTUAL`, `INTERFACE`, `SPECIAL`, `STATIC`, `NEW` for `new T(..)`, whose target is the constructor, and `LAMBDA` and
-`REFERENCE` for an `invokedynamic` that makes a function), `receiver` (`Receiver`: `THIS`, `FIELD`, `PARAM`, `NEW`,
-`RESULT` for another call's, `LOCAL` for anything else, or `STATIC` for none), followed through casts and through phis
-whose inputs agree, and `location` (`Location`: the instruction, with its line and offset). Code is read in an SSA IR
-that class files are lifted into, where a phi merges a value's definitions at a join; see
-[architecture](architecture.md).
+**`CallSite`** (`c`, from `m.calls` and `m.callers`): `method` (`Method`: whose code), `target` (`Method`: what the instruction names, not what runs; Spring's resolution of it is the spring domain's `targets(c)`), `kind` (`CallKind`: `VIRTUAL`, `INTERFACE`, `SPECIAL`, `STATIC`, `NEW` for `new T(..)`, whose target is the constructor, and `LAMBDA` and `REFERENCE` for an `invokedynamic` that makes a function), `receiver` (`Receiver`: `THIS`, `FIELD`, `PARAM`, `NEW`, `RESULT` for another call's, `LOCAL` for anything else, or `STATIC` for none), followed through casts and through phis whose inputs agree, and `location` (`Location`: the instruction, with its line and offset).
+Code is read in an SSA IR that class files are lifted into, where a phi merges a value's definitions at a join; see [architecture](architecture.md).
 
-- `m.calls` reads the method's code only when a query asks. A **lambda** is a site of kind `LAMBDA` whose target is
-  the synthetic method javac writes for its body; the body's calls are its target's (`c.target.calls`). A **method
-  reference** is `REFERENCE`, its target the method it names, its receiver what it binds (`this::x` is `THIS`,
-  `Authentication::getName` `STATIC`). Other `invokedynamic`s (string concatenation, records' methods) are no site.
-  The code is the IR's, so what it normalises is normalised: a `StringBuilder` chain is a concatenation, not calls,
-  and a pre-Java-11 `access$NNN` accessor's call is the call or field access it makes. Unreachable code has no sites.
-  None for a method without code; partial (`UNREADABLE_CLASSES`, `UNREADABLE_CODE`) when its class or code can't be
-  read.
-- `m.callers`, outside `with domain spring`, is the call sites in the application's code whose instruction names `m`,
-  or names it through a subtype that inherits it (a call naming an override isn't one: only dispatch reaches that),
-  constructors only by their own class, lambda bodies' and bridges' code included, whatever the `scope`. Under `with
-  domain spring` it also follows Spring's dispatch (see [domains](domains.md)). Partial where a method's code, or a
-  supertype a reference is resolved through, can't be read.
+- `m.calls` reads the method's code only when a query asks.
+  A **lambda** is a site of kind `LAMBDA` whose target is the synthetic method javac writes for its body; the body's calls are its target's (`c.target.calls`).
+  A **method reference** is `REFERENCE`, its target the method it names, its receiver what it binds (`this::x` is `THIS`, `Authentication::getName` `STATIC`).
+  Other `invokedynamic`s (string concatenation, records' methods) are no site.
+  The code is the IR's, so what it normalises is normalised: a `StringBuilder` chain is a concatenation, not calls, and a pre-Java-11 `access$NNN` accessor's call is the call or field access it makes.
+  Unreachable code has no sites.
+  None for a method without code; partial (`UNREADABLE_CLASSES`, `UNREADABLE_CODE`) when its class or code can't be read.
+- `m.callers`, outside `with domain spring`, is the call sites in the application's code whose instruction names `m`, or names it through a subtype that inherits it (a call naming an override isn't one: only dispatch reaches that), constructors only by their own class, lambda bodies' and bridges' code included, whatever the `scope`.
+  Under `with domain spring` it also follows Spring's dispatch (see [domains](domains.md)).
+  Partial where a method's code, or a supertype a reference is resolved through, can't be read.
 
-**`FieldAccess`** (`a`): `method` (`Method`), `field` (`Field`: as the instruction names it), `kind` (`READ` or
-`WRITE`) and `location` (`Location`).
+**`FieldAccess`** (`a`): `method` (`Method`), `field` (`Field`: as the instruction names it), `kind` (`READ` or `WRITE`) and `location` (`Location`).
 
-Nothing is read while a scan loads: `m.calls` and `m.enclosing` lift that method, or its class's methods, once per
-scan; `m.callers`, `f.reads` and `f.writes` build one index of every application method's call sites the first time
-one is read.
+Nothing is read while a scan loads: `m.calls` and `m.enclosing` lift that method, or its class's methods, once per scan; `m.callers`, `f.reads` and `f.writes` build one index of every application method's call sites the first time one is read.
 
 ```
 from method m
@@ -1253,24 +1071,20 @@ orderedBy m.owner.simpleName, m.name
 
 ### Library domains
 
-Everything else is a domain's: the spring domain adds `t.annotation`, `m.annotation`, `f.annotation` and
-`p.annotation` (the `annotation` relation's rows for that element, with merged attributes and typed attributes such as
-`@PreAuthorize`'s `value`, a `Spel`), and relations and functions such as `bean`, `property`, `handler`, `trace`,
-`injection`, `enabled(b)`, `order(b)`, `targets(c)`, `covers(p, q)`, `binding(p)` and `role(..)`, with their
-assumptions and `flow`. They are described, per domain and per area, in [domains](domains.md).
+Everything else is a domain's: the spring domain adds `t.annotation`, `m.annotation`, `f.annotation` and `p.annotation` (the `annotation` relation's rows for that element, with merged attributes and typed attributes such as `@PreAuthorize`'s `value`, a `Spel`), and relations and functions such as `bean`, `property`, `handler`, `trace`, `injection`, `enabled(b)`, `order(b)`, `targets(c)`, `covers(p, q)`, `binding(p)` and `role(..)`, with their assumptions and `flow`.
+They are described, per domain and per area, in [domains](domains.md).
 
 ## Problem codes
 
-A result shows each problem once, as a `diagnostic` line, sorted by code, then location, then message. Problems are
-distinct on their location and message: where several share both, one line shows, at the worst severity (`ERROR` over
-`WARNING` over `INFO`), with that problem's code; where they share a severity and differ in code, the code first in
-order shows. A location is compared as a place, not as its rendering. A problem about one partition of a relation shows
-only on a statement that reads that partition (see [Partitions](#partitions-and-completeness)).
+A result shows each problem once, as a `diagnostic` line, sorted by code, then location, then message.
+Problems are distinct on their location and message: where several share both, one line shows, at the worst severity (`ERROR` over `WARNING` over `INFO`), with that problem's code; where they share a severity and differ in code, the code first in order shows.
+A location is compared as a place, not as its rendering.
+A problem about one partition of a relation shows only on a statement that reads that partition (see [Partitions](#partitions-and-completeness)).
 
-Errors in the query text are reported before anything runs, as `file:line:column: error CODE: message`, with the line
-and a caret under the span. Parsing recovers per statement: after an error it skips, over bracketed text whole, to the
-next word that starts a statement, so one run reports one error per broken statement. Checking reports every error it
-finds. `bprobe` exits with status 1 when the query has errors.
+Errors in the query text are reported before anything runs, as `file:line:column: error CODE: message`, with the line and a caret under the span.
+Parsing recovers per statement: after an error it skips, over bracketed text whole, to the next word that starts a statement, so one run reports one error per broken statement.
+Checking reports every error it finds.
+`bprobe` exits with status 1 when the query has errors.
 
 ```
 le.query:1:30: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a > b' for a <= b
@@ -1368,18 +1182,13 @@ The code built-in's and `flow`'s:
 | `NO_CODE_INDEX` | The scan has no index of the application's code to read call sites from. |
 | `FLOW_CUT`, `FLOW_DEPTH`, `FLOW_UNMODELLED`, `FLOW_BUDGET` | Why a `flow` result is partial (see [`flow`](#flow)). |
 
-The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making
-its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and
-`MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `UNRESOLVED_CALLS`
-from `m.callers` under the domain; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files. They are
-explained with the relations that report them in [domains](domains.md).
+The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `UNRESOLVED_CALLS` from `m.callers` under the domain; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
+They are explained with the relations that report them in [domains](domains.md).
 
 ### Loading a scan
 
-The engine records these while it reads the classes (with the scan, or on a method's lifted code), not as a statement's
-diagnostics; `bprobe` doesn't print them (see [limitations](limitations.md)). The archive and classpath codes
-(`NO_CLASSPATH_INDEX`, `UNREADABLE_ARCHIVE`, `NO_APPLICATION_CLASSES`, `PROVIDED_LIBRARIES_SKIPPED`, `MISSING_INPUT`)
-are described in [the CLI](cli.md).
+The engine records these while it reads the classes (with the scan, or on a method's lifted code), not as a statement's diagnostics; `bprobe` doesn't print them (see [limitations](limitations.md)).
+The archive and classpath codes (`NO_CLASSPATH_INDEX`, `UNREADABLE_ARCHIVE`, `NO_APPLICATION_CLASSES`, `PROVIDED_LIBRARIES_SKIPPED`, `MISSING_INPUT`) are described in [the CLI](cli.md).
 
 | Code | Severity | Meaning |
 |---|---|---|

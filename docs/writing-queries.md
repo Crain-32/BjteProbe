@@ -1,26 +1,23 @@
 # Writing queries
 
-This guide builds up BjteProbe queries from a one-line `exists` to the question most users come for: which security
-rule governs each endpoint. Every example was run with `bprobe` on the fixture applications in `fixtures/`, and the
-output shown is real, trimmed with `…` where it is long.
+This guide builds up BjteProbe queries from a one-line `exists` to the question most users come for: which security rule governs each endpoint.
+Every example was run with `bprobe` on the fixture applications in `fixtures/`, and the output shown is real, trimmed with `…` where it is long.
 
 For the full grammar, every operator and every problem code, see the [query language reference](query-language.md).
-For what you can query (relations, functions, attributes per domain), see [domains](domains.md). The Java DSL that
-builds the same queries is in [java-dsl.md](java-dsl.md).
+For what you can query (relations, functions, attributes per domain), see [domains](domains.md).
+The Java DSL that builds the same queries is in [java-dsl.md](java-dsl.md).
 
 ## Running the examples
 
-`bprobe` scans one or more sources and runs a query file on each (see [cli.md](cli.md) for every option). Build it with
-`./gradlew :cli:bprobe`, then put `cli/build` on your `PATH` (or write `cli/build/bprobe` wherever this page says
-`bprobe`):
+`bprobe` scans one or more sources and runs a query file on each (see [cli.md](cli.md) for every option).
+Build it with `./gradlew :cli:bprobe`, then put `cli/build` on your `PATH` (or write `cli/build/bprobe` wherever this page says `bprobe`):
 
 ```sh
 export PATH="$PWD/cli/build:$PATH"
 ```
 
-The examples below scan the fixture applications through `.classpath` files, which list a source set's classes, its
-resources and its libraries. Some examples compare the Boot 2.7, 3.5 and 4.2 fixtures, so make one for each (the files
-go under `build/`, which git ignores):
+The examples below scan the fixture applications through `.classpath` files, which list a source set's classes, its resources and its libraries.
+Some examples compare the Boot 2.7, 3.5 and 4.2 fixtures, so make one for each (the files go under `build/`, which git ignores):
 
 ```sh
 mkdir -p build
@@ -32,12 +29,12 @@ for v in 2.7 3.5 4.2; do
 done
 ```
 
-Unless an example names another file, it runs on `build/boot-4.2.classpath`. For your own service, pass its Spring
-Boot jar or war instead: `bprobe --sources employee-service.jar`.
+Unless an example names another file, it runs on `build/boot-4.2.classpath`.
+For your own service, pass its Spring Boot jar or war instead: `bprobe --sources employee-service.jar`.
 
-The query comes from `--query-file` or standard input. A one-line query can be piped in with `echo`. Most relations
-belong to the `spring` domain, so a query either sits in a `with domain spring { … }` block or runs with
-`--with 'domain spring'`:
+The query comes from `--query-file` or standard input.
+A one-line query can be piped in with `echo`.
+Most relations belong to the `spring` domain, so a query either sits in a `with domain spring { … }` block or runs with `--with 'domain spring'`:
 
 ```sh
 echo 'from bean b where b.class has @Controller select b.name, b.source' \
@@ -47,17 +44,15 @@ echo 'from bean b where b.class has @Controller select b.name, b.source' \
 To run a multi-line snippet from this page, save it to a file and pass that with `--query-file`:
 
 - if the snippet has no `with domain spring { … }` block, add `--with 'domain spring'`;
-- if it starts with `import def … from "….query"`, add `--path spring/src/test/resources/queries`, where imports are
-  looked up after the query file's own directory.
+- if it starts with `import def … from "….query"`, add `--path spring/src/test/resources/queries`, where imports are looked up after the query file's own directory.
 
 ```sh
 bprobe --sources build/boot-4.2.classpath --with 'domain spring' --query-file my.query
 bprobe --sources build/boot-4.2.classpath --path spring/src/test/resources/queries --query-file chains.query
 ```
 
-The shipped example queries in `spring/src/test/resources/queries/*.query` are a good library to start from. They
-define reusable pieces (`chainRoots`, `chainOf`, `handlesSome`, …) that your own queries can import with
-`import def … from "security-rules.query"`.
+The shipped example queries in `spring/src/test/resources/queries/*.query` are a good library to start from.
+They define reusable pieces (`chainRoots`, `chainOf`, `handlesSome`, …) that your own queries can import with `import def … from "security-rules.query"`.
 
 ## First queries
 
@@ -87,12 +82,11 @@ select b.name, b.source
 "warehouseController" | fixture.handlers.WarehouseController
 ```
 
-A query binds variables to relations in `from`, filters them in `where` and picks columns in `select`; `orderedBy` and
-`groupedBy` (with `count()`) follow it. Each result starts with a `--` header: how many rows (or, for `exists`, the
-answer), whether the result is complete, the settings and assumptions in force, and the column names.
+A query binds variables to relations in `from`, filters them in `where` and picks columns in `select`; `orderedBy` and `groupedBy` (with `count()`) follow it.
+Each result starts with a `--` header: how many rows (or, for `exists`, the answer), whether the result is complete, the settings and assumptions in force, and the column names.
 
-With several `--sources`, each scan's results come under its own `== name ==` heading, which makes version
-differences easy to see. The matcher Spring Security's `requestMatchers(String...)` builds, per fixture generation:
+With several `--sources`, each scan's results come under its own `== name ==` heading, which makes version differences easy to see.
+The matcher Spring Security's `requestMatchers(String...)` builds, per fixture generation:
 
 ```sh
 echo 'from requestMatcherDefault d select d.kind, d.reason' \
@@ -117,9 +111,10 @@ Security 5.7 (Boot 2.7) has no `requestMatchers(String...)`, so there is no row.
 
 ### TRUE, FALSE and UNKNOWN
 
-Every row and every value carries a truth: TRUE, FALSE or UNKNOWN. A `select` drops FALSE rows and keeps UNKNOWN ones,
-labelled `[UNKNOWN]`. A Boolean column prints its own truth. Where the scan can't decide something, the answer is
-UNKNOWN with the reason, never a guessed FALSE.
+Every row and every value carries a truth: TRUE, FALSE or UNKNOWN.
+A `select` drops FALSE rows and keeps UNKNOWN ones, labelled `[UNKNOWN]`.
+A Boolean column prints its own truth.
+Where the scan can't decide something, the answer is UNKNOWN with the reason, never a guessed FALSE.
 
 ```
 from bean b
@@ -132,16 +127,14 @@ select b.name, enabled(b)
     because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
 ```
 
-A value BjteProbe can't give (an attribute the step doesn't have, a property the files don't set) also prints
-`UNKNOWN`, unquoted, so it stays distinct from the string `"UNKNOWN"`.
+A value BjteProbe can't give (an attribute the step doesn't have, a property the files don't set) also prints `UNKNOWN`, unquoted, so it stays distinct from the string `"UNKNOWN"`.
 
-`exists` is TRUE if any row is TRUE, FALSE only if there are no rows and everything it read is complete, and UNKNOWN
-otherwise.
+`exists` is TRUE if any row is TRUE, FALSE only if there are no rows and everything it read is complete, and UNKNOWN otherwise.
 
 ### Evidence: `because`
 
-The indented `because … @ location` lines under a row are its evidence: what settled it, and where, in the application
-or in the Spring class whose behaviour BjteProbe mirrors. Read them before trusting or acting on an answer:
+The indented `because … @ location` lines under a row are its evidence: what settled it, and where, in the application or in the Spring class whose behaviour BjteProbe mirrors.
+Read them before trusting or acting on an answer:
 
 ```
 fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRUE | [@Transactional REQUIRED]
@@ -150,14 +143,14 @@ fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRUE | [@Transact
     because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; … @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
 ```
 
-Other row labels: `[AMBIGUOUS]` (several beans could be injected, and the answer is read for each, as a branch),
-`[partial]`, and `assuming …` (the premises the row rests on; see [Assumptions](#assumptions)).
+Other row labels: `[AMBIGUOUS]` (several beans could be injected, and the answer is read for each, as a branch), `[partial]`, and `assuming …` (the premises the row rests on; see [Assumptions](#assumptions)).
 
 ### Completeness
 
-The header says `complete` or `partial`. Complete means a missing row is a real absence. Partial means something
-behind the answer was read only in part (a call chain cut at a depth bound, a security chain the grammar couldn't
-fully follow), so a row may be hidden. A partial result with no rows is "nothing found so far", not "nothing there".
+The header says `complete` or `partial`.
+Complete means a missing row is a real absence.
+Partial means something behind the answer was read only in part (a call chain cut at a depth bound, a security chain the grammar couldn't fully follow), so a row may be hidden.
+A partial result with no rows is "nothing found so far", not "nothing there".
 
 A flow through twelve nested calls, at the default call depth and then with a larger one:
 
@@ -175,14 +168,13 @@ diagnostic INFO FLOW_CUT: The value at Chain#start's return was cut (summary dep
 fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
 ```
 
-`with` scopes settings such as `callDepth` to a block; `--with` sets them for every statement. The bounds and what
-they cost are in [limitations.md](limitations.md).
+`with` scopes settings such as `callDepth` to a block; `--with` sets them for every statement.
+The bounds and what they cost are in [limitations.md](limitations.md).
 
 ### Diagnostics
 
 Problems in the query itself are reported before anything runs, with the position, and `bprobe` exits with status 1.
-`trace` holds the steps of several builder grammars, and `patterns` is an attribute of only some of them, so this
-query, saved as `narrow.query`, doesn't check:
+`trace` holds the steps of several builder grammars, and `patterns` is an attribute of only some of them, so this query, saved as `narrow.query`, doesn't check:
 
 ```
 from trace s
@@ -197,23 +189,22 @@ narrow.query:3:18: error NEEDS_NARROWING: s.patterns needs to know which grammar
 
 With `where s.grammar == "httpSecurity" and s.kind == "Match"` it runs.
 
-Warnings (such as `LITERAL_CLASS_ABSENT` for a class the scan doesn't have) don't stop the run. Results can carry
-`diagnostic` lines too: `INFO` notes (`STOPPED_AT_MATCH`: an `exists` stopped at its first TRUE row;
-`TRACE_READ_PAST`: a call the security grammar doesn't recognise, and whether it could matter), and `WARNING`s such as
-`HYPOTHETICAL_VERSION`. The codes are listed in the [reference](query-language.md).
+Warnings (such as `LITERAL_CLASS_ABSENT` for a class the scan doesn't have) don't stop the run.
+Results can carry `diagnostic` lines too: `INFO` notes (`STOPPED_AT_MATCH`: an `exists` stopped at its first TRUE row; `TRACE_READ_PAST`: a call the security grammar doesn't recognise, and whether it could matter), and `WARNING`s such as `HYPOTHETICAL_VERSION`.
+The codes are listed in the [reference](query-language.md).
 
 ## Definitions and imports
 
-`def` names a query or a condition so it can be reused, like a view. A definition whose body is a query is used in
-`from`; one whose body is an `exists` is a Boolean condition:
+`def` names a query or a condition so it can be reused, like a view.
+A definition whose body is a query is used in `from`; one whose body is an `exists` is a Boolean condition:
 
 ```
 def configBeans() = from bean b where b.declaredBy.package == "fixture.config" select b
 def boot() = from component c where c.name == "spring-boot" select c
 ```
 
-`import def a, b from "file.query"` brings in another file's definitions. The examples below import the shipped
-`security-rules.query` and `security-endpoints.query`.
+`import def a, b from "file.query"` brings in another file's definitions.
+The examples below import the shipped `security-rules.query` and `security-endpoints.query`.
 
 ## Endpoints
 
@@ -232,9 +223,9 @@ fixture.web.GreetingController#create(fixture.web.Greeting) | ["POST"] | ["/gree
     because GreetingController has @ResponseBody (through @RestController): the return value is the body @ …
 ```
 
-`h.patterns` is the paths as Spring combines the class's and the method's mappings. `h.request` is the set of requests
-the endpoint answers, as Spring Security sees them: here a GET mapping also answers HEAD. `!f(x)` keeps a row where `f`
-has no value (a handler that writes no body has no `responseType`).
+`h.patterns` is the paths as Spring combines the class's and the method's mappings.
+`h.request` is the set of requests the endpoint answers, as Spring Security sees them: here a GET mapping also answers HEAD.
+`!f(x)` keeps a row where `f` has no value (a handler that writes no body has no `responseType`).
 
 What each parameter is bound from:
 
@@ -251,14 +242,12 @@ fixture.web.GreetingController#create(fixture.web.Greeting) | "greeting" | fixtu
     because fixture.web.GreetingController#create(fixture.web.Greeting) param 0 has @RequestBody: REQUEST_BODY @ …
 ```
 
-`endpoints.query` and `handlers.query` have more: a handler's calls into the application and whether a proxy stands
-in between (`proxied(c)`, `advice(c)`), overlapping mappings, router functions and path prefixes.
+`endpoints.query` and `handlers.query` have more: a handler's calls into the application and whether a proxy stands in between (`proxied(c)`, `advice(c)`), overlapping mappings, router functions and path prefixes.
 
 ## Security rules
 
-Security configuration is read as a **trace**: the steps each `SecurityFilterChain` bean method (or a Security 5.x
-`WebSecurityConfigurerAdapter`'s `configure`) applies to its `HttpSecurity`, in order. The steps of one chain, in
-`fixture.security.chain.FilterChainSecurityConfig`:
+Security configuration is read as a **trace**: the steps each `SecurityFilterChain` bean method (or a Security 5.x `WebSecurityConfigurerAdapter`'s `configure`) applies to its `HttpSecurity`, in order.
+The steps of one chain, in `fixture.security.chain.FilterChainSecurityConfig`:
 
 ```java
 http.securityMatcher("/public/**").authorizeHttpRequests(authz -> authz
@@ -292,13 +281,13 @@ orderedBy s.root, s.index
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; …
 ```
 
-The result is partial because `trace` as a whole is: another chain in the scan reads past a call the grammar doesn't
-know. A query that narrows to one chain's steps (`s.root == c.root`) is as complete as that chain.
+The result is partial because `trace` as a whole is: another chain in the scan reads past a call the grammar doesn't know.
+A query that narrows to one chain's steps (`s.root == c.root`) is as complete as that chain.
 
 ### Chains
 
-`security-rules.query` defines `chainRoots()` (where each chain starts) and `chainOf(m)` (the chain bean a traced
-method builds). The chains, in the order Spring tries them:
+`security-rules.query` defines `chainRoots()` (where each chain starts) and `chainOf(m)` (the chain bean a traced method builds).
+The chains, in the order Spring tries them:
 
 ```
 import def chainRoots, chainOf, hasSecurityMatcher from "security-rules.query"
@@ -327,13 +316,14 @@ bprobe --sources build/boot-4.2.classpath --path spring/src/test/resources/queri
 …
 ```
 
-`orderedBy` sorts by its keys in turn. The shipped files often separate keys with `then` instead of a comma
-(`priorityOrdered(b) then order(b)`); the two mean the same. `enabled(b)` reads the bean's conditions (`@Profile`,
-`@ConditionalOn…`) against the scanned config files. Two chains of equal order from different classes have an UNKNOWN
-place: Spring's order there depends on the order it finds the classes in. The reactive chains are listed but FALSE: Boot
-runs this application as a servlet one.
+`orderedBy` sorts by its keys in turn.
+The shipped files often separate keys with `then` instead of a comma (`priorityOrdered(b) then order(b)`); the two mean the same.
+`enabled(b)` reads the bean's conditions (`@Profile`, `@ConditionalOn…`) against the scanned config files.
+Two chains of equal order from different classes have an UNKNOWN place: Spring's order there depends on the order it finds the classes in.
+The reactive chains are listed but FALSE: Boot runs this application as a servlet one.
 
-The same definitions work on Security 5.x adapters. On the Boot 2.7 fixture:
+The same definitions work on Security 5.x adapters.
+On the Boot 2.7 fixture:
 
 ```
 import def chainRoots, chainOf from "security-rules.query"
@@ -354,7 +344,8 @@ select b.name, enabled(b), c.method
 
 ### Rules
 
-A rule's step points at its matcher step through `r.matcher`. One chain's rules, with their matchers:
+A rule's step points at its matcher step through `r.matcher`.
+One chain's rules, with their matchers:
 
 ```
 import def chainRoots, chainOf from "security-rules.query"
@@ -373,15 +364,13 @@ orderedBy m.index
 "AnyRequest" | UNKNOWN | UNKNOWN | "authenticated" | []
 ```
 
-A matcher with no HTTP method has no `httpMethod`, which prints `UNKNOWN`. Attributes such as `matcherKind` or `rule`
-belong to some steps only, so the checker asks you to narrow a step first (`r.grammar == "httpSecurity"`, or
-`r.kind == "Access"`); without that you get `NEEDS_NARROWING`, as in [Diagnostics](#diagnostics).
+A matcher with no HTTP method has no `httpMethod`, which prints `UNKNOWN`.
+Attributes such as `matcherKind` or `rule` belong to some steps only, so the checker asks you to narrow a step first (`r.grammar == "httpSecurity"`, or `r.kind == "Access"`); without that you get `NEEDS_NARROWING`, as in [Diagnostics](#diagnostics).
 
 ### Findings
 
-`security-findings.query` turns the steps into findings, one statement each. Its examples need the fixture's
-`findings` source set (`fixtures/boot-4.2/src/findings`), so make a `.classpath` file for it with the recipe from
-[Running the examples](#running-the-examples), `s=findings` this time, and run the whole file on it:
+`security-findings.query` turns the steps into findings, one statement each.
+Its examples need the fixture's `findings` source set (`fixtures/boot-4.2/src/findings`), so make a `.classpath` file for it with the recipe from [Running the examples](#running-the-examples), `s=findings` this time, and run the whole file on it:
 
 ```sh
 m=fixtures/boot-4.2/build/fixture/manifest.txt; s=findings
@@ -391,8 +380,9 @@ bprobe --sources build/boot-4.2-findings.classpath --path spring/src/test/resour
   --query-file spring/src/test/resources/queries/security-findings.query
 ```
 
-Three of its statements and their results follow. They are written for both servlet and WebFlux chains, hence the
-`or` of two grammars. Chains whose first rule is `anyRequest().permitAll()` or `denyAll()`:
+Three of its statements and their results follow.
+They are written for both servlet and WebFlux chains, hence the `or` of two grammars.
+Chains whose first rule is `anyRequest().permitAll()` or `denyAll()`:
 
 ```
 def matchesBefore(root: Location, index: Int) = exists trace x
@@ -431,9 +421,8 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: …
 ```
 
-And what Security refuses at startup, a version fact (the `chainValidation` relation): Security 6.4 and later throw
-for a chain after one with no `securityMatcher`, 6.5 and later for two neighbouring chains with equal matchers. The
-second check, on Boot 4.2 (`chainBefore` and `chainBetween` are definitions in the shipped files):
+And what Security refuses at startup, a version fact (the `chainValidation` relation): Security 6.4 and later throw for a chain after one with no `securityMatcher`, 6.5 and later for two neighbouring chains with equal matchers.
+The second check, on Boot 4.2 (`chainBefore` and `chainBetween` are definitions in the shipped files):
 
 ```
 from chainValidation v, chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
@@ -457,8 +446,8 @@ The same file finds `WebSecurity.ignoring()` matchers, `permitAll` fallbacks and
 ### Method security
 
 Method annotations are rows too, with typed attributes (`a.value` on `@Secured` is a list of roles).
-`security-findings.query` finds annotations no enabling annotation switches on, so Spring ignores them. The statement
-for annotations on the method itself, on the main Boot 4.2 fixture:
+`security-findings.query` finds annotations no enabling annotation switches on, so Spring ignores them.
+The statement for annotations on the method itself, on the main Boot 4.2 fixture:
 
 ```
 import def switchedOn from "security-rules.query"
@@ -475,24 +464,20 @@ fixture.methodsecurity.families.FamiliesService#auditLog() | jakarta.annotation.
 …
 ```
 
-`method-security.query` lists the annotations at each level Spring's lookup reads (method, class, overridden methods,
-supertypes), and `security-defaults.query` the defaults Security and Boot apply at the scanned versions: the role
-prefix, the dispatcher types `authorizeHttpRequests` checks, Boot's default chain.
+`method-security.query` lists the annotations at each level Spring's lookup reads (method, class, overridden methods, supertypes), and `security-defaults.query` the defaults Security and Boot apply at the scanned versions: the role prefix, the dispatcher types `authorizeHttpRequests` checks, Boot's default chain.
 
 ## Which rule governs an endpoint
 
-Joining endpoints to rules is the core question: for each endpoint, which chain handles its requests, and which rule
-in that chain decides them. There is no special construct for it. `security-endpoints.query` writes Spring Security's
-order as definitions:
+Joining endpoints to rules is the core question: for each endpoint, which chain handles its requests, and which rule in that chain decides them.
+There is no special construct for it.
+`security-endpoints.query` writes Spring Security's order as definitions:
 
 - `ignoring()` is tried first; `ignoredAll(r)` / `ignoredSome(r)`: it takes every request of `r`, or some.
-- Chains are tried in order; `handlesSome(c, b, r)`: the chain is built, its `securityMatcher` meets `r`, and neither
-  `ignoring()` nor an earlier chain takes all of `r`. `handlesAll` is the same with "every request".
-- In that chain, the first rule whose matcher matches decides; `earlierRuleCovers(m, r)` rules out matchers an earlier
-  one shadows.
+- Chains are tried in order; `handlesSome(c, b, r)`: the chain is built, its `securityMatcher` meets `r`, and neither `ignoring()` nor an earlier chain takes all of `r`.
+  `handlesAll` is the same with "every request".
+- In that chain, the first rule whose matcher matches decides; `earlierRuleCovers(m, r)` rules out matchers an earlier one shadows.
 
-Matching is on request sets: `covers(a, b)` (every request of `b` is in `a`) and `overlaps(a, b)` (some request is in
-both), both three-valued.
+Matching is on request sets: `covers(a, b)` (every request of `b` is in `a`) and `overlaps(a, b)` (some request is in both), both three-valued.
 
 ```
 import def chainRoots, chainOf from "security-rules.query"
@@ -515,13 +500,13 @@ diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRU
 …
 ```
 
-The last column is TRUE when that rule decides every request of the endpoint; an endpoint split between two rules has
-a row for each, neither TRUE. The controller's third endpoint, `GET /status`, has no row: `ignoring()` takes it.
+The last column is TRUE when that rule decides every request of the endpoint; an endpoint split between two rules has a row for each, neither TRUE.
+The controller's third endpoint, `GET /status`, has no row: `ignoring()` takes it.
 Conditions go first in the `where` clause where they are cheap and drop most rows; `and` stops at its first FALSE.
 
-The file has the other endpoint questions as ready-made statements: endpoints `ignoring()` reaches, endpoints no chain
-handles, endpoints only `permitAll` reaches, and rules no endpoint reaches. Where a request can't be settled, the
-answer says why. An endpoint whose path has a placeholder the files don't fix:
+The file has the other endpoint questions as ready-made statements: endpoints `ignoring()` reaches, endpoints no chain handles, endpoints only `permitAll` reaches, and rules no endpoint reaches.
+Where a request can't be settled, the answer says why.
+An endpoint whose path has a placeholder the files don't fix:
 
 ```
 from handler h
@@ -539,13 +524,12 @@ fixture.handlers.SecuredPathsController#status() | GET,HEAD /status (PATH_PATTER
 fixture.security.ignoredunion.IgnoredUnionController#status() | GET,HEAD /ignored-union/status (PATH_PATTERN) | TRUE
 ```
 
-`ignoring()` matches `GET /status` only, so the `HEAD /status` the mapping also answers still goes to the chains:
-`ignoredAll` is FALSE. `<?>` in a request is a hole, a part the code doesn't fix.
+`ignoring()` matches `GET /status` only, so the `HEAD /status` the mapping also answers still goes to the chains: `ignoredAll` is FALSE.
+`<?>` in a request is a hole, a part the code doesn't fix.
 
 ## Flows
 
-`flow` follows a value through the code: a field (`Employee#salary`), every field of a class, or a type (`String`),
-from a **source** (a method's return, or parameters) to a **sink** (a method's parameters, or its return).
+`flow` follows a value through the code: a field (`Employee#salary`), every field of a class, or a type (`String`), from a **source** (a method's return, or parameters) to a **sink** (a method's parameters, or its return).
 
 What reaches `SalaryMessage`'s constructor from `Employee.salary`:
 
@@ -558,7 +542,8 @@ fixture.lineage.Salaries#raise(fixture.lineage.Employee) -> fixture.lineage.Sala
     because Employee.salary read from p0(employee) in Salaries#raise @ fixture.lineage.Salaries#publish(Lfixture/lineage/SalaryRaised;)Lfixture/lineage/SalaryMessage;:15@12
 ```
 
-Sources and sinks can be queries. Request parameters that reach a SQL string:
+Sources and sinks can be queries.
+Request parameters that reach a SQL string:
 
 ```
 flow String
@@ -572,8 +557,8 @@ fixture.proxies.OrderController#search(java.lang.String) -> org.springframework.
     because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ …
 ```
 
-`DIRECT` is the value itself, `DERIVED` something computed from it (here, a concatenation into the SQL). A flow is a
-relation, so it can be bound and filtered like one:
+`DIRECT` is the value itself, `DERIVED` something computed from it (here, a concatenation into the SQL).
+A flow is a relation, so it can be bound and filtered like one:
 
 ```
 from (flow String source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)) f
@@ -589,19 +574,18 @@ fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.fu
 …
 ```
 
-Flow follows calls the way Spring dispatches them: through proxies, to the bean Spring injects, and to each candidate
-of an ambiguous injection. `flow.query` has worked cases of each. What flow doesn't model is in
-[limitations.md](limitations.md).
+Flow follows calls the way Spring dispatches them: through proxies, to the bean Spring injects, and to each candidate of an ambiguous injection.
+`flow.query` has worked cases of each.
+What flow doesn't model is in [limitations.md](limitations.md).
 
 ## Assumptions
 
-Some answers depend on the deployment, not the code: which profiles are active, properties set outside the files,
-which auto-configurations Boot applies. BjteProbe doesn't guess these. With nothing stated they stay UNKNOWN, with a
-`because` saying so. An **assumption** states the premise, and the answer follows from it; every row that rests on it
-says so.
+Some answers depend on the deployment, not the code: which profiles are active, properties set outside the files, which auto-configurations Boot applies.
+BjteProbe doesn't guess these.
+With nothing stated they stay UNKNOWN, with a `because` saying so.
+An **assumption** states the premise, and the answer follows from it; every row that rests on it says so.
 
-The `stagingBanner` bean from [TRUE, FALSE and UNKNOWN](#true-false-and-unknown), under each premise, with `--assume`
-on the command line:
+The `stagingBanner` bean from [TRUE, FALSE and UNKNOWN](#true-false-and-unknown), under each premise, with `--assume` on the command line:
 
 ```sh
 bprobe --sources build/boot-4.2.classpath --with 'domain spring' --assume 'profiles("staging")' --query-file staging.query
@@ -621,11 +605,11 @@ bprobe --sources build/boot-4.2.classpath --with 'domain spring' --assume 'confi
 ```
 
 - `profiles("a", "b")`: exactly these profiles are active.
-- `config closed`: the scanned config files are the whole configuration. A property they don't set is missing, and if
-  they activate no profile, `default` is active.
+- `config closed`: the scanned config files are the whole configuration.
+  A property they don't set is missing, and if they activate no profile, `default` is active.
 - `autoconfigured("X")` / `notAutoconfigured("X")`: Boot applies, or doesn't apply, the auto-configuration `X`.
-- `version("spring-boot", "3.0.0")`: read the scan as if that version ran. Strategies change; the classes stay the
-  scanned ones, and the result warns `HYPOTHETICAL_VERSION`.
+- `version("spring-boot", "3.0.0")`: read the scan as if that version ran.
+  Strategies change; the classes stay the scanned ones, and the result warns `HYPOTHETICAL_VERSION`.
 
 In a query, `assuming` goes at the end of a top-level statement:
 
@@ -643,9 +627,9 @@ from configBeans() b where enabled(b) select b.name assuming profiles("staging")
 …
 ```
 
-A row lists only the assumptions its truth relied on, so `auditConfig` lists none. `cloudOnlyService` stays UNKNOWN:
-a custom `@Conditional` is not something any assumption decides. Under `config closed` the same query has 8 rows, since
-the select drops the FALSE ones (`stagingBanner` and its configuration).
+A row lists only the assumptions its truth relied on, so `auditConfig` lists none.
+`cloudOnlyService` stays UNKNOWN: a custom `@Conditional` is not something any assumption decides.
+Under `config closed` the same query has 8 rows, since the select drops the FALSE ones (`stagingBanner` and its configuration).
 
 A property, three ways:
 
@@ -672,8 +656,8 @@ Under `config closed` the property is missing, and a column with no value drops 
 
 ### Named configurations
 
-To run a block of statements under one premise, declare a configuration and switch it on with `with`. The header then
-names it:
+To run a block of statements under one premise, declare a configuration and switch it on with `with`.
+The header then names it:
 
 ```
 assumptions staging = profiles("staging")
@@ -692,23 +676,19 @@ with domain spring, assumptions staging {
     because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
 ```
 
-The nearest premise wins: a nested block's configuration, or a statement's own `assuming`, replaces one about the same
-thing (the active profiles, one auto-configuration) and adds to the rest.
+The nearest premise wins: a nested block's configuration, or a statement's own `assuming`, replaces one about the same thing (the active profiles, one auto-configuration) and adds to the rest.
 
 ### When not to assume
 
-An assumption fits only an UNKNOWN that comes from the deployment. Read the `because` first: "the runtime decides which
-are active" or "is not set in the config files" call for one; "@Conditional is decided by the running application" is
-a gap in what BjteProbe models, and no assumption changes it. Never add one just to make an answer look settled.
+An assumption fits only an UNKNOWN that comes from the deployment.
+Read the `because` first: "the runtime decides which are active" or "is not set in the config files" call for one; "@Conditional is decided by the running application" is a gap in what BjteProbe models, and no assumption changes it.
+Never add one just to make an answer look settled.
 
 ### The writing-assumptions skill for Claude Code
 
 The repository ships a [Claude Code](https://claude.com/claude-code) skill in `.claude/skills/writing-assumptions/`.
-It covers writing and reviewing assumptions in the text and Java DSLs: which kind decides which `because`, the rules
-for configurations and nesting, every checker error and warning about assumptions, how to read `assuming` labels and
-headers, and worked examples (`references/examples.md`) on the fixtures. Claude Code picks it up automatically when it
-works in this repository; ask it, for example, to "add an assumption so this UNKNOWN is settled" or "why does this
-row say `assuming profiles("mail")`", and it loads the skill.
+It covers writing and reviewing assumptions in the text and Java DSLs: which kind decides which `because`, the rules for configurations and nesting, every checker error and warning about assumptions, how to read `assuming` labels and headers, and worked examples (`references/examples.md`) on the fixtures.
+Claude Code picks it up automatically when it works in this repository; ask it, for example, to "add an assumption so this UNKNOWN is settled" or "why does this row say `assuming profiles("mail")`", and it loads the skill.
 
 ## Where next
 
