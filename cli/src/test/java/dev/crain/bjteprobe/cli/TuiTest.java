@@ -607,6 +607,9 @@ class TuiTest {
         sent.put("\u001bOR", Tui.Action.FORMAT);          // F3
         sent.put("\u0014", Tui.Action.FORMAT);            // Ctrl-T
         sent.put("\u001bOS", Tui.Action.VIEW);            // F4
+        sent.put("\u001b[17~", Tui.Action.NAMES);         // F6
+        sent.put("\u0006", Tui.Action.NAMES);             // Ctrl-F
+        sent.put("\u0000", Tui.Action.COMPLETE);          // Ctrl-Space
         sent.put("\t", Tui.Action.NEXT_PANE);             // Tab
         sent.put("\u001b[Z", Tui.Action.PREVIOUS_PANE);   // Shift-Tab
         sent.put("\u0011", Tui.Action.QUIT);              // Ctrl-Q

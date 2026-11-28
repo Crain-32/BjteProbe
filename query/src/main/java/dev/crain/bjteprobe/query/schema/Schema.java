@@ -330,6 +330,29 @@ public final class Schema {
         return all.isEmpty() ? new Missing() : new OutOfScope(all);
     }
 
+    /**
+     * Every name a query may write, built-in or registered by a domain, by name; a name several domains register
+     * appears once per registration. For a front end listing what the installed domains export.
+     */
+    public List<Name> names() {
+        return names.values().stream().flatMap(List::stream).toList();
+    }
+
+    /** Every type registered, built-in or a domain's, by name. */
+    public List<QType<?>> types() {
+        return types.values().stream().sorted(Comparator.comparing(type -> type.name())).toList();
+    }
+
+    /** Every setting registered, by name. */
+    public List<SettingDef<?>> settings() {
+        return settings.values().stream().sorted(Comparator.comparing(setting -> setting.name())).toList();
+    }
+
+    /** Every assumption registered, {@code version} too, by name. */
+    public List<AssumptionDef> assumptions() {
+        return assumptions.values().stream().sorted(Comparator.comparing(assumption -> assumption.name())).toList();
+    }
+
     /** Every registration of {@code name}, built-in or in any domain. */
     public List<Name> registrations(String name) {
         return names.getOrDefault(name, List.of());

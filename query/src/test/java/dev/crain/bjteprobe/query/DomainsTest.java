@@ -229,4 +229,24 @@ class DomainsTest {
         assertThat(check("import def bigItems from \"shapes.query\"\ndef bigItems() = from item i select i", library).problems())
                 .extracting(Problem::code).containsExactly("DUPLICATE_DEFINITION");
     }
+
+    @Test
+    void theSchemaListsEveryNameTypeSettingAndAssumptionWithWhereItIsRegistered() {
+        Schema schema = Schema.installed();
+        assertThat(schema.names()).anySatisfy(name -> {
+            assertThat(name.name()).isEqualTo("shape");
+            assertThat(name.kind()).isEqualTo("relation");
+            assertThat(name.where()).isEqualTo("test.alpha");
+        });
+        assertThat(schema.names()).filteredOn(name -> name.name().equals("covers")).extracting(Schema.Name::where)
+                .contains("test.alpha", "test.beta");
+        assertThat(schema.names()).anySatisfy(name -> assertThat(name.kind() + " " + name.name() + " " + name.where())
+                .isEqualTo("relation item built in"));
+        assertThat(schema.names()).anySatisfy(name -> assertThat(name.kind() + " " + name.name())
+                .isEqualTo("definition triangles"));
+        assertThat(schema.types()).extracting(type -> type.name()).contains("Item", "Shape", "Signal").isSorted();
+        assertThat(schema.settings()).extracting(setting -> setting.name()).contains("domain").isSorted();
+        assertThat(schema.assumptions()).extracting(assumption -> assumption.name()).contains("tidy", "version")
+                .isSorted();
+    }
 }

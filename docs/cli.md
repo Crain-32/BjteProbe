@@ -518,13 +518,15 @@ As F1 lists them (a fallback after the slash, for terminals that don't send the 
 | F5 / Ctrl-R | run the buffer on the active scan |
 | Ctrl-E | run the statement at the cursor |
 | Shift-F5 / Ctrl-G | run the buffer on every scan (also F17, which a Linux console sends for Shift-F5) |
-| Esc / Ctrl-B | cancel the running statement (the queue goes on); Esc first closes a view that is open |
+| Esc / Ctrl-B | cancel the running statement (the queue goes on); Esc first closes a view or a completion that is open |
 | Ctrl-S | save (asks for a file when there is none) |
 | Ctrl-P | open a `.query` file (asks first if the buffer is unsaved); a missing file, a directory or a file that isn't UTF-8 is refused and the buffer is unchanged |
-| Ctrl-O | show the def under the cursor, or the def selected in the defs pane |
+| Ctrl-O | show the def or the name under the cursor, or the def selected in the defs pane |
 | F2 / Ctrl-N | switch the active scan |
 | F3 / Ctrl-T | toggle the format: text or jsonl (the next run prints it) |
 | F4 | toggle the results between the table view and the raw output |
+| F6 / Ctrl-F | the names browser: what the installed domains export |
+| Ctrl-Space | complete after `x.` (or browse the names matching the word at the cursor) |
 | Tab / Shift-Tab | next or previous pane: editor, results, scans, defs |
 | Ctrl-L | add a scan (a path, as `--sources` takes it) |
 | F8 | drop the active scan, after a y/n question |
@@ -632,6 +634,44 @@ Enter (or Ctrl-O, or Space) shows the selected def's text, with the comment line
 
 Enter in that view goes to a def that is in the buffer.
 In the editor, Ctrl-O on a def's name shows it the same way.
+
+### Names and completion
+
+F6 (or Ctrl-F) opens the names browser: everything the installed domains export, read from the schema the engine installed (`Schema.installed()`), so a domain on the class path shows up without the TUI naming it.
+It lists the relations with their types, the functions with their signatures, the definitions domains export, each type with its attributes and navigations (`many`), and the settings and assumptions, each with the domains that register it.
+Typing filters it (each word anywhere in the line, in any order); Enter inserts the name at the cursor; Ctrl-C copies the line; Esc closes it:
+
+```
+ bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
+─ names: 3 of 527 · filter: bean decl ──────────────────────────────────────────────────────────
+ attribute  Bean.declaredBy: Type  · spring.beans, spring.security
+ attribute  BeanRegistration.declaredBy: Type  · spring.beans
+ attribute  ComponentScan.declaredOn: Type  · spring.beans
+```
+
+The schema has no descriptions for its names yet, so the browser shows types and signatures, without a line of documentation.
+
+Typing a dot after a variable whose type can be told offers that type's members under the cursor; typing on narrows them, Up/Down choose, Enter or Tab inserts, Esc closes:
+
+```
+─ defs (2) ─────────────│from method m, m.calls c where m.owner.name == "fixture.web.GreetingCon
+  named(n: String)      │}
+    lib/shared.query:2  │from bean b where b.
+  controllers()         │─ results: F5 on boo id: String              4 (4 of 4) · row 1/2 ─────
+    controllers.query:3 │ #1 19 rows │ #2 TRU name: String
+                        │from method m, m.cal kind: String            , under callDepth 8, scope
+                        │# │ targets(c)       class: Type
+                        │1 │ [java.lang.Objec type: String
+                        │2 │ [fixture.web.Gre factoryMethod: String
+                        │                     declaredBy: Type
+                        │                     mode: String
+                        │
+```
+
+The type of a variable is that of what binds it in the nearest `from` (or `,`) before the cursor: a relation, a function, a navigation from another variable (`m.calls c`), or a def that selects one variable; a dotted name (`b.declaredBy.`) follows the attributes from there.
+Nothing is offered in a string or a comment, or when the type can't be told.
+Ctrl-Space offers the members at the cursor, or, elsewhere, opens the browser on the word at the cursor.
+Ctrl-O on a name that isn't a def opens the browser on it too.
 
 ### The buffer is a `.query` file
 

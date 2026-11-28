@@ -49,6 +49,7 @@ class TuiScreensTest {
         CountDownLatch gate = new CountDownLatch(1);
         try (TuiDriver tui = TuiDriver.start(new TerminalSize(96, 26), started -> {
             started.scans().indexGate = gate;
+            started.names();
         }, dir, "--sources", boot42.toString(), boot35.toString(), "gone.jar",
                 "--query-file", "controllers.query", "--path", "lib")) {
             tui.await("loading", s -> s.scanStatuses().stream().anyMatch(status -> status.contains("indexing (0/?)")) && s.defs().size() == 2);
@@ -99,11 +100,23 @@ class TuiScreensTest {
             assertThat(def).contains("def named(n: String) · lib/shared.query:2");
             tui.key(KeyType.Escape);
 
-            // A selection.
+            // The names browser, filtered.
+            tui.key(KeyType.F6).type("bean decl");
+            tui.await("names", s -> s.overlay().equals(java.util.Optional.of("names: bean decl")));
+            String names = tui.screen();
+            write("8-names-browser", names);
+            assertThat(names).contains("Bean.declaredBy: Type");
+            tui.key(KeyType.Escape);
+
+            // Completion after b., and a selection.
             tui.key(KeyType.Tab).key(new com.googlecode.lanterna.input.KeyStroke(KeyType.End, true, false))
                     .key(KeyType.ArrowUp).key(KeyType.End)
                     .type("\nfrom bean b where b.");
-            tui.key(KeyType.Home).shift(KeyType.End).shift(KeyType.ArrowUp);
+            tui.await("completion", s -> !s.completions().isEmpty());
+            String completion = tui.screen();
+            write("9-completion", completion);
+            assertThat(completion).contains("declaredBy: Type");
+            tui.key(KeyType.Escape).key(KeyType.Home).shift(KeyType.End).shift(KeyType.ArrowUp);
             tui.await("selected", s -> !s.selected().isEmpty());
             write("10-selection", tui.screen());
 
