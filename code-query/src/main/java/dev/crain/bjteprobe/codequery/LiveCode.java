@@ -143,10 +143,23 @@ public final class LiveCode {
      * servlet's too, {@code with domain jackson} jackson's only).
      */
     public static List<LiveCodeContributor> active(List<LiveCodeContributor> contributors, Domains inScope, Schema schema) {
+        return active(contributors, LiveCodeContributor::domain, inScope, schema);
+    }
+
+    /**
+     * Of {@code extensions}, each registered for the domain {@code domain} gives, those a statement with {@code inScope}
+     * runs, with the installed schema's inclusions: as {@link #active(List, Domains, Schema)} chooses contributors. For
+     * any extension a domain switches on by its scope ({@link CallDispatch} too).
+     */
+    public static <T> List<T> active(List<T> extensions, java.util.function.Function<T, String> domain, Domains inScope) {
+        return active(extensions, domain, inScope, Schema.installed());
+    }
+
+    private static <T> List<T> active(List<T> extensions, java.util.function.Function<T, String> domainOf, Domains inScope, Schema schema) {
         Set<Domain> running = new HashSet<>();
-        for (LiveCodeContributor contributor : contributors) {
-            if (inScope(Domain.of(contributor.domain()), inScope)) {
-                running.add(Domain.of(contributor.domain()));
+        for (T extension : extensions) {
+            if (inScope(Domain.of(domainOf.apply(extension)), inScope)) {
+                running.add(Domain.of(domainOf.apply(extension)));
             }
         }
         Set<Domain> brought = new HashSet<>();
@@ -156,8 +169,8 @@ public final class LiveCode {
         for (String written : inScope.written()) {
             brought.addAll(schema.included(Domain.of(written)));
         }
-        return contributors.stream().filter(contributor -> {
-            Domain domain = Domain.of(contributor.domain());
+        return extensions.stream().filter(extension -> {
+            Domain domain = Domain.of(domainOf.apply(extension));
             return inScope(domain, inScope) || brought.stream().anyMatch(each -> domain.within(each.path()));
         }).toList();
     }
