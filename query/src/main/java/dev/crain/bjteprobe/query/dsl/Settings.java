@@ -111,6 +111,15 @@ public final class Settings {
         return ignoreDeadCode(true);
     }
 
+    /**
+     * These settings, with {@code timeout} set ({@link Schema#TIMEOUT}): the Java side of
+     * {@code with timeout 600 { ... }}, how many seconds each statement built here may run (0: no limit). The same as
+     * {@code with(Schema.TIMEOUT, seconds)}.
+     */
+    public Settings timeout(long seconds) {
+        return with(Schema.TIMEOUT, seconds);
+    }
+
     /** These settings, with {@code domains} in scope as well: {@code Settings.inheritAndOverride().domain("spring")}. */
     public Settings domain(String... domains) {
         return with(Schema.DOMAIN, Domains.of(domains));

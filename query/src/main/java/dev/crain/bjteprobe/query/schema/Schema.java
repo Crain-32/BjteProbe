@@ -78,6 +78,15 @@ public final class Schema {
      */
     public static final SettingDef<Boolean> IGNORE_DEAD_CODE = SettingDef.flag("ignoreDeadCode");
 
+    /**
+     * The built-in setting {@code timeout}: how many seconds a statement may run, 60 by default, 0 for no limit. On the
+     * deadline the statement stops at its next cancellation check site and keeps what it finished: the rows it had
+     * produced, as a partial result with a {@code TIMEOUT} warning; an {@code exists} with no TRUE row by then is
+     * UNKNOWN. It bounds every statement, whatever it reads, so it needs no domain: text {@code with timeout 600 { ... }},
+     * Java {@code Settings.inheritAndOverride().timeout(600)}. A result names it only where it stopped one.
+     */
+    public static final SettingDef<Long> TIMEOUT = SettingDef.atLeast("timeout", 60, 0);
+
     private static volatile Schema installed;
 
     private final Map<String, QType<?>> types;
@@ -566,6 +575,7 @@ public final class Schema {
             type(Builtins.LOCATION);
             // Built in, but no query names its type.
             settings.put(DOMAIN.name(), DOMAIN);
+            setting(TIMEOUT);
         }
 
         /**

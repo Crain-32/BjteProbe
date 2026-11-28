@@ -14,6 +14,12 @@ package dev.crain.bjteprobe.core;
  * <p>What a check site may interrupt is left as if it hadn't started: a memo whose compute was cancelled isn't
  * stored, a strategy cancelled mid-extraction leaves no outcome, and an index method half-read is read again by the
  * next use. What finished before it (a nested memo, an indexed method) is complete, so it stays.
+ *
+ * <p><b>Deadlines.</b> A statement may also be stopped by its {@code timeout}: a {@link Deadline} armed on the thread
+ * interrupts it when it expires, and the next check site throws {@link TimedOut} (a kind of {@link Cancelled}, so
+ * everything that lets a cancel through lets it through) instead. The caller that armed it catches it and keeps what
+ * the statement finished; a cancel of the user's own stays a {@link Cancelled}. Checking costs nothing more: the
+ * deadline is read only once the thread is interrupted.
  */
 public final class Cancellation {
     private Cancellation() {
@@ -23,9 +29,156 @@ public final class Cancellation {
      * The statement (or prime step) running on this thread was cancelled: thrown at a check site once the thread was
      * interrupted, with the interrupt cleared. It carries no stack trace (it is thrown to unwind, not to report).
      */
-    public static final class Cancelled extends RuntimeException {
+    public static class Cancelled extends RuntimeException {
         public Cancelled() {
             super("cancelled", null, false, false);
+        }
+    }
+
+    /**
+     * The statement running on this thread passed its deadline ({@link Deadline}): thrown at a check site once the
+     * deadline interrupted the thread, with the interrupt cleared. A {@link Cancelled}, so whatever lets a cancel
+     * through lets it through, and whatever a cancel leaves unfinished is left as unfinished; the caller that armed the
+     * deadline catches it.
+     */
+    public static final class TimedOut extends Cancelled {
+        private final transient Deadline deadline;
+        private final long seconds;
+
+        private TimedOut(Deadline deadline) {
+            this.deadline = deadline;
+            this.seconds = deadline.seconds();
+        }
+
+        /** Whether it is {@code deadline}'s: a statement inside another catches only its own, and lets the outer one's through. */
+        public boolean of(Deadline deadline) {
+            return this.deadline == deadline;
+        }
+
+        /** The deadline's length, in seconds. */
+        public long seconds() {
+            return seconds;
+        }
+    }
+
+    /** What schedules a deadline's expiry: the JDK's scheduler, or a test's own clock. */
+    @FunctionalInterface
+    public interface Timer {
+        /** Runs {@code expire} once, {@code seconds} from now; the returned action cancels it if it hasn't run. */
+        Runnable schedule(long seconds, Runnable expire);
+    }
+
+    private static final ThreadLocal<Deadline> ARMED = new ThreadLocal<>();
+    private static volatile java.util.concurrent.ScheduledExecutorService scheduler;
+
+    /** The JDK's scheduler, one daemon thread for every deadline, made the first time a deadline is armed. */
+    private static final Timer SYSTEM = (seconds, expire) -> {
+        java.util.concurrent.ScheduledExecutorService running = scheduler;
+        if (running == null) {
+            synchronized (Cancellation.class) {
+                running = scheduler;
+                if (running == null) {
+                    java.util.concurrent.ScheduledThreadPoolExecutor made = new java.util.concurrent.ScheduledThreadPoolExecutor(1, task -> {
+                        Thread thread = new Thread(task, "bjteprobe-deadlines");
+                        thread.setDaemon(true);
+                        return thread;
+                    });
+                    made.setRemoveOnCancelPolicy(true);
+                    scheduler = made;
+                    running = made;
+                }
+            }
+        }
+        java.util.concurrent.ScheduledFuture<?> future = running.schedule(expire, seconds, java.util.concurrent.TimeUnit.SECONDS);
+        return () -> future.cancel(false);
+    };
+
+    /**
+     * A statement's time limit on the thread running it: armed with {@link #arm}, it interrupts the thread when it
+     * expires, and the thread's next check site throws {@link TimedOut}. {@link #close} disarms it: an expiry after that
+     * does nothing, and one that came too late to be seen is taken back, so no interrupt of a deadline's outlives it.
+     */
+    public static final class Deadline implements AutoCloseable {
+        private final Thread thread;
+        private final long seconds;
+        private final Deadline outer;
+        private Runnable cancel = () -> { };
+        /** Guarded by this: whether it expired, and whether it was closed. */
+        private boolean expired;
+        private boolean closed;
+
+        private Deadline(Thread thread, long seconds, Deadline outer) {
+            this.thread = thread;
+            this.seconds = seconds;
+            this.outer = outer;
+        }
+
+        /** A deadline {@code seconds} from now for the current thread, on the JDK's scheduler; none (a no-op) for 0 or less. */
+        public static Deadline arm(long seconds) {
+            return arm(seconds, SYSTEM);
+        }
+
+        /** A deadline {@code seconds} from now for the current thread, scheduled by {@code timer}; none for 0 or less. */
+        public static Deadline arm(long seconds, Timer timer) {
+            Deadline deadline = new Deadline(Thread.currentThread(), seconds, ARMED.get());
+            if (seconds <= 0) {
+                deadline.closed = true;
+                return deadline;
+            }
+            ARMED.set(deadline);
+            deadline.cancel = timer.schedule(seconds, deadline::expire);
+            return deadline;
+        }
+
+        private void expire() {
+            synchronized (this) {
+                if (closed || expired) {
+                    return;
+                }
+                expired = true;
+                thread.interrupt();
+            }
+        }
+
+        /** Whether it is armed: not closed, and for more than 0 seconds. */
+        synchronized boolean open() {
+            return !closed;
+        }
+
+        /** Whether it expired before it was closed. */
+        public synchronized boolean expired() {
+            return expired;
+        }
+
+        public long seconds() {
+            return seconds;
+        }
+
+        /**
+         * Disarms it, from the thread it was armed on. An expiry whose interrupt no check site saw is taken back (the
+         * interrupt cleared), so it reaches nothing after the statement; a cancel of the user's that came at the same
+         * moment goes with it, as the statement ended anyway.
+         */
+        @Override
+        public void close() {
+            boolean wasArmed;
+            synchronized (this) {
+                wasArmed = !closed;
+                closed = true;
+                if (expired) {
+                    Thread.interrupted();
+                }
+            }
+            if (wasArmed) {
+                cancel.run();
+                if (ARMED.get() == this) {
+                    if (outer == null) {
+                        ARMED.remove();
+                    } else {
+                        ARMED.set(outer);
+                    }
+                }
+            }
         }
     }
 
@@ -35,16 +188,26 @@ public final class Cancellation {
      * every build that isn't a test, this is a constant and the JIT drops the branch.
      */
     private static final boolean INJECTABLE = Boolean.getBoolean("bjteprobe.cancellation.inject");
-    private static final ThreadLocal<long[]> BUDGET = INJECTABLE ? ThreadLocal.withInitial(() -> new long[] {-1, 0, 0, 0}) : null;
+    private static final ThreadLocal<long[]> BUDGET = INJECTABLE ? ThreadLocal.withInitial(() -> new long[] {-1, 0, 0, 0, 0}) : null;
 
     /** A check site: throws {@link Cancelled}, clearing the interrupt, if this thread was interrupted. */
     public static void check() {
         if (Thread.interrupted()) {
-            throw new Cancelled();
+            throw interrupted();
         }
         if (INJECTABLE) {
             injected();
         }
+    }
+
+    /** What an interrupt seen at a check site means: the armed deadline's expiry, or a cancel. */
+    private static Cancelled interrupted() {
+        for (Deadline deadline = ARMED.get(); deadline != null; deadline = deadline.outer) {
+            if (deadline.expired()) {
+                return new TimedOut(deadline);
+            }
+        }
+        return new Cancelled();
     }
 
     /** Whether this thread has a cancellation pending, which the next check site will throw; doesn't clear it. */
@@ -78,6 +241,15 @@ public final class Cancellation {
         }
         if (budget[0] > 0 && --budget[0] == 0) {
             budget[0] = -1;
+            if (budget[4] > 0) {
+                budget[4] = 0;
+                // As a deadline's expiry would be seen here: only while one is armed.
+                Deadline deadline = ARMED.get();
+                if (deadline != null && deadline.open()) {
+                    throw new TimedOut(deadline);
+                }
+                return;
+            }
             throw new Cancelled();
         }
     }
@@ -125,6 +297,17 @@ public final class Cancellation {
             throw new IllegalStateException("Cancellation injection needs -Dbjteprobe.cancellation.inject=true");
         }
         BUDGET.get()[0] = checks <= 0 ? -1 : checks;
+        BUDGET.get()[4] = 0;
+    }
+
+    /**
+     * Test build only: the {@code checks}-th check site this thread passes from now times out, as the armed deadline
+     * expiring there would ({@link TimedOut}, with the deadline's length); nothing happens there if no deadline is armed.
+     * 0 or less turns injection off. Throws where the test build's {@code bjteprobe.cancellation.inject} isn't set.
+     */
+    public static void injectTimeoutAfter(long checks) {
+        injectAfter(checks);
+        BUDGET.get()[4] = checks <= 0 ? 0 : 1;
     }
 
     /** Test build only: the check sites this thread has passed so far (0 where injection isn't on). */

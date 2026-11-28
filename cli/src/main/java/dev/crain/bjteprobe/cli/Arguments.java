@@ -47,6 +47,8 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
                                          (the working directory for standard input); may be repeated
               --with '<settings>'      settings for every statement: --with 'domain spring, callDepth 10'
               --assume '<assumptions>' assumptions for every statement: --assume 'profiles("prod"), config closed'
+              --timeout <seconds>      how long each statement may run before it stops with the rows it has
+                                         (default 60, 0 for no limit); the same as --with 'timeout <seconds>'
               --tui                    the full-screen front end
               --no-index               with --tui, no background call-site indexing
               --help                   this text
@@ -76,6 +78,7 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
         List<String> paths = new ArrayList<>();
         String with = null;
         String assume = null;
+        String timeout = null;
         boolean tui = false;
         boolean noIndex = false;
         int i = 0;
@@ -102,6 +105,7 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
                 case "--path" -> paths.add(value(args, i++, flag, "a directory"));
                 case "--with" -> with = once(with, flag, value(args, i++, flag, "settings, such as 'domain spring, callDepth 10'"));
                 case "--assume" -> assume = once(assume, flag, value(args, i++, flag, "assumptions, such as 'profiles(\"prod\"), config closed'"));
+                case "--timeout" -> timeout = once(timeout, flag, value(args, i++, flag, "a number of seconds, such as 600"));
                 case "--tui" -> tui = once(tui, flag);
                 case "--no-index" -> noIndex = once(noIndex, flag);
                 default -> throw new UsageException(isFlag(flag) || (flag.startsWith("-") && flag.length() > 1 && !flag.equals("--")) ? "unknown flag " + flag
@@ -110,6 +114,14 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
         }
         if (sources == null && !tui) {
             throw new UsageException("--sources is required");
+        }
+        if (timeout != null) {
+            if (!timeout.matches("[0-9]{1,18}")) {
+                throw new UsageException("--timeout is a number of seconds, 0 for no limit, not '" + timeout + "'");
+            }
+            // A setting for every statement, as --with gives them: a timeout --with sets too is a DUPLICATE_SETTING there.
+            String setting = "timeout " + Long.parseLong(timeout);
+            with = with == null ? setting : with + ", " + setting;
         }
         return new Arguments(sources == null ? List.of() : sources, Optional.ofNullable(queryFile), Optional.ofNullable(outputFile),
                 format == null ? Format.TEXT : Format.of(format), paths, Optional.ofNullable(with), Optional.ofNullable(assume), tui, noIndex,

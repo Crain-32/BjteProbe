@@ -107,6 +107,7 @@ val cancelledGolden = tasks.register<Test>("cancelledGoldenTest") {
     filter {
         goldenClasses.forEach { includeTestsMatching("*.$it") }
         includeTestsMatching("*.CancellationTest")
+        includeTestsMatching("*.TimeoutTest")
     }
 }
 tasks.named("check") {
