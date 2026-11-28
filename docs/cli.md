@@ -566,7 +566,8 @@ In the panes:
   Ctrl-B still cancels the running statement while a question is open, and the question stays.
 - **A view** (a def, a cell) scrolls with the arrows and PgUp/PgDn; Ctrl-C copies it; Esc, `q` or Enter close it, and Enter on a def in the buffer goes to it.
 
-The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive, and its extended input keys off (`stty -iexten`), so Ctrl-V and, on macOS, Ctrl-O arrive rather than being taken by the terminal driver; it restores the terminal on exit.
+The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive; its extended input keys (`stty -iexten`), so Ctrl-V and, on macOS, Ctrl-O arrive rather than being taken by the terminal driver; and its signal keys (`stty -isig`), so Ctrl-Z undoes rather than suspending the TUI, and on macOS Ctrl-Y redoes rather than suspending it at its next read.
+It restores the terminal on exit.
 
 ### The clipboard
 

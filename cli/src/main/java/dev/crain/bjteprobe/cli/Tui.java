@@ -148,9 +148,10 @@ public final class Tui {
 
     /**
      * The process's terminal, in raw mode, with Ctrl-C a key, with flow control off ({@code stty -ixon}) so that
-     * Ctrl-S and Ctrl-Q reach the TUI, and with the extended input keys off ({@code stty -iexten}) so that Ctrl-V and,
-     * on macOS, Ctrl-O reach it too rather than being taken by the terminal driver (literal next, discard); Lanterna
-     * restores the terminal's settings on exit.
+     * Ctrl-S and Ctrl-Q reach the TUI, with the extended input keys off ({@code stty -iexten}) so that Ctrl-V and, on
+     * macOS, Ctrl-O reach it too rather than being taken by the terminal driver (literal next, discard), and with the
+     * signal keys off ({@code stty -isig}) so that Ctrl-Z (undo) doesn't suspend it, nor, on macOS, Ctrl-Y (redo) as
+     * the delayed suspend; Lanterna restores the terminal's settings on exit.
      */
     private static Terminal terminal() throws IOException {
         return new ProcessTerminal();
@@ -167,7 +168,7 @@ public final class Tui {
         protected void canonicalMode(boolean enabled) throws IOException {
             super.canonicalMode(enabled);
             if (!enabled) {
-                runSTTYCommand("-ixon", "-iexten");
+                runSTTYCommand("-ixon", "-iexten", "-isig");
             }
         }
 
