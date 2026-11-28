@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Cancelling and queueing in the TUI: every run request queues and runs in order; Esc (or Ctrl-X) cancels the running
+ * Cancelling and queueing in the TUI: every run request queues and runs in order; Esc (or Ctrl-B) cancels the running
  * statement through the engine's interrupt contract, the results say {@code cancelled after N s}, and the queue carries
  * on; a statement on a scan drops its warming for good, while its index carries on to {@code ready}.
  */
@@ -111,7 +111,7 @@ class TuiCancelTest {
                     && s.resultsHeader().matches(".* · ([2-9]|\\d\\d+)\\.\\d s · .*"));
             assertThat(tui.screen()).contains("Esc cancels · 2 runs queued");
             long asked = System.nanoTime();
-            tui.ctrl('x');
+            tui.ctrl('b');
             List<TuiRunner.Outcome> after = new ArrayList<>();
             tui.await("the queue", s -> outcomes.size() >= 3 && outcomes.get(2).request().id() == 3);
             long took = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - asked);
@@ -156,7 +156,7 @@ class TuiCancelTest {
             assertThat(tui.screen()).contains("cancelled after ");
             tui.key(KeyType.F1);
             tui.await("help", Tui.Snapshot::helpShown);
-            assertThat(tui.screen()).contains("Esc / Ctrl-X        cancel the running statement (the queue goes on)");
+            assertThat(tui.screen()).contains("Esc / Ctrl-B       cancel the run");
         }
     }
 
@@ -282,7 +282,7 @@ class TuiCancelTest {
             awaitRunning(tui, 1);
             tui.key(KeyType.ArrowDown).ctrl('e');
             // Drop boot-4.2 while its statement runs: off the list at once, released only once the statement lets go.
-            tui.ctrl('d').type("y");
+            tui.key(KeyType.F8).type("y");
             tui.await("dropped", s -> s.scans().size() == 1);
             sleep(300);
             assertThat(entry.released()).isFalse();
@@ -335,7 +335,7 @@ class TuiCancelTest {
         }
     }
 
-    /** Ctrl-X cancels the running statement while a question is open, and the question stays. */
+    /** Ctrl-B cancels the running statement while a question is open, and the question stays. */
     @Test
     void ctrlXCancelsWhileAQuestionIsOpen() {
         Cli.write(dir.resolve("long.query"), LONG + "\n");
@@ -344,7 +344,7 @@ class TuiCancelTest {
             tui.key(KeyType.F5);
             awaitRunning(tui, 1);
             tui.ctrl('l').type("some");
-            tui.ctrl('x');
+            tui.ctrl('b');
             assertThat(tui.awaitOutcome(1).cancelled()).isTrue();
             assertThat(tui.settle().prompt()).contains("add scan (a path, as --sources takes it): some");
         }

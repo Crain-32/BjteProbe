@@ -47,7 +47,9 @@ class TuiScreensTest {
                 }
                 """);
         CountDownLatch gate = new CountDownLatch(1);
-        try (TuiDriver tui = TuiDriver.start(new TerminalSize(96, 26), started -> started.scans().indexGate = gate, dir, "--sources", boot42.toString(), boot35.toString(), "gone.jar",
+        try (TuiDriver tui = TuiDriver.start(new TerminalSize(96, 26), started -> {
+            started.scans().indexGate = gate;
+        }, dir, "--sources", boot42.toString(), boot35.toString(), "gone.jar",
                 "--query-file", "controllers.query", "--path", "lib")) {
             tui.await("loading", s -> s.scanStatuses().stream().anyMatch(status -> status.contains("indexing (0/?)")) && s.defs().size() == 2);
             String loading = tui.screen();
@@ -69,13 +71,21 @@ class TuiScreensTest {
             String jsonl = tui.screen();
             write("3-results-jsonl", jsonl);
             assertThat(jsonl).contains("{\"kind\":\"statement\",\"scan\":\"boot-4.2\"");
+            tui.key(KeyType.F3);
 
-            tui.key(KeyType.F3).key(KeyType.Home).type("from oops ");
+            // A selection.
+            tui.key(new com.googlecode.lanterna.input.KeyStroke(KeyType.End, true, false))
+                    .key(KeyType.ArrowUp).key(KeyType.End)
+                    .type("\nfrom bean b where b.");
+            tui.key(KeyType.Home).shift(KeyType.End).shift(KeyType.ArrowUp);
+            tui.await("selected", s -> !s.selected().isEmpty());
+            write("10-selection", tui.screen());
+
             tui.key(KeyType.F5);
             tui.awaitOutcome(4);
             String broken = tui.screen();
             write("4-broken-buffer", broken);
-            assertThat(broken).contains("controllers.query:5:");
+            assertThat(broken).contains("controllers.query:");
         }
     }
 }

@@ -68,8 +68,8 @@ class TuiTest {
     void openRunEditADefRerunSwitchScanAndSaveGiveWhatTheOneShotCommandGives() throws IOException {
         Cli.write(dir.resolve("controllers.query"), QUERY);
         try (TuiDriver tui = TuiDriver.start(dir, "--sources", boot42.toString(), boot35.toString())) {
-            // Open it (Ctrl-O), run it (F5).
-            tui.ctrl('o').type("controllers.query\n");
+            // Open it (Ctrl-P), run it (F5).
+            tui.ctrl('p').type("controllers.query\n");
             assertThat(tui.await("opened", s -> s.buffer().equals(QUERY)).file()).contains("controllers.query");
             tui.key(KeyType.F5);
             TuiRunner.Outcome first = tui.awaitOutcome(1);
@@ -79,7 +79,7 @@ class TuiTest {
             assertThat(first.err()).isEqualTo(expected.err());
 
             // Edit the def: @RestController -> @Controller, by keys.
-            tui.ctrl('o'); // nothing changed yet: asks for a file at once
+            tui.ctrl('p'); // nothing changed yet: asks for a file at once
             tui.key(KeyType.Escape);
             String defLine = QUERY.lines().toList().get(1);
             tui.key(KeyType.ArrowDown).key(KeyType.Home).times(defLine.indexOf("Rest"), KeyType.ArrowRight).times(4, KeyType.Delete);
@@ -138,7 +138,7 @@ class TuiTest {
             tui.times(3, KeyType.ArrowDown).ctrl('e');
             assertThat(tui.awaitOutcome(3).out()).startsWith("from method m, m.calls c\n");
             // In the def: none.
-            tui.ctrl('o').key(KeyType.Escape);
+            tui.ctrl('p').key(KeyType.Escape);
             tui.key(new com.googlecode.lanterna.input.KeyStroke(KeyType.Home, true, false)).key(KeyType.ArrowDown).ctrl('e');
             TuiRunner.Outcome inDef = tui.awaitOutcome(4);
             assertThat(inDef.status()).isEqualTo(Main.QUERY_ERRORS);
@@ -222,8 +222,8 @@ class TuiTest {
             assertThat(tui.awaitOutcome(1).out()).contains("TRUE");
             assertThat(Evaluator.known(scan)).isTrue();
 
-            // Drop the active scan (Ctrl-D, y): off the list, released, its input closed.
-            tui.ctrl('d').type("y");
+            // Drop the active scan (F8, y): off the list, released, its input closed.
+            tui.key(KeyType.F8).type("y");
             Tui.Snapshot dropped = tui.await("dropped", s -> s.scans().size() == 1);
             assertThat(dropped.active()).contains("boot-4.2");
             assertThat(dropped.message()).isEqualTo("dropped boot-3.5");
@@ -236,7 +236,7 @@ class TuiTest {
             tui.ctrl('l').type("missing.jar\n");
             Tui.Snapshot missing = tui.await("missing listed", s -> s.scans().size() == 2);
             assertThat(missing.scanStatuses().get(1)).isEqualTo("missing: error: --sources: no such file or directory: missing.jar");
-            tui.ctrl('d').type("n");
+            tui.key(KeyType.F8).type("n");
             assertThat(tui.await("kept", s -> s.message().equals("cancelled")).scans()).hasSize(2);
             // The same name twice is refused.
             tui.ctrl('l').type(boot42 + "\n");
@@ -255,7 +255,7 @@ class TuiTest {
             TuiScans.Entry entry = indexing.scans().getFirst();
             Scan scan = entry.scan().orElseThrow();
             var primes = entry.primes();
-            tui.ctrl('d').type("y");
+            tui.key(KeyType.F8).type("y");
             tui.await("released", s -> s.scans().isEmpty() && entry.released());
             gate.countDown();
             assertThat(primes).allSatisfy(prime -> {
@@ -287,7 +287,7 @@ class TuiTest {
             assertThat(tui.screen()).contains("running; the index (0/?) hasn");
             // Drop the scan while the statement holds it; then let both go.
             TuiScans.Entry entry = waiting.scans().getFirst();
-            tui.ctrl('d').type("y");
+            tui.key(KeyType.F8).type("y");
             tui.await("dropped", s -> s.scans().isEmpty());
             statement.countDown();
             index.countDown();
@@ -425,12 +425,12 @@ class TuiTest {
     void openingAMissingFileKeepsTheBufferAndQuitAsksFirstWhenItIsUnsaved() {
         try (TuiDriver tui = TuiDriver.start(dir)) {
             tui.type("from bean b select b");
-            tui.ctrl('o').type("y").type("nowhere.query\n");
+            tui.ctrl('p').type("y").type("nowhere.query\n");
             Tui.Snapshot after = tui.await("refused", s -> s.message().startsWith("cannot open"));
             assertThat(after.message()).isEqualTo("cannot open nowhere.query: no such file; the buffer is unchanged");
             assertThat(after.buffer()).isEqualTo("from bean b select b");
             // A directory.
-            tui.ctrl('o').type("y").type(".\n");
+            tui.ctrl('p').type("y").type(".\n");
             assertThat(tui.await("refused", s -> s.message().contains("directory")).message()).isEqualTo("cannot open .: it is a directory");
             // Quit: asks once, then quits.
             tui.ctrl('q');
@@ -596,7 +596,7 @@ class TuiTest {
         sent.put("\u001b[31~", Tui.Action.RUN_ALL);       // Shift-F5 on a Linux console: F17
         sent.put("\u0007", Tui.Action.RUN_ALL);           // Ctrl-G
         sent.put("\u0013", Tui.Action.SAVE);              // Ctrl-S
-        sent.put("\u000f", Tui.Action.OPEN);              // Ctrl-O
+        sent.put("\u0010", Tui.Action.OPEN);              // Ctrl-P
         sent.put("\u001bOQ", Tui.Action.NEXT_SCAN);       // F2, xterm
         sent.put("\u001b[12~", Tui.Action.NEXT_SCAN);     // F2, vt220
         sent.put("\u000e", Tui.Action.NEXT_SCAN);         // Ctrl-N
@@ -605,13 +605,19 @@ class TuiTest {
         sent.put("\t", Tui.Action.NEXT_PANE);             // Tab
         sent.put("\u001b[Z", Tui.Action.PREVIOUS_PANE);   // Shift-Tab
         sent.put("\u0011", Tui.Action.QUIT);              // Ctrl-Q
-        sent.put("\u0003", Tui.Action.QUIT);              // Ctrl-C, trapped
+        sent.put("\u001b[21~", Tui.Action.QUIT);          // F10
         sent.put("\u000c", Tui.Action.ADD_SCAN);          // Ctrl-L
-        sent.put("\u0004", Tui.Action.DROP_SCAN);         // Ctrl-D
+        sent.put("\u001b[19~", Tui.Action.DROP_SCAN);     // F8
         sent.put("\u001bOP", Tui.Action.HELP);            // F1
         sent.put("\u000b", Tui.Action.HELP);              // Ctrl-K
         sent.put("\u001b", Tui.Action.CANCEL);            // Esc
-        sent.put("\u0018", Tui.Action.CANCEL);            // Ctrl-X
+        sent.put("\u0002", Tui.Action.CANCEL);            // Ctrl-B
+        sent.put("\u0003", Tui.Action.COPY);              // Ctrl-C, trapped
+        sent.put("\u0018", Tui.Action.CUT);               // Ctrl-X
+        sent.put("\u0016", Tui.Action.PASTE);             // Ctrl-V (stty -iexten lets it through)
+        sent.put("\u0001", Tui.Action.SELECT_ALL);        // Ctrl-A
+        sent.put("\u001a", Tui.Action.UNDO);              // Ctrl-Z (raw mode: no suspend)
+        sent.put("\u0019", Tui.Action.REDO);              // Ctrl-Y
         for (var entry : sent.entrySet()) {
             com.googlecode.lanterna.input.InputDecoder decoder = new com.googlecode.lanterna.input.InputDecoder(new java.io.StringReader(entry.getKey()));
             decoder.addProfile(new com.googlecode.lanterna.input.DefaultKeyDecodingProfile());
@@ -620,7 +626,10 @@ class TuiTest {
         }
         // Plain characters, Enter and Backspace are the editor's.
         // Enter arrives as \n: the terminal driver maps the key's \r (icrnl, which raw mode here leaves on).
-        for (String text : new String[] {"a", "\n", "\u007f", "\u001b[A"}) {
+        // So are the edit keys that aren't actions: Ctrl-W, Ctrl-U, Shift-Left, Alt-Backspace, Alt-b; Ctrl-D is only a
+        // hint now.
+        for (String text : new String[] {"a", "\n", "\u007f", "\u001b[A", "\u0017", "\u0015", "\u001b[1;2D",
+                "\u001b\u007f", "\u001bb", "\u0004"}) {
             com.googlecode.lanterna.input.InputDecoder decoder = new com.googlecode.lanterna.input.InputDecoder(new java.io.StringReader(text + "x"));
             decoder.addProfile(new com.googlecode.lanterna.input.DefaultKeyDecodingProfile());
             assertThat(Tui.action(decoder.getNextCharacter(true))).as(text).isEmpty();
@@ -646,7 +655,7 @@ class TuiTest {
                 throw new AssertionError(e);
             }
             entry.held = null;
-            tui.ctrl('d').type("y");
+            tui.key(KeyType.F8).type("y");
             tui.await("dropped", s -> s.scans().isEmpty());
             assertThat(entry.released()).isFalse();
             release.countDown();
@@ -684,7 +693,7 @@ class TuiTest {
             assertThat(outcome.status()).isEqualTo(Main.QUERY_ERRORS);
             assertThat(outcome.err()).doesNotContain("doesn't depend on");
             assertThat(outcome.err().split("def.query:2:", -1)).hasSize(2);
-            tui.ctrl('o').type("block.query\n");
+            tui.ctrl('p').type("block.query\n");
             tui.await("opened", s -> s.buffer().equals(inBlock));
             tui.key(KeyType.ArrowDown).times(30, KeyType.ArrowRight).ctrl('e');
             TuiRunner.Outcome block = tui.awaitOutcome(2);
@@ -693,7 +702,7 @@ class TuiTest {
             assertThat(block.err().lines().filter(line -> line.startsWith("block.query:")).count()).isOne();
         }
         try (TuiDriver tui = TuiDriver.start(dir, "--sources", boot42.toString(), "--query-file", "block.query", "--with", "domain spring, nosuch 3")) {
-            tui.ctrl('o').type("def.query\n");
+            tui.ctrl('p').type("def.query\n");
             tui.await("opened", s -> s.buffer().equals(inDef));
             tui.key(KeyType.F5);
             TuiRunner.Outcome whole = tui.awaitOutcome(1);
@@ -805,7 +814,7 @@ class TuiTest {
     void aQuestionWaitsForYesOrNo() {
         try (TuiDriver tui = TuiDriver.start(dir, "--sources", boot42.toString())) {
             tui.awaitReady();
-            tui.ctrl('d').key(KeyType.F5).type("y");
+            tui.key(KeyType.F8).key(KeyType.F5).type("y");
             Tui.Snapshot after = tui.await("dropped", s -> s.scans().isEmpty());
             assertThat(after.buffer()).isEmpty();
             assertThat(after.outcome()).isEmpty();

@@ -76,6 +76,31 @@ final class TuiDriver implements AutoCloseable {
         return key(new KeyStroke(type, false, false, true));
     }
 
+    TuiDriver alt(KeyType type) {
+        return key(new KeyStroke(type, false, true));
+    }
+
+    TuiDriver alt(char c) {
+        return key(new KeyStroke(c, false, true));
+    }
+
+    TuiDriver shiftCtrl(KeyType type) {
+        return key(new KeyStroke(type, true, false, true));
+    }
+
+    /**
+     * {@code text} as a terminal sends a bracketed paste: the start marker, its keys as Lanterna decodes them, the end
+     * marker.
+     */
+    TuiDriver paste(String text) {
+        key(new TuiInput.PasteStart());
+        for (char c : text.toCharArray()) {
+            key(c == '\n' ? new KeyStroke(KeyType.Enter) : c == '\t' ? new KeyStroke(KeyType.Tab)
+                    : new KeyStroke(c, false, false));
+        }
+        return key(new TuiInput.PasteEnd());
+    }
+
     TuiDriver type(String text) {
         for (char c : text.toCharArray()) {
             key(c == '\n' ? new KeyStroke(KeyType.Enter) : new KeyStroke(c, false, false));

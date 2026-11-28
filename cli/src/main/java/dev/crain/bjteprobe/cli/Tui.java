@@ -37,12 +37,12 @@ import java.util.function.Consumer;
  * run on a thread of their own ({@link TuiRunner}); scans load and index on theirs ({@link TuiScans}); this thread
  * reads keys and draws.
  *
- * <p>Keys, with a fallback for each key a terminal may not send: F5 / Ctrl-R run the buffer; Ctrl-E run the statement
- * at the cursor; Shift-F5 / F17 / Ctrl-G run on every scan; Ctrl-S save; Ctrl-O open; F2 / Ctrl-N switch the active
- * scan; F3 / Ctrl-T toggle text/jsonl; Tab / Shift-Tab move between panes; Ctrl-Q / Ctrl-C quit; Ctrl-L add a scan;
- * Ctrl-D drop the active scan; F1 / Ctrl-K the keys.
+ * <p>The editor behaves as a text field: Shift with a move selects, Ctrl-A selects all, Ctrl-C / Ctrl-X / Ctrl-V copy,
+ * cut and paste ({@link TuiClipboard}), Ctrl-Z / Ctrl-Y undo and redo, Alt-Backspace or Ctrl-W delete a word, and a
+ * bracketed paste lands as text ({@link TuiInput}). The other keys, each with a fallback for a terminal that doesn't
+ * send it, are in {@link #HELP} and docs/cli.md; none clashes with those edit keys.
  *
- * <p>Every run request queues, and runs in order ({@link TuiRunner}); Esc / Ctrl-X cancels the running one, whose
+ * <p>Every run request queues, and runs in order ({@link TuiRunner}); Esc / Ctrl-B cancels the running one, whose
  * results then say {@code cancelled after N s}, and the queue carries on.
  */
 public final class Tui {
@@ -50,28 +50,29 @@ public final class Tui {
     enum Pane { EDITOR, RESULTS, SCANS, DEFS }
 
     /** What the keys do. */
-    enum Action { RUN, RUN_CURSOR, RUN_ALL, CANCEL, SAVE, OPEN, NEXT_SCAN, FORMAT, NEXT_PANE, PREVIOUS_PANE, QUIT, END_OF_INPUT, ADD_SCAN, DROP_SCAN, HELP }
+    enum Action {
+        RUN, RUN_CURSOR, RUN_ALL, CANCEL, SAVE, OPEN, NEXT_SCAN, FORMAT, NEXT_PANE, PREVIOUS_PANE, QUIT, END_OF_INPUT,
+        ADD_SCAN, DROP_SCAN, HELP, COPY, CUT, PASTE, SELECT_ALL, UNDO, REDO
+    }
 
     static final String HELP = """
             bprobe --tui: keys (a fallback after the slash)
 
-              F5 / Ctrl-R         run the buffer on the active scan
-              Ctrl-E              run the statement at the cursor
-              Shift-F5 / Ctrl-G   run the buffer on every scan (also F17)
-              Esc / Ctrl-X        cancel the running statement (the queue goes on)
-              Ctrl-S              save (asks for a file when there is none)
-              Ctrl-O              open a .query file
-              F2 / Ctrl-N         switch the active scan
-              F3 / Ctrl-T         toggle the format: text or jsonl
-              Tab / Shift-Tab     next or previous pane
-              Ctrl-L              add a scan (a path, as --sources takes it)
-              Ctrl-D              drop the active scan
-              F1 / Ctrl-K         these keys
-              Ctrl-Q / Ctrl-C     quit (twice with unsaved changes)
+              F5 / Ctrl-R        run the buffer      Shift+move         select
+              Ctrl-E             run the statement   Ctrl-A             select all
+              Shift-F5 / Ctrl-G  run on every scan   Ctrl-C / Ctrl-X    copy / cut
+              Esc / Ctrl-B       cancel the run      Ctrl-V             paste a copy
+              F2 / Ctrl-N        switch the scan     Ctrl-Z / Ctrl-Y    undo / redo
+              F3 / Ctrl-T        text or jsonl       Alt-Bksp / Ctrl-W  delete a word
+              Ctrl-S             save                Ctrl-U             delete to start
+              Ctrl-P             open a .query file  Alt+arrows         move by word
+              F1 / Ctrl-K        these keys          Tab / Shift-Tab    move between panes
+              Ctrl-Q / F10       quit                Ctrl-L / F8        add / drop a scan
 
-            Runs queue, and run in the order asked. Results: arrows, PgUp/PgDn,
-            Home/End scroll. Scans: Enter makes one active, Delete drops it.
-            Defs: Enter goes to a def. Esc cancels a question. Press any key.
+            Quit asks again when there are unsaved changes. Runs queue.
+            Results: arrows, PgUp/PgDn, Home/End scroll; c copies the output.
+            Scans: Enter makes one active, Delete drops it. Defs: Enter goes to a def.
+            The terminal's own paste lands as text. Press any key.
             """;
 
     /** The command line, checked: what the TUI starts with. */
@@ -137,19 +138,39 @@ public final class Tui {
     }
 
     /**
-     * The process's terminal, in raw mode, with Ctrl-C a key, and with flow control off ({@code stty -ixon}) so that
-     * Ctrl-S and Ctrl-Q reach the TUI; Lanterna restores the terminal's settings on exit.
+     * The process's terminal, in raw mode, with Ctrl-C a key, with flow control off ({@code stty -ixon}) so that
+     * Ctrl-S and Ctrl-Q reach the TUI, and with the extended input keys off ({@code stty -iexten}) so that Ctrl-V and,
+     * on macOS, Ctrl-O reach it too rather than being taken by the terminal driver (literal next, discard); Lanterna
+     * restores the terminal's settings on exit.
      */
     private static Terminal terminal() throws IOException {
-        return new UnixTerminal(System.in, System.out, StandardCharsets.UTF_8, UnixLikeTerminal.CtrlCBehaviour.TRAP) {
-            @Override
-            protected void canonicalMode(boolean enabled) throws IOException {
-                super.canonicalMode(enabled);
-                if (!enabled) {
-                    runSTTYCommand("-ixon");
-                }
+        return new ProcessTerminal();
+    }
+
+    /** The process's terminal (see {@link #terminal()}), which takes escape sequences of the TUI's own. */
+    static final class ProcessTerminal extends UnixTerminal {
+        ProcessTerminal() throws IOException {
+            super(System.in, System.out, StandardCharsets.UTF_8, UnixLikeTerminal.CtrlCBehaviour.TRAP);
+            getInputDecoder().addProfile(TuiInput::patterns);
+        }
+
+        @Override
+        protected void canonicalMode(boolean enabled) throws IOException {
+            super.canonicalMode(enabled);
+            if (!enabled) {
+                runSTTYCommand("-ixon", "-iexten");
             }
-        };
+        }
+
+        /** Writes {@code sequence} as it is: bracketed paste on or off, an OSC 52 copy. */
+        void control(String sequence) {
+            try {
+                writeToTerminal(sequence.getBytes(StandardCharsets.UTF_8));
+                flush();
+            } catch (IOException e) {
+                // the terminal is gone; the status line says what was attempted
+            }
+        }
     }
 
     /** A question on the status line: a path, or yes or no. */
@@ -168,8 +189,9 @@ public final class Tui {
 
         void key(KeyStroke key) {
             KeyType type = key.getKeyType();
-            if (type == KeyType.Character && key.isCtrlDown() && !key.isAltDown() && lower(key) == 'x') {
-                // Ctrl-X cancels the running statement while a question is open (Esc cancels the question); the question stays.
+            if (type == KeyType.Character && key.isCtrlDown() && !key.isAltDown() && lower(key) == 'b') {
+                // Ctrl-B cancels the running statement while a question is open (Esc cancels the question); the
+                // question stays.
                 perform(Action.CANCEL);
                 return;
             }
@@ -220,11 +242,23 @@ public final class Tui {
                 case Character -> {
                     if (!key.isCtrlDown() && !key.isAltDown() && key.getCharacter() >= ' ') {
                         text.insert(cursor++, key.getCharacter());
+                    } else if (key.isCtrlDown() && lower(key) == 'u') {
+                        text.setLength(0);
+                        cursor = 0;
+                    } else if (key.isCtrlDown() && lower(key) == 'v') {
+                        paste(clipboard.copied());
                     }
                 }
                 default -> {
                 }
             }
+        }
+
+        /** A paste into the answer: its first line, without control characters. */
+        void paste(String pasted) {
+            String line = pasted.lines().findFirst().orElse("").replaceAll("\\p{Cntrl}", "");
+            text.insert(cursor, line);
+            cursor += line.length();
         }
     }
 
@@ -232,7 +266,7 @@ public final class Tui {
     record Snapshot(String buffer, Optional<String> file, boolean modified, int row, int column, Pane focus, Arguments.Format format,
             List<TuiScans.Entry> scans, List<String> scanStatuses, Optional<String> active, List<String> results, String resultsHeader,
             Optional<TuiRunner.Outcome> outcome, boolean busy, String message, Optional<String> prompt, List<TuiDefs.Def> defs, long keys,
-            long frames, boolean helpShown, boolean quit) {
+            long frames, boolean helpShown, boolean quit, String selected) {
     }
 
     private final Config config;
@@ -275,6 +309,16 @@ public final class Tui {
     private long keys;
     private long frames;
     private volatile Snapshot snapshot;
+    /**
+     * Escape sequences for the terminal itself (bracketed paste, OSC 52); a virtual terminal's are kept in {@link
+     * #controlSent}.
+     */
+    private final Consumer<String> control;
+    /** Tests only: what was sent to a terminal that isn't the process's. */
+    final List<String> controlSent = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private TuiClipboard clipboard;
+    /** The text of a bracketed paste under way; null when none is. */
+    private StringBuilder pasting;
     /** The layout of the last frame. */
     private int editorRows = 1;
     private int resultsRows = 1;
@@ -285,6 +329,8 @@ public final class Tui {
     Tui(Config config, Terminal terminal) {
         this.config = config;
         this.format = config.format();
+        this.control = terminal instanceof ProcessTerminal process ? process::control : controlSent::add;
+        this.clipboard = TuiClipboard.system(control);
         try {
             this.screen = new TerminalScreen(terminal);
         } catch (IOException e) {
@@ -313,6 +359,11 @@ public final class Tui {
         publish();
     }
 
+    /** Tests only: copies go to {@code to} rather than the system's clipboard. */
+    void clipboard(TuiClipboard to) {
+        clipboard = to;
+    }
+
     /** Loads the {@code --sources} scans, and shows the TUI until it quits; then frees the terminal. */
     void run() {
         String opened = message;
@@ -322,6 +373,7 @@ public final class Tui {
         message = opened;
         try {
             screen.startScreen();
+            control.accept(TuiInput.PASTE_ON);
             screen.setCursorPosition(null);
             draw(true);
             long lastDraw = System.nanoTime();
@@ -357,6 +409,7 @@ public final class Tui {
             runner.close();
             scans.close();
             try {
+                control.accept(TuiInput.PASTE_OFF);
                 screen.stopScreen();
             } catch (IOException e) {
                 // the terminal is gone
@@ -381,12 +434,17 @@ public final class Tui {
     // ---- keys ----
 
     static Optional<Action> action(KeyStroke key) {
+        if (key instanceof TuiInput.PasteStart || key instanceof TuiInput.PasteEnd) {
+            return Optional.empty();
+        }
         KeyType type = key.getKeyType();
         return Optional.ofNullable(switch (type) {
             case F5 -> key.isShiftDown() ? Action.RUN_ALL : Action.RUN;
             case F17 -> Action.RUN_ALL;
             case F2 -> Action.NEXT_SCAN;
             case F3 -> Action.FORMAT;
+            case F8 -> Action.DROP_SCAN;
+            case F10 -> Action.QUIT;
             case F1 -> Action.HELP;
             case Tab -> Action.NEXT_PANE;
             case ReverseTab -> Action.PREVIOUS_PANE;
@@ -397,14 +455,19 @@ public final class Tui {
                 case 'e' -> Action.RUN_CURSOR;
                 case 'g' -> Action.RUN_ALL;
                 case 's' -> Action.SAVE;
-                case 'o' -> Action.OPEN;
+                case 'p' -> Action.OPEN;
                 case 'n' -> Action.NEXT_SCAN;
                 case 't' -> Action.FORMAT;
-                case 'q', 'c' -> Action.QUIT;
+                case 'q' -> Action.QUIT;
                 case 'l' -> Action.ADD_SCAN;
-                case 'd' -> Action.DROP_SCAN;
                 case 'k' -> Action.HELP;
-                case 'x' -> Action.CANCEL;
+                case 'b' -> Action.CANCEL;
+                case 'c' -> Action.COPY;
+                case 'x' -> Action.CUT;
+                case 'v' -> Action.PASTE;
+                case 'a' -> Action.SELECT_ALL;
+                case 'z' -> Action.UNDO;
+                case 'y' -> Action.REDO;
                 default -> null;
             } : null;
             default -> null;
@@ -418,11 +481,14 @@ public final class Tui {
 
     /**
      * The keys {@code key} stands for. A terminal sends Esc as a lone ESC byte, and Lanterna reads ESC followed at once by
-     * another key's bytes as that key with Alt. The TUI binds no Alt key, so an Alt key is Esc, then the key without Alt:
-     * Esc then F5 cancels the running statement, then runs the buffer, rather than being taken for Alt-F5.
+      * another key's bytes as that key with Alt. The TUI binds Alt only to the word keys (Alt with Left, Right,
+      * Backspace
+     * or Delete, and Alt-b, Alt-f, Alt-d, which macOS terminals send for Option with an arrow or Delete), so any other
+     * Alt key is Esc, then the key without Alt: Esc then F5 cancels the running statement, then runs the buffer, rather
+     * than being taken for Alt-F5.
      */
     static List<KeyStroke> keys(KeyStroke key) {
-        if (!key.isAltDown() || key.getKeyType() == KeyType.Escape) {
+        if (!key.isAltDown() || key.getKeyType() == KeyType.Escape || wordKey(key)) {
             return List.of(key);
         }
         KeyStroke plain = key.getKeyType() == KeyType.Character
@@ -431,9 +497,56 @@ public final class Tui {
         return List.of(new KeyStroke(KeyType.Escape), plain);
     }
 
+    /**
+     * Alt with a word key: Left, Right, Backspace, Delete, or b, f, d (emacs's word keys, as macOS terminals send
+     * them).
+     */
+    static boolean wordKey(KeyStroke key) {
+        return switch (key.getKeyType()) {
+            case ArrowLeft, ArrowRight, Backspace, Delete -> true;
+            case Character -> !key.isCtrlDown() && "bfdBFD".indexOf(key.getCharacter()) >= 0;
+            default -> false;
+        };
+    }
+
     private void handle(KeyStroke key) {
+        if (key instanceof TuiInput.PasteStart) {
+            pasting = new StringBuilder();
+            return;
+        }
+        if (pasting != null) {
+            if (key instanceof TuiInput.PasteEnd || key.getKeyType() == KeyType.EOF) {
+                String text = pasting.toString();
+                pasting = null;
+                pasted(text);
+                if (key.getKeyType() == KeyType.EOF) {
+                    handleOne(key);
+                }
+            } else {
+                pasting.append(TuiInput.pasted(key));
+            }
+            return;
+        }
+        if (key instanceof TuiInput.PasteEnd) {
+            return;
+        }
         for (KeyStroke one : keys(key)) {
             handleOne(one);
+        }
+    }
+
+    /** A bracketed paste: text for the question, or the editor (which it focuses). */
+    private void pasted(String text) {
+        if (help) {
+            help = false;
+        }
+        if (prompt != null) {
+            prompt.paste(text);
+        } else {
+            focus = Pane.EDITOR;
+            buffer.insert(text);
+            edited();
+            message("pasted " + TuiClipboard.describe(text));
         }
     }
 
@@ -448,12 +561,21 @@ public final class Tui {
             prompt.key(key);
             return;
         }
+        if (key.getKeyType() == KeyType.EOF) {
+            quit = true;
+            return;
+        }
         Optional<Action> action = action(key);
         if (action.isEmpty() || action.get() != Action.QUIT) {
             quitArmed = false;
         }
         if (action.isPresent()) {
             perform(action.get());
+            return;
+        }
+        if (key.getKeyType() == KeyType.Character && key.isCtrlDown() && !key.isAltDown() && lower(key) == 'd') {
+            message("Ctrl-D no longer drops a scan: F8 drops the active one, Delete the one selected in the scans "
+                    + "pane");
             return;
         }
         switch (focus) {
@@ -496,15 +618,117 @@ public final class Tui {
             case ADD_SCAN -> prompt = new Prompt("add scan (a path, as --sources takes it): ", false, this::add);
             case DROP_SCAN -> scans.active().ifPresentOrElse(this::confirmDrop, () -> message("no scan to drop"));
             case HELP -> help = true;
+            case COPY -> copy(false);
+            case CUT -> copy(true);
+            case PASTE -> {
+                String copied = clipboard.copied();
+                if (copied.isEmpty()) {
+                    message("nothing copied in this session: the terminal's own paste (Cmd-V on macOS) pastes the "
+                            + "system clipboard");
+                } else {
+                    focus = Pane.EDITOR;
+                    buffer.insert(copied);
+                    edited();
+                    message("pasted " + TuiClipboard.describe(copied));
+                }
+            }
+            case SELECT_ALL -> {
+                focus = Pane.EDITOR;
+                buffer.selectAll();
+                message("selected all: Backspace deletes it, Ctrl-C copies it");
+            }
+            case UNDO -> {
+                focus = Pane.EDITOR;
+                message(buffer.undo() ? "undone" + (buffer.canUndo() ? "" : ": the buffer is as it was opened")
+                        : "nothing to undo");
+                edited();
+            }
+            case REDO -> {
+                focus = Pane.EDITOR;
+                message(buffer.redo() ? "redone" : "nothing to redo");
+                edited();
+            }
+        }
+    }
+
+    /** Ctrl-C (or Ctrl-X, which cuts): what the focused pane has selected, or a hint when nothing is. */
+    private void copy(boolean cut) {
+        switch (focus) {
+            case EDITOR -> {
+                if (!buffer.hasSelection()) {
+                    message(cut ? "nothing selected to cut: Shift with an arrow selects (Esc or Ctrl-B cancels a run)"
+                            : "nothing selected to copy: Shift with an arrow selects, Ctrl-A selects all (Ctrl-Q "
+                            + "quits)");
+                    return;
+                }
+                String selected = buffer.selected();
+                String said = clipboard.copy(selected);
+                if (cut) {
+                    buffer.deleteSelection();
+                    edited();
+                    said = "cut" + said.substring("copied".length());
+                }
+                message(said);
+            }
+            case RESULTS -> {
+                if (cut) {
+                    message("the results can't be cut; Ctrl-C copies");
+                    return;
+                }
+                Optional<String> text = results.isEmpty()
+                        ? Optional.empty()
+                        : Optional.of(String.join("\n", results) + "\n");
+                text.ifPresentOrElse(value -> message(clipboard.copy(value)), () -> message("no results to copy"));
+            }
+            case DEFS -> message("nothing to copy in the defs pane");
+            case SCANS -> message("nothing to copy in the scans pane");
         }
     }
 
     private void editorKey(KeyStroke key) {
         int page = Math.max(1, editorRows - 1);
-        switch (key.getKeyType()) {
+        KeyType type = key.getKeyType();
+        boolean word = key.isAltDown() || key.isCtrlDown();
+        boolean move = switch (type) {
+            case ArrowLeft, ArrowRight, ArrowUp, ArrowDown, PageUp, PageDown, Home, End -> true;
+            case Character -> key.isAltDown() && !key.isCtrlDown() && "bfBF".indexOf(key.getCharacter()) >= 0;
+            default -> false;
+        };
+        if (move) {
+            if (key.isShiftDown() || (type == KeyType.Character && Character.isUpperCase(key.getCharacter()))) {
+                buffer.mark();
+            } else {
+                buffer.unmark();
+            }
+        }
+        switch (type) {
             case Character -> {
                 char c = key.getCharacter();
-                if (!key.isCtrlDown() && !key.isAltDown() && (c >= ' ' || c == '\t') && c != 0x7f) {
+                if (key.isCtrlDown() && !key.isAltDown()) {
+                    switch (lower(key)) {
+                        case 'w' -> {
+                            buffer.deleteWordBack();
+                            edited();
+                        }
+                        case 'u' -> {
+                            buffer.deleteToLineStart();
+                            edited();
+                        }
+                        default -> {
+                        }
+                    }
+                } else if (key.isAltDown()) {
+                    switch (Character.toLowerCase(c)) {
+                        case 'b' -> buffer.wordLeft();
+                        case 'f' -> buffer.wordRight();
+                        case 'd' -> {
+                            buffer.deleteWordForward();
+                            edited();
+                        }
+                        default -> {
+                        }
+                    }
+                } else if ((c >= ' ' || c == '\t') && c != 0x7f) {
                     buffer.insert(c);
                     edited();
                 }
@@ -514,15 +738,35 @@ public final class Tui {
                 edited();
             }
             case Backspace -> {
-                buffer.backspace();
+                if (key.isAltDown()) {
+                    buffer.deleteWordBack();
+                } else {
+                    buffer.backspace();
+                }
                 edited();
             }
             case Delete -> {
-                buffer.delete();
+                if (word) {
+                    buffer.deleteWordForward();
+                } else {
+                    buffer.delete();
+                }
                 edited();
             }
-            case ArrowLeft -> buffer.left();
-            case ArrowRight -> buffer.right();
+            case ArrowLeft -> {
+                if (word) {
+                    buffer.wordLeft();
+                } else {
+                    buffer.left();
+                }
+            }
+            case ArrowRight -> {
+                if (word) {
+                    buffer.wordRight();
+                } else {
+                    buffer.right();
+                }
+            }
             case ArrowUp -> buffer.up(1);
             case ArrowDown -> buffer.down(1);
             case PageUp -> buffer.up(page);
@@ -544,6 +788,11 @@ public final class Tui {
             default -> {
             }
         }
+    }
+
+    /** The buffer's text in {@code range}. */
+    private String text(int[] range) {
+        return buffer.text().substring(range[0], range[1]);
     }
 
     private void edited() {
@@ -570,6 +819,15 @@ public final class Tui {
                     resultsTop = results.size();
                 } else {
                     resultsLeft = Math.max(0, resultsWidth - rightWidth);
+                }
+            }
+            case Character -> {
+                if (!key.isCtrlDown() && !key.isAltDown()) {
+                    switch (lower(key)) {
+                        case 'c' -> copy(false);
+                        default -> {
+                        }
+                    }
                 }
             }
             default -> {
@@ -628,6 +886,7 @@ public final class Tui {
                 if (defSelected < defs.size()) {
                     TuiDefs.Def def = defs.get(defSelected);
                     if (def.from().equals(sourceName()) && def.line().isPresent()) {
+                        buffer.unmark();
                         buffer.moveTo(def.line().get() - 1, 0);
                         focus = Pane.EDITOR;
                     } else {
@@ -938,7 +1197,10 @@ public final class Tui {
         }
 
         // Editor.
-        header(g, x, 1, rightWidth, "editor: " + displayName() + " · line " + (buffer.row() + 1) + ", column " + (buffer.column() + 1), focus == Pane.EDITOR);
+        header(g, x, 1, rightWidth, "editor: " + displayName() + " · line " + (buffer.row() + 1) + ", column "
+                + (buffer.column() + 1)
+                + buffer.selection().map(range -> " · " + TuiClipboard.describe(text(range)) + " selected").orElse(""),
+                focus == Pane.EDITOR);
         if (buffer.row() < editorTop) {
             editorTop = buffer.row();
         }
@@ -953,10 +1215,26 @@ public final class Tui {
         if (cursorColumn >= editorLeft + rightWidth) {
             editorLeft = cursorColumn - rightWidth + 1;
         }
+        Optional<int[]> selection = buffer.selection();
         for (int i = 0; i < editorRows; i++) {
             int line = editorTop + i;
             if (line < buffer.lineCount()) {
-                put(g, x, 2 + i, rightWidth, visible(buffer.line(line)), editorLeft);
+                String text = buffer.line(line);
+                String shown = visible(text);
+                int from = 0;
+                int to = 0;
+                if (selection.isPresent()) {
+                    int start = buffer.lineOffset(line);
+                    int a = Math.max(0, selection.get()[0] - start);
+                    int b = selection.get()[1] - start;
+                    if (b > 0 && a <= text.length()) {
+                        from = columns(visible(text.substring(0, a)));
+                        // A selected line break shows as one selected cell after the line.
+                        to = b > text.length() ? columns(shown) + 1 : columns(visible(text.substring(0, b)));
+                    }
+                }
+                putStyled(g, x, 2 + i, rightWidth, to > columns(shown) ? shown + " " : shown, editorLeft, from, to,
+                        SGR.REVERSE);
             }
         }
         if (focus == Pane.EDITOR && prompt == null && !help) {
@@ -1049,7 +1327,10 @@ public final class Tui {
             put(g, 0, height - 1, width, label + answer, skip);
             cursor = new TerminalPosition(Math.min(width - 1, labelWidth + answerColumn - skip), height - 1);
         } else {
-            String status = message.isEmpty() ? "F5 run  ^E statement  ⇧F5 all scans  Esc cancel  F2 scan  F3 format  ^S save  ^O open  ^L/^D add/drop scan  Tab pane  ^Q quit"
+            String status = message.isEmpty()
+                    ? "F5 run  ^E statement  ⇧F5 all scans  Esc cancel  F2 scan  F3 format  "
+                    + "^S save  ^P open"
+                    + "  ^L/F8 add/drop scan  Tab pane  F1 keys  ^Q quit"
                     : message;
             put(g, 0, height - 1, width, visible(status), 0);
         }
@@ -1207,6 +1488,19 @@ public final class Tui {
         return widest;
     }
 
+    /** As {@link #put}, with the cells [{@code from}, {@code to}) of {@code shown} (before skipping) in {@code sgr}. */
+    private static void putStyled(TextGraphics g, int x, int y, int width, String shown, int skip, int from, int to,
+            SGR sgr) {
+        put(g, x, y, width, shown, skip);
+        int start = Math.max(from, skip);
+        int end = Math.min(to, skip + width);
+        if (end > start) {
+            g.enableModifiers(sgr);
+            put(g, x + start - skip, y, end - start, shown, start);
+            g.disableModifiers(sgr);
+        }
+    }
+
     /** Puts the cells of {@code shown} from column {@code skip} on, at most {@code width} of them. */
     private static void put(TextGraphics g, int x, int y, int width, String shown, int skip) {
         StringBuilder out = new StringBuilder();
@@ -1245,6 +1539,6 @@ public final class Tui {
         snapshot = new Snapshot(publishedText, Optional.ofNullable(fileName), buffer.modified(), buffer.row(), buffer.column(), focus, format, entries,
                 entries.stream().map(entry -> entry.name() + ": " + entry.status()).toList(), scans.active().map(TuiScans.Entry::name), results,
                 resultsHeader(), Optional.ofNullable(outcome), runner.busy(), message,
-                Optional.ofNullable(prompt).map(p -> p.label + p.text), defs, keys, frames, help, quit);
+                Optional.ofNullable(prompt).map(p -> p.label + p.text), defs, keys, frames, help, quit, buffer.selected());
     }
 }
