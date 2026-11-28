@@ -1,0 +1,183 @@
+fixture.findings.CatchAllFirstConfig#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L19 p0(http).HttpSecurity#authorizeHttpRequests(fn CatchAllFirstConfig#lambda$catchAllChain$0)
+  call L20 p0(http).HttpSecurity#authorizeHttpRequests(fn CatchAllFirstConfig#lambda$catchAllChain$0).HttpSecurity#formLogin(fn CatchAllFirstConfig#lambda$catchAllChain$1)
+  call L21 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.CatchAllFirstConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L28 p0(http).HttpSecurity#antMatcher("/admin/**")
+  call L28 p0(http).HttpSecurity#antMatcher("/admin/**").HttpSecurity#authorizeHttpRequests(fn CatchAllFirstConfig#lambda$adminChain$0)
+  call L29 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.CatchAllFirstConfig#lambda$adminChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L28 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L28 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#hasRole("ADMIN")
+
+fixture.findings.CatchAllFirstConfig#lambda$catchAllChain$1(Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;)V
+  call L20 p0(form).FormLoginConfigurer#permitAll()
+
+fixture.findings.CatchAllFirstConfig#lambda$catchAllChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L19 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L19 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.findings.DuplicateMatchersConfig#<init>()V
+  call L17 this.Object#<init>()
+
+fixture.findings.DuplicateMatchersConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L22 p0(http).HttpSecurity#antMatcher("/open/**")
+  call L22 p0(http).HttpSecurity#antMatcher("/open/**").HttpSecurity#authorizeHttpRequests(fn DuplicateMatchersConfig#lambda$openChain$0)
+  call L25 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.DuplicateMatchersConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L32 p0(http).HttpSecurity#antMatcher("/open/**")
+  call L32 p0(http).HttpSecurity#antMatcher("/open/**").HttpSecurity#authorizeHttpRequests(fn DuplicateMatchersConfig#lambda$closedChain$0)
+  call L33 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.DuplicateMatchersConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L39 p0(http).HttpSecurity#antMatcher("/reports/**")
+  call L39 p0(http).HttpSecurity#antMatcher("/reports/**").HttpSecurity#authorizeHttpRequests(fn DuplicateMatchersConfig#lambda$reportsChain$0)
+  call L40 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.DuplicateMatchersConfig#auditChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L46 p0(http).HttpSecurity#antMatcher("/audit/**")
+  call L46 p0(http).HttpSecurity#antMatcher("/audit/**").HttpSecurity#authorizeHttpRequests(fn DuplicateMatchersConfig#lambda$auditChain$0)
+  call L47 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.DuplicateMatchersConfig#reportsAgainChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L57 p0(http).HttpSecurity#antMatcher("/reports/**")
+  call L57 p0(http).HttpSecurity#antMatcher("/reports/**").HttpSecurity#authorizeHttpRequests(fn DuplicateMatchersConfig#lambda$reportsAgainChain$0)
+  call L58 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.DuplicateMatchersConfig#lambda$reportsAgainChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L57 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L57 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.findings.DuplicateMatchersConfig#lambda$auditChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L46 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L46 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#hasRole("AUDITOR")
+
+fixture.findings.DuplicateMatchersConfig#lambda$reportsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L39 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L39 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#hasRole("ANALYST")
+
+fixture.findings.DuplicateMatchersConfig#lambda$closedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L32 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L32 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#denyAll()
+
+fixture.findings.DuplicateMatchersConfig#lambda$openChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L23 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L23 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+  call L24 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/open/admin/**"})
+  call L24 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/open/admin/**"}).AuthorizedUrl#hasRole("ADMIN")
+
+fixture.findings.FindingsApplication#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.findings.FindingsApplication#main([Ljava/lang/String;)V
+  call L13 SpringApplication#run(FindingsApplication.class, p0(args))
+
+fixture.findings.FindingsController#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.findings.FindingsController#users()Ljava/lang/String;
+  returns "users"
+
+fixture.findings.FindingsController#page()Ljava/lang/String;
+  returns "page"
+
+fixture.findings.FindingsController#stats()Ljava/lang/String;
+  returns "stats"
+
+fixture.findings.FindingsController#daily()Ljava/lang/String;
+  returns "daily"
+
+fixture.findings.FindingsController#log()Ljava/lang/String;
+  returns "log"
+
+fixture.findings.FindingsController#home()Ljava/lang/String;
+  returns "home"
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#ignoreMaybeGet()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn MaybeIgnoredConfig#lambda$ignoreMaybeGet$0
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#ignoreMaybeHead()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn MaybeIgnoredConfig#lambda$ignoreMaybeHead$0
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L24 p0(web).WebSecurity#ignoring()
+  call L24 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#mvcMatchers(HttpMethod.HEAD, String[]{0: "/maybe-ignored/status"})
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L18 p0(web).WebSecurity#ignoring()
+  call L18 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#mvcMatchers(HttpMethod.GET, String[]{0: "/maybe-ignored/status"})
+
+fixture.findings.ignoredmaybe.MaybeIgnoredController#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.findings.ignoredmaybe.MaybeIgnoredController#status()Ljava/lang/String;
+  returns "up"
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#<init>()V
+  call L17 this.Object#<init>()
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#ignoreTogetherGet()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn TogetherIgnoredConfig#lambda$ignoreTogetherGet$0
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#ignoreTogetherHead()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn TogetherIgnoredConfig#lambda$ignoreTogetherHead$0
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L27 p0(web).WebSecurity#ignoring()
+  call L27 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#mvcMatchers(HttpMethod.HEAD, String[]{0: "/together-ignored/status"})
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L21 p0(web).WebSecurity#ignoring()
+  call L21 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#mvcMatchers(HttpMethod.GET, String[]{0: "/together-ignored/status"})
+
+fixture.findings.ignoredtogether.TogetherIgnoredController#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.findings.ignoredtogether.TogetherIgnoredController#status()Ljava/lang/String;
+  returns "up"
+
+fixture.findings.loneconditional.LoneConditionalConfig#<init>()V
+  call L18 this.Object#<init>()
+
+fixture.findings.loneconditional.LoneConditionalConfig#loneIgnore()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn LoneConditionalConfig#lambda$loneIgnore$0
+
+fixture.findings.loneconditional.LoneConditionalConfig#loneChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L28 p0(http).HttpSecurity#antMatcher("/lone-chain/**")
+  call L28 p0(http).HttpSecurity#antMatcher("/lone-chain/**").HttpSecurity#authorizeHttpRequests(fn LoneConditionalConfig#lambda$loneChain$0)
+  call L29 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.findings.loneconditional.LoneConditionalConfig#lambda$loneChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L28 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L28 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.findings.loneconditional.LoneConditionalConfig#lambda$loneIgnore$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L22 p0(web).WebSecurity#ignoring()
+  call L22 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#antMatchers(String[]{0: "/lone-ignored/**"})
+
+fixture.findings.loneconditional.LoneConditionalController#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.findings.loneconditional.LoneConditionalController#ignored()Ljava/lang/String;
+  returns "up"
+
+fixture.findings.loneconditional.LoneConditionalController#chain()Ljava/lang/String;
+  returns "up"
+

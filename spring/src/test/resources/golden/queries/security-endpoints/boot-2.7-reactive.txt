@@ -1,0 +1,152 @@
+from handler h
+where h.stack == "SERVLET" and ignoredSome(h.request)
+select h.method, h.request, ignoredAll(h.request)
+orderedBy h.method
+-- 0 rows, complete: h.method | h.request | ignoredAll(h.request)
+
+from handler h, chainRoots() c, chainOf(c.method) b
+where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and enabled(b) and chainMeets(c, h.request) and handlesSome(c, b, h.request)
+select h.method, h.request, b.name, handlesAll(c, b, h.request)
+orderedBy h.method, priorityOrdered(b), order(b), registered(b)
+-- 18 rows, complete: h.method | h.request | b.name | handlesAll(c, b, h.request)
+fixture.webflux.ReactiveGreetingController#all() | GET,HEAD /rx/greetings (PATH_PATTERN, trailing slash) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) | POST /rx/greetings (PATH_PATTERN, trailing slash) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | DELETE /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN, trailing slash) | "greetingsChain" | TRUE
+fixture.webflux.ReactivePageController#home() | GET,HEAD  (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+fixture.webflux.ReactivePageController#page() | GET,HEAD /rx/page (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+fixture.webflux.ReactivePageController#view() | GET,HEAD /rx/view (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+fixture.webflux.ReactiveSlashController#withSlash() | GET,HEAD /rx/slash/ (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+fixture.webflux.ReactiveSlashController#withoutSlash() | GET,HEAD /rx/slash (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+fixture.webflux.ReactiveStockController#stock() | GET,HEAD /rx-api/stock (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+fixture.webflux.routers.ReactiveOrderHandler#create(org.springframework.web.reactive.function.server.ServerRequest) | POST /rx-orders/** (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+    because BUILDER.POST(fn ReactiveOrderHandler#create(p0(orders))) => Route(method(POST), ReactiveOrderHandler::create) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:29@30
+fixture.webflux.routers.ReactiveOrderHandler#create(org.springframework.web.reactive.function.server.ServerRequest) | DELETE /rx-items/{id} (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+    because ROUTER.andRoute(RequestPredicates#DELETE("/rx-items/{id}").RequestPredicate#and(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}).RequestPredicate#negate()), fn ReactiveOrderHandler#create(p0(orders))) => Route(DELETE("/rx-items/{id}").and(accept(MediaType.TEXT_PLAIN).negate()), ReactiveOrderHandler::create) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:40@99
+fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-orders/{id} (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:28@14
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-orders-json (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+    because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:31@14
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/items (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/items"), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:38@21
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/search (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/search").and(queryParam("q", "all")), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:39@52
+fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-ping (PATH_PATTERN, trailing slash) | "applicationChain" | TRUE
+    because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:32@47
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handlesAll's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from handler h
+where not ignoredAll(h.request) and not handled(h)
+select h.method, h.request
+orderedBy h.method
+-- 0 rows, complete: h.method | h.request
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handled's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from handler h, chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m) r
+where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and enabled(b) and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request) and handlesSome(c, b, h.request)
+select h.method, h.request, b.name, m.request, r.effect, covers(m.request, h.request) and not earlierRuleMeets(m, h.request)
+orderedBy h.method, priorityOrdered(b), order(b), registered(b), m.index
+-- 22 rows, complete: h.method | h.request | b.name | m.request | r.effect | covers(m.request, h.request) and not earlierRuleMeets(m, h.request)
+fixture.webflux.ReactiveGreetingController#all() | GET,HEAD /rx/greetings (PATH_PATTERN, trailing slash) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) | POST /rx/greetings (PATH_PATTERN, trailing slash) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | DELETE /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "greetingsChain" | /rx/greetings/trace (PATH_PATTERN, trailing slash) | "Access(hasRole, [\"ADMIN\"])" | FALSE
+fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | DELETE /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "greetingsChain" | DELETE /rx/greetings/** (PATH_PATTERN, trailing slash) | "Access(hasRole, [\"ADMIN\"])" | FALSE
+fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "greetingsChain" | GET /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "Access(permitAll)" | FALSE
+fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "greetingsChain" | /rx/greetings/trace (PATH_PATTERN, trailing slash) | "Access(hasRole, [\"ADMIN\"])" | FALSE
+fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | FALSE
+fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN, trailing slash) | "greetingsChain" | GET /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "Access(permitAll)" | FALSE
+fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN, trailing slash) | "greetingsChain" | /rx/greetings/trace (PATH_PATTERN, trailing slash) | "Access(hasRole, [\"ADMIN\"])" | FALSE
+fixture.webflux.ReactivePageController#home() | GET,HEAD  (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+fixture.webflux.ReactivePageController#page() | GET,HEAD /rx/page (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+fixture.webflux.ReactivePageController#view() | GET,HEAD /rx/view (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+fixture.webflux.ReactiveSlashController#withSlash() | GET,HEAD /rx/slash/ (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+fixture.webflux.ReactiveSlashController#withoutSlash() | GET,HEAD /rx/slash (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+fixture.webflux.ReactiveStockController#stock() | GET,HEAD /rx-api/stock (PATH_PATTERN, trailing slash) | "applicationChain" | /rx-api/** (PATH_PATTERN, trailing slash) | "Access(hasRole, [\"API\"])" | TRUE
+fixture.webflux.routers.ReactiveOrderHandler#create(org.springframework.web.reactive.function.server.ServerRequest) | POST /rx-orders/** (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+    because BUILDER.POST(fn ReactiveOrderHandler#create(p0(orders))) => Route(method(POST), ReactiveOrderHandler::create) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:29@30
+fixture.webflux.routers.ReactiveOrderHandler#create(org.springframework.web.reactive.function.server.ServerRequest) | DELETE /rx-items/{id} (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+    because ROUTER.andRoute(RequestPredicates#DELETE("/rx-items/{id}").RequestPredicate#and(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}).RequestPredicate#negate()), fn ReactiveOrderHandler#create(p0(orders))) => Route(DELETE("/rx-items/{id}").and(accept(MediaType.TEXT_PLAIN).negate()), ReactiveOrderHandler::create) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:40@99
+fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-orders/{id} (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:28@14
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/items (PATH_PATTERN, trailing slash) | "applicationChain" | /rx-static/**, /rx-ping (PATH_PATTERN, trailing slash) | "Access(permitAll)" | TRUE
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/items"), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:38@21
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/search (PATH_PATTERN, trailing slash) | "applicationChain" | /rx-static/**, /rx-ping (PATH_PATTERN, trailing slash) | "Access(permitAll)" | TRUE
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/search").and(queryParam("q", "all")), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:39@52
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-orders-json (PATH_PATTERN, trailing slash) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+    because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:31@14
+fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-ping (PATH_PATTERN, trailing slash) | "applicationChain" | /rx-static/**, /rx-ping (PATH_PATTERN, trailing slash) | "Access(permitAll)" | TRUE
+    because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:32@47
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: earlierRuleMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from handler h
+where decidedBy(h, true) and not decidedBy(h, false)
+select h.method, h.request
+orderedBy h.method
+-- 3 rows, complete: h.method | h.request
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/items (PATH_PATTERN, trailing slash)
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/items"), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:38@21
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/search (PATH_PATTERN, trailing slash)
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/search").and(queryParam("q", "all")), ReactiveOrderHandler::list) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:39@52
+fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-ping (PATH_PATTERN, trailing slash)
+    because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:32@47
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: decidedBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (m.kind == "Match" or m.kind == "AnyRequest") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.root == m.root and r.matcher == m.index and (r.kind == "Access" or r.kind == "Not") and enabled(b) and not reaches(c, b, m, m.request)
+select c.grammar, b.name, m.request, r.effect
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
+-- 2 rows, complete: c.grammar | b.name | m.request | r.effect
+"serverHttpSecurity" | "applicationChain" | GET /rx-api/stock (PATH_PATTERN, trailing slash) | "Access(permitAll)"
+"serverHttpSecurity" | "applicationChain" | /rx-reports/** (PATH_PATTERN, trailing slash) | "Access(hasRole, [\"ANALYST\"])"
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: reaches's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from handler h, trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.kind == "Match" or s.kind == "SecurityMatcher" or s.kind == "Ignore") and (s.grammar == "httpSecurity" and h.stack == "SERVLET" or s.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and s.matcherKind != "DISPATCHER_TYPE" and "HEAD" in h.request.methods and h.request.exact and s.request.exact and overlaps(s.request, h.request) and not covers(s.request, h.request)
+select h.method, h.request, s.kind, s.request
+orderedBy h.method, s.location
+-- 4 rows, complete: h.method | h.request | s.kind | s.request
+fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "Match" | GET /rx/greetings/{name} (PATH_PATTERN, trailing slash)
+fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN, trailing slash) | "Match" | /rx/greetings/trace (PATH_PATTERN, trailing slash)
+fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN, trailing slash) | "Match" | GET /rx/greetings/{name} (PATH_PATTERN, trailing slash)
+fixture.webflux.ReactiveStockController#stock() | GET,HEAD /rx-api/stock (PATH_PATTERN, trailing slash) | "Match" | GET /rx-api/stock (PATH_PATTERN, trailing slash)
+
+from handler h, trace m
+where m.grammar == "httpSecurity" and m.kind == "Match" and m.matcherKind == "DISPATCHER_TYPE" and h.stack == "SERVLET" and overlaps(m.request, h.request)
+select m.method, m.request, covers(m.request, h.request), count()
+groupedBy m.method, m.request, covers(m.request, h.request)
+-- 0 rows, complete: m.method | m.request | covers(m.request, h.request) | count()

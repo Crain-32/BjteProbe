@@ -1,0 +1,380 @@
+from bean b
+where b.class == OncePerRequestFilter
+select b.name, b.class
+-- 1 row, complete: b.name | b.class
+"auditFilter" | fixture.web.AuditFilter
+
+from bean b
+where b.class === OncePerRequestFilter
+select b.name
+-- 0 rows, complete: b.name
+
+from bean b
+where b.class == fixture.web.GreetingApi
+select b.name, b.class
+-- 1 row, complete: b.name | b.class
+"greetingApiController" | fixture.web.GreetingApiController
+
+from bean b
+where b.class === fixture.web.GreetingApi
+select b.name
+-- 0 rows, complete: b.name
+
+from bean b
+where b.class === fixture.web.GreetingApiController
+select b.name
+-- 1 row, complete: b.name
+"greetingApiController"
+
+from bean b
+where b.class == fixture.generics.Repository and b.class !== fixture.generics.BaseRepository
+select b.name, b.class
+-- 1 row, complete: b.name | b.class
+"greetingRepository" | fixture.generics.GreetingRepository
+
+from type t
+where t.package == "fixture.web"
+select t, t.kind, t.origin, t.module
+-- 6 rows, complete, under scope App: t | t.kind | t.origin | t.module
+fixture.web.AuditFilter | "CLASS" | "APPLICATION" | "classes/java/main"
+fixture.web.Greeting | "RECORD" | "APPLICATION" | "classes/java/main"
+fixture.web.GreetingApi | "INTERFACE" | "APPLICATION" | "classes/java/main"
+fixture.web.GreetingApiController | "CLASS" | "APPLICATION" | "classes/java/main"
+fixture.web.GreetingController | "CLASS" | "APPLICATION" | "classes/java/main"
+fixture.web.NamedController | "CLASS" | "APPLICATION" | "classes/java/main"
+
+from type t
+where t == fixture.generics.Repository
+select t, t.kind
+-- 3 rows, complete, under scope App: t | t.kind
+fixture.generics.BaseRepository | "CLASS"
+fixture.generics.GreetingRepository | "CLASS"
+fixture.generics.Repository | "INTERFACE"
+
+from method m
+where m == fixture.generics.Repository#findById(..)
+select m, m.static, m.returns
+-- 2 rows, complete, under scope App: m | m.static | m.returns
+fixture.generics.BaseRepository#findById(java.lang.Long) | FALSE | "java.util.Optional"
+fixture.generics.Repository#findById(java.lang.Object) | FALSE | "java.util.Optional"
+
+from method m
+where m === fixture.generics.Repository#findById(..)
+select m
+-- 1 row, complete, under scope App: m
+fixture.generics.Repository#findById(java.lang.Object)
+
+from method m
+where m == fixture.generics.Repository#count()
+select m, m.source
+-- 1 row, complete, under scope App: m | m.source
+fixture.generics.Repository#count() | fixture.generics.Repository#count()J
+
+from method m
+where m == fixture.web.Greeting#new(String) or m == fixture.web.Greeting#new(java.lang.String)
+select m, m.params
+-- 1 row, complete, under scope App: m | m.params
+fixture.web.Greeting#new(java.lang.String) | 1
+
+from method m
+where m.owner == fixture.web.GreetingApi
+select m, m.descriptor
+-- 3 rows, complete, under scope App: m | m.descriptor
+fixture.web.GreetingApi#hello(java.lang.String) | "(Ljava/lang/String;)Ljava/lang/String;"
+fixture.web.GreetingApiController#new() | "()V"
+fixture.web.GreetingApiController#hello(java.lang.String) | "(Ljava/lang/String;)Ljava/lang/String;"
+
+from field f
+where f == fixture.web.Greeting#message
+select f, f.type, f.static
+-- 1 row, complete, under scope App: f | f.type | f.static
+fixture.web.Greeting#message | java.lang.String | FALSE
+
+from field f
+where f.owner == fixture.generics.BaseRepository
+select f.name, f.type
+-- 1 row, complete, under scope App: f.name | f.type
+"items" | java.util.List
+
+from type t
+where t === OncePerRequestFilter
+select t, t.kind, t.origin
+-- 1 row, complete, under scope All: t | t.kind | t.origin
+org.springframework.web.filter.OncePerRequestFilter | "CLASS" | "LIBRARY"
+
+from method m
+where m === OncePerRequestFilter#doFilterInternal(..) or m == OncePerRequestFilter#doFilterInternal(..) and m.owner.origin == "APPLICATION"
+select m, m.owner.origin
+-- 2 rows, complete, under scope All: m | m.owner.origin
+fixture.web.AuditFilter#doFilterInternal(jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse, jakarta.servlet.FilterChain) | "APPLICATION"
+org.springframework.web.filter.OncePerRequestFilter#doFilterInternal(jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse, jakarta.servlet.FilterChain) | "LIBRARY"
+
+exists type t
+where t.name == "java.lang.String"
+-- FALSE, complete, under scope All
+
+from method m
+where m === RestTemplate#getForObject(String, Class, Object[])
+select m
+-- 1 row, complete, under scope ["spring-web"]: m
+org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[])
+
+exists type t
+where t.package == "fixture.web"
+-- FALSE, complete, under scope ["spring-web"]
+
+from type t
+where t == OncePerRequestFilter and (t.package == "fixture.web" or t.simpleName == "CorsFilter")
+select t, t.origin
+-- 2 rows, complete, under scope [App, "org.springframework.web.filter.*", "fixture.nope.*"]: t | t.origin
+fixture.web.AuditFilter | "APPLICATION"
+org.springframework.web.filter.CorsFilter | "LIBRARY"
+diagnostic WARNING SCOPE_UNMATCHED: The scope names fixture.nope.*, but the classpath has no class there @ -
+
+from type t
+where t.origin != "APPLICATION"
+select t, t.module
+-- 10 rows, complete, under scope Beans: t | t.module
+org.springframework.security.access.hierarchicalroles.RoleHierarchy | "spring-security-core-6.5.11.jar"
+org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer | "spring-security-config-6.5.11.jar"
+org.springframework.security.config.core.GrantedAuthorityDefaults | "spring-security-config-6.5.11.jar"
+org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults | "spring-security-core-6.5.11.jar"
+org.springframework.security.core.userdetails.UserDetailsService | "spring-security-core-6.5.11.jar"
+org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "spring-security-oauth2-resource-server-6.5.11.jar"
+org.springframework.security.web.SecurityFilterChain | "spring-security-web-6.5.11.jar"
+org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler | "spring-security-web-6.5.11.jar"
+org.springframework.security.web.server.SecurityWebFilterChain | "spring-security-web-6.5.11.jar"
+org.springframework.web.servlet.function.RouterFunction | "spring-webmvc-6.2.19.jar"
+
+from method m
+where m.owner.simpleName == "FeatureConfig"
+select m
+-- 2 rows, complete, under scope Beans and "fixture.config.*": m
+fixture.config.FeatureConfig#new()
+fixture.config.FeatureConfig#featureGreeting(fixture.config.UsersSettings)
+
+exists type t
+where t === fixture.web.Greeting
+-- TRUE, complete, under scope Beans
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+exists type t
+where t === fixture.generics.Repository
+-- FALSE, complete, under scope Beans
+
+exists type t
+where t === fixture.generics.Repository
+-- TRUE, complete, under scope [Beans, "fixture.generics.*"]
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.parameters p
+where m.owner == fixture.web.GreetingController or m.owner == fixture.client.Clients
+select m, p.index, p.name, p.type, p.nameSource, p.method
+-- 10 rows, complete, under scope App: m | p.index | p.name | p.type | p.nameSource | p.method
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | 0 | "restTemplateBuilder" | org.springframework.boot.web.client.RestTemplateBuilder | METHOD_PARAMETERS | fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder)
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | 1 | "webClientBuilder" | org.springframework.web.reactive.function.client.WebClient$Builder | METHOD_PARAMETERS | fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder)
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | 2 | "restClientBuilder" | org.springframework.web.client.RestClient$Builder | METHOD_PARAMETERS | fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder)
+fixture.client.Clients#user(java.lang.String) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | fixture.client.Clients#user(java.lang.String)
+fixture.client.Clients#account(java.lang.String, boolean) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | fixture.client.Clients#account(java.lang.String, boolean)
+fixture.client.Clients#account(java.lang.String, boolean) | 1 | "internal" | boolean | METHOD_PARAMETERS | fixture.client.Clients#account(java.lang.String, boolean)
+fixture.client.Clients#order(java.lang.String) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | fixture.client.Clients#order(java.lang.String)
+fixture.client.Clients#invoice(java.lang.String) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | fixture.client.Clients#invoice(java.lang.String)
+fixture.web.GreetingController#greet(java.lang.String) | 0 | "name" | java.lang.String | METHOD_PARAMETERS | fixture.web.GreetingController#greet(java.lang.String)
+fixture.web.GreetingController#create(fixture.web.Greeting) | 0 | "greeting" | fixture.web.Greeting | METHOD_PARAMETERS | fixture.web.GreetingController#create(fixture.web.Greeting)
+
+from method m, m.parameters p
+where p.type == fixture.web.Greeting
+select m, p.index, p.type
+-- 1 row, complete, under scope App: m | p.index | p.type
+fixture.web.GreetingController#create(fixture.web.Greeting) | 0 | fixture.web.Greeting
+
+from method m, m.parameters p
+where m.owner == fixture.client.Clients and p.type.kind != "CLASS"
+select m, p.name, p.type, p.type.kind, p.type.origin, p.type == java.lang.Object
+-- 3 rows, complete, under scope App: m | p.name | p.type | p.type.kind | p.type.origin | p.type == java.lang.Object
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | "webClientBuilder" | org.springframework.web.reactive.function.client.WebClient$Builder | "INTERFACE" | "LIBRARY" | TRUE
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | "restClientBuilder" | org.springframework.web.client.RestClient$Builder | "INTERFACE" | "LIBRARY" | TRUE
+fixture.client.Clients#account(java.lang.String, boolean) | "internal" | boolean | "PRIMITIVE" | "JDK" | FALSE
+
+from method m
+where m.owner == fixture.web.GreetingController or m.owner == fixture.generics.Repository
+select m, m.returns, m.returnType, m.returnType.kind
+-- 10 rows, complete, under scope App: m | m.returns | m.returnType | m.returnType.kind
+fixture.generics.BaseRepository#new() | "void" | void | "PRIMITIVE"
+fixture.generics.BaseRepository#findById(java.lang.Long) | "java.util.Optional" | java.util.Optional | "CLASS"
+fixture.generics.BaseRepository#findAll() | "java.util.List" | java.util.List | "INTERFACE"
+fixture.generics.GreetingRepository#new() | "void" | void | "PRIMITIVE"
+fixture.generics.Repository#findById(java.lang.Object) | "java.util.Optional" | java.util.Optional | "CLASS"
+fixture.generics.Repository#findAll() | "java.util.List" | java.util.List | "INTERFACE"
+fixture.generics.Repository#count() | "long" | long | "PRIMITIVE"
+fixture.web.GreetingController#new() | "void" | void | "PRIMITIVE"
+fixture.web.GreetingController#greet(java.lang.String) | "fixture.web.Greeting" | fixture.web.Greeting | "RECORD"
+fixture.web.GreetingController#create(fixture.web.Greeting) | "fixture.web.Greeting" | fixture.web.Greeting | "RECORD"
+
+from method m
+where m.returnType == org.reactivestreams.Publisher
+select m, m.returnType
+-- 8 rows, complete, under scope App: m | m.returnType
+fixture.client.Clients#order(java.lang.String) | reactor.core.publisher.Mono
+fixture.handlers.MappingFormsController#textStream() | reactor.core.publisher.Flux
+fixture.handlers.MappingFormsController#itemStream() | reactor.core.publisher.Flux
+fixture.handlers.ResponsesController#mono() | reactor.core.publisher.Mono
+fixture.handlers.ResponsesController#flux() | reactor.core.publisher.Flux
+fixture.reactive.AuditWebFilter#filter(org.springframework.web.server.ServerWebExchange, org.springframework.web.server.WebFilterChain) | reactor.core.publisher.Mono
+fixture.reactive.InternalNetworkMatcher#matches(org.springframework.web.server.ServerWebExchange) | reactor.core.publisher.Mono
+fixture.reactive.ReactiveReportService#report(java.lang.String) | reactor.core.publisher.Mono
+
+from method m
+where m.owner.package == "fixture.generics"
+select m, m.public, m.private, m.static, m.abstract, m.synthetic, m.bridge
+-- 7 rows, complete, under scope App: m | m.public | m.private | m.static | m.abstract | m.synthetic | m.bridge
+fixture.generics.BaseRepository#new() | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.generics.BaseRepository#findById(java.lang.Long) | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.generics.BaseRepository#findAll() | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.generics.GreetingRepository#new() | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE
+fixture.generics.Repository#findById(java.lang.Object) | TRUE | FALSE | FALSE | TRUE | FALSE | FALSE
+fixture.generics.Repository#findAll() | TRUE | FALSE | FALSE | TRUE | FALSE | FALSE
+fixture.generics.Repository#count() | TRUE | FALSE | FALSE | FALSE | FALSE | FALSE
+
+from method m, m.calls c
+where m.owner == fixture.client.Clients or m.owner == fixture.generics.Repository
+select m, c.kind, c.target, c.receiver, c.location
+-- 28 rows, complete, under scope App: m | c.kind | c.target | c.receiver | c.location
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | SPECIAL | java.lang.Object#new() | THIS | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:17@1
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | VIRTUAL | org.springframework.boot.web.client.RestTemplateBuilder#rootUri(java.lang.String) | PARAM | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@8
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | VIRTUAL | org.springframework.boot.web.client.RestTemplateBuilder#build() | RESULT | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@11
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | INTERFACE | org.springframework.web.reactive.function.client.WebClient$Builder#baseUrl(java.lang.String) | PARAM | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@21
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | INTERFACE | org.springframework.web.reactive.function.client.WebClient$Builder#build() | RESULT | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@26
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | INTERFACE | org.springframework.web.client.RestClient$Builder#baseUrl(java.lang.String) | PARAM | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@38
+fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | INTERFACE | org.springframework.web.client.RestClient$Builder#build() | RESULT | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@43
+fixture.client.Clients#user(java.lang.String) | VIRTUAL | org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) | FIELD | fixture.client.Clients#user(Ljava/lang/String;)Ljava/lang/String;:24@16
+fixture.client.Clients#account(java.lang.String, boolean) | VIRTUAL | org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) | FIELD | fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+fixture.client.Clients#order(java.lang.String) | INTERFACE | org.springframework.web.reactive.function.client.WebClient#get() | FIELD | fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@4
+fixture.client.Clients#order(java.lang.String) | INTERFACE | org.springframework.web.reactive.function.client.WebClient$RequestHeadersUriSpec#uri(java.lang.String, java.lang.Object[]) | RESULT | fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@19
+fixture.client.Clients#order(java.lang.String) | INTERFACE | org.springframework.web.reactive.function.client.WebClient$RequestHeadersSpec#retrieve() | RESULT | fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@24
+fixture.client.Clients#order(java.lang.String) | INTERFACE | org.springframework.web.reactive.function.client.WebClient$ResponseSpec#bodyToMono(java.lang.Class) | RESULT | fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@31
+fixture.client.Clients#invoice(java.lang.String) | INTERFACE | org.springframework.web.client.RestClient#get() | FIELD | fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@4
+fixture.client.Clients#invoice(java.lang.String) | INTERFACE | org.springframework.web.client.RestClient$RequestHeadersUriSpec#uri(java.lang.String, java.lang.Object[]) | RESULT | fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@19
+fixture.client.Clients#invoice(java.lang.String) | INTERFACE | org.springframework.web.client.RestClient$RequestHeadersSpec#retrieve() | RESULT | fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@24
+fixture.client.Clients#invoice(java.lang.String) | INTERFACE | org.springframework.web.client.RestClient$ResponseSpec#body(java.lang.Class) | RESULT | fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@31
+fixture.generics.BaseRepository#new() | SPECIAL | java.lang.Object#new() | THIS | fixture.generics.BaseRepository#<init>()V:8@1
+fixture.generics.BaseRepository#new() | NEW | java.util.ArrayList#new() | NEW | fixture.generics.BaseRepository#<init>()V:9@9
+fixture.generics.BaseRepository#findById(java.lang.Long) | VIRTUAL | java.lang.Long#longValue() | PARAM | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@1
+fixture.generics.BaseRepository#findById(java.lang.Long) | INTERFACE | java.util.List#size() | FIELD | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@8
+fixture.generics.BaseRepository#findById(java.lang.Long) | VIRTUAL | java.lang.Long#intValue() | PARAM | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@23
+fixture.generics.BaseRepository#findById(java.lang.Long) | INTERFACE | java.util.List#get(int) | FIELD | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@26
+fixture.generics.BaseRepository#findById(java.lang.Long) | STATIC | java.util.Optional#of(java.lang.Object) | STATIC | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@31
+fixture.generics.BaseRepository#findById(java.lang.Long) | STATIC | java.util.Optional#empty() | STATIC | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@37
+fixture.generics.GreetingRepository#new() | SPECIAL | fixture.generics.BaseRepository#new() | THIS | fixture.generics.GreetingRepository#<init>()V:8@1
+fixture.generics.Repository#count() | INTERFACE | fixture.generics.Repository#findAll() | THIS | fixture.generics.Repository#count()J:13@1
+fixture.generics.Repository#count() | INTERFACE | java.util.List#size() | RESULT | fixture.generics.Repository#count()J:13@6
+
+from method m, m.calls c, c.target.enclosing e
+where m.owner == fixture.security.ignoring.IgnoringConfig
+select m, c.kind, c.target, c.target.synthetic, e
+-- 1 row, complete, under scope App: m | c.kind | c.target | c.target.synthetic | e
+fixture.security.ignoring.IgnoringConfig#ignoreStatic() | LAMBDA | fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | TRUE | fixture.security.ignoring.IgnoringConfig#ignoreStatic()
+
+from method m, m.calls c, c.target.calls d
+where m.owner == fixture.security.ignoring.IgnoringConfig and c.kind == "LAMBDA"
+select c.target, d.kind, d.target, d.receiver
+-- 3 rows, complete, under scope App: c.target | d.kind | d.target | d.receiver
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | VIRTUAL | org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring() | PARAM
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | VIRTUAL | org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#requestMatchers(java.lang.String[]) | RESULT
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | VIRTUAL | org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#requestMatchers(org.springframework.http.HttpMethod, java.lang.String[]) | RESULT
+
+from method m, m.calls c
+where c.kind == "REFERENCE"
+select m, c.target, c.receiver
+-- 7 rows, complete, under scope App: m | c.target | c.receiver
+fixture.flowdispatch.NcConfig#ncSupplier() | fixture.flowdispatch.NcImpl#new() | STATIC
+fixture.handlers.ResponsesController#callable() | fixture.handlers.Item#new() | STATIC
+fixture.routedcalls.RoutedOrderRoutes#routedOrders(fixture.routedcalls.RoutedOrderHandler) | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+
+from method m, m.calls l, l.target.calls c
+where l.kind == "LAMBDA" and c.kind == "REFERENCE"
+select m, c.target, c.receiver
+-- 6 rows, complete, under scope App: m | c.target | c.receiver
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | java.security.Principal#getName() | STATIC
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | java.security.Principal#getName() | STATIC
+
+from method m, m.calls c, c.target.parameters p
+where m == fixture.client.Clients#order(..)
+select c.target, p.index, p.name, p.nameSource
+-- 3 rows, complete, under scope App: c.target | p.index | p.name | p.nameSource
+org.springframework.web.reactive.function.client.WebClient$RequestHeadersUriSpec#uri(java.lang.String, java.lang.Object[]) | 0 | "uri" | METHOD_PARAMETERS
+org.springframework.web.reactive.function.client.WebClient$RequestHeadersUriSpec#uri(java.lang.String, java.lang.Object[]) | 1 | "uriVariables" | METHOD_PARAMETERS
+org.springframework.web.reactive.function.client.WebClient$ResponseSpec#bodyToMono(java.lang.Class) | 0 | "elementClass" | METHOD_PARAMETERS
+
+from method m, m.callers c
+where m == fixture.web.Greeting#new(..)
+select c.method, c.kind, c.receiver, c.location
+-- 2 rows, complete, under scope App: c.method | c.kind | c.receiver | c.location
+fixture.config.FeatureConfig#featureGreeting(fixture.config.UsersSettings) | NEW | NEW | fixture.config.FeatureConfig#featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting;:13@8
+fixture.web.GreetingController#greet(java.lang.String) | NEW | NEW | fixture.web.GreetingController#greet(Ljava/lang/String;)Lfixture/web/Greeting;:16@10
+
+from method m, m.callers c
+where m === fixture.generics.BaseRepository#findById(..)
+select m, c.method, c.method.synthetic, c.method.bridge, c.kind, c.receiver
+-- 1 row, complete, under scope App: m | c.method | c.method.synthetic | c.method.bridge | c.kind | c.receiver
+fixture.generics.BaseRepository#findById(java.lang.Long) | fixture.generics.BaseRepository#findById(java.lang.Object) | TRUE | TRUE | VIRTUAL | THIS
+
+from method m, m.callers c
+where m == fixture.generics.Repository#findAll()
+select m, c.method, c.kind, c.receiver
+-- 1 row, complete, under scope App: m | c.method | c.kind | c.receiver
+fixture.generics.Repository#findAll() | fixture.generics.Repository#count() | INTERFACE | THIS
+
+from method m, m.callers c
+where m === RestTemplate#getForObject(..)
+select m, c.method, c.receiver
+-- 2 rows, complete, under scope ["spring-web"]: m | c.method | c.receiver
+org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) | fixture.client.Clients#user(java.lang.String) | FIELD
+org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) | fixture.client.Clients#account(java.lang.String, boolean) | FIELD
+
+from field f, f.writes a
+where f.owner == fixture.client.Clients
+select f, a.method, a.kind, a.location
+-- 3 rows, complete, under scope App: f | a.method | a.kind | a.location
+fixture.client.Clients#restTemplate | fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | WRITE | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+fixture.client.Clients#webClient | fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | WRITE | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+fixture.client.Clients#restClient | fixture.client.Clients#new(org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.reactive.function.client.WebClient$Builder, org.springframework.web.client.RestClient$Builder) | WRITE | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+
+from field f, f.reads a
+where f.owner == fixture.client.Clients or f.owner == fixture.generics.BaseRepository
+select f, a.method, a.field, a.location
+-- 7 rows, complete, under scope App: f | a.method | a.field | a.location
+fixture.client.Clients#restTemplate | fixture.client.Clients#user(java.lang.String) | fixture.client.Clients#restTemplate | fixture.client.Clients#user(Ljava/lang/String;)Ljava/lang/String;:24@1
+fixture.client.Clients#restTemplate | fixture.client.Clients#account(java.lang.String, boolean) | fixture.client.Clients#restTemplate | fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@13
+fixture.client.Clients#webClient | fixture.client.Clients#order(java.lang.String) | fixture.client.Clients#webClient | fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@1
+fixture.client.Clients#restClient | fixture.client.Clients#invoice(java.lang.String) | fixture.client.Clients#restClient | fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@1
+fixture.generics.BaseRepository#items | fixture.generics.BaseRepository#findById(java.lang.Long) | fixture.generics.BaseRepository#items | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@5
+fixture.generics.BaseRepository#items | fixture.generics.BaseRepository#findById(java.lang.Long) | fixture.generics.BaseRepository#items | fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;:13@19
+fixture.generics.BaseRepository#items | fixture.generics.BaseRepository#findAll() | fixture.generics.BaseRepository#items | fixture.generics.BaseRepository#findAll()Ljava/util/List;:18@1
+
+from method m, m.parameters p, p.annotation a
+where m.owner == fixture.web.GreetingController
+select m, p.name, a.annotation, a.direct
+-- 3 rows, complete, under scope App: m | p.name | a.annotation | a.direct
+fixture.web.GreetingController#greet(java.lang.String) | "name" | org.springframework.web.bind.annotation.PathVariable | TRUE
+fixture.web.GreetingController#create(fixture.web.Greeting) | "greeting" | jakarta.validation.Valid | TRUE
+fixture.web.GreetingController#create(fixture.web.Greeting) | "greeting" | org.springframework.web.bind.annotation.RequestBody | TRUE
+
+from trace s, s.method.enclosing e, bean b, b.beanMethod bm
+where s.grammar == "httpSecurity" and s.kind == "Ignore" and bm == e
+select s.location, s.method, e, b.name
+-- 4 rows, partial: s.location | s.method | e | b.name
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:22@16 | fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | fixture.security.ignoredunion.IgnoredUnionConfig#ignoreUnionHead() | "ignoreUnionHead"
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:17@16 | fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | fixture.security.ignoredunion.IgnoredUnionConfig#ignoreUnionGet() | "ignoreUnionGet"
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:14@18 | fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | fixture.security.ignoring.IgnoringConfig#ignoreStatic() | "ignoreStatic"
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:15@36 | fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | fixture.security.ignoring.IgnoringConfig#ignoreStatic() | "ignoreStatic"
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25

@@ -1,0 +1,72 @@
+// Spring Boot 2.7: Framework 5.3, Security 5.7, Jackson 2, javax.*
+plugins {
+    id("bjteprobe.fixture")
+}
+
+fixture {
+    boot(libs.versions.boot27.get())
+    sourceSet("main", release = 11)
+    // Java 8 class files: StringBuilder concatenation and access$NNN accessors instead of nestmates.
+    sourceSet("old", release = 8)
+    // Without -parameters: Framework 5.3 still names parameters from the local variable table (gone from 6.1).
+    sourceSet("noparams", release = 11, parameters = false)
+    // A WebFlux-only application of its own: Boot deduces REACTIVE from its classpath. Its own scan and goldens.
+    sourceSet("reactive", release = 11, standalone = true)
+    // A servlet application of its own holding the chain configurations Security refuses or that leave chains dead
+    // (fixture.findings), so the main application is one Spring starts. Its own scan and goldens.
+    sourceSet("findings", release = 11, standalone = true)
+    // Chains handed to code the tracer doesn't follow, and kept lambdas (fixture.handoff). Its own scan, read by
+    // HandoffTest only, so the authorization server it uses stays off the main application's classpath.
+    sourceSet("handoff", release = 11, standalone = true)
+    // WebSecurity customizers whose code no bean, or an unread bean, may run (fixture.ignores). Its own scan, read by
+    // IgnoresDeadCodeTest only: an unread customizer bean would change the findings application's answers.
+    sourceSet("ignores", release = 11, standalone = true)
+    // A role hierarchy and a router whose chains are handed on (fixture.grammarreads). Its own scan, read by
+    // GrammarReadsTest only, so the main application's answers don't move.
+    sourceSet("grammarreads", release = 11, standalone = true)
+    // Spring's choice of injected bean (fixture.beanparity): its own scan, read by BeanParityTest.
+    sourceSet("beanparity", release = 11, standalone = true)
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    // JdbcTemplate (a flow sink) and spring-tx (@Transactional), for fixture.proxies.
+    implementation("org.springframework:spring-jdbc")
+
+    "reactiveImplementation"("org.springframework.boot:spring-boot-starter-webflux")
+    // WebFlux security for the reactive application's endpoints (fixture.webflux.security).
+    "reactiveImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The findings application (fixture.findings): MVC and Security only.
+    "findingsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "findingsImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The handoff application (fixture.handoff), with the authorization server whose defaults set a chain's matcher.
+    "handoffImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "handoffImplementation"("org.springframework.boot:spring-boot-starter-security")
+    "handoffImplementation"("org.springframework.security:spring-security-oauth2-authorization-server:0.4.5") {
+        // 0.4.5 is built on Security 5.8; its own dependencies would move this application off 5.7.
+        isTransitive = false
+    }
+
+    // The ignores application (fixture.ignores), MVC and Security only.
+    "ignoresImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "ignoresImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The grammar reads application (fixture.grammarreads), MVC and Security only.
+    "grammarreadsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "grammarreadsImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The bean parity application (fixture.beanparity): Spring's choice of injected bean in shapes easy to get wrong.
+    // Its own scan, read by BeanParityTest only: several shapes make Spring fail to start. The other @Resource and @Inject
+    // family (jakarta, which Framework 5.3 doesn't process) beside javax (jakarta.annotation-api 2.1.1 replaces Boot's
+    // 1.3.5, which holds the javax package, so javax.annotation-api 1.3.2 keeps it).
+    "beanparityImplementation"("org.springframework.boot:spring-boot-starter")
+    "beanparityImplementation"("javax.annotation:javax.annotation-api:1.3.2")
+    "beanparityImplementation"("jakarta.annotation:jakarta.annotation-api:2.1.1")
+    "beanparityImplementation"("jakarta.inject:jakarta.inject-api:2.0.1")
+}

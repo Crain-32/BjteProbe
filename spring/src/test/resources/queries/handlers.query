@@ -1,0 +1,106 @@
+with domain spring { // every relation and function below is the spring domain's
+// Annotated handlers (spring.web): the methods Spring's RequestMappingHandlerMapping maps, one row per method, for the
+// beans whose type passes isHandler at this version. Router functions are the same relation's FUNCTIONAL rows: one per
+// route of each RouterFunction bean.
+
+// Every handler: its mapping as Spring combines it (class with method, by version), and the requests it answers as
+// Security sees them (the servlet path before each pattern, HEAD with GET, a placeholder a hole).
+from handler h
+select h.kind, h.stack, h.httpMethods, h.patterns, h.request, h.method, h.consumes, h.produces, h.params, h.headers, h.version
+orderedBy h.method
+
+// Which methods a mapping is read from: an interface's or a superclass's method the handler's method overrides (a
+// generic one through its erasure), or one the handler inherits as it is.
+from handler h
+where h.kind == "ANNOTATED" and (h.mappingMethod != h.method or h.method.owner != h.type)
+select h.type, h.method, h.mappingMethod, h.source
+orderedBy h.method
+
+// Which beans are handlers: Framework 5.3 takes @Controller or a type-level @RequestMapping, 6.0 on @Controller only,
+// both through the type hierarchy. ComponentOnlyHandler is a @Component with a @RequestMapping.
+from handlerDetection d select d.stack, d.annotation, d.reason, d.source
+from bean b
+where b.name == "componentOnlyHandler" or b.name == "catalogController" or b.name == "handlerPathConfig"
+select b.name, isHandler(b.class)
+
+// The row keeps its bean: enabled(h.bean) decides the bean's conditions at query time.
+from handler h where enabled(h.bean) select h.bean.name, count() groupedBy h.bean.name
+
+// The path prefixes configurePathMatch adds, and the handlers they reach: the first whose predicate accepts the class.
+from pathPrefix p select p.configurer.name, p.stack, p.prefix, p.predicate, p.index, p.source
+from handler h where h.patterns *= "/v1/stock" or h.patterns *= "/internal/health" select h.method, h.patterns
+
+// Placeholders in mapping paths are holes in request, resolved at query time under the statement's assumptions: a
+// default resolves; a key a profile's document may change stays a hole until the profiles are assumed.
+from handler h
+where not h.request.exact
+select h.patterns, h.request, h.request.holes, resolvePlaceholders(h.request)
+from handler h
+where not h.request.exact
+select h.patterns, resolvePlaceholders(h.request)
+assuming profiles("default"), config closed
+
+// Mappings that answer some request alike: a trailing-slash pair overlaps where the mapping matches a trailing slash
+// (Framework 5.3), HEAD /head/page meets GET /head/page's implicit HEAD.
+from handler a, handler b
+where a.method != b.method and a.type == b.type and a.request.exact and b.request.exact and overlaps(a.request, b.request)
+select a.method, b.method, covers(a.request, b.request), covers(b.request, a.request)
+
+// What each parameter is bound from, by version: an unannotated simple type is a request parameter (UUID from 6.1), a
+// complex one a model attribute; an inherited binding annotation counts from an interface, and from a superclass
+// from 6.1.3.
+from handler h, h.method.parameters p
+where h.kind == "ANNOTATED"
+select h.method, p.index, p.type, p.nameSource, binding(p)
+orderedBy h.method, p.index
+
+// What each handler writes as the body: its type, unwrapped (UNKNOWN where Spring decides from the value at runtime).
+from handler h
+where h.kind == "ANNOTATED" and writesBody(h)
+select h.method, responseType(h)
+orderedBy h.method
+// The handlers that write none, and why: a view, no @ResponseBody, void, Mono<Void>.
+from handler h
+where h.kind == "ANNOTATED" and not writesBody(h)
+select h.method, writesBody(h)
+orderedBy h.method
+
+// Router functions: each route of each RouterFunction bean, servlet (WebMvc.fn) or reactive (WebFlux.fn),
+// as its RouterFunctionMapping maps it. A nest's predicate prefixes its routes (path(..), nest(..), andNest(..)); a
+// functional GET is GET alone (no HEAD); the paths are PathPattern's whatever MVC's path matching is; addPathPrefix
+// doesn't apply. The handler is a method reference's target, or a lambda's own method; mappingMethod is the method
+// whose code writes the route, source the router trace step that made it.
+from handler h
+where h.kind == "FUNCTIONAL"
+select h.bean.name, h.method, h.type, h.mappingMethod, h.source
+orderedBy h.source
+// The router trace step each row comes from (its source), read on the trace with the router grammars' attributes.
+from handler h, trace s
+where h.kind == "FUNCTIONAL" and (s.grammar == "webMvcFn" or s.grammar == "webFluxFn") and s.location == h.source
+select h.patterns, s.grammar, s.kind, s.predicate, s.patterns, s.httpMethods, s.handler
+orderedBy h.source
+// A lambda handler is its own method; the method that wrote it is its enclosing one.
+from handler h, h.method.enclosing e
+where h.kind == "FUNCTIONAL"
+select h.method, e
+// What a predicate can't say in a request: a negated path, two paths at once, a predicate the code doesn't show read as
+// at most every request, with a hole past the path's literal start, so the request isn't exact.
+from handler h
+where h.kind == "FUNCTIONAL" and not h.request.exact
+select h.patterns, h.request, h.request.holes
+// The routes a security rule's matcher covers for sure: FilterChainSecurityConfig's /public/** reaches
+// GET /public/routes/{id}, its POST /admin/** reaches POST /admin/routes but not PUT.
+from handler h, trace s
+where h.kind == "FUNCTIONAL" and s.grammar == "httpSecurity" and s.kind == "Match" and s.request.exact and covers(s.request, h.request)
+select s.method, s.patterns, h.request, h.method
+// Whether a handler function writes a body depends on the ServerResponse it builds when it runs.
+from handler h
+where h.kind == "FUNCTIONAL"
+select h.method, writesBody(h), responseType(h)
+
+// The version facts the functions read.
+from simpleValueType s select s.type, s.reason
+from parameterNameDiscovery n select n.from, n.reason
+from parameterAnnotationInheritance i select i.from, i.reason
+from responseWrapper w select w.stack, w.type, w.kind
+}

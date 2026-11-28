@@ -1,0 +1,92 @@
+// Examples across the query language: imports, definitions, statements, flows and settings.
+import web.servlet.function.RouterFunctions
+import web.bind.annotation.*
+import stereotype.{Component, Service}
+import def rulesPerChain, chains from "security.query"
+
+exists bean b where b.name == "userService"
+
+from bean b
+where b.class has @Transactional
+select b.name, b.source
+
+def annotatedWith(a: Annotation) = from bean b where b.class has a select b
+
+from annotatedWith(@RestController) c
+where enabled(c)
+select c.name
+assuming profiles("prod"), config closed
+
+def restHandlers() = from handler h where h.controller has @RestController select h.method
+
+from (from bean b where b.class has @com.acme.Audited select b) x, property p
+where x.name == p.key and not (p.value == "" or p.value == "false")
+select x.name, p.value
+
+with callDepth 10, cut true {
+    exists bean b where b.name != "x"
+    with label "inner" {
+        exists bean b where b.name == "y"
+    }
+}
+
+// A binding may range over a multi-valued attribute of an earlier one, read through single-valued ones.
+from method m, m.annotation a
+where a == @PreAuthorize
+select m, a.value.text
+exists bean b, b.class.annotation a where a === @Service
+
+// A typed attribute may name its annotation; the Java DSL's get(AttrSym) prints this way. After a fully qualified id,
+// ':' marks where the attribute starts; after a simple name, '.' and ':' both do.
+from annotation a
+where a == @PreAuthorize or a == @web.bind.annotation.RequestMapping
+select a.@PreAuthorize.value.text, a.@web.bind.annotation.RequestMapping:value, a.@PreAuthorize:value
+// With dots only, a fully qualified id parses as its first name, then attributes; the type checker reads it whole.
+exists annotation a where a.@web.bind.annotation.RequestMapping.value == ""
+// A grammar's attribute names its grammar with '*': the value narrows to that grammar's steps.
+from trace s where s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity" select s.*httpSecurity.matcherKind, s.*serverHttpSecurity:x
+
+// groupedBy and orderedBy come after select; count() is the one aggregate.
+from bean b
+where b.name != ""
+select b.class, count()
+groupedBy b.class
+orderedBy count(), b.class
+from (from bean b select b.name orderedBy b.name) n select n
+
+// orderedBy keys follow one another with a comma or then, one rule, and merge with and, binding tighter; a boolean
+// key using and or or is parenthesised.
+from bean b
+select b.name
+orderedBy priorityOrdered(b) then order(b), b.name and b.id then (b.x or b.y) then not b.z, (b.x and b.y)
+
+// A list selects an element or a slice; a spread, postfix '*', is a row per element, in a select or as a binding's
+// source, of a name and its attributes, a selection, a call or a qualified read (a dot before '*' is a grammar's).
+from annotation a where a == @Secured select a.value[0], a.value[0:2], a.value[1:], a.value[:2], a.value[0].text, a.value*, a.value[1:]*
+from annotation a where a == @Secured select a, str(a.value*), a.value*.length, not a.flags* orderedBy a.value*
+from trace s, s.*httpSecurity.patterns* p, s.patterns[1:]* q, f(s)* r, !g(s).list* t, a.@Secured.value* v where p != q select p
+
+// List membership: 'value in list', or list first, 'list *= value'; both are one tree, which prints with 'in'.
+from trace s where "/admin/**" in s.patterns and s.patterns *= "/api/**" or s.patterns[0:1]*="/x" select s, s.kind in s.kinds
+
+// '!' before a call keeps a row the call has no value for, its value UNKNOWN.
+from bean b select b.name, !getOrder(b.class), !priorityOrdered(b).name
+
+// A setting's value may be composed with and and or ("and" tighter); the setting decides what it accepts.
+with scope (App or Beans) and "com.acme.*" or All, callDepth 3 {
+    exists bean b
+}
+
+// A domain, or several, brings names into scope; a name two domains share is qualified by its domain.
+with domain spring {
+    from bean b where enabled(b) select b.name
+}
+with domain [spring.web, messaging], scope Beans {
+    from route p, messaging.route q where web.covers(p, q) and !spring.web.overlaps(p, q) select p, web.handlers(q)
+    flow B#foo sink web.handlers(x)
+}
+// exists(x) and size(list); an assumption configuration, switched on by with.
+assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"), config closed
+with domain spring, assumptions [noTx, prod] {
+    from bean b where exists(priorityOrdered(b)) and size(b.tags) == 0 and registered(a) < registered(b) select b
+}

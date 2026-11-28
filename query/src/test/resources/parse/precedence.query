@@ -1,0 +1,26 @@
+// Precedence, loosest first: or, and, not, comparisons (== != === !== has), then .attribute and calls.
+from item a
+where a.x or a.y and not a.z == 1 or f(a).w.v has @X
+select a
+
+from item a
+where (a.x or a.y) and not (a.z and a.w) and not not a.v
+select a.x == (a.y == a.z), (not a.x) == a.y
+
+from item a
+where a.p === T and a.q != "s\"q\\n\n\t" or not a.r !== U
+select f(), g(a, 1, true, false, "x")
+
+// < and > are comparisons, between Ints.
+from item a
+where a.x < 1 and not a.y > 2 or (a.z < 3) == true
+select a.x > a.y
+
+// in and *= are comparisons too: they bind tighter than not, and don't chain.
+from item a
+where not a.x in a.y and a.y *= "s" or (a.z in a.w) == true
+select a.x in a.y, a.y *= a.x
+
+// Keywords are fine as attribute names.
+from item a select a.source, a.select, a.from.where
+from item a where a.in in a.has select a.in

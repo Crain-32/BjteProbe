@@ -1,0 +1,2390 @@
+class fixture.FixtureApplication [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.boot.autoconfigure.SpringBootApplication
+  method <init>()V [public] returns void
+  method main([Ljava/lang/String;)V [public static] returns void
+    param args (METHOD_PARAMETERS) java.lang.String[]
+annotation fixture.annotations.ApiRoute [abstract annotation interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.annotation.Annotation
+  @java.lang.annotation.Target(value={ElementType.TYPE})
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @org.springframework.web.bind.annotation.RequestMapping
+  method path()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+class fixture.annotations.ConventionController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @fixture.annotations.ApiRoute(path={"/api"})
+  method <init>()V [public] returns void
+  method status()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/status"})
+class fixture.autoconfig.FixtureAutoConfiguration [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.boot.autoconfigure.AutoConfiguration
+  method <init>()V [public] returns void
+  method fixtureClock()Ljava/time/Clock; [public] returns java.time.Clock
+    @org.springframework.context.annotation.Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
+class fixture.autoconfig.LegacyAutoConfiguration [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  method <init>()V [public] returns void
+interface fixture.beanfields.Courier [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method deliver(Ljava/lang/String;)V [abstract public] no-code returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.beanfields.CourierConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method expressCourier()Lfixture/beanfields/Courier; [public] returns fixture.beanfields.Courier
+    @org.springframework.context.annotation.Bean
+class fixture.beanfields.Couriers [final public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  field fallback fixture.beanfields.Courier [public static]
+  method <init>()V [private] returns void
+  method <clinit>()V [static] returns void
+class fixture.beanfields.ExpressCourier [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanfields.Courier
+  method <init>()V [public] returns void
+  method deliver(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.beanfields.Forwarder [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field courier fixture.beanfields.Courier [final private]
+  method <init>()V [public] returns void
+  method <init>(Lfixture/beanfields/Courier;)V [public] returns void
+    @org.springframework.beans.factory.annotation.Autowired
+    param courier (METHOD_PARAMETERS) fixture.beanfields.Courier
+  method forward(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.beanfields.LocalCourier [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanfields.Courier
+  method <init>()V [public] returns void
+  method deliver(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.beanfields.Shipments [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  field injected fixture.beanfields.Courier [final private]
+  field local fixture.beanfields.Courier [final private]
+  field shared fixture.beanfields.Courier [final private]
+  field current fixture.beanfields.Courier [private]
+  field wired fixture.beanfields.Courier [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>(Lfixture/beanfields/Courier;)V [public] returns void
+    param injected (METHOD_PARAMETERS) fixture.beanfields.Courier
+  method viaInjected(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+  method viaLocal(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+  method viaShared(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+  method viaCurrent(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+  method viaWired(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+  method use(Lfixture/beanfields/Courier;)V [public] returns void
+    param courier (METHOD_PARAMETERS) fixture.beanfields.Courier
+class fixture.beanfields.SpareCourier [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanfields.Courier
+  method <init>()V [public] returns void
+  method deliver(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.beanfields.Standby [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field courier fixture.beanfields.Courier [final private]
+  method <init>()V [public] returns void
+  method <init>(Lfixture/beanfields/Courier;)V [public] returns void
+    param courier (METHOD_PARAMETERS) fixture.beanfields.Courier
+  method cover(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.CoApple [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.CoFruit
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method eat(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.CoBanana [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.CoFruit
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method eat(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+interface fixture.beanrules.CoFruit [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method eat(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.CoUser [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field list java.util.List<fixture.beanrules.CoFruit> [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  field iterable java.lang.Iterable<fixture.beanrules.CoFruit> [private]
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  field byNumber java.util.Map<java.lang.Integer, fixture.beanrules.CoFruit> [private]
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  field sorted java.util.SortedMap<java.lang.String, fixture.beanrules.CoFruit> [private]
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [public] returns void
+  method count()I [public] returns int
+interface fixture.beanrules.EmGhost [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method boo(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.EmLoose [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.EmGhost
+  method <init>()V [public] returns void
+  method boo(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+interface fixture.beanrules.EmPort [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.EmReal [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.EmPort
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method go(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.EmUser [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field port fixture.beanrules.EmPort [private]
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    @org.springframework.beans.factory.annotation.Qualifier(value="emNone")
+  field ghost fixture.beanrules.EmGhost [private]
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [public] returns void
+  method go(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+  method boo(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.RawApple [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+class fixture.beanrules.RawAppleBox [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.RawBox<fixture.beanrules.RawApple>
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method open(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+interface fixture.beanrules.RawBox<T extends java.lang.Object> [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method open(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.RawPear [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+class fixture.beanrules.RawRawBox [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.RawBox
+  @org.springframework.context.annotation.Primary
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method open(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.RawUser [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field box fixture.beanrules.RawBox<fixture.beanrules.RawApple> [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  field pearBox fixture.beanrules.RawBox<fixture.beanrules.RawPear> [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [public] returns void
+  method open(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+  method openPear(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.RsAlpha [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.RsGate
+  @org.springframework.context.annotation.Primary
+  @org.springframework.stereotype.Component(value="rsAlpha")
+  method <init>()V [public] returns void
+  method open(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.RsBeta [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.RsGate
+  @org.springframework.stereotype.Component(value="rsBeta")
+  method <init>()V [public] returns void
+  method open(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+interface fixture.beanrules.RsGate [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method open(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.RsUser [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field rsBeta fixture.beanrules.RsGate [private]
+    @jakarta.annotation.Resource
+  field named fixture.beanrules.RsGate [private]
+    @jakarta.annotation.Resource(name="rsBeta")
+  field other fixture.beanrules.RsGate [private]
+    @jakarta.annotation.Resource
+  field viaSetter fixture.beanrules.RsGate [private]
+  method <init>()V [public] returns void
+  method setRsBeta(Lfixture/beanrules/RsGate;)V [public] returns void
+    @jakarta.annotation.Resource
+    param gate (METHOD_PARAMETERS) fixture.beanrules.RsGate
+  method open(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+  method openNamed(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+  method openOther(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+  method openSetter(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.TieA [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.TiePort
+  @jakarta.annotation.Priority(value=5)
+  method <init>()V [public] returns void
+  method go(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.TieB [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.TiePort
+  @jakarta.annotation.Priority(value=5)
+  method <init>()V [public] returns void
+  method go(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.TieC [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.TiePort
+  @jakarta.annotation.Priority(value=1)
+  method <init>()V [public] returns void
+  method go(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.TieConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  method <init>()V [public] returns void
+  method tieA()Lfixture/beanrules/TieA; [] returns fixture.beanrules.TieA
+    @org.springframework.context.annotation.Bean
+  method tieB()Lfixture/beanrules/TieB; [] returns fixture.beanrules.TieB
+    @org.springframework.context.annotation.Bean
+  method tieC()Lfixture/beanrules/TieC; [] returns fixture.beanrules.TieC
+    @org.springframework.context.annotation.Bean
+interface fixture.beanrules.TiePort [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.TieUser [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field port fixture.beanrules.TiePort [final private]
+  method <init>(Lfixture/beanrules/TiePort;)V [public] returns void
+    param port (METHOD_PARAMETERS) fixture.beanrules.TiePort
+  method go(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+interface fixture.beanrules.WildBin<T extends java.lang.Object> [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method dump(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.WildIntBin [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.WildBin<java.lang.Integer>
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method dump(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.WildStrBin [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.beanrules.WildBin<java.lang.String>
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method dump(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.beanrules.WildUser [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field bin fixture.beanrules.WildBin<? extends java.lang.Number> [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [public] returns void
+  method dump(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.client.Clients [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field restTemplate org.springframework.web.client.RestTemplate [final private]
+  field webClient org.springframework.web.reactive.function.client.WebClient [final private]
+  field restClient org.springframework.web.client.RestClient [final private]
+  method <init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V [public] returns void
+    param restTemplateBuilder (METHOD_PARAMETERS) org.springframework.boot.web.client.RestTemplateBuilder
+    param webClientBuilder (METHOD_PARAMETERS) org.springframework.web.reactive.function.client.WebClient$Builder
+    param restClientBuilder (METHOD_PARAMETERS) org.springframework.web.client.RestClient$Builder
+  method user(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param id (METHOD_PARAMETERS) java.lang.String
+  method account(Ljava/lang/String;Z)Ljava/lang/String; [public] returns java.lang.String
+    param id (METHOD_PARAMETERS) java.lang.String
+    param internal (METHOD_PARAMETERS) boolean
+  method order(Ljava/lang/String;)Lreactor/core/publisher/Mono; [public] returns reactor.core.publisher.Mono<java.lang.String>
+    param id (METHOD_PARAMETERS) java.lang.String
+  method invoice(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param id (METHOD_PARAMETERS) java.lang.String
+class fixture.config.AuditConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  method <init>()V [public] returns void
+  method auditTrail()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.context.annotation.Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(havingValue="true", name={"fixture.audit.enabled"})
+class fixture.config.CloudOnlyService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  @org.springframework.context.annotation.Conditional(value={fixture.config.OnCloud.class})
+  method <init>()V [public] returns void
+class fixture.config.ExpressionConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  method <init>()V [public] returns void
+  method retryingClient()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.context.annotation.Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnExpression(value="${fixture.retry.max-attempts} > 3")
+  method pdfReports()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.context.annotation.Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnExpression(value="${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'")
+class fixture.config.FeatureConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting; [public] returns fixture.web.Greeting
+    @org.springframework.context.annotation.Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(havingValue="on", name={"feature"}, prefix="fixture")
+    param settings (METHOD_PARAMETERS) fixture.config.UsersSettings
+class fixture.config.LimitsSettings [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field maxRequests int [private]
+    @org.springframework.beans.factory.annotation.Value(value="#{${fixture.retry.max-attempts:1} * 2}")
+  field region java.lang.String [private]
+    @org.springframework.beans.factory.annotation.Value(value="#{systemProperties['fixture.region'] ?: '${fixture.region:eu}'}")
+  method <init>()V [public] returns void
+  method maxRequests()I [public] returns int
+  method region()Ljava/lang/String; [public] returns java.lang.String
+class fixture.config.OnCloud [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.context.annotation.Condition
+  method <init>()V [public] returns void
+  method matches(Lorg/springframework/context/annotation/ConditionContext;Lorg/springframework/core/type/AnnotatedTypeMetadata;)Z [public] returns boolean
+    param context (METHOD_PARAMETERS) org.springframework.context.annotation.ConditionContext
+    param metadata (METHOD_PARAMETERS) org.springframework.core.type.AnnotatedTypeMetadata
+class fixture.config.PropertiesConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  @org.springframework.context.annotation.PropertySources(value={@org.springframework.context.annotation.PropertySource(value={"classpath:a.properties"}), @org.springframework.context.annotation.PropertySource(value={"classpath:b.properties"})})
+  method <init>()V [public] returns void
+class fixture.config.StagingOnlyConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  @org.springframework.context.annotation.Profile(value={"staging & !legacy"})
+  method <init>()V [public] returns void
+  method stagingBanner()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.context.annotation.Bean
+class fixture.config.UsersSettings [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field endpoint java.lang.String [private]
+    @org.springframework.beans.factory.annotation.Value(value="${fixture.users-endpoint}")
+  field maxAttempts int [private]
+    @org.springframework.beans.factory.annotation.Value(value="${fixture.retry.max-attempts:1}")
+  method <init>()V [public] returns void
+  method endpoint()Ljava/lang/String; [public] returns java.lang.String
+  method maxAttempts()I [public] returns int
+interface fixture.feed.Feed [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method read()Ljava/lang/String; [abstract public] no-code returns java.lang.String
+class fixture.feed.FeedA [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.feed.Feed
+  @org.springframework.stereotype.Service(value="feedA")
+  @org.springframework.context.annotation.Profile(value={"a"})
+  method <init>()V [public] returns void
+  method read()Ljava/lang/String; [public] returns java.lang.String
+class fixture.feed.FeedB [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.feed.Feed
+  @org.springframework.stereotype.Service(value="feedB")
+  @org.springframework.context.annotation.Profile(value={"b"})
+  method <init>()V [public] returns void
+  method read()Ljava/lang/String; [public] returns java.lang.String
+class fixture.feed.Gate [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method open(Ljava/lang/String;)V [public] returns void
+    param path (METHOD_PARAMETERS) java.lang.String
+class fixture.feed.Reader [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field feed fixture.feed.Feed [final private]
+  field gate fixture.feed.Gate [final private]
+  method <init>(Lfixture/feed/Feed;Lfixture/feed/Gate;)V [public] returns void
+    param feed (METHOD_PARAMETERS) fixture.feed.Feed
+    param gate (METHOD_PARAMETERS) fixture.feed.Gate
+  method pass()V [public] returns void
+class fixture.flowdispatch.EdefcConfig [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  method <init>()V [] returns void
+  method edefcReal()Lfixture/flowdispatch/EdefcReal; [] returns fixture.flowdispatch.EdefcReal
+    @org.springframework.context.annotation.Bean(defaultCandidate=false)
+interface fixture.flowdispatch.EdefcPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EdefcReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EdefcPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EdefcUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EdefcPort []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EfA [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EfPort
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method get()Ljava/lang/String; [public] returns java.lang.String
+interface fixture.flowdispatch.EfPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method get()Ljava/lang/String; [abstract public] no-code returns java.lang.String
+class fixture.flowdispatch.EfUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field empty fixture.flowdispatch.EfPort []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    @org.springframework.beans.factory.annotation.Qualifier(value="nobody")
+  field q fixture.flowdispatch.EfPort []
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [] returns void
+  method emptyFirst()V [] returns void
+class fixture.flowdispatch.EgenApple [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [] returns void
+class fixture.flowdispatch.EgenPear [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [] returns void
+interface fixture.flowdispatch.EgenPort<T extends java.lang.Object> [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EgenReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EgenPort<fixture.flowdispatch.EgenApple>
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EgenUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EgenPort<fixture.flowdispatch.EgenPear> []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.ElistPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.ElistReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.ElistPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.ElistUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field ps java.util.List<fixture.flowdispatch.ElistPort> []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EnocandConfig [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  method <init>()V [] returns void
+  method enocandReal()Lfixture/flowdispatch/EnocandReal; [] returns fixture.flowdispatch.EnocandReal
+    @org.springframework.context.annotation.Bean(autowireCandidate=false)
+interface fixture.flowdispatch.EnocandPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EnocandReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EnocandPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EnocandUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EnocandPort []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EoptPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+  method echo(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EoptReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EoptPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+  method echo(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EoptUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EoptPort []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+  method echo(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EoptionalPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EoptionalReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EoptionalPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EoptionalUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p java.util.Optional<fixture.flowdispatch.EoptionalPort> []
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EprovPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EprovReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EprovPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EprovUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p org.springframework.beans.factory.ObjectProvider<fixture.flowdispatch.EprovPort> []
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EqualPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EqualReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EqualPort
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EqualUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EqualPort []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    @org.springframework.beans.factory.annotation.Qualifier(value="nobody")
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EreqPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EreqReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EreqPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EreqUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EreqPort []
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EreqqPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EreqqReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EreqqPort
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EreqqUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EreqqPort []
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.beans.factory.annotation.Qualifier(value="nobody")
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EresOther [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+interface fixture.flowdispatch.EresPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EresReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EresPort
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EresUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EresPort []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    @org.springframework.beans.factory.annotation.Qualifier(value="eresOther")
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EsetqPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EsetqReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EsetqPort
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EsetqUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EsetqPort []
+  method <init>()V [] returns void
+  method setP(Lfixture/flowdispatch/EsetqPort;)V [] returns void
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    param p (METHOD_PARAMETERS) fixture.flowdispatch.EsetqPort
+      @org.springframework.beans.factory.annotation.Qualifier(value="nobody")
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.EsetterPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EsetterReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EsetterPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EsetterUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EsetterPort []
+  method <init>()V [] returns void
+  method setP(Lfixture/flowdispatch/EsetterPort;)V [] returns void
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    param p (METHOD_PARAMETERS) fixture.flowdispatch.EsetterPort
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EwildApple [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [] returns void
+class fixture.flowdispatch.EwildPear [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [] returns void
+interface fixture.flowdispatch.EwildPort<T extends java.lang.Object> [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EwildReal [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.EwildPort<fixture.flowdispatch.EwildApple>
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.EwildUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.EwildPort<? extends fixture.flowdispatch.EwildPear> []
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.GuCircle [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.GuShape
+  method <init>()V [] returns void
+  method name()Ljava/lang/String; [public] returns java.lang.String
+  method draw(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.GuHexagon [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.GuShape
+  method <init>()V [] returns void
+  method name()Ljava/lang/String; [public] returns java.lang.String
+  method draw(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.GuPainter [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method paint(Lfixture/flowdispatch/GuShape;)V [] returns void
+    param shape (METHOD_PARAMETERS) fixture.flowdispatch.GuShape
+  method trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V [] returns void
+    param shape (METHOD_PARAMETERS) fixture.flowdispatch.GuShape
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.GuShape [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method name()Ljava/lang/String; [abstract public] no-code returns java.lang.String
+  method draw(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.GuSquare [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.GuShape
+  method <init>()V [] returns void
+  method name()Ljava/lang/String; [public] returns java.lang.String
+  method draw(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.GuStar [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.GuShape
+  method <init>()V [] returns void
+  method name()Ljava/lang/String; [public] returns java.lang.String
+  method draw(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.GuTriangle [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.GuShape
+  method <init>()V [] returns void
+  method name()Ljava/lang/String; [public] returns java.lang.String
+  method draw(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NbBase [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method draw(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NbFour [super] java major 61 (classes/java/main)
+  extends fixture.flowdispatch.NbBase
+  method <init>()V [] returns void
+  method draw(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NbOne [super] java major 61 (classes/java/main)
+  extends fixture.flowdispatch.NbBase
+  method <init>()V [] returns void
+  method draw(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NbThree [super] java major 61 (classes/java/main)
+  extends fixture.flowdispatch.NbBase
+  method <init>()V [] returns void
+  method draw(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NbTwo [super] java major 61 (classes/java/main)
+  extends fixture.flowdispatch.NbBase
+  method <init>()V [] returns void
+  method draw(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NbUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field b fixture.flowdispatch.NbBase []
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+  method any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V [] returns void
+    param x (METHOD_PARAMETERS) fixture.flowdispatch.NbBase
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NcConfig [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+  method <init>()V [] returns void
+  method ncSupplier()Ljava/util/function/Supplier; [] returns java.util.function.Supplier<fixture.flowdispatch.NcPort>
+    @org.springframework.context.annotation.Bean
+  method ncPort(Ljava/util/function/Supplier;)Lfixture/flowdispatch/NcPort; [] returns fixture.flowdispatch.NcPort
+    @org.springframework.context.annotation.Bean
+    param supplier (METHOD_PARAMETERS) java.util.function.Supplier<fixture.flowdispatch.NcPort>
+class fixture.flowdispatch.NcImpl [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.flowdispatch.NcPort
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [public] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+interface fixture.flowdispatch.NcPort [abstract interface] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method go(Ljava/lang/String;)V [abstract public] no-code returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.NcUser [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field p fixture.flowdispatch.NcPort []
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [] returns void
+  method go(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.flowdispatch.TwA [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method get()Ljava/lang/String; [] returns java.lang.String
+class fixture.flowdispatch.TwB [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method get()Ljava/lang/String; [] returns java.lang.String
+class fixture.flowdispatch.TwMixer [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field a fixture.flowdispatch.TwA [final private]
+  field b fixture.flowdispatch.TwB [final private]
+  field out fixture.flowdispatch.TwOut [final private]
+  method <init>(Lfixture/flowdispatch/TwA;Lfixture/flowdispatch/TwB;Lfixture/flowdispatch/TwOut;)V [] returns void
+    param a (METHOD_PARAMETERS) fixture.flowdispatch.TwA
+    param b (METHOD_PARAMETERS) fixture.flowdispatch.TwB
+    param out (METHOD_PARAMETERS) fixture.flowdispatch.TwOut
+  method mix()V [] returns void
+  method either(Z)V [] returns void
+    param first (METHOD_PARAMETERS) boolean
+class fixture.flowdispatch.TwOut [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [] returns void
+  method take(Ljava/lang/String;)V [] returns void
+    param s (METHOD_PARAMETERS) java.lang.String
+class fixture.generics.BaseRepository<T extends java.lang.Object> [abstract public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.generics.Repository<T, java.lang.Long>
+  field items java.util.List<T> [final protected]
+  method <init>()V [public] returns void
+  method findById(Ljava/lang/Long;)Ljava/util/Optional; [public] returns java.util.Optional<T>
+    param id (METHOD_PARAMETERS) java.lang.Long
+  method findAll()Ljava/util/List; [public] returns java.util.List<T>
+  method findById(Ljava/lang/Object;)Ljava/util/Optional; [bridge public synthetic] returns java.util.Optional
+    param id (METHOD_PARAMETERS) java.lang.Object
+class fixture.generics.GreetingRepository [public super] java major 61 (classes/java/main)
+  extends fixture.generics.BaseRepository<fixture.web.Greeting>
+  @org.springframework.stereotype.Repository
+  method <init>()V [public] returns void
+interface fixture.generics.Repository<T extends java.lang.Object, ID extends java.lang.Object> [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method findById(Ljava/lang/Object;)Ljava/util/Optional; [abstract public] no-code returns java.util.Optional<T>
+    param id (METHOD_PARAMETERS) ID
+  method findAll()Ljava/util/List; [abstract public] no-code returns java.util.List<T>
+  method count()J [public] returns long
+class fixture.handlers.AbstractListController<T extends java.lang.Object> [abstract public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+  method list()Ljava/util/List; [public] returns java.util.List<T>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/list"})
+  method one(Ljava/lang/String;)Ljava/lang/Object; [abstract public] no-code returns T
+    @org.springframework.web.bind.annotation.GetMapping(value={"/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable(value="id")
+  method save(Ljava/lang/Object;)Ljava/lang/Object; [abstract public] no-code returns T
+    @org.springframework.web.bind.annotation.PostMapping
+    param body (METHOD_PARAMETERS) T
+      @org.springframework.web.bind.annotation.RequestBody
+  method remove(Ljava/lang/String;)Ljava/lang/String; [abstract protected] no-code returns java.lang.String
+    @org.springframework.web.bind.annotation.DeleteMapping(value={"/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable(value="id")
+  method replace(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object; [public] returns T
+    @org.springframework.web.bind.annotation.PutMapping(value={"/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable(value="id")
+    param body (METHOD_PARAMETERS) T
+      @org.springframework.web.bind.annotation.RequestBody
+class fixture.handlers.AnyMethodController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method any()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.RequestMapping(value={"/any"})
+  method root()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping
+class fixture.handlers.BindingController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/bindings"})
+  method <init>()V [public] returns void
+  method read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable
+    param query (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.RequestParam(value="q")
+    param trace (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.RequestHeader(value="X-Trace")
+    param session (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.CookieValue(name="session", required=false)
+    param version (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.MatrixVariable(name="v", pathVar="id")
+    param page (METHOD_PARAMETERS) int
+    param sort (METHOD_PARAMETERS) java.util.Optional<java.lang.String>
+    param token (METHOD_PARAMETERS) java.util.UUID
+    param filter (METHOD_PARAMETERS) fixture.handlers.Filter
+    param locale (METHOD_PARAMETERS) java.util.Locale
+    param principal (METHOD_PARAMETERS) java.security.Principal
+    param request (METHOD_PARAMETERS) jakarta.servlet.http.HttpServletRequest
+    param response (METHOD_PARAMETERS) jakarta.servlet.http.HttpServletResponse
+  method body(Lfixture/handlers/Item;Lfixture/handlers/Filter;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping
+    param item (METHOD_PARAMETERS) fixture.handlers.Item
+      @org.springframework.web.bind.annotation.RequestBody
+    param extra (METHOD_PARAMETERS) fixture.handlers.Filter
+      @org.springframework.web.bind.annotation.ModelAttribute(value="extra")
+  method entity(Lorg/springframework/http/HttpEntity;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping(value={"/entity"})
+    param entity (METHOD_PARAMETERS) org.springframework.http.HttpEntity<java.lang.String>
+  method parts(Lorg/springframework/web/multipart/MultipartFile;Lorg/springframework/web/multipart/MultipartFile;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping(value={"/parts"})
+    param file (METHOD_PARAMETERS) org.springframework.web.multipart.MultipartFile
+      @org.springframework.web.bind.annotation.RequestPart(value="file")
+    param other (METHOD_PARAMETERS) org.springframework.web.multipart.MultipartFile
+  method attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/attributes"})
+    param a (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.RequestAttribute(value="a")
+    param s (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.SessionAttribute(name="s", required=false)
+    param feature (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.beans.factory.annotation.Value(value="${fixture.feature}")
+    param model (METHOD_PARAMETERS) org.springframework.ui.Model
+interface fixture.handlers.CatalogApi [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/catalog"})
+  method item(Ljava/lang/String;)Lfixture/handlers/Item; [abstract public] no-code returns fixture.handlers.Item
+    @org.springframework.web.bind.annotation.GetMapping(value={"/items/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable(value="id")
+  method add(Lfixture/handlers/Item;)Lfixture/handlers/Item; [abstract public] no-code returns fixture.handlers.Item
+    @org.springframework.web.bind.annotation.PostMapping(value={"/items"})
+    param item (METHOD_PARAMETERS) fixture.handlers.Item
+      @org.springframework.web.bind.annotation.RequestBody
+class fixture.handlers.CatalogController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.handlers.CatalogApi
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method item(Ljava/lang/String;)Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    param id (METHOD_PARAMETERS) java.lang.String
+  method add(Lfixture/handlers/Item;)Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    param item (METHOD_PARAMETERS) fixture.handlers.Item
+class fixture.handlers.ComponentOnlyHandler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  @org.springframework.web.bind.annotation.ResponseBody
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/component-only"})
+  method <init>()V [public] returns void
+  method ping()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/ping"})
+class fixture.handlers.ConditionsController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(headers={"X-Api=1"}, method={RequestMethod.GET}, path={"/conditions"}, produces={"application/json"})
+  method <init>()V [public] returns void
+  method plain()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.RequestMapping(value={"/plain"})
+  method post()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping(consumes={"application/json"}, params={"mode=full"}, path={"/post"})
+  method xml()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(path={"/xml"}, produces={"application/xml"})
+class fixture.handlers.Filter [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  field term java.lang.String [private]
+  field limit int [private]
+  method <init>()V [public] returns void
+  method getTerm()Ljava/lang/String; [public] returns java.lang.String
+  method setTerm(Ljava/lang/String;)V [public] returns void
+    param term (METHOD_PARAMETERS) java.lang.String
+  method getLimit()I [public] returns int
+  method setLimit(I)V [public] returns void
+    param limit (METHOD_PARAMETERS) int
+class fixture.handlers.HandlerPathConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V [public] returns void
+    param configurer (METHOD_PARAMETERS) org.springframework.web.servlet.config.annotation.PathMatchConfigurer
+class fixture.handlers.HeadController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method page()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/head/page"})
+  method head()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.RequestMapping(method={RequestMethod.HEAD}, path={"/head/page"})
+class fixture.handlers.Item [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  field id java.lang.String [private]
+  field name java.lang.String [private]
+  method <init>()V [public] returns void
+  method getId()Ljava/lang/String; [public] returns java.lang.String
+  method setId(Ljava/lang/String;)V [public] returns void
+    param id (METHOD_PARAMETERS) java.lang.String
+  method getName()Ljava/lang/String; [public] returns java.lang.String
+  method setName(Ljava/lang/String;)V [public] returns void
+    param name (METHOD_PARAMETERS) java.lang.String
+annotation fixture.handlers.JsonGet [abstract annotation interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.annotation.Annotation
+  @java.lang.annotation.Target(value={ElementType.METHOD})
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @org.springframework.web.bind.annotation.RequestMapping(method={RequestMethod.GET}, produces={"application/json"})
+  method value()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class, attribute="path")
+class fixture.handlers.MappingFormsController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Controller
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/forms"})
+  method <init>()V [public] returns void
+  method springThree()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.RequestMapping(method={RequestMethod.GET}, value={"/spring3"})
+    @org.springframework.web.bind.annotation.ResponseBody
+  method pathAndMethods()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.RequestMapping(method={RequestMethod.PUT, RequestMethod.PATCH}, path={"/path"})
+    @org.springframework.web.bind.annotation.ResponseBody
+  method getValue()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/get-value"})
+    @org.springframework.web.bind.annotation.ResponseBody
+  method getPath()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(path={"/get-path"})
+    @org.springframework.web.bind.annotation.ResponseBody
+  method root()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.RequestMapping(value={"", "/"})
+    @org.springframework.web.bind.annotation.ResponseBody
+  method post()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping
+    @org.springframework.web.bind.annotation.ResponseBody
+  method json()Ljava/lang/String; [public] returns java.lang.String
+    @fixture.handlers.JsonGet(value={"/json"})
+    @org.springframework.web.bind.annotation.ResponseBody
+  method textStream()Lreactor/core/publisher/Flux; [public] returns reactor.core.publisher.Flux<java.lang.String>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/text-stream"})
+  method itemStream()Lreactor/core/publisher/Flux; [public] returns reactor.core.publisher.Flux<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/item-stream"})
+  method view()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/view"})
+class fixture.handlers.PlaceholderController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"${fixture.handlers.base:/ph}"})
+  method <init>()V [public] returns void
+  method items()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/items"})
+  method feature()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/features/${fixture.feature}"})
+class fixture.handlers.ResponsesController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/responses"})
+  method <init>()V [public] returns void
+  method plain()Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    @org.springframework.web.bind.annotation.GetMapping(value={"/plain"})
+  method entity()Lorg/springframework/http/ResponseEntity; [public] returns org.springframework.http.ResponseEntity<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/entity"})
+  method httpEntity()Lorg/springframework/http/HttpEntity; [public] returns org.springframework.http.HttpEntity<java.lang.String>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/http-entity"})
+  method wildcard()Lorg/springframework/http/ResponseEntity; [public] returns org.springframework.http.ResponseEntity<?>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/wildcard"})
+  method optional()Ljava/util/Optional; [public] returns java.util.Optional<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/optional"})
+  method callable()Ljava/util/concurrent/Callable; [public] returns java.util.concurrent.Callable<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/callable"})
+  method deferred()Lorg/springframework/web/context/request/async/DeferredResult; [public] returns org.springframework.web.context.request.async.DeferredResult<org.springframework.http.ResponseEntity<fixture.handlers.Item>>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/deferred"})
+  method future()Ljava/util/concurrent/CompletableFuture; [public] returns java.util.concurrent.CompletableFuture<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/future"})
+  method mono()Lreactor/core/publisher/Mono; [public] returns reactor.core.publisher.Mono<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/mono"})
+  method flux()Lreactor/core/publisher/Flux; [public] returns reactor.core.publisher.Flux<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/flux"})
+  method list()Ljava/util/List; [public] returns java.util.List<fixture.handlers.Item>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/list"})
+  method nothing()V [public] returns void
+    @org.springframework.web.bind.annotation.GetMapping(value={"/nothing"})
+class fixture.handlers.SecuredPathsController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method info()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/public/info"})
+  method reset()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping(value={"/admin/reset"})
+  method status()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(params={"verbose"}, path={"/status"})
+class fixture.handlers.TrailingSlashController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/slash"})
+  method <init>()V [public] returns void
+  method withoutSlash()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/a"})
+  method withSlash()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/a/"})
+class fixture.handlers.VariableRoutesController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/vars"})
+  method <init>()V [public] returns void
+  method byId(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable
+  method detail(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/{id:[0-9]+}/detail"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable
+  method files()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/files/**"})
+  method rest(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/files/{*rest}"})
+    param rest (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable
+annotation fixture.handlers.VersionOne [abstract annotation interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.annotation.Annotation
+  @java.lang.annotation.Target(value={ElementType.TYPE})
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+class fixture.handlers.VersionedController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @fixture.handlers.VersionOne
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/stock"})
+  method <init>()V [public] returns void
+  method stock()I [public] returns int
+    @org.springframework.web.bind.annotation.GetMapping
+class fixture.handlers.WarehouseController [public super] java major 61 (classes/java/main)
+  extends fixture.handlers.AbstractListController<fixture.handlers.Item>
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/warehouse"})
+  method <init>()V [public] returns void
+  method one(Ljava/lang/String;)Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    param id (METHOD_PARAMETERS) java.lang.String
+  method save(Lfixture/handlers/Item;)Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    param body (METHOD_PARAMETERS) fixture.handlers.Item
+  method remove(Ljava/lang/String;)Ljava/lang/String; [protected] returns java.lang.String
+    param id (METHOD_PARAMETERS) java.lang.String
+  method replace(Ljava/lang/String;Lfixture/handlers/Item;)Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    param id (METHOD_PARAMETERS) java.lang.String
+    param body (METHOD_PARAMETERS) fixture.handlers.Item
+  method replace(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object; [bridge public synthetic] returns java.lang.Object
+    param id (METHOD_PARAMETERS) java.lang.String
+    param body (METHOD_PARAMETERS) java.lang.Object
+  method save(Ljava/lang/Object;)Ljava/lang/Object; [bridge public synthetic] returns java.lang.Object
+    param body (METHOD_PARAMETERS) java.lang.Object
+  method one(Ljava/lang/String;)Ljava/lang/Object; [bridge public synthetic] returns java.lang.Object
+    param id (METHOD_PARAMETERS) java.lang.String
+class fixture.handlers.internal.InternalController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method health()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/health"})
+class fixture.handmade.BikeCarrier [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.handmade.Carrier
+  method <init>()V [public] returns void
+  method carry(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+interface fixture.handmade.Carrier [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method carry(Ljava/lang/String;)V [abstract public] no-code returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.handmade.ParcelDesk [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field carrier fixture.handmade.Carrier [final private]
+  field spare fixture.handmade.ParcelEscort [final private]
+  method <init>(Lfixture/handmade/Carrier;)V [public] returns void
+    param carrier (METHOD_PARAMETERS) fixture.handmade.Carrier
+  method byBike()Lfixture/handmade/ParcelDispatch; [public] returns fixture.handmade.ParcelDispatch
+  method escort()Lfixture/handmade/ParcelEscort; [public] returns fixture.handmade.ParcelEscort
+  method spare()Lfixture/handmade/ParcelEscort; [public] returns fixture.handmade.ParcelEscort
+class fixture.handmade.ParcelDispatch [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  field carrier fixture.handmade.Carrier [final private]
+  method <init>(Lfixture/handmade/Carrier;)V [public] returns void
+    param carrier (METHOD_PARAMETERS) fixture.handmade.Carrier
+  method send(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.handmade.ParcelEscort [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  field carrier fixture.handmade.Carrier [final private]
+  method <init>(Lfixture/handmade/Carrier;)V [public] returns void
+    param carrier (METHOD_PARAMETERS) fixture.handmade.Carrier
+  method guard(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.handmade.ParcelRelay [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  field carrier fixture.handmade.Carrier [final private]
+  method <init>(Lfixture/handmade/Carrier;)V [public] returns void
+    param carrier (METHOD_PARAMETERS) fixture.handmade.Carrier
+  method pass(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.handmade.RelayMaker [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+  method relayFor(Lfixture/handmade/Carrier;)Lfixture/handmade/ParcelRelay; [public] returns fixture.handmade.ParcelRelay
+    param carrier (METHOD_PARAMETERS) fixture.handmade.Carrier
+class fixture.handmade.TruckCarrier [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.handmade.Carrier
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method carry(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.handmade.VanCarrier [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.handmade.Carrier
+  method <init>()V [public] returns void
+  method carry(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.methodsecurity.AdminService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method resetAll()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('ADMIN')")
+annotation fixture.methodsecurity.IsAuditor [abstract annotation interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.annotation.Annotation
+  @java.lang.annotation.Target(value={ElementType.METHOD, ElementType.TYPE})
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('AUDITOR') and")
+annotation fixture.methodsecurity.IsTenantAdmin [abstract annotation interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.annotation.Annotation
+  @java.lang.annotation.Target(value={ElementType.METHOD, ElementType.TYPE})
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('ADMIN') and #tenant == authentication.name")
+class fixture.methodsecurity.MethodSecurityConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
+  method <init>()V [public] returns void
+class fixture.methodsecurity.ReportService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method export()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('ADMIN'")
+  method audit(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    @fixture.methodsecurity.IsAuditor
+    param report (METHOD_PARAMETERS) java.lang.String
+  method owner()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.security.access.prepost.PostAuthorize(value="returnObject == authentication.name")
+class fixture.methodsecurity.TenantService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method purge(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    @fixture.methodsecurity.IsTenantAdmin
+    param tenant (METHOD_PARAMETERS) java.lang.String
+interface fixture.methodsecurity.families.AccountApi [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.security.access.prepost.PreAuthorize(value="isAuthenticated()")
+  method account(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('ACCOUNTS') or #id == authentication.name")
+    param id (METHOD_PARAMETERS) java.lang.String
+  method owner(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param id (METHOD_PARAMETERS) java.lang.String
+class fixture.methodsecurity.families.AccountService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.methodsecurity.families.AccountApi
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method account(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param id (METHOD_PARAMETERS) java.lang.String
+  method owner(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param id (METHOD_PARAMETERS) java.lang.String
+class fixture.methodsecurity.families.FamiliesService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method rotateKeys()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.security.access.annotation.Secured(value={"ROLE_ADMIN", "ROLE_OPS"})
+  method auditLog()Ljava/lang/String; [public] returns java.lang.String
+    @jakarta.annotation.security.RolesAllowed(value={"AUDITOR"})
+  method status()Ljava/lang/String; [public] returns java.lang.String
+    @jakarta.annotation.security.PermitAll
+  method decommission()Ljava/lang/String; [public] returns java.lang.String
+    @jakarta.annotation.security.DenyAll
+  method summary()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.security.access.prepost.PostAuthorize(value="returnObject.length() < 100")
+  method notify(Ljava/util/List;Ljava/lang/String;)I [public] returns int
+    @org.springframework.security.access.prepost.PreFilter(filterTarget="users", value="filterObject != authentication.name")
+    param users (METHOD_PARAMETERS) java.util.List<java.lang.String>
+    param message (METHOD_PARAMETERS) java.lang.String
+  method documents()Ljava/util/List; [public] returns java.util.List<java.lang.String>
+    @org.springframework.security.access.prepost.PostFilter(value="filterObject.startsWith('public-')")
+class fixture.methodsecurity.families.LedgerService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  @org.springframework.security.access.annotation.Secured(value={"ROLE_ACCOUNTANT"})
+  method <init>()V [public] returns void
+  method balance()Ljava/lang/String; [public] returns java.lang.String
+  method close()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('ADMIN')")
+interface fixture.methodsecurity.findings.ArchiveApi [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @jakarta.annotation.security.RolesAllowed(value={"ARCHIVIST"})
+  method purge(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    @jakarta.annotation.security.RolesAllowed(value={"ADMIN"})
+    param archive (METHOD_PARAMETERS) java.lang.String
+  method list()Ljava/lang/String; [abstract public] no-code returns java.lang.String
+class fixture.methodsecurity.findings.ArchiveService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.methodsecurity.findings.ArchiveApi
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method purge(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param archive (METHOD_PARAMETERS) java.lang.String
+  method list()Ljava/lang/String; [public] returns java.lang.String
+annotation fixture.methodsecurity.templates.HasRole [abstract annotation interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.annotation.Annotation
+  @java.lang.annotation.Target(value={ElementType.METHOD, ElementType.TYPE})
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('{role}')")
+  method role()Ljava/lang/String; [abstract public] no-code returns java.lang.String
+class fixture.methodsecurity.templates.ReportingService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method quarterly()Ljava/lang/String; [public] returns java.lang.String
+    @fixture.methodsecurity.templates.HasRole(role="ANALYST")
+class fixture.methodsecurity.templates.TemplateConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method templateDefaults()Lorg/springframework/security/core/annotation/AnnotationTemplateExpressionDefaults; [static] returns org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults
+    @org.springframework.context.annotation.Bean
+class fixture.order.AnnotatedOrder [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  @org.springframework.core.annotation.Order(value=3)
+  method <init>()V [public] returns void
+class fixture.order.ComputedOrder [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.core.Ordered
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method getOrder()I [public] returns int
+class fixture.order.ConstantOrder [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.core.Ordered
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method getOrder()I [public] returns int
+class fixture.order.FieldOrder [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.core.Ordered
+  @org.springframework.stereotype.Component
+  field order int [final private]
+  method <init>()V [public] returns void
+  method getOrder()I [public] returns int
+class fixture.order.FirstOfAll [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.core.PriorityOrdered
+  @org.springframework.stereotype.Component
+  @org.springframework.core.annotation.Order(value=50)
+  method <init>()V [public] returns void
+  method getOrder()I [public] returns int
+class fixture.order.OrderConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method firstTask()Ljava/lang/Runnable; [] returns java.lang.Runnable
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=1)
+  method orderedTask()Ljava/lang/Runnable; [] returns java.lang.Runnable
+    @org.springframework.context.annotation.Bean
+  method lambdaTask()Ljava/lang/Runnable; [] returns java.lang.Runnable
+    @org.springframework.context.annotation.Bean
+  method lambda$lambdaTask$0()V [private static synthetic] returns void
+  method lambda$firstTask$0()V [private static synthetic] returns void
+class fixture.order.OrderedTask [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.Runnable, org.springframework.core.Ordered
+  method <init>()V [public] returns void
+  method run()V [public] returns void
+  method getOrder()I [public] returns int
+class fixture.order.PriorityOrder [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  @jakarta.annotation.Priority(value=7)
+  method <init>()V [public] returns void
+class fixture.order.Unordered [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+class fixture.proxies.AsyncMailer [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.proxies.Mailer
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method mail(Ljava/lang/String;)V [final public] returns void
+    @org.springframework.scheduling.annotation.Async
+    param to (METHOD_PARAMETERS) java.lang.String
+class fixture.proxies.AuditHandler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.reflect.InvocationHandler
+  method <init>()V [public] returns void
+  method invoke(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object; [public] returns java.lang.Object
+    param proxy (METHOD_PARAMETERS) java.lang.Object
+    param method (METHOD_PARAMETERS) java.lang.reflect.Method
+    param args (METHOD_PARAMETERS) java.lang.Object[]
+interface fixture.proxies.AuditPort [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method record(Ljava/lang/String;)V [abstract public] no-code returns void
+    param event (METHOD_PARAMETERS) java.lang.String
+interface fixture.proxies.Channel [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method send(Ljava/lang/String;)V [abstract public] no-code returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.proxies.MailChannel [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.proxies.Channel
+  @org.springframework.stereotype.Component
+  @org.springframework.context.annotation.Profile(value={"mail"})
+  method <init>()V [public] returns void
+  method send(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+interface fixture.proxies.Mailer [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method mail(Ljava/lang/String;)V [abstract public] no-code returns void
+    param to (METHOD_PARAMETERS) java.lang.String
+class fixture.proxies.Order [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  field id java.lang.String [final private]
+  field total long [final private]
+  method <init>(Ljava/lang/String;J)V [public] returns void
+    param id (METHOD_PARAMETERS) java.lang.String
+    param total (METHOD_PARAMETERS) long
+  method getId()Ljava/lang/String; [public] returns java.lang.String
+  method getTotal()J [public] returns long
+class fixture.proxies.OrderController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/proxies/orders"})
+  field orders fixture.proxies.OrderService [final private]
+  field prices fixture.proxies.PriceService [final private]
+  field receipts fixture.proxies.ReceiptService [final private]
+  field admin fixture.methodsecurity.AdminService [final private]
+  method <init>(Lfixture/proxies/OrderService;Lfixture/proxies/PriceService;Lfixture/proxies/ReceiptService;Lfixture/methodsecurity/AdminService;)V [public] returns void
+    param orders (METHOD_PARAMETERS) fixture.proxies.OrderService
+    param prices (METHOD_PARAMETERS) fixture.proxies.PriceService
+    param receipts (METHOD_PARAMETERS) fixture.proxies.ReceiptService
+    param admin (METHOD_PARAMETERS) fixture.methodsecurity.AdminService
+  method list()Ljava/util/List; [public] returns java.util.List<fixture.proxies.Order>
+    @org.springframework.web.bind.annotation.GetMapping
+  method search(Ljava/lang/String;)Ljava/util/List; [public] returns java.util.List<java.util.Map<java.lang.String, java.lang.Object>>
+    @org.springframework.web.bind.annotation.GetMapping(value={"/search"})
+    param name (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.RequestParam
+  method place(Lfixture/proxies/Order;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+      @org.springframework.web.bind.annotation.RequestBody
+  method quote(Ljava/lang/String;)J [public] returns long
+    @org.springframework.web.bind.annotation.GetMapping(value={"/quote"})
+    param sku (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.RequestParam
+  method reset()V [public] returns void
+    @org.springframework.web.bind.annotation.DeleteMapping(value={"/cache"})
+  method check(Lfixture/proxies/Order;)V [private] returns void
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+class fixture.proxies.OrderRepository [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field jdbc org.springframework.jdbc.core.JdbcTemplate [final private]
+  method <init>(Lorg/springframework/jdbc/core/JdbcTemplate;)V [public] returns void
+    param jdbc (METHOD_PARAMETERS) org.springframework.jdbc.core.JdbcTemplate
+  method findAll()Ljava/util/List; [public] returns java.util.List<fixture.proxies.Order>
+  method search(Ljava/lang/String;)Ljava/util/List; [public] returns java.util.List<java.util.Map<java.lang.String, java.lang.Object>>
+    param name (METHOD_PARAMETERS) java.lang.String
+  method searchBound(Ljava/lang/String;)Ljava/util/List; [public] returns java.util.List<java.util.Map<java.lang.String, java.lang.Object>>
+    param name (METHOD_PARAMETERS) java.lang.String
+  method lambda$findAll$0(Ljava/sql/ResultSet;I)Lfixture/proxies/Order; [private static synthetic] returns fixture.proxies.Order
+    param row (LOCAL_VARIABLE_TABLE) java.sql.ResultSet
+    param index (LOCAL_VARIABLE_TABLE) int
+    throws java.sql.SQLException
+class fixture.proxies.OrderService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  field audit fixture.proxies.AuditPort [final private]
+  field payments fixture.proxies.PaymentService [final private]
+  field repository fixture.proxies.OrderRepository [final private]
+  field channel fixture.proxies.Channel [final private]
+  field mailer fixture.proxies.Mailer [final private]
+  method <init>(Lfixture/proxies/AuditPort;Lfixture/proxies/PaymentService;Lfixture/proxies/OrderRepository;Lfixture/proxies/Channel;Lfixture/proxies/Mailer;)V [public] returns void
+    param audit (METHOD_PARAMETERS) fixture.proxies.AuditPort
+    param payments (METHOD_PARAMETERS) fixture.proxies.PaymentService
+    param repository (METHOD_PARAMETERS) fixture.proxies.OrderRepository
+    param channel (METHOD_PARAMETERS) fixture.proxies.Channel
+    param mailer (METHOD_PARAMETERS) fixture.proxies.Mailer
+  method place(Lfixture/proxies/Order;)V [public] returns void
+    @org.springframework.transaction.annotation.Transactional
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+  method validate(Lfixture/proxies/Order;)V [public] returns void
+    @org.springframework.transaction.annotation.Transactional
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+  method placeFinal(Lfixture/proxies/Order;)V [final public] returns void
+    @org.springframework.transaction.annotation.Transactional
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+  method reconcile()V [private] returns void
+    @org.springframework.transaction.annotation.Transactional
+  method list()Ljava/util/List; [public] returns java.util.List<fixture.proxies.Order>
+  method search(Ljava/lang/String;)Ljava/util/List; [public] returns java.util.List<java.util.Map<java.lang.String, java.lang.Object>>
+    param name (METHOD_PARAMETERS) java.lang.String
+  method announce(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+  method settle(Lfixture/proxies/Order;)V [public] returns void
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+  method describe(Lfixture/proxies/Order;)Ljava/lang/String; [public static] returns java.lang.String
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+class fixture.proxies.OrderService$Reconciler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  nested in fixture.proxies.OrderService as Reconciler, static true, enclosing -#-, nest host fixture.proxies.OrderService
+  @org.springframework.stereotype.Component
+  field orders fixture.proxies.OrderService [final private]
+  method <init>(Lfixture/proxies/OrderService;)V [public] returns void
+    param orders (METHOD_PARAMETERS) fixture.proxies.OrderService
+  method run()V [public] returns void
+class fixture.proxies.PaymentService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method charge(Lfixture/proxies/Order;)J [public] returns long
+    @org.springframework.transaction.annotation.Transactional
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+  method settle(Lfixture/proxies/Order;)V [] returns void
+    @org.springframework.transaction.annotation.Transactional
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+  method refund(Lfixture/proxies/Order;)V [public] returns void
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+class fixture.proxies.PriceService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method price(Ljava/lang/String;)J [public] returns long
+    @org.springframework.cache.annotation.Cacheable(value={"prices"})
+    param sku (METHOD_PARAMETERS) java.lang.String
+  method reset()V [public] returns void
+    @org.springframework.cache.annotation.CacheEvict(allEntries=true, value={"prices"})
+  method quote(Ljava/lang/String;)J [public] returns long
+    @org.springframework.transaction.annotation.Transactional(readOnly=true)
+    @org.springframework.cache.annotation.Cacheable(value={"quotes"})
+    param sku (METHOD_PARAMETERS) java.lang.String
+class fixture.proxies.ProxyConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  @org.springframework.transaction.annotation.EnableTransactionManagement
+  @org.springframework.cache.annotation.EnableCaching
+  @org.springframework.scheduling.annotation.EnableAsync
+  method <init>()V [public] returns void
+  method auditPort()Lfixture/proxies/AuditPort; [public] returns fixture.proxies.AuditPort
+    @org.springframework.context.annotation.Bean
+class fixture.proxies.ReceiptService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method send(Lfixture/proxies/Order;)V [public] returns void
+    @org.springframework.scheduling.annotation.Async
+    @org.springframework.transaction.annotation.Transactional
+    param order (METHOD_PARAMETERS) fixture.proxies.Order
+class fixture.proxies.SmsChannel [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.proxies.Channel
+  @org.springframework.stereotype.Component
+  @org.springframework.context.annotation.Profile(value={"sms"})
+  method <init>()V [public] returns void
+  method send(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.Auditor [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field ledger fixture.qualified.Ledger [final private]
+  method <init>(Lfixture/qualified/Ledger;)V [public] returns void
+    param ledger (METHOD_PARAMETERS) fixture.qualified.Ledger
+  method audit(Ljava/lang/String;)V [public] returns void
+    param entry (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.BackupLedger [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Ledger
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method record(Ljava/lang/String;)V [public] returns void
+    param entry (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.BeaconSignal [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Signal
+  @org.springframework.stereotype.Component(value="beacon")
+  method <init>()V [public] returns void
+  method send(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.BeanDock [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Dock
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method moor(Ljava/lang/String;)V [public] returns void
+    param ship (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.BikeHauler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Hauler
+  method <init>()V [public] returns void
+  method carry(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.Dial [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field gauge fixture.qualified.Gauge [final private]
+  method <init>(Lfixture/qualified/Gauge;)V [public] returns void
+    param highGauge (METHOD_PARAMETERS) fixture.qualified.Gauge
+  method show(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+interface fixture.qualified.Dock [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method moor(Ljava/lang/String;)V [abstract public] no-code returns void
+    param ship (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.DockMaker [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field made fixture.qualified.QualDock [final private]
+  method <init>(Lfixture/qualified/Dock;)V [public] returns void
+    param dock (METHOD_PARAMETERS) fixture.qualified.Dock
+      @org.springframework.beans.factory.annotation.Qualifier(value="beanDock")
+  method made()Lfixture/qualified/QualDock; [public] returns fixture.qualified.QualDock
+class fixture.qualified.DroneHauler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Hauler
+  @org.springframework.stereotype.Component(value="drone")
+  method <init>()V [public] returns void
+  method carry(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+annotation fixture.qualified.Express [abstract annotation interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements java.lang.annotation.Annotation
+  @org.springframework.beans.factory.annotation.Qualifier
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @java.lang.annotation.Target(value={ElementType.TYPE, ElementType.METHOD, ElementType.FIELD, ElementType.PARAMETER})
+class fixture.qualified.FastLane [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Lane
+  @fixture.qualified.Express
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method pass(Ljava/lang/String;)V [public] returns void
+    param car (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.FlareSignal [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Signal
+  @org.springframework.stereotype.Component(value="flare")
+  method <init>()V [public] returns void
+  method send(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+interface fixture.qualified.Gauge [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method read(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.HaulEscort [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  field hauler fixture.qualified.Hauler [final private]
+  method <init>(Lfixture/qualified/Hauler;)V [public] returns void
+    param hauler (METHOD_PARAMETERS) fixture.qualified.Hauler
+      @org.springframework.beans.factory.annotation.Qualifier(value="truck")
+  method guard(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+interface fixture.qualified.Hauler [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method carry(Ljava/lang/String;)V [abstract public] no-code returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.HighGauge [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Gauge
+  @jakarta.annotation.Priority(value=5)
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method read(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.Junction [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field lane fixture.qualified.Lane [final private]
+  method <init>(Lfixture/qualified/Lane;)V [public] returns void
+    param lane (METHOD_PARAMETERS) fixture.qualified.Lane
+      @fixture.qualified.Express
+  method open(Ljava/lang/String;)V [public] returns void
+    param car (METHOD_PARAMETERS) java.lang.String
+interface fixture.qualified.Lane [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method pass(Ljava/lang/String;)V [abstract public] no-code returns void
+    param car (METHOD_PARAMETERS) java.lang.String
+interface fixture.qualified.Ledger [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method record(Ljava/lang/String;)V [abstract public] no-code returns void
+    param entry (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.Lookout [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field signal fixture.qualified.Signal [final private]
+  method <init>(Lfixture/qualified/Signal;)V [public] returns void
+    param flare (METHOD_PARAMETERS) fixture.qualified.Signal
+  method watch(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.LoudPump [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Pump
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method pump(Ljava/lang/String;)V [public] returns void
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.LowGauge [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Gauge
+  @jakarta.annotation.Priority(value=1)
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method read(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.MainLedger [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Ledger
+  @org.springframework.context.annotation.Primary
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method record(Ljava/lang/String;)V [public] returns void
+    param entry (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.NightDesk [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field spare fixture.qualified.HaulEscort [final private]
+  method <init>(Lfixture/qualified/Hauler;)V [public] returns void
+    param hauler (METHOD_PARAMETERS) fixture.qualified.Hauler
+      @org.springframework.beans.factory.annotation.Qualifier(value="drone")
+  method spare()Lfixture/qualified/HaulEscort; [public] returns fixture.qualified.HaulEscort
+class fixture.qualified.Panel [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field gauge fixture.qualified.Gauge [final private]
+  method <init>(Lfixture/qualified/Gauge;)V [public] returns void
+    param gauge (METHOD_PARAMETERS) fixture.qualified.Gauge
+  method show(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param what (METHOD_PARAMETERS) java.lang.String
+interface fixture.qualified.Pump [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method pump(Ljava/lang/String;)V [abstract public] no-code returns void
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.PumpConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method hush()Lfixture/qualified/Pump; [public] returns fixture.qualified.Pump
+    @org.springframework.context.annotation.Bean
+class fixture.qualified.QualDock [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field dock fixture.qualified.Dock [final private]
+  method <init>(Lfixture/qualified/Dock;)V [public] returns void
+    param dock (METHOD_PARAMETERS) fixture.qualified.Dock
+  method run(Ljava/lang/String;)V [public] returns void
+    param ship (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.QuietPump [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Pump
+  @org.springframework.beans.factory.annotation.Qualifier(value="quiet")
+  method <init>()V [public] returns void
+  method pump(Ljava/lang/String;)V [public] returns void
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.Registry [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field ledgers java.util.List<fixture.qualified.Ledger> [final private]
+  field ledger java.util.Optional<fixture.qualified.Ledger> [final private]
+  field gauges org.springframework.beans.factory.ObjectProvider<fixture.qualified.Gauge> [final private]
+  method <init>(Ljava/util/List;Ljava/util/Optional;Lorg/springframework/beans/factory/ObjectProvider;)V [public] returns void
+    param ledgers (METHOD_PARAMETERS) java.util.List<fixture.qualified.Ledger>
+    param ledger (METHOD_PARAMETERS) java.util.Optional<fixture.qualified.Ledger>
+    param gauges (METHOD_PARAMETERS) org.springframework.beans.factory.ObjectProvider<fixture.qualified.Gauge>
+  method size()I [public] returns int
+interface fixture.qualified.Signal [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method send(Ljava/lang/String;)V [abstract public] no-code returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.SlowLane [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Lane
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method pass(Ljava/lang/String;)V [public] returns void
+    param car (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.SpareDock [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Dock
+  method <init>()V [public] returns void
+  method moor(Ljava/lang/String;)V [public] returns void
+    param ship (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.TruckHauler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.qualified.Hauler
+  @org.springframework.stereotype.Component(value="truck")
+  method <init>()V [public] returns void
+  method carry(Ljava/lang/String;)V [public] returns void
+    param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.qualified.Well [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field pump fixture.qualified.Pump [private]
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    @org.springframework.beans.factory.annotation.Qualifier(value="quiet")
+  method <init>()V [public] returns void
+  method draw(Ljava/lang/String;)V [public] returns void
+    param what (METHOD_PARAMETERS) java.lang.String
+class fixture.reactive.AuditWebFilter [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.web.server.WebFilter
+  method <init>()V [public] returns void
+  method filter(Lorg/springframework/web/server/ServerWebExchange;Lorg/springframework/web/server/WebFilterChain;)Lreactor/core/publisher/Mono; [public] returns reactor.core.publisher.Mono<java.lang.Void>
+    param exchange (METHOD_PARAMETERS) org.springframework.web.server.ServerWebExchange
+    param chain (METHOD_PARAMETERS) org.springframework.web.server.WebFilterChain
+class fixture.reactive.InternalNetworkMatcher [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher
+  method <init>()V [public] returns void
+  method matches(Lorg/springframework/web/server/ServerWebExchange;)Lreactor/core/publisher/Mono; [public] returns reactor.core.publisher.Mono<org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher$MatchResult>
+    param exchange (METHOD_PARAMETERS) org.springframework.web.server.ServerWebExchange
+class fixture.reactive.ReactiveMethodSecurityConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  @org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity
+  @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication(type=Type.REACTIVE)
+  method <init>()V [public] returns void
+class fixture.reactive.ReactiveReportService [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service
+  method <init>()V [public] returns void
+  method report(Ljava/lang/String;)Lreactor/core/publisher/Mono; [public] returns reactor.core.publisher.Mono<java.lang.String>
+    @org.springframework.security.access.prepost.PreAuthorize(value="hasRole('ADMIN')")
+    param id (METHOD_PARAMETERS) java.lang.String
+class fixture.reactive.ReactiveSecurityConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  @org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity
+  @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication(type=Type.REACTIVE)
+  method <init>()V [public] returns void
+  method apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain; [] returns org.springframework.security.web.server.SecurityWebFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=1)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.web.server.ServerHttpSecurity
+  method webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain; [] returns org.springframework.security.web.server.SecurityWebFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=2)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.web.server.ServerHttpSecurity
+  method lambda$webChain$2(Lorg/springframework/security/config/web/server/ServerHttpSecurity$HeaderSpec;)V [private static synthetic] returns void
+    param headers (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$HeaderSpec
+  method lambda$webChain$3(Lorg/springframework/security/config/web/server/ServerHttpSecurity$HeaderSpec$FrameOptionsSpec;)V [private static synthetic] returns void
+    param frameOptions (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$HeaderSpec$FrameOptionsSpec
+  method lambda$webChain$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$FormLoginSpec;)V [private static synthetic] returns void
+    param form (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$FormLoginSpec
+  method lambda$webChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V [private static synthetic] returns void
+    param exchanges (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec
+  method lambda$apiChain$2(Lorg/springframework/security/config/web/server/ServerHttpSecurity$CsrfSpec;)V [private static synthetic] returns void
+    param csrf (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$CsrfSpec
+  method lambda$apiChain$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$OAuth2ResourceServerSpec;)V [private static synthetic] returns void
+    param resourceServer (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$OAuth2ResourceServerSpec
+  method lambda$apiChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V [private static synthetic] returns void
+    param exchanges (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec
+class fixture.reactive.findings.ReactiveOpenChainConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication(type=Type.REACTIVE)
+  method <init>()V [public] returns void
+  method reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain; [] returns org.springframework.security.web.server.SecurityWebFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=3)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.web.server.ServerHttpSecurity
+  method lambda$reactiveOpenChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V [private static synthetic] returns void
+    param exchanges (LOCAL_VARIABLE_TABLE) org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec
+class fixture.reflective.ArgsWorker [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field tool fixture.reflective.Tool [final private]
+  method <init>(Lfixture/reflective/Tool;)V [public] returns void
+    param tool (METHOD_PARAMETERS) fixture.reflective.Tool
+  method work(Ljava/lang/String;)V [public] returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+class fixture.reflective.CreatedWorker [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field tool fixture.reflective.Tool [final private]
+  method <init>(Lfixture/reflective/Tool;)V [public] returns void
+    param tool (METHOD_PARAMETERS) fixture.reflective.Tool
+  method work(Ljava/lang/String;)V [public] returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+class fixture.reflective.Hammer [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.reflective.Tool
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method use(Ljava/lang/String;)V [public] returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+class fixture.reflective.ProvidedWorker [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field tool fixture.reflective.Tool [final private]
+  method <init>(Lfixture/reflective/Tool;)V [public] returns void
+    param tool (METHOD_PARAMETERS) fixture.reflective.Tool
+  method work(Ljava/lang/String;)V [public] returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+class fixture.reflective.ReflectWorker [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field tool fixture.reflective.Tool [final private]
+  method <init>(Lfixture/reflective/Tool;)V [public] returns void
+    param tool (METHOD_PARAMETERS) fixture.reflective.Tool
+  method work(Ljava/lang/String;)V [public] returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+interface fixture.reflective.Tool [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method use(Ljava/lang/String;)V [abstract public] no-code returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+class fixture.reflective.UtilWorker [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field tool fixture.reflective.Tool [final private]
+  method <init>(Lfixture/reflective/Tool;)V [public] returns void
+    param tool (METHOD_PARAMETERS) fixture.reflective.Tool
+  method work(Ljava/lang/String;)V [public] returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+class fixture.reflective.Workshop [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field factory org.springframework.beans.factory.config.AutowireCapableBeanFactory [final private]
+  field beans org.springframework.beans.factory.BeanFactory [final private]
+  field provider org.springframework.beans.factory.ObjectProvider<fixture.reflective.ProvidedWorker> [final private]
+  method <init>(Lorg/springframework/beans/factory/config/AutowireCapableBeanFactory;Lorg/springframework/beans/factory/BeanFactory;Lorg/springframework/beans/factory/ObjectProvider;)V [public] returns void
+    param factory (METHOD_PARAMETERS) org.springframework.beans.factory.config.AutowireCapableBeanFactory
+    param beans (METHOD_PARAMETERS) org.springframework.beans.factory.BeanFactory
+    param provider (METHOD_PARAMETERS) org.springframework.beans.factory.ObjectProvider<fixture.reflective.ProvidedWorker>
+  method reflect()Lfixture/reflective/ReflectWorker; [public] returns fixture.reflective.ReflectWorker
+    throws java.lang.ReflectiveOperationException
+  method create()Lfixture/reflective/CreatedWorker; [public] returns fixture.reflective.CreatedWorker
+  method withArgs()Lfixture/reflective/ArgsWorker; [public] returns fixture.reflective.ArgsWorker
+  method provided()Lfixture/reflective/ProvidedWorker; [public] returns fixture.reflective.ProvidedWorker
+  method util()Lfixture/reflective/UtilWorker; [public] returns fixture.reflective.UtilWorker
+    throws java.lang.ReflectiveOperationException
+class fixture.reflective.Wrench [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.reflective.Tool
+  method <init>()V [public] returns void
+  method use(Ljava/lang/String;)V [public] returns void
+    param job (METHOD_PARAMETERS) java.lang.String
+class fixture.routedcalls.RoutedOrderHandler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field orders fixture.proxies.OrderService [final private]
+  field audit fixture.proxies.AuditPort [final private]
+  method <init>(Lfixture/proxies/OrderService;Lfixture/proxies/AuditPort;)V [public] returns void
+    param orders (METHOD_PARAMETERS) fixture.proxies.OrderService
+    param audit (METHOD_PARAMETERS) fixture.proxies.AuditPort
+  method create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; [public] returns org.springframework.web.servlet.function.ServerResponse
+    param request (METHOD_PARAMETERS) org.springframework.web.servlet.function.ServerRequest
+class fixture.routedcalls.RoutedOrderRoutes [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction; [public] returns org.springframework.web.servlet.function.RouterFunction<org.springframework.web.servlet.function.ServerResponse>
+    @org.springframework.context.annotation.Bean
+    param handler (METHOD_PARAMETERS) fixture.routedcalls.RoutedOrderHandler
+class fixture.routers.OrderHandler [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; [public] returns org.springframework.web.servlet.function.ServerResponse
+    param request (METHOD_PARAMETERS) org.springframework.web.servlet.function.ServerRequest
+  method get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; [public] returns org.springframework.web.servlet.function.ServerResponse
+    param request (METHOD_PARAMETERS) org.springframework.web.servlet.function.ServerRequest
+  method create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; [public] returns org.springframework.web.servlet.function.ServerResponse
+    param request (METHOD_PARAMETERS) org.springframework.web.servlet.function.ServerRequest
+class fixture.routers.RouterConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method orderRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction; [public] returns org.springframework.web.servlet.function.RouterFunction<org.springframework.web.servlet.function.ServerResponse>
+    @org.springframework.context.annotation.Bean
+    param orders (METHOD_PARAMETERS) fixture.routers.OrderHandler
+  method staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction; [public] returns org.springframework.web.servlet.function.RouterFunction<org.springframework.web.servlet.function.ServerResponse>
+    @org.springframework.context.annotation.Bean
+    param orders (METHOD_PARAMETERS) fixture.routers.OrderHandler
+  method lambda$staticRoutes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; [private static synthetic] returns org.springframework.web.servlet.function.ServerResponse
+    param request (LOCAL_VARIABLE_TABLE) org.springframework.web.servlet.function.ServerRequest
+    throws java.lang.Exception
+  method lambda$orderRoutes$4(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerRequest; [private static synthetic] returns org.springframework.web.servlet.function.ServerRequest
+    param request (LOCAL_VARIABLE_TABLE) org.springframework.web.servlet.function.ServerRequest
+  method lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction; [private static synthetic] returns org.springframework.web.servlet.function.RouterFunction
+    param orders (LOCAL_VARIABLE_TABLE) fixture.routers.OrderHandler
+  method lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V [private static synthetic] returns void
+    param builder (LOCAL_VARIABLE_TABLE) org.springframework.web.servlet.function.RouterFunctions$Builder
+  method lambda$orderRoutes$2(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; [private static synthetic] returns org.springframework.web.servlet.function.ServerResponse
+    param request (LOCAL_VARIABLE_TABLE) org.springframework.web.servlet.function.ServerRequest
+    throws java.lang.Exception
+  method lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V [private static synthetic] returns void
+    param orders (LOCAL_VARIABLE_TABLE) fixture.routers.OrderHandler
+    param builder (LOCAL_VARIABLE_TABLE) org.springframework.web.servlet.function.RouterFunctions$Builder
+class fixture.security.auth.AuthChainsConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=3)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    param auditFilter (METHOD_PARAMETERS) fixture.web.AuditFilter
+    throws java.lang.Exception
+  method webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=5)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter; [] returns org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter
+    @org.springframework.context.annotation.Bean
+  method grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults; [static] returns org.springframework.security.config.core.GrantedAuthorityDefaults
+    @org.springframework.context.annotation.Bean
+  method roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy; [static] returns org.springframework.security.access.hierarchicalroles.RoleHierarchy
+    @org.springframework.context.annotation.Bean
+  method lambda$webChain$2(Lorg/springframework/security/config/annotation/web/configurers/RememberMeConfigurer;)V [private static synthetic] returns void
+    param remember (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.RememberMeConfigurer
+  method lambda$webChain$1(Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;)V [private static synthetic] returns void
+    param form (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer
+  method lambda$webChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param auth (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+  method lambda$apiChain$5(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V [private static synthetic] returns void
+    param channel (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.ChannelSecurityConfigurer$ChannelRequestMatcherRegistry
+  method lambda$apiChain$4(Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;)V [private static synthetic] returns void
+    param basic (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.HttpBasicConfigurer
+  method lambda$apiChain$2(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer;)V [private synthetic] returns void
+    param server (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer
+  method lambda$apiChain$3(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer$JwtConfigurer;)V [private synthetic] returns void
+    param jwt (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer$JwtConfigurer
+  method lambda$apiChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param auth (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+  method lambda$apiChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V [private static synthetic] returns void
+    param matchers (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.builders.HttpSecurity$RequestMatcherConfigurer
+class fixture.security.chain.FilterChainSecurityConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=0)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method lambda$api$1(Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;)V [private static synthetic] returns void
+    param csrf (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.CsrfConfigurer
+  method lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param authz (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+class fixture.security.chained.ChainedSecurityConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+class fixture.security.dispatch.DispatcherSecurityConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param auth (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+class fixture.security.dispatch.NoPostProcessing [final public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  field NONE org.springframework.security.config.ObjectPostProcessor<java.lang.Object> [final public static]
+  method <init>()V [private] returns void
+  method <clinit>()V [static] returns void
+class fixture.security.dispatch.NoPostProcessing$1 [super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.security.config.ObjectPostProcessor<java.lang.Object>
+  nested in - as (anonymous), static false, enclosing fixture.security.dispatch.NoPostProcessing#-, nest host fixture.security.dispatch.NoPostProcessing
+  method <init>()V [] returns void
+  method postProcess(Ljava/lang/Object;)Ljava/lang/Object;<O extends java.lang.Object> [public] returns O
+    param object (METHOD_PARAMETERS) O
+class fixture.security.dsl.AuditDsl [public super] java major 61 (classes/java/main)
+  extends org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer<fixture.security.dsl.AuditDsl, org.springframework.security.config.annotation.web.builders.HttpSecurity>
+  field level java.lang.String [private]
+  method <init>()V [public] returns void
+  method level(Ljava/lang/String;)Lfixture/security/dsl/AuditDsl; [public] returns fixture.security.dsl.AuditDsl
+    param level (METHOD_PARAMETERS) java.lang.String
+  method configure(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V [public] returns void
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+  method configure(Lorg/springframework/security/config/annotation/SecurityBuilder;)V [bridge public synthetic] returns void
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.SecurityBuilder
+    throws java.lang.Exception
+class fixture.security.dsl.DslChainsConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=6)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=7)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method lambda$dslChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param auth (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+  method lambda$dslChain$0(Lfixture/security/dsl/AuditDsl;)V [private static synthetic] returns void
+    param dsl (LOCAL_VARIABLE_TABLE) fixture.security.dsl.AuditDsl
+class fixture.security.enable.EnableOnlyConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+  method <init>()V [public] returns void
+  method securityMarker()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.context.annotation.Bean
+class fixture.security.findings.OpenChainsConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=8)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=9)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=10)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method lambda$fallbackChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param authz (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+  method lambda$closedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param authz (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+  method lambda$openChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param authz (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+class fixture.security.ignoredunion.IgnoredUnionConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method ignoreUnionGet()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer; [] returns org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
+    @org.springframework.context.annotation.Bean
+  method ignoreUnionHead()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer; [] returns org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
+    @org.springframework.context.annotation.Bean
+  method lambda$ignoreUnionHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V [private static synthetic] returns void
+    param web (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.builders.WebSecurity
+  method lambda$ignoreUnionGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V [private static synthetic] returns void
+    param web (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.builders.WebSecurity
+class fixture.security.ignoredunion.IgnoredUnionController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method status()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/ignored-union/status"})
+class fixture.security.ignoring.IgnoringConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method ignoreStatic()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer; [] returns org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
+    @org.springframework.context.annotation.Bean
+  method lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V [private static synthetic] returns void
+    param web (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.builders.WebSecurity
+class fixture.security.matchers.MatcherObjectsConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=4)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method lambda$matcherChain$3(Lorg/springframework/security/config/annotation/web/configurers/X509Configurer;)V [private static synthetic] returns void
+    param x509 (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.X509Configurer
+  method lambda$matcherChain$1(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer;)V [private static synthetic] returns void
+    param server (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer
+  method lambda$matcherChain$2(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer$OpaqueTokenConfigurer;)V [private static synthetic] returns void
+    param token (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer$OpaqueTokenConfigurer
+  method lambda$matcherChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param auth (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+class fixture.security.negated.NegatedSecurityConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method lambda$accounts$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param auth (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+class fixture.security.ordered.OrderedChainsConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=2)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; [] returns org.springframework.security.web.SecurityFilterChain
+    @org.springframework.context.annotation.Bean
+    @org.springframework.core.annotation.Order(value=1)
+    param http (METHOD_PARAMETERS) org.springframework.security.config.annotation.web.builders.HttpSecurity
+    throws java.lang.Exception
+  method lambda$adminChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param authz (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+  method lambda$reportsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V [private static synthetic] returns void
+    param authz (LOCAL_VARIABLE_TABLE) org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry
+class fixture.security.users.UsersConfig [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method users()Lorg/springframework/security/core/userdetails/UserDetailsService; [] returns org.springframework.security.core.userdetails.UserDetailsService
+    @org.springframework.context.annotation.Bean
+  method oneTimeTokenSent()Lorg/springframework/security/web/authentication/ott/OneTimeTokenGenerationSuccessHandler; [] returns org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler
+    @org.springframework.context.annotation.Bean
+class fixture.sinkset.BrightLamp [public super] java major 61 (classes/java/main)
+  extends fixture.sinkset.Lamp
+  @org.springframework.stereotype.Service(value="brightLamp")
+  @org.springframework.context.annotation.Profile(value={"bright"})
+  method <init>()V [public] returns void
+  method shine(Ljava/lang/String;)V [public] returns void
+    param text (METHOD_PARAMETERS) java.lang.String
+class fixture.sinkset.Lamp [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Service(value="lamp")
+  @org.springframework.context.annotation.Profile(value={"dim"})
+  method <init>()V [public] returns void
+  method shine(Ljava/lang/String;)V [public] returns void
+    param text (METHOD_PARAMETERS) java.lang.String
+class fixture.sinkset.Porch [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field lamp fixture.sinkset.Lamp [final private]
+  method <init>(Lfixture/sinkset/Lamp;)V [public] returns void
+    param lamp (METHOD_PARAMETERS) fixture.sinkset.Lamp
+  method greet(Ljava/lang/String;)V [public] returns void
+    param text (METHOD_PARAMETERS) java.lang.String
+class fixture.web.AuditFilter [public super] java major 61 (classes/java/main)
+  extends org.springframework.web.filter.OncePerRequestFilter
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method doFilterInternal(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;Ljakarta/servlet/FilterChain;)V [protected] returns void
+    param request (METHOD_PARAMETERS) jakarta.servlet.http.HttpServletRequest
+    param response (METHOD_PARAMETERS) jakarta.servlet.http.HttpServletResponse
+    param chain (METHOD_PARAMETERS) jakarta.servlet.FilterChain
+    throws jakarta.servlet.ServletException, java.io.IOException
+record fixture.web.Greeting [final public super] java major 61 (classes/java/main)
+  extends java.lang.Record
+  component message java.lang.String
+  field message java.lang.String [final private]
+    @com.fasterxml.jackson.annotation.JsonProperty(value="text")
+    @jakarta.validation.constraints.NotBlank
+  method <init>(Ljava/lang/String;)V [public] returns void
+    param message (METHOD_PARAMETERS) java.lang.String
+      @com.fasterxml.jackson.annotation.JsonProperty(value="text")
+      @jakarta.validation.constraints.NotBlank
+  method toString()Ljava/lang/String; [final public] returns java.lang.String
+  method hashCode()I [final public] returns int
+  method equals(Ljava/lang/Object;)Z [final public] returns boolean
+    param o (METHOD_PARAMETERS) java.lang.Object
+  method message()Ljava/lang/String; [public] returns java.lang.String
+    @com.fasterxml.jackson.annotation.JsonProperty(value="text")
+    @jakarta.validation.constraints.NotBlank
+interface fixture.web.GreetingApi [abstract interface public] java major 61 (classes/java/main)
+  extends java.lang.Object
+  method hello(Ljava/lang/String;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/hello/{who}"})
+    param who (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable(value="who")
+class fixture.web.GreetingApiController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.web.GreetingApi
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method hello(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param who (METHOD_PARAMETERS) java.lang.String
+class fixture.web.GreetingController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/greetings"})
+  method <init>()V [public] returns void
+  method greet(Ljava/lang/String;)Lfixture/web/Greeting; [public] returns fixture.web.Greeting
+    @org.springframework.web.bind.annotation.GetMapping(value={"/{name}"})
+    param name (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable
+  method create(Lfixture/web/Greeting;)Lfixture/web/Greeting; [public] returns fixture.web.Greeting
+    @org.springframework.web.bind.annotation.PostMapping
+    param greeting (METHOD_PARAMETERS) fixture.web.Greeting
+      @jakarta.validation.Valid
+      @org.springframework.web.bind.annotation.RequestBody
+class fixture.web.NamedController [public super] java major 61 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.web.bind.annotation.RestController(value="named")
+  @org.springframework.web.bind.annotation.RequestMapping(path={"/named"})
+  method <init>()V [public] returns void
+  method create(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping(consumes={"application/json"}, value={"/a"})
+    param body (METHOD_PARAMETERS) java.lang.String

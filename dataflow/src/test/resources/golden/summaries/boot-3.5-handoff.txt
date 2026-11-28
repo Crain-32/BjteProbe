@@ -1,0 +1,1345 @@
+fixture.handoff.AdminMatcherCustomizer#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.handoff.AdminMatcherCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L11 p0(http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+
+fixture.handoff.HandoffApplication#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.handoff.HandoffApplication#main([Ljava/lang/String;)V
+  call L10 SpringApplication#run(HandoffApplication.class, p0(args))
+
+fixture.handoff.HandoffConfig#<init>()V
+  call L17 this.Object#<init>()
+
+fixture.handoff.HandoffConfig#interfaceChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/ChainCustomizer;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L25 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L26 p1(customizer).ChainCustomizer#customize(p0(http))
+  call L27 p0(http).HttpSecurity#authorizeHttpRequests(fn HandoffConfig#lambda$interfaceChain$0)
+  call L28 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.HandoffConfig#authorizationServerChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L39 OAuth2AuthorizationServerConfiguration#applyDefaultSecurity(p0(http))
+  call L40 Customizer#withDefaults()
+  call L40 p0(http).HttpSecurity#formLogin(Customizer#withDefaults())
+  call L41 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.HandoffConfig#channelAndChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L52 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L52 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"}).HttpSecurity#requiresChannel(fn HandoffConfig#lambda$channelAndChain$0)
+  call L53 p0(http).HttpSecurity#authorizeHttpRequests(fn HandoffConfig#lambda$channelAndChain$1)
+  call L54 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.HandoffConfig#capturedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L64 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L64 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"}).HttpSecurity#requiresChannel(fn HandoffConfig#lambda$capturedChain$0(p0(http)))
+  call L65 p0(http).HttpSecurity#authorizeHttpRequests(fn HandoffConfig#lambda$capturedChain$1)
+  call L66 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.HandoffConfig#channelOnlyChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L73 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L73 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"}).HttpSecurity#requiresChannel(fn HandoffConfig#lambda$channelOnlyChain$0)
+  call L74 p0(http).HttpSecurity#authorizeHttpRequests(fn HandoffConfig#lambda$channelOnlyChain$1)
+  call L75 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.HandoffConfig#anyRequestChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L85 p0(http).HttpSecurity#securityMatchers(fn HandoffConfig#lambda$anyRequestChain$0)
+  call L86 p0(http).HttpSecurity#authorizeHttpRequests(fn HandoffConfig#lambda$anyRequestChain$1)
+  call L87 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.HandoffConfig#lambda$anyRequestChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L86 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L86 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.HandoffConfig#lambda$anyRequestChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V
+  call L85 p0(m).RequestMatcherConfigurer#requestMatchers(String[]{0: "/a/**"})
+  call L85 p0(m).RequestMatcherConfigurer#requestMatchers(String[]{0: "/a/**"}).RequestMatcherConfigurer#anyRequest()
+
+fixture.handoff.HandoffConfig#lambda$channelOnlyChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L74 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L74 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.HandoffConfig#lambda$channelOnlyChain$0(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  call L73 p0(channel).ChannelRequestMatcherRegistry#anyRequest()
+  call L73 p0(channel).ChannelRequestMatcherRegistry#anyRequest().RequiresChannelUrl#requiresSecure()
+
+fixture.handoff.HandoffConfig#lambda$capturedChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L65 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L65 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.HandoffConfig#lambda$capturedChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  call L64 p0(http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+
+fixture.handoff.HandoffConfig#lambda$channelAndChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L53 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L53 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.HandoffConfig#lambda$channelAndChain$0(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  call L52 p0(channel).ChannelRequestMatcherRegistry#and()
+  call L52 p0(channel).ChannelRequestMatcherRegistry#and().HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+
+fixture.handoff.HandoffConfig#lambda$interfaceChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L27 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L27 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#<init>()V
+  call L25 this.Object#<init>()
+
+fixture.handoff.closed.ClosedConfig#immutableValuesChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L31 Map#of("k", String[]{0: oneof("/a/**" | "/b/**")})
+  call L31 Map{"k" -> String[]{0: oneof("/a/**" | "/b/**")}}.Map#values()
+  call L31 Collection{String[]{0: oneof("/a/**" | "/b/**")}}.Collection#iterator()
+  call L31 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#hasNext()
+  call L31 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#next()
+  call L34 p0(http).HttpSecurity#securityMatcher(String[]{0: oneof("/a/**" | "/b/**")})
+  call L35 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$immutableValuesChain$0)
+  call L36 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#immutableListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L44 List#of(String[]{0: oneof("/a/**" | "/b/**")})
+  call L44 List{String[]{0: oneof("/a/**" | "/b/**")}}.List#iterator()
+  call L44 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#hasNext()
+  call L44 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#next()
+  call L47 p0(http).HttpSecurity#securityMatcher(String[]{0: oneof("/a/**" | "/b/**")})
+  call L48 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$immutableListChain$0)
+  call L49 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#immutableValuesConstantChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L57 Map#of("k", String[]{0: oneof("/a/**" | "/b/**")})
+  call L57 Map{"k" -> String[]{0: oneof("/a/**" | "/b/**")}}.Map#values()
+  call L57 Collection{String[]{0: oneof("/a/**" | "/b/**")}}.Collection#iterator()
+  call L57 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#hasNext()
+  call L57 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#next()
+  call L60 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L61 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$immutableValuesConstantChain$0)
+  call L62 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#overriddenValuesChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L71 new PathMap(String[]{0: "/a/**"}).PathMap#values()
+  call L72 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#overriddenValuesChain passes it to PathMap#values(), which stores into its elements){}})
+  call L73 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$overriddenValuesChain$0)
+  call L74 p0(http).HttpSecurity#build()
+  write L71 new PathMap(String[]{0: "/a/**"}).values().[] = new PathMap(String[]{0: "/a/**"}).[]
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#overriddenIteratorChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L82 new PathIterable(String[]{0: "/a/**"}).PathIterable#iterator()
+  call L82 Collections#emptyIterator().Iterator#hasNext()
+  call L82 Collections#emptyIterator().Iterator#next()
+  call L83 System.out.PrintStream#println(oneof(Collections#emptyIterator().EndlessCursor#next() | Collections#emptyIterator().[]))
+  call L85 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#overriddenIteratorChain passes it to PathIterable#iterator(), which stores into its elements){}})
+  call L86 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$overriddenIteratorChain$0)
+  call L87 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#overriddenGetChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L96 new PathList(String[]{0: "/a/**"}).PathList#add("x")
+  call L97 new PathList(String[]{0: "/a/**"}).PathList#get(0)
+  call L98 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#overriddenGetChain calls PathList#add(Object) (code no model or summary answers may run there) on new PathList(String[]{0: "/a/**"}), which holds it, which may write into it){}})
+  call L99 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$overriddenGetChain$0)
+  call L100 p0(http).HttpSecurity#build()
+  write L96 new PathList(String[]{0: "/a/**"}).[] = "x"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#overrideThroughParameterChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L108 ClosedHelpers#count(new PathMap(String[]{0: "/a/**"}))
+  call L109 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#overrideThroughParameterChain passes it to ClosedHelpers#count(Map), which calls Map#values() (code no model or summary answers may run there) on new PathMap(String[]{0: "/a/**"}), which holds it, which may write into it){}})
+  call L110 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$overrideThroughParameterChain$0)
+  call L111 p0(http).HttpSecurity#build()
+  write L108 new PathMap(String[]{0: "/a/**"}).values().[] = opaque(unfixed: an element of new PathMap(String[]{0: "/a/**"}) not fixed: ClosedConfig#overrideThroughParameterChain passes it to ClosedHelpers#count(Map), which calls Map#values() (code no model or summary answers may run there) on it, which may write into it){new Object@ClosedConfig#overrideThroughParameterChain@L107}
+  write L108 new PathMap(String[]{0: "/a/**"}).values().[] = opaque(unfixed: an element of new PathMap(String[]{0: "/a/**"}) not fixed: ClosedConfig#overrideThroughParameterChain passes it to ClosedHelpers#count(Map), which calls Map#values() (code no model or summary answers may run there) on it, which may write into it){new Object@ClosedConfig#overrideThroughParameterChain@L107}
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#copiedListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L120 new ArrayList().List#add(String[]{0: oneof("/a/**" | "/b/**")})
+  call L121 new ArrayList(new ArrayList()).ArrayList#get(0)
+  call L122 p0(http).HttpSecurity#securityMatcher(String[]{0: oneof("/a/**" | "/b/**")})
+  call L123 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$copiedListChain$0)
+  call L124 p0(http).HttpSecurity#build()
+  write L120 new ArrayList().[] = String[]{0: oneof("/a/**" | "/b/**")}
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#copiedMapChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L133 new HashMap().Map#put("k", String[]{0: oneof("/a/**" | "/b/**")})
+  call L134 new HashMap(new HashMap()).HashMap#get("k")
+  call L135 p0(http).HttpSecurity#securityMatcher(String[]{0: oneof("/a/**" | "/b/**")})
+  call L136 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$copiedMapChain$0)
+  call L137 p0(http).HttpSecurity#build()
+  write L133 new HashMap().[key] = "k"
+  write L133 new HashMap().[] = String[]{0: oneof("/a/**" | "/b/**")}
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#copiedForEachChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L147 new ArrayList().List#add(new PathsHolder())
+  call L148 new LinkedList(new ArrayList()).LinkedList#iterator()
+  call L148 new LinkedList(new ArrayList()).iterator().Iterator#hasNext()
+  call L148 new LinkedList(new ArrayList()).iterator().Iterator#next()
+  call L151 p0(http).HttpSecurity#securityMatcher(String[]{0: oneof("/a/**" | "/b/**")})
+  call L152 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$copiedForEachChain$0)
+  call L153 p0(http).HttpSecurity#build()
+  write L145 new PathsHolder().path = "/a/**"
+  write L147 new ArrayList().[] = new PathsHolder()
+  write L148 new LinkedList(new ArrayList()).iterator().[] = new PathsHolder()
+  write L149 new PathsHolder().path = "/b/**"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#copiedStringsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L161 new ArrayList().List#add("/a/**")
+  call L163 new ArrayList(new ArrayList()).List#set(0, "/b/**")
+  call L164 new ArrayList().List#get(0)
+  call L164 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L165 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$copiedStringsChain$0)
+  call L166 p0(http).HttpSecurity#build()
+  write L161 new ArrayList().[] = "/a/**"
+  write L163 new ArrayList(new ArrayList()).[] = "/b/**"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#keySetDefaultChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L174 new ConcurrentHashMap().ConcurrentHashMap#put("k", "/a/**")
+  call L175 new ConcurrentHashMap().ConcurrentHashMap#keySet("/b/**")
+  call L175 new ConcurrentHashMap().ConcurrentHashMap#keySet("/b/**").KeySetView#add("j")
+  call L176 new ConcurrentHashMap().ConcurrentHashMap#get("j")
+  call L176 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: an element of new ConcurrentHashMap() not fixed: ClosedConfig#keySetDefaultChain calls ConcurrentHashMap#keySet(Object) on it, which may write into it){}})
+  call L177 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$keySetDefaultChain$0)
+  call L178 p0(http).HttpSecurity#build()
+  write L174 new ConcurrentHashMap().[key] = "k"
+  write L174 new ConcurrentHashMap().[] = "/a/**"
+  write L175 new ConcurrentHashMap().ConcurrentHashMap#keySet("/b/**").[] = "j"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#thrownKeptChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L187 ClosedHelpers#keepAndThrow(new PathsHolder())
+  call L191 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#thrownKeptChain passes it to ClosedHelpers#keepAndThrow(PathsHolder), which throws new KeptThrown(String[]{0: "/a/**"}), which holds it, to its caller, whose handler may write into it){}})
+  call L192 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$thrownKeptChain$0)
+  call L193 p0(http).HttpSecurity#build()
+  write L187 new PathsHolder().paths = String[]{0: "/a/**"}
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#librarySinkChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/closed/ClosedLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L201 p1(library).ClosedLibrary#sink()
+  call L202 p1(library).ClosedLibrary#sink().Consumer#accept(String[]{0: "/a/**"})
+  call L203 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#librarySinkChain passes it to Consumer#accept(Object) (code no model or summary answers may run there), which may write into it){}})
+  call L204 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$librarySinkChain$0)
+  call L205 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#knownSinkChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L213 new PathLogger().PathLogger#accept(String[]{0: "/a/**"})
+  call L214 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L215 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$knownSinkChain$0)
+  call L216 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#lambdaReceiverChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L225 fn ClosedConfig#lambda$lambdaReceiverChain$0.PathOp#apply(String[]{0: "/a/**"})
+  call L226 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#lambdaReceiverChain passes it to PathOp#apply(String[]), which may write into it){}})
+  call L227 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$lambdaReceiverChain$1)
+  call L228 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#callbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L236 new PathCache(String[]{0: "/a/**"}).PathCache#put("k", "v")
+  call L237 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedConfig#callbackChain calls PathCache#put(Object, Object) (code no model or summary answers may run there) on new PathCache(String[]{0: "/a/**"}), which holds it, which may write into it){}})
+  call L238 p0(http).HttpSecurity#authorizeHttpRequests(fn ClosedConfig#lambda$callbackChain$0)
+  call L239 p0(http).HttpSecurity#build()
+  write L236 new PathCache(String[]{0: "/a/**"}).[key] = "k"
+  write L236 new PathCache(String[]{0: "/a/**"}).[] = "v"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.closed.ClosedConfig#lambda$callbackChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L238 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L238 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$lambdaReceiverChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L227 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L227 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$lambdaReceiverChain$0([Ljava/lang/String;)V
+
+fixture.handoff.closed.ClosedConfig#lambda$knownSinkChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L215 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L215 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$librarySinkChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L204 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L204 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$thrownKeptChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L192 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L192 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$keySetDefaultChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L177 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L177 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedStringsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L165 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L165 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedForEachChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L152 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L152 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedMapChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L136 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L136 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedListChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L123 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L123 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$overrideThroughParameterChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L110 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L110 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$overriddenGetChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L99 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L99 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$overriddenIteratorChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L86 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L86 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$overriddenValuesChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L73 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L73 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$immutableValuesConstantChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L61 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L61 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$immutableListChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L48 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L48 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedConfig#lambda$immutableValuesChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L35 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L35 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.closed.ClosedHelpers#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.handoff.closed.ClosedHelpers#count(Ljava/util/Map;)I
+  call L20 p0(paths).Map#values()
+  call L20 oneof(p0(paths).Map#values() | p0(paths).values() | p0(paths).values()).Collection#size()
+  write L20 p0(paths).values().[] = p0(paths).[]
+  write L20 p0(paths).values().[] = p0(paths).[]
+  returns oneof(p0(paths).Map#values() | p0(paths).values() | p0(paths).values()).Collection#size()
+
+fixture.handoff.closed.ClosedHelpers#keepAndThrow(Lfixture/handoff/closed/PathsHolder;)V
+  write L26 p0(holder).paths = String[]{0: "/a/**"}
+
+fixture.handoff.closed.ClosedHelpers#immutableValues()Ljava/lang/String;
+  call L32 Map#of("k", String[]{0: oneof("/a/**" | "/b/**")})
+  call L32 Map{"k" -> String[]{0: oneof("/a/**" | "/b/**")}}.Map#values()
+  call L32 Collection{String[]{0: oneof("/a/**" | "/b/**")}}.Collection#iterator()
+  call L32 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#hasNext()
+  call L32 Iterator{String[]{0: oneof("/a/**" | "/b/**")}}.Iterator#next()
+  returns oneof("/a/**" | "/b/**")
+
+fixture.handoff.closed.ClosedHelpers#overriddenValues()Ljava/lang/String;
+  call L40 new PathMap(String[]{0: "/a/**"}).PathMap#values()
+  write L40 new PathMap(String[]{0: "/a/**"}).values().[] = new PathMap(String[]{0: "/a/**"}).[]
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedHelpers#overriddenValues passes it to PathMap#values(), which stores into its elements){}
+
+fixture.handoff.closed.ClosedHelpers#overrideThroughParameter()Ljava/lang/String;
+  call L46 ClosedHelpers#count(new PathMap(String[]{0: "/a/**"}))
+  write L46 new PathMap(String[]{0: "/a/**"}).values().[] = opaque(unfixed: an element of new PathMap(String[]{0: "/a/**"}) not fixed: ClosedHelpers#overrideThroughParameter passes it to ClosedHelpers#count(Map), which calls Map#values() (code no model or summary answers may run there) on it, which may write into it){new Object@ClosedHelpers#overrideThroughParameter@L45}
+  write L46 new PathMap(String[]{0: "/a/**"}).values().[] = opaque(unfixed: an element of new PathMap(String[]{0: "/a/**"}) not fixed: ClosedHelpers#overrideThroughParameter passes it to ClosedHelpers#count(Map), which calls Map#values() (code no model or summary answers may run there) on it, which may write into it){new Object@ClosedHelpers#overrideThroughParameter@L45}
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedHelpers#overrideThroughParameter passes it to ClosedHelpers#count(Map), which calls Map#values() (code no model or summary answers may run there) on new PathMap(String[]{0: "/a/**"}), which holds it, which may write into it){}
+
+fixture.handoff.closed.ClosedHelpers#copiedList()Ljava/lang/String;
+  call L53 new ArrayList().List#add(String[]{0: oneof("/a/**" | "/b/**")})
+  call L54 new ArrayList(new ArrayList()).ArrayList#get(0)
+  write L53 new ArrayList().[] = String[]{0: oneof("/a/**" | "/b/**")}
+  returns oneof("/a/**" | "/b/**")
+
+fixture.handoff.closed.ClosedHelpers#copiedForEach()Ljava/lang/String;
+  call L62 new ArrayList().List#add(new PathsHolder())
+  call L63 new LinkedList(new ArrayList()).LinkedList#iterator()
+  call L63 new LinkedList(new ArrayList()).iterator().Iterator#hasNext()
+  call L63 new LinkedList(new ArrayList()).iterator().Iterator#next()
+  write L60 new PathsHolder().path = "/a/**"
+  write L62 new ArrayList().[] = new PathsHolder()
+  write L63 new LinkedList(new ArrayList()).iterator().[] = new PathsHolder()
+  write L64 new PathsHolder().path = "/b/**"
+  returns oneof("/a/**" | "/b/**")
+
+fixture.handoff.closed.ClosedHelpers#copiedMap()Ljava/lang/String;
+  call L72 new HashMap().Map#put("k", String[]{0: oneof("/a/**" | "/b/**")})
+  call L73 new HashMap(new HashMap()).HashMap#get("k")
+  write L72 new HashMap().[key] = "k"
+  write L72 new HashMap().[] = String[]{0: oneof("/a/**" | "/b/**")}
+  returns oneof("/a/**" | "/b/**")
+
+fixture.handoff.closed.ClosedHelpers#copiedStrings()Ljava/lang/String;
+  call L80 new ArrayList().List#add("/a/**")
+  call L81 new ArrayList(new ArrayList()).ArrayList#set(0, "/b/**")
+  call L82 new ArrayList().List#get(0)
+  write L80 new ArrayList().[] = "/a/**"
+  write L81 new ArrayList(new ArrayList()).[] = "/b/**"
+  returns "/a/**"
+
+fixture.handoff.closed.ClosedHelpers#keySetDefault()Ljava/lang/String;
+  call L87 new ConcurrentHashMap().ConcurrentHashMap#put("k", "/a/**")
+  call L88 new ConcurrentHashMap().ConcurrentHashMap#keySet("/b/**")
+  call L88 new ConcurrentHashMap().ConcurrentHashMap#keySet("/b/**").KeySetView#add("j")
+  call L89 new ConcurrentHashMap().ConcurrentHashMap#get("j")
+  write L87 new ConcurrentHashMap().[key] = "k"
+  write L87 new ConcurrentHashMap().[] = "/a/**"
+  write L88 new ConcurrentHashMap().ConcurrentHashMap#keySet("/b/**").[] = "j"
+  returns opaque(unfixed: an element of new ConcurrentHashMap() not fixed: ClosedHelpers#keySetDefault calls ConcurrentHashMap#keySet(Object) on it, which may write into it){}
+
+fixture.handoff.closed.ClosedHelpers#thrownKept()Ljava/lang/String;
+  call L95 ClosedHelpers#keepAndThrow(new PathsHolder())
+  write L95 new PathsHolder().paths = String[]{0: "/a/**"}
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedHelpers#thrownKept passes it to ClosedHelpers#keepAndThrow(PathsHolder), which throws new KeptThrown(String[]{0: "/a/**"}), which holds it, to its caller, whose handler may write into it){}
+
+fixture.handoff.closed.ClosedHelpers#librarySink(Lfixture/handoff/closed/ClosedLibrary;)Ljava/lang/String;
+  call L104 p0(library).ClosedLibrary#sink()
+  call L104 p0(library).ClosedLibrary#sink().Consumer#accept(String[]{0: "/a/**"})
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ClosedHelpers#librarySink passes it to Consumer#accept(Object) (code no model or summary answers may run there), which may write into it){}
+
+fixture.handoff.closed.ClosedHelpers#knownSink()Ljava/lang/String;
+  call L111 new PathLogger().PathLogger#accept(String[]{0: "/a/**"})
+  returns "/a/**"
+
+fixture.handoff.closed.EndlessCursor#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.handoff.closed.EndlessCursor#hasNext()Z
+  returns 1
+
+fixture.handoff.closed.EndlessCursor#next()Ljava/lang/String;
+
+fixture.handoff.closed.EndlessCursor#next()Ljava/lang/Object;
+  call L12 this.EndlessCursor#next()
+  returns this.EndlessCursor#next()
+
+fixture.handoff.closed.KeepPaths#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handoff.closed.KeepPaths#apply([Ljava/lang/String;)V
+  call L7 System.out.PrintStream#println(opaque(arraylength){p0(paths)})
+
+fixture.handoff.closed.KeptThrown#<init>([Ljava/lang/String;)V
+  call L8 this.RuntimeException#<init>("kept")
+  write L9 this.paths = p0(paths)
+
+fixture.handoff.closed.PathCache#<init>([Ljava/lang/String;)V
+  call L13 this.LinkedHashMap#<init>()
+  write L14 this.paths = p0(paths)
+
+fixture.handoff.closed.PathCache#removeEldestEntry(Ljava/util/Map$Entry;)Z
+  returns 0
+
+fixture.handoff.closed.PathIterable#<init>([Ljava/lang/String;)V
+  call L10 this.Object#<init>()
+  write L11 this.paths = p0(paths)
+
+fixture.handoff.closed.PathIterable#iterator()Ljava/util/Iterator;
+  call L17 Collections#emptyIterator()
+  returns Collections#emptyIterator()
+
+fixture.handoff.closed.PathList#<init>([Ljava/lang/String;)V
+  call L9 this.ArrayList#<init>()
+  write L10 this.paths = p0(paths)
+
+fixture.handoff.closed.PathList#get(I)Ljava/lang/String;
+  call L16 this.ArrayList#get(p0(index))
+  returns this.[]
+
+fixture.handoff.closed.PathList#get(I)Ljava/lang/Object;
+  call L6 this.PathList#get(p0)
+  returns this.[]
+
+fixture.handoff.closed.PathLogger#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.handoff.closed.PathLogger#accept([Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(opaque(arraylength){p0(paths)})
+
+fixture.handoff.closed.PathLogger#accept(Ljava/lang/Object;)V
+  call L6 this.PathLogger#accept(p0)
+
+fixture.handoff.closed.PathMap#<init>([Ljava/lang/String;)V
+  call L10 this.HashMap#<init>()
+  write L11 this.paths = p0(paths)
+
+fixture.handoff.closed.PathMap#values()Ljava/util/Collection;
+  call L17 this.HashMap#values()
+  write L17 this.values().[] = this.[]
+  returns this.values()
+
+fixture.handoff.closed.PathsHolder#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handoff.escapes.EscapeChains#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.handoff.escapes.EscapeChains#apply(Lfixture/handoff/escapes/EscapeHolder;)V
+  call L13 p0(holder).EscapeHolder#getHttp()
+  call L13 p0(holder).http.HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+
+fixture.handoff.escapes.EscapeChains#all(Ljava/util/List;)V
+  call L21 p0(chains).List#iterator()
+  call L21 oneof(p0(chains).List#iterator() | p0(chains).iterator()).Iterator#hasNext()
+  call L21 oneof(p0(chains).List#iterator() | p0(chains).iterator()).Iterator#next()
+  call L22 EscapeChains#holderOf(oneof(oneof(p0(chains).List#iterator() | p0(chains).iterator()).EndlessCursor#next() | p0(chains).List#iterator().[] | p0(chains).[]))
+  call L22 this.EscapeChains#apply(new EscapeHolder())
+  write L21 p0(chains).iterator().[] = p0(chains).[]
+  write L22 new EscapeHolder().http = oneof(oneof(p0(chains).List#iterator() | p0(chains).iterator()).EndlessCursor#next() | p0(chains).List#iterator().[] | p0(chains).[])
+
+fixture.handoff.escapes.EscapeChains#holderOf(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lfixture/handoff/escapes/EscapeHolder;
+  call L28 new EscapeHolder().EscapeHolder#setHttp(p0(http))
+  write L28 new EscapeHolder().http = p0(http)
+  returns new EscapeHolder()
+
+fixture.handoff.escapes.EscapeHelpers#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.handoff.escapes.EscapeHelpers#helperWrites()Ljava/lang/String;
+  call L19 EscapeHelpers#fill(String[]{0: "/a/**"})
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: EscapeHelpers#helperWrites passes it to EscapeHelpers#fill(String[]), which stores into its elements){}
+
+fixture.handoff.escapes.EscapeHelpers#helperReads()Ljava/lang/String;
+  call L26 EscapeHelpers#count(String[]{0: "/a/**"})
+  returns "/a/**"
+
+fixture.handoff.escapes.EscapeHelpers#asListWrites()Ljava/lang/String;
+  call L33 Arrays#asList(String[]{0: "/a/**"})
+  call L33 new ArrayList().List#set(0, "/b/**")
+  write L33 new ArrayList().[] = opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: EscapeHelpers#asListWrites passes it to Arrays#asList(Object[]), whose list writes into it){new Object@EscapeHelpers#asListWrites@L32}
+  write L33 new ArrayList().[] = "/b/**"
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: EscapeHelpers#asListWrites passes it to Arrays#asList(Object[]), whose list writes into it){}
+
+fixture.handoff.escapes.EscapeHelpers#libraryWrites(Ljava/util/List;)Ljava/lang/String;
+  call L40 p0(more).List#toArray(String[]{0: "/a/**"})
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: EscapeHelpers#libraryWrites passes it to List#toArray(Object[]), which may write into it){}
+
+fixture.handoff.escapes.EscapeHelpers#holderGiven(Ljava/util/function/Consumer;)Ljava/lang/String;
+  call L48 p0(library).Consumer#accept(new PathHolder())
+  write L47 new PathHolder().path = "/a/**"
+  returns opaque(unfixed: new PathHolder().path not fixed: EscapeHelpers#holderGiven passes it to Consumer#accept(Object) (code no model or summary answers may run there), which may write into it){}
+
+fixture.handoff.escapes.EscapeHelpers#holderKept()Ljava/lang/String;
+  write L55 new PathHolder().path = "/a/**"
+  returns "/a/**"
+
+fixture.handoff.escapes.EscapeHelpers#returnedThenWritten()Ljava/lang/String;
+  call L61 EscapeHelpers#built()
+  returns oneof("/a/**" | "/b/**")
+
+fixture.handoff.escapes.EscapeHelpers#collected()Ljava/util/List;
+  call L68 Stream#of("/a/**")
+  call L68 Collectors#toList()
+  call L68 Stream{"/a/**"}.Stream#collect(Collectors#toList())
+  call L69 new ArrayList().List#add("/b/**")
+  write L68 new ArrayList().[] = "/a/**"
+  write L69 new ArrayList().[] = "/b/**"
+  returns new ArrayList()
+
+fixture.handoff.escapes.EscapeHelpers#streamToList()Ljava/util/List;
+  call L75 Stream#of("/a/**")
+  call L75 Stream{"/a/**"}.Stream#map(fn EscapeHelpers#lambda$streamToList$0)
+  call L75 Collectors#toUnmodifiableList()
+  call L75 Stream{"/a/**"}.Stream#collect(Collectors#toUnmodifiableList())
+  returns List{"/a/**"}
+
+fixture.handoff.escapes.EscapeHelpers#lambdaReturns(Ljava/util/function/Consumer;)Ljava/lang/String;
+  call L81 p0(library).Consumer#accept(fn EscapeHelpers#lambda$lambdaReturns$0(String[]{0: "/a/**"}))
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: EscapeHelpers#lambdaReturns captures it in EscapeHelpers#lambda$lambdaReturns$0(String[]), which returns it){}
+
+fixture.handoff.escapes.EscapeHelpers#throughAnUnknownElement(ZLjava/util/function/Consumer;)Ljava/lang/String;
+  call L92 p1(library).Consumer#accept(opaque(array element){new Object@EscapeHelpers#throughAnUnknownElement@L89, new Object@EscapeHelpers#throughAnUnknownElement@L90, new PathHolder@EscapeHelpers#throughAnUnknownElement@L87})
+  write L88 new PathHolder().path = "/a/**"
+  returns opaque(unfixed: new PathHolder().path not fixed: EscapeHelpers#throughAnUnknownElement passes it to Consumer#accept(Object) (code no model or summary answers may run there), which may write into it){}
+
+fixture.handoff.escapes.EscapeHelpers#optionalFilterWrites()Ljava/lang/String;
+  call L99 Optional#of(String[]{0: "/a/**"})
+  call L99 Optional{String[]{*: opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: EscapeHelpers#optionalFilterWrites passes Optional{..}, which holds them, to Optional#filter(Predicate) with a function that may write into them){new Object@EscapeHelpers#optionalFilterWrites@L98}}}.Optional#filter(fn EscapeHelpers#lambda$optionalFilterWrites$0)
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: EscapeHelpers#optionalFilterWrites passes Optional{..}, which holds them, to Optional#filter(Predicate) with a function that may write into them){}
+
+fixture.handoff.escapes.EscapeHelpers#elementLogged()Ljava/lang/String;
+  call L109 EscapeHelpers#log(String[]{0: "/a/**"})
+  returns "/a/**"
+
+fixture.handoff.escapes.EscapeHelpers#log([Ljava/lang/String;)V
+  call L114 System.out.PrintStream#println(opaque(array element){p0(paths)})
+
+fixture.handoff.escapes.EscapeHelpers#fill([Ljava/lang/String;)V
+
+fixture.handoff.escapes.EscapeHelpers#count([Ljava/lang/String;)I
+  returns opaque(arraylength){p0(paths)}
+
+fixture.handoff.escapes.EscapeHelpers#built()[Ljava/lang/String;
+  returns String[]{0: "/a/**"}
+
+fixture.handoff.escapes.EscapeHelpers#lambda$optionalFilterWrites$0([Ljava/lang/String;)Z
+  returns 1
+
+fixture.handoff.escapes.EscapeHelpers#lambda$lambdaReturns$0([Ljava/lang/String;)[Ljava/lang/String;
+  returns p0(paths)
+
+fixture.handoff.escapes.EscapeHelpers#lambda$streamToList$0(Ljava/lang/String;)Ljava/lang/String;
+  returns p0(path)
+
+fixture.handoff.escapes.EscapeHolder#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.handoff.escapes.EscapeHolder#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+  returns this.http
+
+fixture.handoff.escapes.EscapeHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  write L16 this.http = p0(http)
+
+fixture.handoff.escapes.EscapesConfig#<init>()V
+  call L22 this.Object#<init>()
+
+fixture.handoff.escapes.EscapesConfig#patternElementChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L38 fn EscapesConfig#lambda$patternElementChain$0(String[]{0: "/a/**"}).Runnable#run()
+  call L39 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: EscapesConfig#patternElementChain captures it in EscapesConfig#lambda$patternElementChain$0(String[]), which stores into its elements){}})
+  call L40 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$patternElementChain$1)
+  call L41 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#patternListElementChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L49 new ArrayList().List#add("/a/**")
+  call L51 fn EscapesConfig#lambda$patternListElementChain$0(new ArrayList()).Runnable#run()
+  call L52 new ArrayList().List#get(0)
+  call L52 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: an element of new ArrayList() not fixed: EscapesConfig#patternListElementChain captures it in EscapesConfig#lambda$patternListElementChain$0(List), which writes its elements){}})
+  call L53 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$patternListElementChain$1)
+  call L54 p0(http).HttpSecurity#build()
+  write L49 new ArrayList().[] = "/a/**"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#patternElementReadChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L63 fn EscapesConfig#lambda$patternElementReadChain$0(String[]{0: "/a/**"}).Runnable#run()
+  call L64 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L65 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$patternElementReadChain$1)
+  call L66 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#givenHolderChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeHolder;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L73 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L74 p1(holder).EscapeHolder#setHttp(p0(http))
+  call L75 p2(library).EscapeLibrary#apply(p1(holder))
+  call L76 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$givenHolderChain$0)
+  call L77 p0(http).HttpSecurity#build()
+  write L74 p1(holder).http = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#lambdaFilledHolderChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L84 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L87 fn EscapesConfig#lambda$lambdaFilledHolderChain$0(new EscapeHolder(), p0(http)).Runnable#run()
+  call L88 p1(library).EscapeLibrary#apply(new EscapeHolder())
+  call L89 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$lambdaFilledHolderChain$1)
+  call L90 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#fieldChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L97 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L99 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$fieldChain$0)
+  call L100 p0(http).HttpSecurity#build()
+  write L98 this.http = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#staticChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L107 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L109 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$staticChain$0)
+  call L110 p0(http).HttpSecurity#build()
+  write L108 EscapesConfig.last = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#collectedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L117 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L118 Stream#of("x")
+  call L118 Collectors#toList()
+  call L118 Stream{"x"}.Stream#collect(Collectors#toList())
+  call L119 new ArrayList().List#add(p0(http))
+  call L120 p1(library).EscapeLibrary#all(new ArrayList())
+  call L121 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$collectedChain$0)
+  call L122 p0(http).HttpSecurity#build()
+  write L118 new ArrayList().[] = "x"
+  write L119 new ArrayList().[] = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#synchronizedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L129 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L130 Collections#synchronizedList(new ArrayList())
+  call L131 new ArrayList().List#add(p0(http))
+  call L132 p1(library).EscapeLibrary#all(new ArrayList())
+  call L133 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$synchronizedChain$0)
+  call L134 p0(http).HttpSecurity#build()
+  write L131 new ArrayList().[] = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#calleeHolderChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L141 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L142 EscapesConfig#registered()
+  call L144 p0(http).HttpSecurity#authorizeHttpRequests(fn EscapesConfig#lambda$calleeHolderChain$0)
+  call L145 p0(http).HttpSecurity#build()
+  write L143 new EscapeHolder().http = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.escapes.EscapesConfig#registered()Lfixture/handoff/escapes/EscapeHolder;
+  write L150 EscapesConfig.registry = new EscapeHolder()
+  returns new EscapeHolder()
+
+fixture.handoff.escapes.EscapesConfig#lambda$calleeHolderChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L144 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L144 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$synchronizedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L133 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L133 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$collectedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L121 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L121 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$staticChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L109 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L109 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$fieldChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L99 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L99 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$lambdaFilledHolderChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L89 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L89 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$lambdaFilledHolderChain$0(Lfixture/handoff/escapes/EscapeHolder;Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L86 p0(holder).EscapeHolder#setHttp(p1(http))
+  write L86 p0(holder).http = p1(http)
+
+fixture.handoff.escapes.EscapesConfig#lambda$givenHolderChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L76 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L76 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementReadChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L65 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L65 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementReadChain$0([Ljava/lang/String;)V
+  call L62 System.out.PrintStream#println(opaque(arraylength){p0(paths)})
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternListElementChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L53 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L53 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternListElementChain$0(Ljava/util/List;)V
+  call L50 p0(paths).List#set(0, "/b/**")
+  write L50 p0(paths).[] = "/b/**"
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L40 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L40 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementChain$0([Ljava/lang/String;)V
+
+fixture.handoff.escapes.PathHolder#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handoff.held.AdminChains#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.handoff.held.AdminChains#configureAll(Ljava/util/List;)V
+  call L13 p0(chains).List#forEach(fn AdminChains#lambda$configureAll$0)
+
+fixture.handoff.held.AdminChains#configureEach(Ljava/util/Map;)V
+  call L18 p0(chains).Map#values()
+  call L18 oneof(p0(chains).Map#values() | p0(chains).values() | p0(chains).values()).Collection#forEach(fn AdminChains#lambda$configureEach$0)
+  write L18 p0(chains).values().[] = p0(chains).[]
+  write L18 p0(chains).values().[] = p0(chains).[]
+
+fixture.handoff.held.AdminChains#apply(Lfixture/handoff/held/ChainHolder;)V
+  call L23 p0(holder).ChainHolder#getHttp()
+  call L23 oneof(oneof(p0(holder).val$outer.Map#get("holders").[] | p0(holder).val$outer.[].[]).ChainHolder#getHttp() | p0(holder).http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+
+fixture.handoff.held.AdminChains#lambda$configureEach$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L18 p0(http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+
+fixture.handoff.held.AdminChains#lambda$configureAll$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L13 p0(http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+
+fixture.handoff.held.ChainHolder#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.handoff.held.ChainHolder#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+  returns this.http
+
+fixture.handoff.held.ChainHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  write L14 this.http = p0(http)
+
+fixture.handoff.held.HeldConfig#<init>()V
+  call L20 this.Object#<init>()
+
+fixture.handoff.held.HeldConfig#listChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L26 new ArrayList().List#add(p0(http))
+  call L27 p1(library).ChainLibrary#configureAll(new ArrayList())
+  call L28 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L29 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$listChain$0)
+  call L30 p0(http).HttpSecurity#build()
+  write L26 new ArrayList().[] = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#mapChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L38 new HashMap().Map#put("api", p0(http))
+  call L39 p1(library).ChainLibrary#configureEach(new HashMap())
+  call L40 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L41 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$mapChain$0)
+  call L42 p0(http).HttpSecurity#build()
+  write L38 new HashMap().[key] = "api"
+  write L38 new HashMap().[] = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#setterChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L49 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L51 new ChainHolder().ChainHolder#setHttp(p0(http))
+  call L52 p1(library).ChainLibrary#apply(new ChainHolder())
+  call L53 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$setterChain$0)
+  call L54 p0(http).HttpSecurity#build()
+  write L51 new ChainHolder().http = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#fieldChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L61 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L64 p1(library).ChainLibrary#apply(new ChainHolder())
+  call L65 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$fieldChain$0)
+  call L66 p0(http).HttpSecurity#build()
+  write L63 new ChainHolder().http = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#capturedListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L74 new ArrayList().List#add(p0(http))
+  call L75 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L75 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"}).HttpSecurity#requiresChannel(fn HeldConfig#lambda$capturedListChain$0(p1(library), new ArrayList()))
+  call L76 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$capturedListChain$1)
+  call L77 p0(http).HttpSecurity#build()
+  write L74 new ArrayList().[] = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#nestedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L85 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L87 new ChainHolder().ChainHolder#setHttp(p0(http))
+  call L89 new ArrayList().List#add(new ChainHolder())
+  call L91 new HashMap().Map#put("holders", new ArrayList())
+  call L92 p1(library).ChainLibrary#apply(new 1(this, new HashMap()))
+  call L98 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$nestedChain$0)
+  call L99 p0(http).HttpSecurity#build()
+  write L87 new ChainHolder().http = p0(http)
+  write L89 new ArrayList().[] = new ChainHolder()
+  write L91 new HashMap().[key] = "holders"
+  write L91 new HashMap().[] = new ArrayList()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#patternListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L107 new ArrayList().List#add("/a/**")
+  call L109 fn HeldConfig#lambda$patternListChain$0(new ArrayList()).Runnable#run()
+  call L110 new ArrayList().List#toArray(fn HeldConfig#lambda$patternListChain$1)
+  call L110 p0(http).HttpSecurity#securityMatcher(new ArrayList().List#toArray(fn HeldConfig#lambda$patternListChain$1))
+  call L111 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$patternListChain$2)
+  call L112 p0(http).HttpSecurity#build()
+  write L107 new ArrayList().[] = "/a/**"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#patternArrayChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L121 fn HeldConfig#lambda$patternArrayChain$0(String[]{0: "/a/**"}).Runnable#run()
+  call L122 p0(http).HttpSecurity#securityMatchers(fn HeldConfig#lambda$patternArrayChain$1(String[]{0: "/a/**"}))
+  call L123 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$patternArrayChain$2(String[]{0: "/a/**"}))
+  call L124 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#patternArrayDirectChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L133 fn HeldConfig#lambda$patternArrayDirectChain$0(String[]{0: "/a/**"}).Runnable#run()
+  call L134 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L135 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$patternArrayDirectChain$1)
+  call L136 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#patternHelperArrayChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L143 HeldConfig#paths()
+  call L145 fn HeldConfig#lambda$patternHelperArrayChain$0(String[]{0: "/a/**"}).Runnable#run()
+  call L146 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L147 p0(http).HttpSecurity#authorizeHttpRequests(fn HeldConfig#lambda$patternHelperArrayChain$1)
+  call L148 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.held.HeldConfig#paths()[Ljava/lang/String;
+  returns String[]{0: "/a/**"}
+
+fixture.handoff.held.HeldConfig#lambda$patternHelperArrayChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L147 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L147 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$patternHelperArrayChain$0([Ljava/lang/String;)V
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayDirectChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L135 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L135 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayDirectChain$0([Ljava/lang/String;)V
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayChain$2([Ljava/lang/String;Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L123 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(p0(paths))
+  call L123 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(p0(paths)).AuthorizedUrl#authenticated()
+  call L123 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(p0(paths)).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L123 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(p0(paths)).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayChain$1([Ljava/lang/String;Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V
+  call L122 p1(matchers).RequestMatcherConfigurer#requestMatchers(p0(paths))
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayChain$0([Ljava/lang/String;)V
+
+fixture.handoff.held.HeldConfig#lambda$patternListChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L111 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L111 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$patternListChain$1(I)[Ljava/lang/String;
+  returns String[]{}
+
+fixture.handoff.held.HeldConfig#lambda$patternListChain$0(Ljava/util/List;)V
+  call L108 p0(patterns).List#add("/b/**")
+  write L108 p0(patterns).[] = "/b/**"
+
+fixture.handoff.held.HeldConfig#lambda$nestedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L98 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L98 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$capturedListChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L76 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L76 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$capturedListChain$0(Lfixture/handoff/held/ChainLibrary;Ljava/util/List;Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  call L75 p0(library).ChainLibrary#configureAll(p1(chains))
+
+fixture.handoff.held.HeldConfig#lambda$fieldChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L65 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L65 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$setterChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L53 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L53 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$mapChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L41 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L41 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig#lambda$listChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L29 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L29 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.held.HeldConfig$1#<init>(Lfixture/handoff/held/HeldConfig;Ljava/util/Map;)V
+  call L92 this.ChainHolder#<init>()
+  write L92 this.val$outer = p1
+  write L92 this.this$0 = p0(this$0)
+
+fixture.handoff.held.HeldConfig$1#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+  call L95 this.val$outer.Map#get("holders")
+  call L95 oneof(this.val$outer.Map#get("holders") | this.val$outer.[]).List#get(0)
+  call L95 oneof(this.val$outer.Map#get("holders").[] | this.val$outer.[].[]).ChainHolder#getHttp()
+  returns oneof(oneof(oneof(this.val$outer.Map#get("holders").[].val$outer | this.val$outer.[].[].val$outer).Map#get("holders").[] | this.val$outer.Map#get("holders").[].val$outer.[].[] | this.val$outer.[].[].val$outer.[].[]).ChainHolder#getHttp() | this.val$outer.Map#get("holders").[].http | this.val$outer.[].[].http)
+
+fixture.handoff.shapes.ChainThrown#<init>()V
+  call L10 this.RuntimeException#<init>("chain")
+
+fixture.handoff.shapes.PathsThrown#<init>([Ljava/lang/String;)V
+  call L8 this.RuntimeException#<init>("paths")
+  write L9 this.paths = p0(paths)
+
+fixture.handoff.shapes.ShapeHelpers#<init>()V
+  call L16 this.Object#<init>()
+
+fixture.handoff.shapes.ShapeHelpers#listOfArraysGiven(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  call L21 List#of(String[]{0: "/a/**"}, String[]{0: "/c/**"})
+  call L21 p0(library).ShapesLibrary#any(List{oneof(String[]{*: opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: ShapeHelpers#listOfArraysGiven passes List{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){new Object@ShapeHelpers#listOfArraysGiven@L19}} | String[]{*: opaque(unfixed: an element of String[]{0: "/c/**"} not fixed: ShapeHelpers#listOfArraysGiven passes List{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){new Object@ShapeHelpers#listOfArraysGiven@L20}})})
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapeHelpers#listOfArraysGiven passes List{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){}
+
+fixture.handoff.shapes.ShapeHelpers#listOfVarargs()Ljava/lang/String;
+  call L28 List#of(String[]{0: "/a/**"})
+  call L29 List{"/a/**"}.List#get(0)
+  returns "/a/**"
+
+fixture.handoff.shapes.ShapeHelpers#toMapWrites()Ljava/lang/String;
+  call L36 Stream#of(new ShapeHolder())
+  call L36 Collectors#toMap(fn ShapeHelpers#lambda$toMapWrites$0, fn ShapeHelpers#lambda$toMapWrites$1)
+  call L36 Stream{new ShapeHolder()}.Stream#collect(Collectors#toMap(fn ShapeHelpers#lambda$toMapWrites$0, fn ShapeHelpers#lambda$toMapWrites$1))
+  write L35 new ShapeHolder().path = "/a/**"
+  write L36 new HashMap().[] = new ShapeHolder()
+  write L36 new HashMap().[key] = "k"
+  returns opaque(unfixed: new ShapeHolder().path not fixed: ShapeHelpers#toMapWrites passes Stream{new ShapeHolder()}, which holds them, to Stream#collect(Collector) with a function that may write into them){}
+
+fixture.handoff.shapes.ShapeHelpers#toMapReads()Ljava/lang/String;
+  call L47 Stream#of(new ShapeHolder())
+  call L47 Collectors#toMap(fn ShapeHelpers#lambda$toMapReads$0, fn ShapeHelpers#lambda$toMapReads$1)
+  call L47 Stream{new ShapeHolder()}.Stream#collect(Collectors#toMap(fn ShapeHelpers#lambda$toMapReads$0, fn ShapeHelpers#lambda$toMapReads$1))
+  write L46 new ShapeHolder().path = "/a/**"
+  write L47 new HashMap().[] = new ShapeHolder()
+  write L47 new HashMap().[key] = "k"
+  returns "/a/**"
+
+fixture.handoff.shapes.ShapeHelpers#thrownByHelper()Ljava/lang/String;
+  call L55 ShapeHelpers#thrower(String[]{0: "/a/**"})
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapeHelpers#thrownByHelper passes it to ShapeHelpers#thrower(String[]), which throws new PathsThrown(p0(paths)), which holds it, to a handler that may write into it){}
+
+fixture.handoff.shapes.ShapeHelpers#thrower([Ljava/lang/String;)V
+
+fixture.handoff.shapes.ShapeHelpers#entrySetValue()Ljava/lang/String;
+  call L69 new HashMap().Map#put("k", "/a/**")
+  call L70 new HashMap().Map#entrySet()
+  call L70 new HashMap().entrySet().Set#iterator()
+  call L70 new HashMap().entrySet().iterator().Iterator#hasNext()
+  call L70 new HashMap().entrySet().iterator().Iterator#next()
+  call L71 new HashMap().entrySet().iterator().next().Entry#setValue("/b/**")
+  call L73 new HashMap().Map#get("k")
+  write L69 new HashMap().[key] = "k"
+  write L69 new HashMap().[] = "/a/**"
+  write L70 new HashMap().entrySet().[] = new HashMap().entrySet().iterator().next()
+  write L70 new HashMap().entrySet().iterator().next().[key] = "k"
+  write L70 new HashMap().entrySet().iterator().next().[] = oneof("/a/**" | "/b/**")
+  write L70 new HashMap().entrySet().iterator().[] = new HashMap().entrySet().iterator().next()
+  write L71 new HashMap().[] = "/b/**"
+  write L71 new HashMap().entrySet().iterator().next().[] = "/b/**"
+  returns oneof("/a/**" | "/b/**")
+
+fixture.handoff.shapes.ShapeHelpers#valuesIteratorRemove()Ljava/lang/String;
+  call L79 new HashMap().Map#put("k", "/a/**")
+  call L80 new HashMap().Map#values()
+  call L80 new HashMap().values().Collection#iterator()
+  call L81 new HashMap().values().iterator().Iterator#next()
+  call L82 new HashMap().values().iterator().Iterator#remove()
+  call L83 new HashMap().Map#get("k")
+  write L79 new HashMap().[key] = "k"
+  write L79 new HashMap().[] = "/a/**"
+  write L80 new HashMap().values().[] = opaque(unfixed: an element of new HashMap() not fixed: ShapeHelpers#valuesIteratorRemove calls Iterator#remove() on new HashMap().values().iterator(), which holds it, which may write into it){}
+  write L80 new HashMap().values().iterator().[] = opaque(unfixed: an element of new HashMap().values() not fixed: ShapeHelpers#valuesIteratorRemove calls Iterator#remove() on new HashMap().values().iterator(), which holds it, which may write into it){}
+  returns opaque(unfixed: an element of new HashMap() not fixed: ShapeHelpers#valuesIteratorRemove calls Iterator#remove() on new HashMap().values().iterator(), which holds it, which may write into it){}
+
+fixture.handoff.shapes.ShapeHelpers#keySetGiven(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  call L89 new HashMap().Map#put("k", "/a/**")
+  call L90 new HashMap().Map#keySet()
+  call L90 p0(library).ShapesLibrary#any(new HashMap().keySet())
+  call L91 new HashMap().Map#get("k")
+  write L89 new HashMap().[key] = "k"
+  write L89 new HashMap().[] = "/a/**"
+  write L90 new HashMap().keySet().[] = opaque(unfixed: a key of new HashMap() not fixed: ShapeHelpers#keySetGiven passes new HashMap().keySet(), which holds it, to ShapesLibrary#any(Object), which may write into it){}
+  returns opaque(unfixed: an element of new HashMap() not fixed: ShapeHelpers#keySetGiven passes new HashMap().keySet(), which holds it, to ShapesLibrary#any(Object), which may write into it){}
+
+fixture.handoff.shapes.ShapeHelpers#valuesRead()Ljava/lang/String;
+  call L97 new HashMap().Map#put("k", "/a/**")
+  call L98 new HashMap().Map#values()
+  call L98 new HashMap().values().Collection#iterator()
+  call L98 new HashMap().values().iterator().Iterator#hasNext()
+  call L98 new HashMap().values().iterator().Iterator#next()
+  call L99 "/a/**".String#length()
+  call L99 System.out.PrintStream#println("/a/**".String#length())
+  call L101 new HashMap().Map#get("k")
+  write L97 new HashMap().[key] = "k"
+  write L97 new HashMap().[] = "/a/**"
+  write L98 new HashMap().values().[] = "/a/**"
+  write L98 new HashMap().values().iterator().[] = "/a/**"
+  returns "/a/**"
+
+fixture.handoff.shapes.ShapeHelpers#listOfToArrayGiven(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  call L108 List#of(String[]{0: "/a/**"}, String[]{0: "/c/**"})
+  call L108 List{oneof(String[]{*: opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: ShapeHelpers#listOfToArrayGiven copies it out with List#toArray(), which gives it to code that may write into it){new Object@ShapeHelpers#listOfToArrayGiven@L106}} | String[]{*: opaque(unfixed: an element of String[]{0: "/c/**"} not fixed: ShapeHelpers#listOfToArrayGiven copies it out with List#toArray(), which gives it to code that may write into it){new Object@ShapeHelpers#listOfToArrayGiven@L107}})}.List#toArray()
+  call L108 p0(library).ShapesLibrary#any(List{oneof(String[]{*: opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: ShapeHelpers#listOfToArrayGiven copies it out with List#toArray(), which gives it to code that may write into it){new Object@ShapeHelpers#listOfToArrayGiven@L106}} | String[]{*: opaque(unfixed: an element of String[]{0: "/c/**"} not fixed: ShapeHelpers#listOfToArrayGiven copies it out with List#toArray(), which gives it to code that may write into it){new Object@ShapeHelpers#listOfToArrayGiven@L107}})}.List#toArray())
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapeHelpers#listOfToArrayGiven copies it out with List#toArray(), which gives it to code that may write into it){}
+
+fixture.handoff.shapes.ShapeHelpers#thrownRowOfParameter()Ljava/lang/String;
+  call L117 ShapeHelpers#throwFirstRow(String[][]{0: String[]{0: "/a/**"}})
+  returns opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapeHelpers#thrownRowOfParameter passes it to ShapeHelpers#throwFirstRow(String[][]), which throws new PathsThrown(opaque(array element){p0(rows)}), which holds it, to a handler that may write into it){}
+
+fixture.handoff.shapes.ShapeHelpers#throwFirstRow([[Ljava/lang/String;)V
+
+fixture.handoff.shapes.ShapeHelpers#toCollectionCaptured(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  call L133 Stream#of(new ShapeHolder())
+  call L133 Collectors#toCollection(fn ShapeHelpers#lambda$toCollectionCaptured$0(new ArrayList()))
+  call L133 Stream{new ShapeHolder()}.Stream#collect(Collectors#toCollection(fn ShapeHelpers#lambda$toCollectionCaptured$0(new ArrayList())))
+  call L134 p0(library).ShapesLibrary#any(new ArrayList())
+  write L131 new ShapeHolder().path = "/a/**"
+  write L133 new ArrayList().[] = new ShapeHolder()
+  returns opaque(unfixed: new ShapeHolder().path not fixed: ShapeHelpers#toCollectionCaptured captures new ArrayList(), which holds it, in ShapeHelpers#lambda$toCollectionCaptured$0(List), which returns it){}
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toCollectionCaptured$0(Ljava/util/List;)Ljava/util/List;
+  returns p0(out)
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapReads$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  returns p0(each)
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapReads$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  returns "k"
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapWrites$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  write L37 p0(each).path = "/b/**"
+  returns p0(each)
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapWrites$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  returns "k"
+
+fixture.handoff.shapes.ShapeHolder#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handoff.shapes.ShapesConfig#<init>()V
+  call L23 this.Object#<init>()
+
+fixture.handoff.shapes.ShapesConfig#listOfArraysChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L30 List#of(String[]{0: "/a/**"}, String[]{0: "/c/**"})
+  call L30 p1(library).ShapesLibrary#any(List{oneof(String[]{*: opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: ShapesConfig#listOfArraysChain passes List{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){new Object@ShapesConfig#listOfArraysChain@L28}} | String[]{*: opaque(unfixed: an element of String[]{0: "/c/**"} not fixed: ShapesConfig#listOfArraysChain passes List{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){new Object@ShapesConfig#listOfArraysChain@L29}})})
+  call L31 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapesConfig#listOfArraysChain passes List{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){}})
+  call L32 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$listOfArraysChain$0)
+  call L33 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#listOfArraysWrittenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L42 List#of(String[]{0: "/a/**"}, String[]{0: "/c/**"})
+  call L43 List{oneof(String[]{*: opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: ShapesConfig#listOfArraysWrittenChain stores into its elements){new Object@ShapesConfig#listOfArraysWrittenChain@L40}} | String[]{*: opaque(unfixed: an element of String[]{0: "/c/**"} not fixed: ShapesConfig#listOfArraysWrittenChain stores into its elements){new Object@ShapesConfig#listOfArraysWrittenChain@L41}})}.List#get(0)
+  call L44 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapesConfig#listOfArraysWrittenChain stores into its elements){}})
+  call L45 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$listOfArraysWrittenChain$0)
+  call L46 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#setOfArraysChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L55 Set#of(String[]{0: "/a/**"}, String[]{0: "/c/**"})
+  call L55 p1(library).ShapesLibrary#any(Set{oneof(String[]{*: opaque(unfixed: an element of String[]{0: "/a/**"} not fixed: ShapesConfig#setOfArraysChain passes Set{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){new Object@ShapesConfig#setOfArraysChain@L53}} | String[]{*: opaque(unfixed: an element of String[]{0: "/c/**"} not fixed: ShapesConfig#setOfArraysChain passes Set{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){new Object@ShapesConfig#setOfArraysChain@L54}})})
+  call L56 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapesConfig#setOfArraysChain passes Set{..}, which holds it, to ShapesLibrary#any(Object), which may write into it){}})
+  call L57 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$setOfArraysChain$0)
+  call L58 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#listOfVarargsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L66 List#of(String[]{0: "/a/**"})
+  call L67 p1(library).ShapesLibrary#any(List{"/a/**"})
+  call L68 List{"/a/**"}.List#get(0)
+  call L68 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L69 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$listOfVarargsChain$0)
+  call L70 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#toMapChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L79 Stream#of(new ShapeHolder())
+  call L79 Collectors#toMap(fn ShapesConfig#lambda$toMapChain$0, fn ShapesConfig#lambda$toMapChain$1)
+  call L79 Stream{new ShapeHolder()}.Stream#collect(Collectors#toMap(fn ShapesConfig#lambda$toMapChain$0, fn ShapesConfig#lambda$toMapChain$1))
+  call L83 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: new ShapeHolder().path not fixed: ShapesConfig#toMapChain passes Stream{new ShapeHolder()}, which holds them, to Stream#collect(Collector) with a function that may write into them){}})
+  call L84 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$toMapChain$2)
+  call L85 p0(http).HttpSecurity#build()
+  write L78 new ShapeHolder().path = "/a/**"
+  write L79 new HashMap().[] = new ShapeHolder()
+  write L79 new HashMap().[key] = "k"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#groupingByChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L94 Stream#of(new ShapeHolder())
+  call L94 Collectors#groupingBy(fn ShapesConfig#lambda$groupingByChain$0)
+  call L94 Stream{new ShapeHolder()}.Stream#collect(Collectors#groupingBy(fn ShapesConfig#lambda$groupingByChain$0))
+  call L98 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: new ShapeHolder().path not fixed: ShapesConfig#groupingByChain passes Stream{new ShapeHolder()}, which holds them, to Stream#collect(Collector) with a function that may write into them){}})
+  call L99 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$groupingByChain$1)
+  call L100 p0(http).HttpSecurity#build()
+  write L93 new ShapeHolder().path = "/a/**"
+  write L94 new HashMap().[] = List{new ShapeHolder()}
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#collectingAndThenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L109 Stream#of(new ShapeHolder())
+  call L109 Collectors#toList()
+  call L109 Collectors#collectingAndThen(Collectors#toList(), fn ShapesConfig#lambda$collectingAndThenChain$0)
+  call L109 Stream{new ShapeHolder()}.Stream#collect(Collectors#collectingAndThen(Collectors#toList(), fn ShapesConfig#lambda$collectingAndThenChain$0))
+  call L113 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: new ShapeHolder().path not fixed: ShapesConfig#collectingAndThenChain passes Stream{new ShapeHolder()}, which holds them, to Stream#collect(Collector) with a function that may write into them){}})
+  call L114 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$collectingAndThenChain$1)
+  call L115 p0(http).HttpSecurity#build()
+  write L108 new ShapeHolder().path = "/a/**"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#collectorReadsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L124 Stream#of(new ShapeHolder())
+  call L124 Collectors#toMap(fn ShapesConfig#lambda$collectorReadsChain$0, fn ShapesConfig#lambda$collectorReadsChain$1)
+  call L124 Stream{new ShapeHolder()}.Stream#collect(Collectors#toMap(fn ShapesConfig#lambda$collectorReadsChain$0, fn ShapesConfig#lambda$collectorReadsChain$1))
+  call L125 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L126 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$collectorReadsChain$2)
+  call L127 p0(http).HttpSecurity#build()
+  write L123 new ShapeHolder().path = "/a/**"
+  write L124 new HashMap().[] = new ShapeHolder()
+  write L124 new HashMap().[key] = "k"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#thrownArrayChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L140 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: String[]{0: "/a/**"}[0] not fixed: ShapesConfig#thrownArrayChain throws new PathsThrown(String[]{0: "/a/**"}), which holds it, to a handler that may write into it){}})
+  call L141 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$thrownArrayChain$0)
+  call L142 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#thrownChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L149 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L155 opaque(caught){caught@ShapesConfig#thrownChain@L154}.http.HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+  call L157 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$thrownChain$0)
+  call L158 p0(http).HttpSecurity#build()
+  write L152 new ChainThrown().http = p0(http)
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#entrySetChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L166 new HashMap().Map#put("k", "/a/**")
+  call L167 new HashMap().Map#entrySet()
+  call L167 new HashMap().entrySet().Set#iterator()
+  call L167 new HashMap().entrySet().iterator().Iterator#hasNext()
+  call L167 new HashMap().entrySet().iterator().Iterator#next()
+  call L168 new HashMap().entrySet().iterator().next().Entry#setValue("/b/**")
+  call L170 new HashMap().Map#get("k")
+  call L170 p0(http).HttpSecurity#securityMatcher(String[]{0: oneof("/a/**" | "/b/**")})
+  call L171 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$entrySetChain$0)
+  call L172 p0(http).HttpSecurity#build()
+  write L166 new HashMap().[key] = "k"
+  write L166 new HashMap().[] = "/a/**"
+  write L167 new HashMap().entrySet().[] = new HashMap().entrySet().iterator().next()
+  write L167 new HashMap().entrySet().iterator().next().[key] = "k"
+  write L167 new HashMap().entrySet().iterator().next().[] = oneof("/a/**" | "/b/**")
+  write L167 new HashMap().entrySet().iterator().[] = new HashMap().entrySet().iterator().next()
+  write L168 new HashMap().[] = "/b/**"
+  write L168 new HashMap().entrySet().iterator().next().[] = "/b/**"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#valuesGivenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L180 new HashMap().Map#put("k", "/a/**")
+  call L181 new HashMap().Map#values()
+  call L181 p1(library).ShapesLibrary#any(new HashMap().values())
+  call L182 new HashMap().Map#get("k")
+  call L182 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: an element of new HashMap() not fixed: ShapesConfig#valuesGivenChain passes new HashMap().values(), which holds it, to ShapesLibrary#any(Object), which may write into it){}})
+  call L183 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$valuesGivenChain$0)
+  call L184 p0(http).HttpSecurity#build()
+  write L180 new HashMap().[key] = "k"
+  write L180 new HashMap().[] = "/a/**"
+  write L181 new HashMap().values().[] = opaque(unfixed: an element of new HashMap() not fixed: ShapesConfig#valuesGivenChain passes new HashMap().values(), which holds it, to ShapesLibrary#any(Object), which may write into it){}
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#keySetRemoveChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L192 new HashMap().Map#put("k", "/a/**")
+  call L193 new HashMap().Map#keySet()
+  call L193 new HashMap().keySet().Set#iterator()
+  call L194 new HashMap().keySet().iterator().Iterator#next()
+  call L195 new HashMap().keySet().iterator().Iterator#remove()
+  call L196 new HashMap().Map#get("k")
+  call L196 p0(http).HttpSecurity#securityMatcher(String[]{0: opaque(unfixed: an element of new HashMap() not fixed: ShapesConfig#keySetRemoveChain calls Iterator#remove() on new HashMap().keySet().iterator(), which holds it, which may write into it){}})
+  call L197 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$keySetRemoveChain$0)
+  call L198 p0(http).HttpSecurity#build()
+  write L192 new HashMap().[key] = "k"
+  write L192 new HashMap().[] = "/a/**"
+  write L193 new HashMap().keySet().[] = opaque(unfixed: a key of new HashMap() not fixed: ShapesConfig#keySetRemoveChain calls Iterator#remove() on new HashMap().keySet().iterator(), which holds it, which may write into it){}
+  write L193 new HashMap().keySet().iterator().[] = opaque(unfixed: an element of new HashMap().keySet() not fixed: ShapesConfig#keySetRemoveChain calls Iterator#remove() on new HashMap().keySet().iterator(), which holds it, which may write into it){}
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#mapViewsReadChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L206 new HashMap().Map#put("k", "/a/**")
+  call L207 new HashMap().Map#entrySet()
+  call L207 new HashMap().entrySet().Set#iterator()
+  call L207 new HashMap().entrySet().iterator().Iterator#hasNext()
+  call L207 new HashMap().entrySet().iterator().Iterator#next()
+  call L208 new HashMap().entrySet().iterator().next().Entry#getKey()
+  call L208 new HashMap().entrySet().iterator().next().Entry#getValue()
+  call L208 System.out.PrintStream#println("k/a/**")
+  call L210 new HashMap().Map#values()
+  call L210 new HashMap().values().Collection#isEmpty()
+  call L210 new HashMap().Map#keySet()
+  call L210 new HashMap().keySet().Set#contains("k")
+  call L211 new HashMap().Map#get("k")
+  call L211 p0(http).HttpSecurity#securityMatcher(String[]{0: "/a/**"})
+  call L213 p0(http).HttpSecurity#authorizeHttpRequests(fn ShapesConfig#lambda$mapViewsReadChain$0)
+  call L214 p0(http).HttpSecurity#build()
+  write L206 new HashMap().[key] = "k"
+  write L206 new HashMap().[] = "/a/**"
+  write L207 new HashMap().entrySet().[] = new HashMap().entrySet().iterator().next()
+  write L207 new HashMap().entrySet().iterator().next().[key] = "k"
+  write L207 new HashMap().entrySet().iterator().next().[] = "/a/**"
+  write L207 new HashMap().entrySet().iterator().[] = new HashMap().entrySet().iterator().next()
+  write L210 new HashMap().values().[] = "/a/**"
+  write L210 new HashMap().keySet().[] = "k"
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.shapes.ShapesConfig#lambda$mapViewsReadChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L213 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L213 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$keySetRemoveChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L197 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L197 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$valuesGivenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L183 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L183 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$entrySetChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L171 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L171 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$thrownChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L157 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L157 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$thrownArrayChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L141 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L141 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L126 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L126 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  returns p0(each)
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  returns "k"
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectingAndThenChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L114 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L114 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectingAndThenChain$0(Ljava/util/List;)Ljava/util/List;
+  call L110 p0(all).List#get(0)
+  write L110 p0(all).[].path = "/b/**"
+  returns p0(all)
+
+fixture.handoff.shapes.ShapesConfig#lambda$groupingByChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L99 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L99 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$groupingByChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  write L95 p0(each).path = "/b/**"
+  returns "k"
+
+fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L84 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L84 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  write L80 p0(each).path = "/b/**"
+  returns p0(each)
+
+fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  returns "k"
+
+fixture.handoff.shapes.ShapesConfig#lambda$listOfVarargsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L69 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L69 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$setOfArraysChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L57 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L57 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$listOfArraysWrittenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L45 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L45 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.handoff.shapes.ShapesConfig#lambda$listOfArraysChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L32 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L32 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+

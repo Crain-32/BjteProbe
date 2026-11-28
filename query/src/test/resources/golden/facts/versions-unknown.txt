@@ -1,0 +1,34 @@
+from feature f
+select f.name
+-- 3 rows, complete: f.name
+"both"
+"new"  [UNKNOWN]  assuming version("test-lib", "[2.0,)")
+    because feature.new applies only if version("test-lib", "[2.0,)") @ -
+"old"  [UNKNOWN]  assuming version("test-lib", "(,2.0)")
+    because feature.old applies only if version("test-lib", "(,2.0)") @ -
+diagnostic INFO OLD_STYLE: old-style features (if version("test-lib", "(,2.0)")) @ -
+diagnostic INFO UNVERIFIED_VERSION: The scan can't tell whether [feature.new, feature.old] apply to feature, so their rows are UNKNOWN and say what they assume @ -
+
+from feature f
+select f.name
+assuming version("test-lib", "1.5")
+-- 2 rows, complete: f.name
+"both"
+"old"  assuming version("test-lib", "1.5")
+    because feature.old applies only under the assumed version @ -
+diagnostic INFO OLD_STYLE: old-style features @ -
+
+from feature f
+select f.name
+assuming version("test-lib", "[2.0,3.0)")
+-- 2 rows, complete: f.name
+"both"
+"new"  assuming version("test-lib", "[2.0,3.0)")
+    because feature.new applies only under the assumed version @ -
+
+exists feature f
+where f.name == "old"
+-- UNKNOWN, complete  assuming version("test-lib", "(,2.0)")
+    because feature.old applies only if version("test-lib", "(,2.0)") @ -
+diagnostic INFO OLD_STYLE: old-style features (if version("test-lib", "(,2.0)")) @ -
+diagnostic INFO UNVERIFIED_VERSION: The scan can't tell whether [feature.new, feature.old] apply to feature, so their rows are UNKNOWN and say what they assume @ -

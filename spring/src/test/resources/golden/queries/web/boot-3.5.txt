@@ -1,0 +1,80 @@
+from mvcPathMatching m
+select m.dialect, m.dialect.kind, m.dialect.trailingSlash, m.dialect.suffixPatterns, m.dialect.caseSensitive, m.basis, m.key, m.value, m.source, m.reason
+-- 1 row, complete: m.dialect | m.dialect.kind | m.dialect.trailingSlash | m.dialect.suffixPatterns | m.dialect.caseSensitive | m.basis | m.key | m.value | m.source | m.reason
+PATH_PATTERN | PATH_PATTERN | FALSE | FALSE | TRUE | DEFAULT | "spring.mvc.pathmatch.matching-strategy" | "" | org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Pathmatch#matchingStrategy | "Boot's matching strategy defaults to path-pattern-parser: a PathPatternParser, no trailing slash"
+    because WebMvcProperties.Pathmatch.matchingStrategy defaults to PATH_PATTERN_PARSER, which WebMvcAutoConfiguration applies (2.7.18, 3.0.0, 3.5.16, 4.0.0, 4.1.0, 4.1.2) @ org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Pathmatch#matchingStrategy
+    because PathPatternParser.matchOptionalTrailingSeparator and RequestMappingHandlerMapping.useTrailingSlashMatch default to false, and useSuffixPatternMatch to false (6.0.0 to 6.2.19); Framework 7 has none of them (7.0.0, 7.1.0) @ org.springframework.web.util.pattern.PathPatternParser#matchOptionalTrailingSeparator
+    because PathPatternParser.caseSensitive defaults to true (5.3.31 to 7.1.0) @ org.springframework.web.util.pattern.PathPatternParser#caseSensitive
+
+from antPathMatching a
+select a.dialect, a.basis, a.source, a.reason
+-- 1 row, complete: a.dialect | a.basis | a.source | a.reason
+ANT | DEFAULT | org.springframework.util.AntPathMatcher#doMatch | "AntPathMatcher: case-sensitive; a trailing slash must agree, after ** too"
+    because doMatch checks that pattern and path both end in a slash, or neither, after ** too (6.0.0 to 7.1.0, gh-27506) @ org.springframework.util.AntPathMatcher#doMatch
+    because AntPathMatcher.caseSensitive defaults to true (5.3.31 to 7.1.0) @ org.springframework.util.AntPathMatcher#caseSensitive
+
+from webfluxPathMatching w
+select w.dialect, w.basis, w.basePathKey, w.basePath, w.source, w.reason
+-- 1 row, complete: w.dialect | w.basis | w.basePathKey | w.basePath | w.source | w.reason
+PATH_PATTERN | DEFAULT | "spring.webflux.base-path" | "" | org.springframework.web.reactive.handler.AbstractHandlerMapping#patternParser | "WebFlux always matches with a PathPatternParser, no trailing slash"
+    because WebFlux's AbstractHandlerMapping has a new PathPatternParser (5.3.31 to 7.1.0) @ org.springframework.web.reactive.handler.AbstractHandlerMapping#patternParser
+    because PathPatternParser.matchOptionalTrailingSeparator defaults to false (6.0.0, 6.0.23, 6.1.0, 6.1.21, 6.2.19) @ org.springframework.web.util.pattern.PathPatternParser#matchOptionalTrailingSeparator
+    because PathPatternParser.caseSensitive defaults to true (5.3.31 to 7.1.0) @ org.springframework.web.util.pattern.PathPatternParser#caseSensitive
+    because spring.webflux.base-path is a context path: HttpHandlerAutoConfiguration wraps the handler in a ContextPathCompositeHandler (2.7.18, 3.0.0, 3.5.16, 4.0.0, 4.2.0) @ org.springframework.boot.autoconfigure.web.reactive.HttpHandlerAutoConfiguration
+
+from property p
+select p.key, p.name, p.document.file
+-- 21 rows, complete: p.key | p.name | p.document.file
+"fixture.feature" | fixture.feature | "application.yml"
+"fixture.retry.backoff-millis" | fixture.retry.backoffmillis | "application.yml"
+"fixture.retry.maxAttempts" | fixture.retry.maxattempts | "application.yml"
+"fixture.users-endpoint" | fixture.usersendpoint | "application.yml"
+"fixture.users-url" | fixture.usersurl | "application.yml"
+"server.port" | server.port | "application.yml"
+"spring.application.name" | spring.application.name | "application.yml"
+"spring.data.redis.host" | spring.data.redis.host | "application.yml"
+"spring.data.redis.port" | spring.data.redis.port | "application.yml"
+"spring.config.activate.on-profile" | spring.config.activate.onprofile | "application.yml"
+"spring.data.redis.host" | spring.data.redis.host | "application.yml"
+"fixture.feature" | fixture.feature | "application.yml"
+"spring.profiles" | spring.profiles | "application.yml"
+"fixture.echo" | fixture.echo | "application.properties"
+"fixture.retry.max-attempts" | fixture.retry.maxattempts | "application.properties"
+"spring.redis.timeout" | spring.redis.timeout | "application.properties"
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter" | spring.security.oauth2.resourceserver.jwt.authoritiesclaimdelimiter | "application.properties"
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-name" | spring.security.oauth2.resourceserver.jwt.authoritiesclaimname | "application.properties"
+"spring.security.oauth2.resourceserver.jwt.authority-prefix" | spring.security.oauth2.resourceserver.jwt.authorityprefix | "application.properties"
+"spring.security.oauth2.resourceserver.jwt.jwk-set-uri" | spring.security.oauth2.resourceserver.jwt.jwkseturi | "application.properties"
+"fixture.users-url" | fixture.usersurl | "application-staging.properties"
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from injection i, i.placeholders k
+select i.bean.name, i.member, i.index, k.text, k.name
+-- 4 rows, complete: i.bean.name | i.member | i.index | k.text | k.name
+"limitsSettings" | "maxRequests" | -1 | "fixture.retry.max-attempts" | fixture.retry.maxattempts
+"limitsSettings" | "region" | -1 | "fixture.region" | fixture.region
+"usersSettings" | "endpoint" | -1 | "fixture.users-endpoint" | fixture.usersendpoint
+"usersSettings" | "maxAttempts" | -1 | "fixture.retry.max-attempts" | fixture.retry.maxattempts
+
+from injection i, i.placeholders k, property p
+where k.name == p.name
+select i.bean.name, i.member, k.text, p.key, p.document.file
+-- 5 rows, complete: i.bean.name | i.member | k.text | p.key | p.document.file
+"limitsSettings" | "maxRequests" | "fixture.retry.max-attempts" | "fixture.retry.maxAttempts" | "application.yml"
+"limitsSettings" | "maxRequests" | "fixture.retry.max-attempts" | "fixture.retry.max-attempts" | "application.properties"
+"usersSettings" | "endpoint" | "fixture.users-endpoint" | "fixture.users-endpoint" | "application.yml"
+"usersSettings" | "maxAttempts" | "fixture.retry.max-attempts" | "fixture.retry.maxAttempts" | "application.yml"
+"usersSettings" | "maxAttempts" | "fixture.retry.max-attempts" | "fixture.retry.max-attempts" | "application.properties"
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from injection i, i.placeholders k, property p
+where k.text == p.key
+select i.bean.name, i.member, k.text, p.key, p.document.file
+-- 3 rows, complete: i.bean.name | i.member | k.text | p.key | p.document.file
+"limitsSettings" | "maxRequests" | "fixture.retry.max-attempts" | "fixture.retry.max-attempts" | "application.properties"
+"usersSettings" | "endpoint" | "fixture.users-endpoint" | "fixture.users-endpoint" | "application.yml"
+"usersSettings" | "maxAttempts" | "fixture.retry.max-attempts" | "fixture.retry.max-attempts" | "application.properties"
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28

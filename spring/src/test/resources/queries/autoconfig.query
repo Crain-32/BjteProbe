@@ -1,0 +1,12 @@
+with domain spring { // every relation and function below is the spring domain's
+// Auto-configuration registrations the scanned Boot reads: the application's, then a library one per file.
+from registration r where r.origin == "APPLICATION" select r.className, r.mechanism, r.source
+
+exists registration r where r.className == "org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration"
+
+// Only Boot 2.7 reads spring.factories for auto-configuration.
+exists registration r where r.mechanism == "SPRING_FACTORIES"
+
+// What a later Boot would read, from these same files.
+from registration r where r.origin == "APPLICATION" select r.className, r.mechanism assuming version("spring-boot", "3.0.0")
+}

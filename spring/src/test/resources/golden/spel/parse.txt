@@ -1,0 +1,935 @@
+== 42
+NumberLiteral value=42:Integer text="42" @0..2
+printed: 42
+
+== 42L
+NumberLiteral value=42:Long text="42L" @0..3
+printed: 42L
+
+== 0x2A
+NumberLiteral value=42:Integer text="0x2A" @0..4
+printed: 0x2A
+
+== 0x2aL
+NumberLiteral value=42:Long text="0x2aL" @0..5
+printed: 0x2aL
+
+== 3.14
+NumberLiteral value=3.14:Double text="3.14" @0..4
+printed: 3.14
+
+== 1e10
+NumberLiteral value=1.0E10:Double text="1e10" @0..4
+printed: 1e10
+
+== 2.5E-3
+NumberLiteral value=0.0025:Double text="2.5E-3" @0..6
+printed: 2.5E-3
+
+== 1.5f
+NumberLiteral value=1.5:Float text="1.5f" @0..4
+printed: 1.5f
+
+== 7d
+NumberLiteral value=7.0:Double text="7d" @0..2
+printed: 7d
+
+== 3.toString()
+Chain @0..12
+  start: NumberLiteral value=3:Integer text="3" @0..1
+  steps[0]: MethodCall name="toString" nullSafe=false @2..12
+printed: 3.toString()
+
+== 'it''s'
+StringLiteral value="it's" text="'it''s'" @0..7
+printed: 'it''s'
+
+== "say ""hi"""
+StringLiteral value="say \"hi\"" text="\"say \"\"hi\"\"\"" @0..12
+printed: "say ""hi"""
+
+== 'mixed "quotes"'
+StringLiteral value="mixed \"quotes\"" text="'mixed \"quotes\"'" @0..16
+printed: 'mixed "quotes"'
+
+== true
+BooleanLiteral value=true text="true" @0..4
+printed: true
+
+== FALSE
+BooleanLiteral value=false text="FALSE" @0..5
+printed: FALSE
+
+== null
+NullLiteral text="null" @0..4
+printed: null
+
+== NULL
+NullLiteral text="NULL" @0..4
+printed: NULL
+
+== name
+Property name="name" nullSafe=false @0..4
+printed: name
+
+== person.name
+Chain @0..11
+  start: Property name="person" nullSafe=false @0..6
+  steps[0]: Property name="name" nullSafe=false @7..11
+printed: person.name
+
+== person?.name
+Chain @0..12
+  start: Property name="person" nullSafe=false @0..6
+  steps[0]: Property name="name" nullSafe=true @8..12
+printed: person?.name
+
+== person.address.city
+Chain @0..19
+  start: Property name="person" nullSafe=false @0..6
+  steps[0]: Property name="address" nullSafe=false @7..14
+  steps[1]: Property name="city" nullSafe=false @15..19
+printed: person.address.city
+
+== list[0]
+Chain @0..7
+  start: Property name="list" nullSafe=false @0..4
+  steps[0]: Indexer nullSafe=false @4..7
+    index: NumberLiteral value=0:Integer text="0" @5..6
+printed: list[0]
+
+== map['key']
+Chain @0..10
+  start: Property name="map" nullSafe=false @0..3
+  steps[0]: Indexer nullSafe=false @3..10
+    index: StringLiteral value="key" text="'key'" @4..9
+printed: map['key']
+
+== person['address']['city']
+Chain @0..25
+  start: Property name="person" nullSafe=false @0..6
+  steps[0]: Indexer nullSafe=false @6..17
+    index: StringLiteral value="address" text="'address'" @7..16
+  steps[1]: Indexer nullSafe=false @17..25
+    index: StringLiteral value="city" text="'city'" @18..24
+printed: person['address']['city']
+
+== person?.[0]
+Chain @0..11
+  start: Property name="person" nullSafe=false @0..6
+  steps[0]: Indexer nullSafe=true @8..11
+    index: NumberLiteral value=0:Integer text="0" @9..10
+printed: person?.[0]
+
+== person.[0]
+Chain @0..10
+  start: Property name="person" nullSafe=false @0..6
+  steps[0]: Indexer nullSafe=false @7..10
+    index: NumberLiteral value=0:Integer text="0" @8..9
+printed: person[0]
+
+== names.size()
+Chain @0..12
+  start: Property name="names" nullSafe=false @0..5
+  steps[0]: MethodCall name="size" nullSafe=false @6..12
+printed: names.size()
+
+== 'abc'.substring(1, 2)
+Chain @0..21
+  start: StringLiteral value="abc" text="'abc'" @0..5
+  steps[0]: MethodCall name="substring" nullSafe=false @6..21
+    args[0]: NumberLiteral value=1:Integer text="1" @16..17
+    args[1]: NumberLiteral value=2:Integer text="2" @19..20
+printed: 'abc'.substring(1, 2)
+
+== 'abc'.toUpperCase().length()
+Chain @0..28
+  start: StringLiteral value="abc" text="'abc'" @0..5
+  steps[0]: MethodCall name="toUpperCase" nullSafe=false @6..19
+  steps[1]: MethodCall name="length" nullSafe=false @20..28
+printed: 'abc'.toUpperCase().length()
+
+== greeting.concat('!', )
+Chain @0..22
+  start: Property name="greeting" nullSafe=false @0..8
+  steps[0]: MethodCall name="concat" nullSafe=false @9..22
+    args[0]: StringLiteral value="!" text="'!'" @16..19
+printed: greeting.concat('!')
+
+== person?.getName()?.length()
+Chain @0..27
+  start: Property name="person" nullSafe=false @0..6
+  steps[0]: MethodCall name="getName" nullSafe=true @8..17
+  steps[1]: MethodCall name="length" nullSafe=true @19..27
+printed: person?.getName()?.length()
+
+== a.lt
+Chain @0..4
+  start: Property name="a" nullSafe=false @0..1
+  steps[0]: Property name="lt" nullSafe=false @2..4
+printed: a.lt
+
+== gt.and
+Chain @0..6
+  start: Property name="gt" nullSafe=false @0..2
+  steps[0]: Property name="and" nullSafe=false @3..6
+printed: gt.and
+
+== and and true
+Binary op=AND @0..12
+  left: Property name="and" nullSafe=false @0..3
+  right: BooleanLiteral value=true text="true" @8..12
+printed: and and true
+
+== lt(1)
+MethodCall name="lt" nullSafe=false @0..5
+  args[0]: NumberLiteral value=1:Integer text="1" @3..4
+printed: lt(1)
+
+== a.not()
+Chain @0..7
+  start: Property name="a" nullSafe=false @0..1
+  steps[0]: MethodCall name="not" nullSafe=false @2..7
+printed: a.not()
+
+== #and
+Variable name="and" @0..4
+printed: #and
+
+== {}
+InlineList @0..2
+printed: {}
+
+== {:}
+InlineMap @0..3
+printed: {:}
+
+== {1, 2, 3}
+InlineList @0..9
+  elements[0]: NumberLiteral value=1:Integer text="1" @1..2
+  elements[1]: NumberLiteral value=2:Integer text="2" @4..5
+  elements[2]: NumberLiteral value=3:Integer text="3" @7..8
+printed: {1, 2, 3}
+
+== {1, {2, 3}}
+InlineList @0..11
+  elements[0]: NumberLiteral value=1:Integer text="1" @1..2
+  elements[1]: InlineList @4..10
+    elements[0]: NumberLiteral value=2:Integer text="2" @5..6
+    elements[1]: NumberLiteral value=3:Integer text="3" @8..9
+printed: {1, {2, 3}}
+
+== {name: 'Nikola', dob: '10-July-1856'}
+InlineMap @0..37
+  entries[0]: Entry
+    key: Property name="name" nullSafe=false @1..5
+    value: StringLiteral value="Nikola" text="'Nikola'" @7..15
+  entries[1]: Entry
+    key: Property name="dob" nullSafe=false @17..20
+    value: StringLiteral value="10-July-1856" text="'10-July-1856'" @22..36
+printed: {name: 'Nikola', dob: '10-July-1856'}
+
+== {'a': 1, 'b': {x: 2}}
+InlineMap @0..21
+  entries[0]: Entry
+    key: StringLiteral value="a" text="'a'" @1..4
+    value: NumberLiteral value=1:Integer text="1" @6..7
+  entries[1]: Entry
+    key: StringLiteral value="b" text="'b'" @9..12
+    value: InlineMap @14..20
+      entries[0]: Entry
+        key: Property name="x" nullSafe=false @15..16
+        value: NumberLiteral value=2:Integer text="2" @18..19
+printed: {'a': 1, 'b': {x: 2}}
+
+== members.?[age > 18]
+Chain @0..19
+  start: Property name="members" nullSafe=false @0..7
+  steps[0]: Selection kind=ALL nullSafe=false @8..19
+    criteria: Binary op=GT @10..18
+      left: Property name="age" nullSafe=false @10..13
+      right: NumberLiteral value=18:Integer text="18" @16..18
+printed: members.?[age > 18]
+
+== members.^[age > 18]
+Chain @0..19
+  start: Property name="members" nullSafe=false @0..7
+  steps[0]: Selection kind=FIRST nullSafe=false @8..19
+    criteria: Binary op=GT @10..18
+      left: Property name="age" nullSafe=false @10..13
+      right: NumberLiteral value=18:Integer text="18" @16..18
+printed: members.^[age > 18]
+
+== members.$[age > 18]
+Chain @0..19
+  start: Property name="members" nullSafe=false @0..7
+  steps[0]: Selection kind=LAST nullSafe=false @8..19
+    criteria: Binary op=GT @10..18
+      left: Property name="age" nullSafe=false @10..13
+      right: NumberLiteral value=18:Integer text="18" @16..18
+printed: members.$[age > 18]
+
+== members.![name]
+Chain @0..15
+  start: Property name="members" nullSafe=false @0..7
+  steps[0]: Projection nullSafe=false @8..15
+    expression: Property name="name" nullSafe=false @10..14
+printed: members.![name]
+
+== members?.?[age > 18]
+Chain @0..20
+  start: Property name="members" nullSafe=false @0..7
+  steps[0]: Selection kind=ALL nullSafe=true @9..20
+    criteria: Binary op=GT @11..19
+      left: Property name="age" nullSafe=false @11..14
+      right: NumberLiteral value=18:Integer text="18" @17..19
+printed: members?.?[age > 18]
+
+== members?.![name]
+Chain @0..16
+  start: Property name="members" nullSafe=false @0..7
+  steps[0]: Projection nullSafe=true @9..16
+    expression: Property name="name" nullSafe=false @11..15
+printed: members?.![name]
+
+== ?[#this > 1]
+Selection kind=ALL nullSafe=false @0..12
+  criteria: Binary op=GT @2..11
+    left: Variable name="this" @2..7
+    right: NumberLiteral value=1:Integer text="1" @10..11
+printed: ?[#this > 1]
+
+== ![#this * 2]
+Projection nullSafe=false @0..12
+  expression: Binary op=MULTIPLY @2..11
+    left: Variable name="this" @2..7
+    right: NumberLiteral value=2:Integer text="2" @10..11
+printed: ![#this * 2]
+
+== [0]
+Indexer nullSafe=false @0..3
+  index: NumberLiteral value=0:Integer text="0" @1..2
+printed: [0]
+
+== map[T]
+Chain @0..6
+  start: Property name="map" nullSafe=false @0..3
+  steps[0]: Indexer nullSafe=false @3..6
+    index: Property name="T" nullSafe=false @4..5
+printed: map[T]
+
+== map[new]
+Chain @0..8
+  start: Property name="map" nullSafe=false @0..3
+  steps[0]: Indexer nullSafe=false @3..8
+    index: Property name="new" nullSafe=false @4..7
+printed: map[new]
+
+== T(java.lang.Math).random()
+Chain @0..26
+  start: TypeRef type="java.lang.Math" dimensions=0:Integer @0..17
+  steps[0]: MethodCall name="random" nullSafe=false @18..26
+printed: T(java.lang.Math).random()
+
+== T(String)
+TypeRef type="String" dimensions=0:Integer @0..9
+printed: T(String)
+
+== T(int[])
+TypeRef type="int" dimensions=1:Integer @0..8
+printed: T(int[])
+
+== T(java.util.Map$Entry)
+TypeRef type="java.util.Map$Entry" dimensions=0:Integer @0..22
+printed: T(java.util.Map$Entry)
+
+== T(a.lt.b)
+TypeRef type="a.lt.b" dimensions=0:Integer @0..9
+printed: T(a.lt.b)
+
+== T(a.1L)
+TypeRef type="a.1" dimensions=0:Integer @0..7
+printed: T(a.1)
+
+== T(a.0x1F)
+TypeRef type="a.1F" dimensions=0:Integer @0..9
+printed: T(a.1F)
+
+== T(a.3000000000)
+TypeRef type="a.3000000000" dimensions=0:Integer @0..15
+printed: T(a.3000000000)
+
+== T(a.1e5)
+TypeRef type="a.1e5" dimensions=0:Integer @0..8
+printed: T(a.1e5)
+
+== T(a.1ex)
+TypeRef type="a.1ex" dimensions=0:Integer @0..8
+printed: T(a.1ex)
+
+== new a.b1.c(1)
+Constructor type="a.b1.c" @0..13
+  args[0]: NumberLiteral value=1:Integer text="1" @11..12
+printed: new a.b1.c(1)
+
+== T(java.lang.Integer).MAX_VALUE
+Chain @0..30
+  start: TypeRef type="java.lang.Integer" dimensions=0:Integer @0..20
+  steps[0]: Property name="MAX_VALUE" nullSafe=false @21..30
+printed: T(java.lang.Integer).MAX_VALUE
+
+== new java.util.ArrayList()
+Constructor type="java.util.ArrayList" @0..25
+printed: new java.util.ArrayList()
+
+== new String('x')
+Constructor type="String" @0..15
+  args[0]: StringLiteral value="x" text="'x'" @11..14
+printed: new String('x')
+
+== new int[4]
+ArrayConstructor type="int" @0..10
+  dimensions[0]: NumberLiteral value=4:Integer text="4" @8..9
+  initializer: (none)
+printed: new int[4]
+
+== new int[]{1, 2, 3}
+ArrayConstructor type="int" @0..18
+  dimensions[0]: (none)
+  initializer: InlineList @9..18
+    elements[0]: NumberLiteral value=1:Integer text="1" @10..11
+    elements[1]: NumberLiteral value=2:Integer text="2" @13..14
+    elements[2]: NumberLiteral value=3:Integer text="3" @16..17
+printed: new int[]{1, 2, 3}
+
+== new int[2][]
+ArrayConstructor type="int" @0..12
+  dimensions[0]: NumberLiteral value=2:Integer text="2" @8..9
+  dimensions[1]: (none)
+  initializer: (none)
+printed: new int[2][]
+
+== @myBean
+BeanRef name="myBean" factory=false @0..7
+printed: @myBean
+
+== @myBean.method()
+Chain @0..16
+  start: BeanRef name="myBean" factory=false @0..7
+  steps[0]: MethodCall name="method" nullSafe=false @8..16
+printed: @myBean.method()
+
+== @'my.bean'
+BeanRef name="my.bean" factory=false @0..10
+printed: @'my.bean'
+
+== @'lt'
+BeanRef name="lt" factory=false @0..5
+printed: @'lt'
+
+== &myFactory
+BeanRef name="myFactory" factory=true @0..10
+printed: &myFactory
+
+== #var
+Variable name="var" @0..4
+printed: #var
+
+== #root
+Variable name="root" @0..5
+printed: #root
+
+== #this
+Variable name="this" @0..5
+printed: #this
+
+== #root.name
+Chain @0..10
+  start: Variable name="root" @0..5
+  steps[0]: Property name="name" nullSafe=false @6..10
+printed: #root.name
+
+== #reverseString('abc')
+FunctionCall name="reverseString" @0..21
+  args[0]: StringLiteral value="abc" text="'abc'" @15..20
+printed: #reverseString('abc')
+
+== list.#this
+Chain @0..10
+  start: Property name="list" nullSafe=false @0..4
+  steps[0]: Variable name="this" @5..10
+printed: list.#this
+
+== list.#size()
+Chain @0..12
+  start: Property name="list" nullSafe=false @0..4
+  steps[0]: FunctionCall name="size" @5..12
+printed: list.#size()
+
+== 1 + 2 * 3 - 4 / 2 % 3
+Binary op=SUBTRACT @0..21
+  left: Binary op=ADD @0..9
+    left: NumberLiteral value=1:Integer text="1" @0..1
+    right: Binary op=MULTIPLY @4..9
+      left: NumberLiteral value=2:Integer text="2" @4..5
+      right: NumberLiteral value=3:Integer text="3" @8..9
+  right: Binary op=MODULUS @12..21
+    left: Binary op=DIVIDE @12..17
+      left: NumberLiteral value=4:Integer text="4" @12..13
+      right: NumberLiteral value=2:Integer text="2" @16..17
+    right: NumberLiteral value=3:Integer text="3" @20..21
+printed: 1 + 2 * 3 - 4 / 2 % 3
+
+== (1 + 2) * 3
+Binary op=MULTIPLY @1..11
+  left: Binary op=ADD @1..6
+    left: NumberLiteral value=1:Integer text="1" @1..2
+    right: NumberLiteral value=2:Integer text="2" @5..6
+  right: NumberLiteral value=3:Integer text="3" @10..11
+printed: (1 + 2) * 3
+
+== 1 - (2 - 3)
+Binary op=SUBTRACT @0..10
+  left: NumberLiteral value=1:Integer text="1" @0..1
+  right: Binary op=SUBTRACT @5..10
+    left: NumberLiteral value=2:Integer text="2" @5..6
+    right: NumberLiteral value=3:Integer text="3" @9..10
+printed: 1 - (2 - 3)
+
+== 2 ^ 3
+Binary op=POWER @0..5
+  left: NumberLiteral value=2:Integer text="2" @0..1
+  right: NumberLiteral value=3:Integer text="3" @4..5
+printed: 2 ^ 3
+
+== -2 ^ 2
+Binary op=POWER @0..6
+  left: Unary op=MINUS @0..2
+    operand: NumberLiteral value=2:Integer text="2" @1..2
+  right: NumberLiteral value=2:Integer text="2" @5..6
+printed: -2 ^ 2
+
+== 2 ^ -1
+Binary op=POWER @0..6
+  left: NumberLiteral value=2:Integer text="2" @0..1
+  right: Unary op=MINUS @4..6
+    operand: NumberLiteral value=1:Integer text="1" @5..6
+printed: 2 ^ -1
+
+== -x
+Unary op=MINUS @0..2
+  operand: Property name="x" nullSafe=false @1..2
+printed: -x
+
+== +5
+Unary op=PLUS @0..2
+  operand: NumberLiteral value=5:Integer text="5" @1..2
+printed: +5
+
+== !flag
+Unary op=NOT @0..5
+  operand: Property name="flag" nullSafe=false @1..5
+printed: !flag
+
+== not flag
+Unary op=NOT @0..8
+  operand: Property name="flag" nullSafe=false @4..8
+printed: !flag
+
+== !!flag
+Unary op=NOT @0..6
+  operand: Unary op=NOT @1..6
+    operand: Property name="flag" nullSafe=false @2..6
+printed: !(!flag)
+
+== - -1
+Unary op=MINUS @0..4
+  operand: Unary op=MINUS @2..4
+    operand: NumberLiteral value=1:Integer text="1" @3..4
+printed: -(-1)
+
+== -(-1)
+Unary op=MINUS @0..4
+  operand: Unary op=MINUS @2..4
+    operand: NumberLiteral value=1:Integer text="1" @3..4
+printed: -(-1)
+
+== !([0])
+Unary op=NOT @0..5
+  operand: Indexer nullSafe=false @2..5
+    index: NumberLiteral value=0:Integer text="0" @3..4
+printed: !([0])
+
+== (a++) ^ 2
+Binary op=POWER @1..9
+  left: IncDec increment=true prefix=false @1..4
+    operand: Property name="a" nullSafe=false @1..2
+  right: NumberLiteral value=2:Integer text="2" @8..9
+printed: (a++) ^ 2
+
+== 2 ^ (x++)
+Binary op=POWER @0..8
+  left: NumberLiteral value=2:Integer text="2" @0..1
+  right: IncDec increment=true prefix=false @5..8
+    operand: Property name="x" nullSafe=false @5..6
+printed: 2 ^ (x++)
+
+== -x ^ 2
+Binary op=POWER @0..6
+  left: Unary op=MINUS @0..2
+    operand: Property name="x" nullSafe=false @1..2
+  right: NumberLiteral value=2:Integer text="2" @5..6
+printed: -x ^ 2
+
+== 1 == 1
+Binary op=EQ @0..6
+  left: NumberLiteral value=1:Integer text="1" @0..1
+  right: NumberLiteral value=1:Integer text="1" @5..6
+printed: 1 == 1
+
+== 1 eq 1
+Binary op=EQ @0..6
+  left: NumberLiteral value=1:Integer text="1" @0..1
+  right: NumberLiteral value=1:Integer text="1" @5..6
+printed: 1 == 1
+
+== a != b and c ne d
+Binary op=AND @0..17
+  left: Binary op=NE @0..6
+    left: Property name="a" nullSafe=false @0..1
+    right: Property name="b" nullSafe=false @5..6
+  right: Binary op=NE @11..17
+    left: Property name="c" nullSafe=false @11..12
+    right: Property name="d" nullSafe=false @16..17
+printed: a != b and c != d
+
+== a < b or a lt b
+Binary op=OR @0..15
+  left: Binary op=LT @0..5
+    left: Property name="a" nullSafe=false @0..1
+    right: Property name="b" nullSafe=false @4..5
+  right: Binary op=LT @9..15
+    left: Property name="a" nullSafe=false @9..10
+    right: Property name="b" nullSafe=false @14..15
+printed: a < b or a < b
+
+== a <= b && a le b
+Binary op=AND @0..16
+  left: Binary op=LE @0..6
+    left: Property name="a" nullSafe=false @0..1
+    right: Property name="b" nullSafe=false @5..6
+  right: Binary op=LE @10..16
+    left: Property name="a" nullSafe=false @10..11
+    right: Property name="b" nullSafe=false @15..16
+printed: a <= b and a <= b
+
+== a > b || a gt b
+Binary op=OR @0..15
+  left: Binary op=GT @0..5
+    left: Property name="a" nullSafe=false @0..1
+    right: Property name="b" nullSafe=false @4..5
+  right: Binary op=GT @9..15
+    left: Property name="a" nullSafe=false @9..10
+    right: Property name="b" nullSafe=false @14..15
+printed: a > b or a > b
+
+== a >= b and a ge b
+Binary op=AND @0..17
+  left: Binary op=GE @0..6
+    left: Property name="a" nullSafe=false @0..1
+    right: Property name="b" nullSafe=false @5..6
+  right: Binary op=GE @11..17
+    left: Property name="a" nullSafe=false @11..12
+    right: Property name="b" nullSafe=false @16..17
+printed: a >= b and a >= b
+
+== x div 2
+Binary op=DIVIDE @0..7
+  left: Property name="x" nullSafe=false @0..1
+  right: NumberLiteral value=2:Integer text="2" @6..7
+printed: x / 2
+
+== x mod 2
+Binary op=MODULUS @0..7
+  left: Property name="x" nullSafe=false @0..1
+  right: NumberLiteral value=2:Integer text="2" @6..7
+printed: x % 2
+
+== x DIV 2
+Binary op=DIVIDE @0..7
+  left: Property name="x" nullSafe=false @0..1
+  right: NumberLiteral value=2:Integer text="2" @6..7
+printed: x / 2
+
+== 'a' instanceof T(String)
+Binary op=INSTANCEOF @0..24
+  left: StringLiteral value="a" text="'a'" @0..3
+  right: TypeRef type="String" dimensions=0:Integer @15..24
+printed: 'a' instanceof T(String)
+
+== name matches '[a-z]+'
+Binary op=MATCHES @0..21
+  left: Property name="name" nullSafe=false @0..4
+  right: StringLiteral value="[a-z]+" text="'[a-z]+'" @13..21
+printed: name matches '[a-z]+'
+
+== 1 between {1, 5}
+Binary op=BETWEEN @0..16
+  left: NumberLiteral value=1:Integer text="1" @0..1
+  right: InlineList @10..16
+    elements[0]: NumberLiteral value=1:Integer text="1" @11..12
+    elements[1]: NumberLiteral value=5:Integer text="5" @14..15
+printed: 1 between {1, 5}
+
+== a and b or c and d
+Binary op=OR @0..18
+  left: Binary op=AND @0..7
+    left: Property name="a" nullSafe=false @0..1
+    right: Property name="b" nullSafe=false @6..7
+  right: Binary op=AND @11..18
+    left: Property name="c" nullSafe=false @11..12
+    right: Property name="d" nullSafe=false @17..18
+printed: a and b or c and d
+
+== a or b and not c
+Binary op=OR @0..16
+  left: Property name="a" nullSafe=false @0..1
+  right: Binary op=AND @5..16
+    left: Property name="b" nullSafe=false @5..6
+    right: Unary op=NOT @11..16
+      operand: Property name="c" nullSafe=false @15..16
+printed: a or b and !c
+
+== !(a and b)
+Unary op=NOT @0..9
+  operand: Binary op=AND @2..9
+    left: Property name="a" nullSafe=false @2..3
+    right: Property name="b" nullSafe=false @8..9
+printed: !(a and b)
+
+== (a or b) and c
+Binary op=AND @1..14
+  left: Binary op=OR @1..7
+    left: Property name="a" nullSafe=false @1..2
+    right: Property name="b" nullSafe=false @6..7
+  right: Property name="c" nullSafe=false @13..14
+printed: (a or b) and c
+
+== (a < b) == true
+Binary op=EQ @1..15
+  left: Binary op=LT @1..6
+    left: Property name="a" nullSafe=false @1..2
+    right: Property name="b" nullSafe=false @5..6
+  right: BooleanLiteral value=true text="true" @11..15
+printed: (a < b) == true
+
+== x++
+IncDec increment=true prefix=false @0..3
+  operand: Property name="x" nullSafe=false @0..1
+printed: x++
+
+== ++x
+IncDec increment=true prefix=true @0..3
+  operand: Property name="x" nullSafe=false @2..3
+printed: ++x
+
+== x--
+IncDec increment=false prefix=false @0..3
+  operand: Property name="x" nullSafe=false @0..1
+printed: x--
+
+== --x
+IncDec increment=false prefix=true @0..3
+  operand: Property name="x" nullSafe=false @2..3
+printed: --x
+
+== -x++
+IncDec increment=true prefix=false @0..4
+  operand: Unary op=MINUS @0..2
+    operand: Property name="x" nullSafe=false @1..2
+printed: -x++
+
+== a = 1
+Assign @0..5
+  target: Property name="a" nullSafe=false @0..1
+  value: NumberLiteral value=1:Integer text="1" @4..5
+printed: a = 1
+
+== a = b + 1
+Assign @0..9
+  target: Property name="a" nullSafe=false @0..1
+  value: Binary op=ADD @4..9
+    left: Property name="b" nullSafe=false @4..5
+    right: NumberLiteral value=1:Integer text="1" @8..9
+printed: a = b + 1
+
+== name ?: 'default'
+Elvis @0..17
+  value: Property name="name" nullSafe=false @0..4
+  ifEmpty: StringLiteral value="default" text="'default'" @8..17
+printed: name ?: 'default'
+
+== a ?: b ?: c
+Elvis @0..11
+  value: Property name="a" nullSafe=false @0..1
+  ifEmpty: Elvis @5..11
+    value: Property name="b" nullSafe=false @5..6
+    ifEmpty: Property name="c" nullSafe=false @10..11
+printed: a ?: b ?: c
+
+== a ? b : c
+Ternary @0..9
+  condition: Property name="a" nullSafe=false @0..1
+  ifTrue: Property name="b" nullSafe=false @4..5
+  ifFalse: Property name="c" nullSafe=false @8..9
+printed: a ? b : c
+
+== a ? b : c ? d : e
+Ternary @0..17
+  condition: Property name="a" nullSafe=false @0..1
+  ifTrue: Property name="b" nullSafe=false @4..5
+  ifFalse: Ternary @8..17
+    condition: Property name="c" nullSafe=false @8..9
+    ifTrue: Property name="d" nullSafe=false @12..13
+    ifFalse: Property name="e" nullSafe=false @16..17
+printed: a ? b : c ? d : e
+
+== a ? b ? c : d : e
+Ternary @0..17
+  condition: Property name="a" nullSafe=false @0..1
+  ifTrue: Ternary @4..13
+    condition: Property name="b" nullSafe=false @4..5
+    ifTrue: Property name="c" nullSafe=false @8..9
+    ifFalse: Property name="d" nullSafe=false @12..13
+  ifFalse: Property name="e" nullSafe=false @16..17
+printed: a ? b ? c : d : e
+
+== (a ? b : c) ?: d
+Elvis @1..16
+  value: Ternary @1..10
+    condition: Property name="a" nullSafe=false @1..2
+    ifTrue: Property name="b" nullSafe=false @5..6
+    ifFalse: Property name="c" nullSafe=false @9..10
+  ifEmpty: Property name="d" nullSafe=false @15..16
+printed: (a ? b : c) ?: d
+
+== x > 0 ? 'positive' : 'negative'
+Ternary @0..31
+  condition: Binary op=GT @0..5
+    left: Property name="x" nullSafe=false @0..1
+    right: NumberLiteral value=0:Integer text="0" @4..5
+  ifTrue: StringLiteral value="positive" text="'positive'" @8..18
+  ifFalse: StringLiteral value="negative" text="'negative'" @21..31
+printed: x > 0 ? 'positive' : 'negative'
+
+== 2^3 ++ 4
+Binary op=POWER @0..3
+  left: NumberLiteral value=2:Integer text="2" @0..1
+  right: NumberLiteral value=3:Integer text="3" @2..3
+printed: 2 ^ 3
+t:1:5: warning IGNORED_SPEL: Spring reads '++ 4' here and ignores it
+  2^3 ++ 4
+      ^^^^
+
+== x++ ++ 4
+IncDec increment=true prefix=false @0..3
+  operand: Property name="x" nullSafe=false @0..1
+printed: x++
+t:1:5: warning IGNORED_SPEL: Spring reads '++ 4' here and ignores it
+  x++ ++ 4
+      ^^^^
+
+== 2 ^ 3 ++ 4 * 5 + 1
+Binary op=ADD @0..18
+  left: Binary op=POWER @0..5
+    left: NumberLiteral value=2:Integer text="2" @0..1
+    right: NumberLiteral value=3:Integer text="3" @4..5
+  right: NumberLiteral value=1:Integer text="1" @17..18
+printed: 2 ^ 3 + 1
+t:1:7: warning IGNORED_SPEL: Spring reads '++ 4 * 5' here and ignores it
+  2 ^ 3 ++ 4 * 5 + 1
+        ^^^^^^^^
+
+== 1 < 2 ^ 3 ++ 4
+Binary op=LT @0..9
+  left: NumberLiteral value=1:Integer text="1" @0..1
+  right: Binary op=POWER @4..9
+    left: NumberLiteral value=2:Integer text="2" @4..5
+    right: NumberLiteral value=3:Integer text="3" @8..9
+printed: 1 < 2 ^ 3
+t:1:11: warning IGNORED_SPEL: Spring reads '++ 4' here and ignores it
+  1 < 2 ^ 3 ++ 4
+            ^^^^
+
+== ?: 'x'
+Elvis @0..6
+  value: NullLiteral text="" @0..0
+  ifEmpty: StringLiteral value="x" text="'x'" @3..6
+printed:  ?: 'x'
+
+== a ?:
+Elvis @0..4
+  value: Property name="a" nullSafe=false @0..1
+  ifEmpty: NullLiteral text="" @4..4
+printed: a ?: 
+
+== = 1
+Assign @0..3
+  target: NullLiteral text="" @0..0
+  value: NumberLiteral value=1:Integer text="1" @2..3
+printed:  = 1
+
+== hasRole('ADMIN')
+MethodCall name="hasRole" nullSafe=false @0..16
+  args[0]: StringLiteral value="ADMIN" text="'ADMIN'" @8..15
+printed: hasRole('ADMIN')
+
+== hasRole('ADMIN') and #tenant == authentication.name
+Binary op=AND @0..51
+  left: MethodCall name="hasRole" nullSafe=false @0..16
+    args[0]: StringLiteral value="ADMIN" text="'ADMIN'" @8..15
+  right: Binary op=EQ @21..51
+    left: Variable name="tenant" @21..28
+    right: Chain @32..51
+      start: Property name="authentication" nullSafe=false @32..46
+      steps[0]: Property name="name" nullSafe=false @47..51
+printed: hasRole('ADMIN') and #tenant == authentication.name
+
+== hasAnyAuthority('SCOPE_read', 'SCOPE_write')
+MethodCall name="hasAnyAuthority" nullSafe=false @0..44
+  args[0]: StringLiteral value="SCOPE_read" text="'SCOPE_read'" @16..28
+  args[1]: StringLiteral value="SCOPE_write" text="'SCOPE_write'" @30..43
+printed: hasAnyAuthority('SCOPE_read', 'SCOPE_write')
+
+== @securityService.canAccess(#id, principal)
+Chain @0..42
+  start: BeanRef name="securityService" factory=false @0..16
+  steps[0]: MethodCall name="canAccess" nullSafe=false @17..42
+    args[0]: Variable name="id" @27..30
+    args[1]: Property name="principal" nullSafe=false @32..41
+printed: @securityService.canAccess(#id, principal)
+
+== systemProperties['user.region'] ?: 'eu'
+Elvis @0..39
+  value: Chain @0..31
+    start: Property name="systemProperties" nullSafe=false @0..16
+    steps[0]: Indexer nullSafe=false @16..31
+      index: StringLiteral value="user.region" text="'user.region'" @17..30
+  ifEmpty: StringLiteral value="eu" text="'eu'" @35..39
+printed: systemProperties['user.region'] ?: 'eu'
+
+== '${x}'.equals('y')
+Chain @0..18
+  start: StringLiteral value="${x}" text="'${x}'" @0..6
+  steps[0]: MethodCall name="equals" nullSafe=false @7..18
+    args[0]: StringLiteral value="y" text="'y'" @14..17
+printed: '${x}'.equals('y')
+
+== true and 5 > 3
+Binary op=AND @0..14
+  left: BooleanLiteral value=true text="true" @0..4
+  right: Binary op=GT @9..14
+    left: NumberLiteral value=5:Integer text="5" @9..10
+    right: NumberLiteral value=3:Integer text="3" @13..14
+printed: true and 5 > 3
+

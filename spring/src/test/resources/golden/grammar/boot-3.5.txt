@@ -1,0 +1,242 @@
+# httpSecurity: HTTP keep-self else nested opaque(HTTP|CONFIGURER), URLS opaque(URLS|RULE), RULE opaque(URLS|RULE), NEGATED opaque(URLS|NEGATED), CONFIGURER keep-self else nested opaque(HTTP|CONFIGURER), MATCHERS keep-self else opaque(MATCHERS), WEB keep-self else nested opaque(WEB), IGNORED keep-self else opaque(IGNORED), VARIABLE opaque(URLS|RULE), NEGATED_VARIABLE opaque(URLS|NEGATED)
+fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatchers(fn AuthChainsConfig#lambda$apiChain$0)
+    MATCHERS.requestMatchers(String[]{0: "/api/**"}) => SecurityMatcher(REQUEST, ["/api/**"])
+    MATCHERS.requestMatchers(HttpMethod.GET, String[]{0: "/v2/**"}) => SecurityMatcher(REQUEST, HttpMethod.GET, ["/v2/**"])
+  HTTP.authorizeHttpRequests(fn AuthChainsConfig#lambda$apiChain$1) => Authorize(MANAGER)
+    URLS.anyRequest() => AnyRequest
+    RULE.authenticated() => Access(authenticated)
+  HTTP.oauth2ResourceServer(fn AuthChainsConfig#lambda$apiChain$2(this)) => Authentication(OAUTH2_RESOURCE_SERVER)
+    CONFIGURER.jwt(fn AuthChainsConfig#lambda$apiChain$3(this)) => BearerToken(JWT)
+      CONFIGURER.jwtAuthenticationConverter(new JwtAuthenticationConverter()) => Setting(jwtAuthenticationConverter, [new JwtAuthenticationConverter()])
+  HTTP.httpBasic(fn AuthChainsConfig#lambda$apiChain$4) => Authentication(HTTP_BASIC)
+    CONFIGURER.realmName("api") => Setting(realmName, ["api"])
+  HTTP.addFilterBefore(new ForwardedHeaderFilter(), BasicAuthenticationFilter.class) => AddFilter(BEFORE, new ForwardedHeaderFilter(), BasicAuthenticationFilter.class)
+  HTTP.addFilterAfter(p1(auditFilter), BearerTokenAuthenticationFilter.class) => AddFilter(AFTER, p1(auditFilter), BearerTokenAuthenticationFilter.class)
+  HTTP.requiresChannel(fn AuthChainsConfig#lambda$apiChain$5) (kept)
+    HTTP|CONFIGURER.anyRequest() (opaque)
+    HTTP|CONFIGURER.requiresSecure() (opaque)
+  HTTP.build()
+
+fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/web/**"}) => SecurityMatcher(REQUEST, ["/web/**"])
+  HTTP.authorizeHttpRequests(fn AuthChainsConfig#lambda$webChain$0) => Authorize(MANAGER)
+    URLS.anyRequest() => AnyRequest
+    RULE.authenticated() => Access(authenticated)
+  HTTP.formLogin(fn AuthChainsConfig#lambda$webChain$1) => Authentication(FORM_LOGIN)
+    CONFIGURER.loginPage("/web/login") => Setting(loginPage, ["/web/login"])
+    CONFIGURER.permitAll() (kept)
+  HTTP.rememberMe(fn AuthChainsConfig#lambda$webChain$2) => Authentication(REMEMBER_ME)
+    CONFIGURER.key("remember-key") => Setting(key, ["remember-key"])
+    CONFIGURER.tokenValiditySeconds(3600) => Setting(tokenValiditySeconds, [3600])
+  HTTP.oneTimeTokenLogin(Customizer#withDefaults()) => Authentication(ONE_TIME_TOKEN_LOGIN)
+  HTTP.build()
+
+fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/public/**"}) => SecurityMatcher(REQUEST, ["/public/**"])
+  HTTP.authorizeHttpRequests(fn FilterChainSecurityConfig#lambda$api$0) => Authorize(MANAGER)
+    URLS.requestMatchers(String[]{0: "/public/**"}) => Match(REQUEST, ["/public/**"])
+    RULE.permitAll() => Access(permitAll)
+    URLS.requestMatchers(HttpMethod.POST, String[]{0: "/admin/**"}) => Match(REQUEST, HttpMethod.POST, ["/admin/**"])
+    RULE.hasRole("ADMIN") => Access(hasRole, ["ADMIN"])
+    URLS.anyRequest() => AnyRequest
+    RULE.authenticated() => Access(authenticated)
+  HTTP.httpBasic(Customizer#withDefaults()) => Authentication(HTTP_BASIC)
+  HTTP.csrf(fn FilterChainSecurityConfig#lambda$api$1) => Configure(csrf)
+    CONFIGURER.disable() => Disable
+  HTTP.build()
+
+fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/legacy/**"}) => SecurityMatcher(REQUEST, ["/legacy/**"])
+  HTTP.authorizeHttpRequests() => Authorize(MANAGER)
+  URLS.requestMatchers(String[]{0: "/legacy/public/**"}) => Match(REQUEST, ["/legacy/public/**"])
+  RULE.permitAll() => Access(permitAll)
+  URLS.anyRequest() => AnyRequest
+  RULE.authenticated() => Access(authenticated)
+  URLS.and()
+  HTTP.httpBasic() => Authentication(HTTP_BASIC)
+  HTTP.build()
+
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/dispatch/**"}) => SecurityMatcher(REQUEST, ["/dispatch/**"])
+  HTTP.authorizeHttpRequests(fn DispatcherSecurityConfig#lambda$dispatch$0) => Authorize(MANAGER)
+    URLS.withObjectPostProcessor(NoPostProcessing.NONE) (opaque)
+    URLS.dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR}) => Match(DISPATCHER_TYPE, [DispatcherType.FORWARD, DispatcherType.ERROR]) (resolved past withObjectPostProcessor)
+    RULE.permitAll() => Access(permitAll)
+    URLS.requestMatchers(String[]{0: "/dispatch/admin/**"}) => Match(REQUEST, ["/dispatch/admin/**"])
+    RULE.hasRole("ADMIN") => Access(hasRole, ["ADMIN"])
+    URLS.anyRequest() => AnyRequest
+    RULE.authenticated() => Access(authenticated)
+  HTTP.build()
+
+fixture.security.dsl.AuditDsl#configure(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  HTTP <- p0(http)
+  HTTP.addFilterAfter(new ShallowEtagHeaderFilter(), AnonymousAuthenticationFilter.class) => AddFilter(AFTER, new ShallowEtagHeaderFilter(), AnonymousAuthenticationFilter.class)
+
+fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/dsl/**"}) => SecurityMatcher(REQUEST, ["/dsl/**"])
+  HTTP.with(new AuditDsl(), fn DslChainsConfig#lambda$dslChain$0) => CustomDsl(new AuditDsl())
+    CONFIGURER.level("high") (kept)
+  HTTP.authorizeHttpRequests(fn DslChainsConfig#lambda$dslChain$1) => Authorize(MANAGER)
+    URLS.anyRequest() => AnyRequest
+    RULE.authenticated() => Access(authenticated)
+  HTTP.build()
+
+fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/secure/**"}) => SecurityMatcher(REQUEST, ["/secure/**"])
+  HTTP.requiresChannel() (opaque)
+  HTTP|CONFIGURER.anyRequest() (opaque)
+  HTTP|CONFIGURER.requiresSecure() (opaque)
+  HTTP|CONFIGURER.and() (returned past requiresChannel, anyRequest, requiresSecure)
+  HTTP.httpBasic() => Authentication(HTTP_BASIC)
+  HTTP.build()
+
+fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/open/**"}) => SecurityMatcher(REQUEST, ["/open/**"])
+  HTTP.authorizeHttpRequests(fn OpenChainsConfig#lambda$openChain$0) => Authorize(MANAGER)
+    URLS.anyRequest() => AnyRequest
+    RULE.permitAll() => Access(permitAll)
+  HTTP.build()
+
+fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/closed/**"}) => SecurityMatcher(REQUEST, ["/closed/**"])
+  HTTP.authorizeHttpRequests(fn OpenChainsConfig#lambda$closedChain$0) => Authorize(MANAGER)
+    URLS.anyRequest() => AnyRequest
+    RULE.denyAll() => Access(denyAll)
+  HTTP.build()
+
+fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/kiosk/**"}) => SecurityMatcher(REQUEST, ["/kiosk/**"])
+  HTTP.authorizeHttpRequests(fn OpenChainsConfig#lambda$fallbackChain$0) => Authorize(MANAGER)
+    URLS.requestMatchers(String[]{0: "/kiosk/admin/**"}) => Match(REQUEST, ["/kiosk/admin/**"])
+    RULE.hasRole("ADMIN") => Access(hasRole, ["ADMIN"])
+    URLS.anyRequest() => AnyRequest
+    RULE.permitAll() => Access(permitAll)
+  HTTP.build()
+
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  WEB <- p0(web)
+  WEB.ignoring()
+  IGNORED.requestMatchers(HttpMethod.HEAD, String[]{0: "/ignored-union/status"}) => Ignore(REQUEST, HttpMethod.HEAD, ["/ignored-union/status"])
+
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  WEB <- p0(web)
+  WEB.ignoring()
+  IGNORED.requestMatchers(HttpMethod.GET, String[]{0: "/ignored-union/status"}) => Ignore(REQUEST, HttpMethod.GET, ["/ignored-union/status"])
+
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  WEB <- p0(web)
+  WEB.ignoring()
+  IGNORED.requestMatchers(String[]{0: "/static/**", 1: "/favicon.ico"}) => Ignore(REQUEST, ["/static/**", "/favicon.ico"])
+  IGNORED.requestMatchers(HttpMethod.GET, String[]{0: "/status"}) => Ignore(REQUEST, HttpMethod.GET, ["/status"])
+
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(AntPathRequestMatcher#antMatcher("/legacy-api/**")) => SecurityMatcher(ANT, ["/legacy-api/**"])
+  HTTP.authorizeHttpRequests(fn MatcherObjectsConfig#lambda$matcherChain$0) => Authorize(MANAGER)
+    URLS.requestMatchers(RequestMatcher[]{0: PathPatternRequestMatcher#withDefaults().Builder#matcher(HttpMethod.DELETE, "/legacy-api/items/**")}) => Match(PATH_PATTERN, HttpMethod.DELETE, ["/legacy-api/items/**"])
+    RULE.hasRole("ADMIN") => Access(hasRole, ["ADMIN"])
+    URLS.requestMatchers(RequestMatcher[]{0: RegexRequestMatcher#regexMatcher("/legacy-api/v[0-9]+/.*")}) => Match(REGEX, ["/legacy-api/v[0-9]+/.*"])
+    RULE.authenticated() => Access(authenticated)
+    URLS.requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}) => Match(ANT, "GET", ["/legacy-api/health"])
+    RULE.permitAll() => Access(permitAll)
+    URLS.requestMatchers(RequestMatcher[]{0: PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()}) => Match(CUSTOM, [PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()])
+    RULE.permitAll() => Access(permitAll)
+    URLS.requestMatchers(String[]{0: "/legacy-api/ops/**"}) => Match(REQUEST, ["/legacy-api/ops/**"])
+    RULE.access(AuthorizationManagers#allOf(AuthorizationManager[]{0: AuthorityAuthorizationManager#hasRole("OPS"), 1: AuthorizationManagers#not(IpAddressAuthorizationManager#hasIpAddress("10.0.0.0/8"))})) => Access(access, [AuthorizationManagers#allOf(AuthorizationManager[]{0: AuthorityAuthorizationManager#hasRole("OPS"), 1: AuthorizationManagers#not(IpAddressAuthorizationManager#hasIpAddress("10.0.0.0/8"))})])
+    URLS.requestMatchers(String[]{0: "/legacy-api/expr/**"}) => Match(REQUEST, ["/legacy-api/expr/**"])
+    RULE.access(new WebExpressionAuthorizationManager("hasRole('ADMIN')")) => Access(access, [new WebExpressionAuthorizationManager("hasRole('ADMIN')")])
+    URLS.anyRequest() => AnyRequest
+    RULE.denyAll() => Access(denyAll)
+  HTTP.oauth2ResourceServer(fn MatcherObjectsConfig#lambda$matcherChain$1) => Authentication(OAUTH2_RESOURCE_SERVER)
+    CONFIGURER.opaqueToken(fn MatcherObjectsConfig#lambda$matcherChain$2) => BearerToken(OPAQUE)
+      CONFIGURER.introspectionUri("https://idp.example.com/introspect") => Setting(introspectionUri, ["https://idp.example.com/introspect"])
+      CONFIGURER.introspectionClientCredentials("fixture", "secret") (kept)
+  HTTP.x509(fn MatcherObjectsConfig#lambda$matcherChain$3) => Authentication(X509)
+    CONFIGURER.subjectPrincipalRegex("CN=(.*?)(?:,|$)") => Setting(subjectPrincipalRegex, ["CN=(.*?)(?:,|$)"])
+  HTTP.build()
+
+fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/accounts/**"}) => SecurityMatcher(REQUEST, ["/accounts/**"])
+  HTTP.authorizeHttpRequests(fn NegatedSecurityConfig#lambda$accounts$0) => Authorize(MANAGER)
+    URLS.requestMatchers(String[]{0: "/accounts/signup/**"}) => Match(REQUEST, ["/accounts/signup/**"])
+    RULE.not()
+    NEGATED.authenticated() => Not(Access(authenticated))
+    URLS.requestMatchers(String[]{0: "/accounts/{username}/admin/**"}) => Match(REQUEST, ["/accounts/{username}/admin/**"])
+    RULE.not()
+    NEGATED.hasVariable("username")
+    NEGATED_VARIABLE.equalTo(fn Principal#getName) => Not(Access(hasVariable, ["username", fn Principal#getName]))
+    URLS.requestMatchers(String[]{0: "/accounts/{username}/**"}) => Match(REQUEST, ["/accounts/{username}/**"])
+    RULE.hasVariable("username")
+    VARIABLE.equalTo(fn Principal#getName) => Access(hasVariable, ["username", fn Principal#getName])
+    URLS.requestMatchers(String[]{0: "/accounts/billing/**"}) => Match(REQUEST, ["/accounts/billing/**"])
+    RULE.not()
+    NEGATED.hasRole("TRIAL") => Not(Access(hasRole, ["TRIAL"]))
+    URLS.anyRequest() => AnyRequest
+    RULE.authenticated() => Access(authenticated)
+  HTTP.build()
+
+fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/reports/**"}) => SecurityMatcher(REQUEST, ["/reports/**"])
+  HTTP.authorizeHttpRequests(fn OrderedChainsConfig#lambda$reportsChain$0) => Authorize(MANAGER)
+    URLS.anyRequest() => AnyRequest
+    RULE.authenticated() => Access(authenticated)
+  HTTP.build()
+
+fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(String[]{0: "/admin/**"}) => SecurityMatcher(REQUEST, ["/admin/**"])
+  HTTP.authorizeHttpRequests(fn OrderedChainsConfig#lambda$adminChain$0) => Authorize(MANAGER)
+    URLS.anyRequest() => AnyRequest
+    RULE.hasRole("ADMIN") => Access(hasRole, ["ADMIN"])
+  HTTP.build()
+
+# httpClient: REST_TEMPLATE drop, TEMPLATE_BUILDER keep, CLIENT drop, CLIENT_BUILDER keep, REQUEST keep, RESPONSE keep
+fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V
+  TEMPLATE_BUILDER <- p0(restTemplateBuilder)
+  TEMPLATE_BUILDER.rootUri("http://users-service") => BaseUrl("http://users-service")
+  TEMPLATE_BUILDER.build() => Build
+  CLIENT_BUILDER <- p1(webClientBuilder)
+  CLIENT_BUILDER.baseUrl("http://orders-service") => BaseUrl("http://orders-service")
+  CLIENT_BUILDER.build() => Build
+  CLIENT_BUILDER <- p2(restClientBuilder)
+  CLIENT_BUILDER.baseUrl("http://billing-service") => BaseUrl("http://billing-service")
+  CLIENT_BUILDER.build() => Build
+  REST_TEMPLATE: this.restTemplate = p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build() (handed)
+  CLIENT: this.webClient = p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build() (handed)
+  CLIENT: this.restClient = p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build() (handed)
+
+fixture.client.Clients#user(Ljava/lang/String;)Ljava/lang/String;
+  REST_TEMPLATE <- this.restTemplate
+  REST_TEMPLATE.getForObject("/users/{id}", String.class, Object[]{0: p0(id)}) => Exchange(getForObject, ["/users/{id}", String.class, p0(id)])
+
+fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;
+  REST_TEMPLATE <- this.restTemplate
+  REST_TEMPLATE.getForObject(concat(oneof("http://accounts.internal" | "https://accounts.example.com"), "/accounts/", p0(id)), String.class, Object[]{}) => Exchange(getForObject, [concat(oneof("http://accounts.internal" | "https://accounts.example.com"), "/accounts/", p0(id)), String.class]) (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes)
+
+fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;
+  CLIENT <- this.webClient
+  CLIENT.get() => Request(get)
+  REQUEST.uri("/orders/{id}", Object[]{0: p0(id)}) => Uri(["/orders/{id}", p0(id)])
+  REQUEST.retrieve()
+  RESPONSE.bodyToMono(String.class) => Body(bodyToMono, [String.class])
+
+fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;
+  CLIENT <- this.restClient
+  CLIENT.get() => Request(get)
+  REQUEST.uri("/invoices/{id}", Object[]{0: p0(id)}) => Uri(["/invoices/{id}", p0(id)])
+  REQUEST.retrieve()
+  RESPONSE.body(String.class) => Body(body, [String.class])
+

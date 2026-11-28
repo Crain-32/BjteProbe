@@ -1,0 +1,264 @@
+from webApplicationType w
+select w.type, w.reason, w.overrideKey, w.source
+-- 1 row, complete: w.type | w.reason | w.overrideKey | w.source
+SERVLET | "Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present)" | "spring.main.web-application-type" | org.springframework.boot.WebApplicationType#deduce()
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+
+from webApplicationType w
+select w.type, !propertyValue(w.overrideKey)
+-- 1 row, complete: w.type | !propertyValue(w.overrideKey)
+SERVLET | UNKNOWN  [UNKNOWN]
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because spring.main.web-application-type is not set in the config files, so the runtime decides it @ -
+
+from bean b
+where b.class == SecurityWebFilterChain
+select b.name, b.declaredBy, enabled(b), order(b)
+-- 3 rows, complete: b.name | b.declaredBy | enabled(b) | order(b)
+"apiChain" | fixture.reactive.ReactiveSecurityConfig | FALSE | 1
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(1) on fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"reactiveOpenChain" | fixture.reactive.findings.ReactiveOpenChainConfig | FALSE | 3
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(3) on fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"webChain" | fixture.reactive.ReactiveSecurityConfig | FALSE | 2
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(2) on fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+
+from condition c
+where c.bean.declaredBy.package == "fixture.reactive"
+select c.bean.name, c.text, holds(c)
+-- 4 rows, complete: c.bean.name | c.text | holds(c)
+"apiChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"reactiveMethodSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveMethodSecurityConfig
+"reactiveSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig
+"webChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+
+from trace s
+where s.grammar == "serverHttpSecurity" and s.outcome == "ROOT"
+select s.method, s.state, s.root
+-- 3 rows, complete: s.method | s.state | s.root
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "HTTP" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "HTTP" | fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:53@10
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "HTTP" | fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:24@13
+
+from trace s
+where s.grammar == "serverHttpSecurity" and s.outcome != "ROOT"
+select s.method, s.index, s.depth, s.outcome, s.state, s.call, s.effect
+-- 41 rows, complete: s.method | s.index | s.depth | s.outcome | s.state | s.call | s.effect
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(PATH_PATTERN, [\"/api/**\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 2 | 0 | "RECOGNISED" | "HTTP" | "authorizeExchange" | "AuthorizeExchange"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 3 | 1 | "RECOGNISED" | "EXCHANGES" | "pathMatchers" | "Match(PATH_PATTERN, HttpMethod.GET, [\"/api/public/**\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 4 | 1 | "RECOGNISED" | "ACCESS" | "permitAll" | "Access(permitAll)"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 5 | 1 | "RECOGNISED" | "EXCHANGES" | "pathMatchers" | "Match(PATH_PATTERN, [\"/api/admin/**\", \"/api/ops/**\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 6 | 1 | "RECOGNISED" | "ACCESS" | "hasRole" | "Access(hasRole, [\"ADMIN\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 7 | 1 | "RECOGNISED" | "EXCHANGES" | "pathMatchers" | "Match(PATH_PATTERN, HttpMethod.DELETE, [\"/api/**\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 8 | 1 | "RECOGNISED" | "ACCESS" | "hasAnyAuthority" | "Access(hasAnyAuthority, [\"SCOPE_delete\", \"SCOPE_admin\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 9 | 1 | "RECOGNISED" | "EXCHANGES" | "matchers" | "Match(CUSTOM, [new InternalNetworkMatcher()])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 10 | 1 | "RECOGNISED" | "ACCESS" | "hasIpAddress" | "Access(hasIpAddress, [\"10.0.0.0/8\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 11 | 1 | "RECOGNISED" | "EXCHANGES" | "pathMatchers" | "Match(PATH_PATTERN, [\"/api/audit/**\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 12 | 1 | "RECOGNISED" | "ACCESS" | "access" | "Access(access, [AuthorityReactiveAuthorizationManager#hasRole(\"AUDITOR\")])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 13 | 1 | "RECOGNISED" | "EXCHANGES" | "anyExchange" | "AnyRequest"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 14 | 1 | "RECOGNISED" | "ACCESS" | "authenticated" | "Access(authenticated)"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 15 | 0 | "RECOGNISED" | "HTTP" | "oauth2ResourceServer" | "Authentication(OAUTH2_RESOURCE_SERVER)"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 16 | 1 | "RECOGNISED" | "SPEC" | "jwt" | "BearerToken(JWT)"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 17 | 0 | "RECOGNISED" | "HTTP" | "csrf" | "Configure(csrf)"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 18 | 1 | "RECOGNISED" | "SPEC" | "disable" | "Disable"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 19 | 0 | "KEPT" | "HTTP" | "securityContextRepository" | ""
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 20 | 0 | "RECOGNISED" | "HTTP" | "addFilterAt" | "AddFilter(AT, new AuditWebFilter(), SecurityWebFiltersOrder.AUTHENTICATION)"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 21 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(PATH_PATTERN, [\"/web/**\"])"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 2 | 0 | "RECOGNISED" | "HTTP" | "authorizeExchange" | "AuthorizeExchange"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 3 | 1 | "RECOGNISED" | "EXCHANGES" | "pathMatchers" | "Match(PATH_PATTERN, [\"/web/login\", \"/web/public/**\"])"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 4 | 1 | "RECOGNISED" | "ACCESS" | "permitAll" | "Access(permitAll)"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 5 | 1 | "RECOGNISED" | "EXCHANGES" | "anyExchange" | "AnyRequest"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 6 | 1 | "RECOGNISED" | "ACCESS" | "authenticated" | "Access(authenticated)"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 7 | 0 | "RECOGNISED" | "HTTP" | "httpBasic" | "Authentication(HTTP_BASIC)"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 8 | 0 | "RECOGNISED" | "HTTP" | "formLogin" | "Authentication(FORM_LOGIN)"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 9 | 1 | "RECOGNISED" | "SPEC" | "loginPage" | "Setting(loginPage, [\"/web/login\"])"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 10 | 0 | "RECOGNISED" | "HTTP" | "headers" | "Configure(headers)"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 11 | 1 | "KEPT" | "SPEC" | "frameOptions" | ""
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 12 | 2 | "RETURNED" | "HTTP|SPEC" | "disable" | ""
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 13 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(PATH_PATTERN, [\"/web/**\"])"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 2 | 0 | "RECOGNISED" | "HTTP" | "authorizeExchange" | "AuthorizeExchange"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 3 | 1 | "RECOGNISED" | "EXCHANGES" | "anyExchange" | "AnyRequest"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 4 | 1 | "RECOGNISED" | "ACCESS" | "permitAll" | "Access(permitAll)"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 5 | 1 | "RECOGNISED" | "EXCHANGES" | "pathMatchers" | "Match(PATH_PATTERN, [\"/web/admin/**\"])"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 6 | 1 | "RECOGNISED" | "ACCESS" | "hasRole" | "Access(hasRole, [\"ADMIN\"])"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 7 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+
+from trace s
+where s.grammar == "serverHttpSecurity" and s.outcome != "ROOT" and s.outcome != "RECOGNISED"
+select s.method, s.state, s.call, s.outcome, s.skipped
+-- 3 rows, complete: s.method | s.state | s.call | s.outcome | s.skipped
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "HTTP" | "securityContextRepository" | "KEPT" | ""
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "SPEC" | "frameOptions" | "KEPT" | ""
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "HTTP|SPEC" | "disable" | "RETURNED" | "frameOptions"
+
+from trace s
+where s.grammar == "serverHttpSecurity" and (s.kind == "SecurityMatcher" or s.kind == "Match")
+select s.method, s.kind, s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+-- 10 rows, complete: s.method | s.kind | s.matcherKind | s.httpMethod | s.patterns | s.matcherType
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "SecurityMatcher" | PATH_PATTERN | UNKNOWN | ["/api/**"] | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | PATH_PATTERN | "GET" | ["/api/public/**"] | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | PATH_PATTERN | UNKNOWN | ["/api/admin/**", "/api/ops/**"] | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | PATH_PATTERN | "DELETE" | ["/api/**"] | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | CUSTOM | UNKNOWN | UNKNOWN | fixture.reactive.InternalNetworkMatcher
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | PATH_PATTERN | UNKNOWN | ["/api/audit/**"] | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "SecurityMatcher" | PATH_PATTERN | UNKNOWN | ["/web/**"] | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | PATH_PATTERN | UNKNOWN | ["/web/login", "/web/public/**"] | UNKNOWN
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "SecurityMatcher" | PATH_PATTERN | UNKNOWN | ["/web/**"] | UNKNOWN
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | PATH_PATTERN | UNKNOWN | ["/web/admin/**"] | UNKNOWN
+
+from trace s
+where s.grammar == "serverHttpSecurity" and s.kind == "Access"
+select s.method, s.rule, s.ruleArgs, s.manager, s.managerOps
+-- 10 rows, complete: s.method | s.rule | s.ruleArgs | s.manager | s.managerOps
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "permitAll" | [] | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "hasAnyAuthority" | ["SCOPE_delete", "SCOPE_admin"] | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "hasIpAddress" | ["10.0.0.0/8"] | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "access" | UNKNOWN | "hasRole(\"AUDITOR\")" | ["hasRole"]
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "authenticated" | [] | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "permitAll" | [] | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "authenticated" | [] | UNKNOWN | UNKNOWN
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "permitAll" | [] | UNKNOWN | UNKNOWN
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN
+
+from reactiveRules() r, trace m
+where r.grammar == "serverHttpSecurity" and m.root == r.root and m.index == r.matcher
+select m.method, m.effect, r.effect
+-- 10 rows, complete: m.method | m.effect | r.effect
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(PATH_PATTERN, HttpMethod.GET, [\"/api/public/**\"])" | "Access(permitAll)"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(PATH_PATTERN, [\"/api/admin/**\", \"/api/ops/**\"])" | "Access(hasRole, [\"ADMIN\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(PATH_PATTERN, HttpMethod.DELETE, [\"/api/**\"])" | "Access(hasAnyAuthority, [\"SCOPE_delete\", \"SCOPE_admin\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(CUSTOM, [new InternalNetworkMatcher()])" | "Access(hasIpAddress, [\"10.0.0.0/8\"])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(PATH_PATTERN, [\"/api/audit/**\"])" | "Access(access, [AuthorityReactiveAuthorizationManager#hasRole(\"AUDITOR\")])"
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(PATH_PATTERN, [\"/web/login\", \"/web/public/**\"])" | "Access(permitAll)"
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "AnyRequest" | "Access(permitAll)"
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(PATH_PATTERN, [\"/web/admin/**\"])" | "Access(hasRole, [\"ADMIN\"])"
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/restclient/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/restclient/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:21@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/restclient/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:22@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:32@29
+
+from trace s
+where s.grammar == "serverHttpSecurity" and (s.kind == "Configure" or s.kind == "Authentication" or s.kind == "Disable")
+select s.method, s.kind, s.configurer, s.mechanism
+-- 6 rows, complete: s.method | s.kind | s.configurer | s.mechanism
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | UNKNOWN | OAUTH2_RESOURCE_SERVER
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Configure" | "csrf" | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Disable" | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | UNKNOWN | HTTP_BASIC
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | UNKNOWN | FORM_LOGIN
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Configure" | "headers" | UNKNOWN
+
+from trace s
+where s.grammar == "serverHttpSecurity" and (s.kind == "BearerToken" or s.kind == "Setting")
+select s.method, s.kind, s.tokenFormat, s.setting, s.settingArgs
+-- 2 rows, complete: s.method | s.kind | s.tokenFormat | s.setting | s.settingArgs
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "BearerToken" | JWT | UNKNOWN | UNKNOWN
+fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Setting" | UNKNOWN | "loginPage" | ["/web/login"]
+
+from trace s
+where s.grammar == "serverHttpSecurity" and s.kind == "AddFilter"
+select s.method, s.filterPosition, s.filterType, s.anchorOrder
+-- 1 row, complete: s.method | s.filterPosition | s.filterType | s.anchorOrder
+fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | AT | fixture.reactive.AuditWebFilter | "AUTHENTICATION"
+
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers" or s.method.owner.package == "fixture.security.dsl") and (s.kind == "Match" or s.kind == "SecurityMatcher")
+select s.grammar, s.kind, s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+-- 17 rows, partial: s.grammar | s.kind | s.matcherKind | s.httpMethod | s.patterns | s.matcherType
+"httpSecurity" | "SecurityMatcher" | REQUEST | UNKNOWN | ["/dsl/**"] | UNKNOWN
+"httpSecurity" | "SecurityMatcher" | REQUEST | UNKNOWN | ["/secure/**"] | UNKNOWN
+"httpSecurity" | "SecurityMatcher" | PATH_PATTERN | UNKNOWN | ["/legacy-api/**"] | UNKNOWN
+"httpSecurity" | "Match" | PATH_PATTERN | "DELETE" | ["/legacy-api/items/**"] | UNKNOWN
+"httpSecurity" | "Match" | REGEX | UNKNOWN | ["/legacy-api/v[0-9]+/.*"] | UNKNOWN
+"httpSecurity" | "Match" | REGEX | "GET" | ["/legacy-api/health"] | UNKNOWN
+"httpSecurity" | "Match" | CUSTOM | UNKNOWN | UNKNOWN | org.springframework.boot.security.autoconfigure.web.servlet.StaticResourceRequest$StaticResourceRequestMatcher
+"httpSecurity" | "Match" | REQUEST | UNKNOWN | ["/legacy-api/ops/**"] | UNKNOWN
+"httpSecurity" | "Match" | REQUEST | UNKNOWN | ["/legacy-api/expr/**"] | UNKNOWN
+"serverHttpSecurity" | "SecurityMatcher" | PATH_PATTERN | UNKNOWN | ["/api/**"] | UNKNOWN
+"serverHttpSecurity" | "Match" | PATH_PATTERN | "GET" | ["/api/public/**"] | UNKNOWN
+"serverHttpSecurity" | "Match" | PATH_PATTERN | UNKNOWN | ["/api/admin/**", "/api/ops/**"] | UNKNOWN
+"serverHttpSecurity" | "Match" | PATH_PATTERN | "DELETE" | ["/api/**"] | UNKNOWN
+"serverHttpSecurity" | "Match" | CUSTOM | UNKNOWN | UNKNOWN | fixture.reactive.InternalNetworkMatcher
+"serverHttpSecurity" | "Match" | PATH_PATTERN | UNKNOWN | ["/api/audit/**"] | UNKNOWN
+"serverHttpSecurity" | "SecurityMatcher" | PATH_PATTERN | UNKNOWN | ["/web/**"] | UNKNOWN
+"serverHttpSecurity" | "Match" | PATH_PATTERN | UNKNOWN | ["/web/login", "/web/public/**"] | UNKNOWN
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers" or s.method.owner.package == "fixture.security.dsl") and s.kind == "AddFilter"
+select s.grammar, s.filterPosition, s.filterType, s.*httpSecurity.anchorType, s.*serverHttpSecurity.anchorOrder
+-- 2 rows, partial: s.grammar | s.filterPosition | s.filterType | s.*httpSecurity.anchorType | s.*serverHttpSecurity.anchorOrder
+"httpSecurity" | AFTER | org.springframework.web.filter.ShallowEtagHeaderFilter | org.springframework.security.web.authentication.AnonymousAuthenticationFilter | UNKNOWN
+"serverHttpSecurity" | AT | fixture.reactive.AuditWebFilter | UNKNOWN | "AUTHENTICATION"
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers" or s.method.owner.package == "fixture.security.dsl") and (s.kind == "BearerToken" or s.kind == "Authentication")
+select s.grammar, s.method, s.kind, s.mechanism, s.tokenFormat
+-- 8 rows, partial: s.grammar | s.method | s.kind | s.mechanism | s.tokenFormat
+"httpSecurity" | fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Authentication" | HTTP_BASIC | UNKNOWN
+"httpSecurity" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Authentication" | OAUTH2_RESOURCE_SERVER | UNKNOWN
+"httpSecurity" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "BearerToken" | UNKNOWN | OPAQUE
+"httpSecurity" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Authentication" | X509 | UNKNOWN
+"serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | OAUTH2_RESOURCE_SERVER | UNKNOWN
+"serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "BearerToken" | UNKNOWN | JWT
+"serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | HTTP_BASIC | UNKNOWN
+"serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | FORM_LOGIN | UNKNOWN
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+
+from trace c
+where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity") and (c.method.owner.package == "fixture.reactive" or c.method.owner.package == "fixture.security.matchers" or c.method.owner.package == "fixture.security.dsl") and c.outcome == "ROOT"
+select c.grammar, c.method, permitsSome(c.root)
+-- 6 rows, complete: c.grammar | c.method | permitsSome(c.root)
+"httpSecurity" | fixture.security.dsl.AuditDsl#configure(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+"httpSecurity" | fixture.security.dsl.DslChainsConfig#dslChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+"httpSecurity" | fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+"httpSecurity" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | TRUE
+"serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | TRUE
+"serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | TRUE
+diagnostic INFO STOPPED_AT_MATCH: permitsSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+
+from reactiveMethodSecurityDefault d
+select d.useAuthorizationManager, d.basis, d.configuration, d.source
+-- 1 row, complete: d.useAuthorizationManager | d.basis | d.configuration | d.source
+TRUE | DEFAULT | org.springframework.security.config.annotation.method.configuration.ReactiveAuthorizationManagerMethodSecurityConfiguration | org.springframework.security.config.annotation.method.configuration.ReactiveMethodSecuritySelector#selectImports
+    because useAuthorizationManager() defaults to true: ReactiveMethodSecuritySelector imports ReactiveAuthorizationManagerMethodSecurityConfiguration @ org.springframework.security.config.annotation.method.configuration.ReactiveMethodSecuritySelector#selectImports
+
+from type t, t.annotation a
+where a == @EnableWebFluxSecurity
+select t, a.annotation
+-- 1 row, complete, under scope App: t | a.annotation
+fixture.reactive.ReactiveSecurityConfig | org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity
+
+from type t, t.annotation a
+where a == @EnableReactiveMethodSecurity
+select t, a.useAuthorizationManager
+-- 1 row, complete, under scope App: t | a.useAuthorizationManager
+fixture.reactive.ReactiveMethodSecurityConfig | TRUE
+
+from method m, m.annotation a
+where m.owner.package == "fixture.reactive" and a == @PreAuthorize
+select m, m.returns, a.value.text
+-- 1 row, complete, under scope App: m | m.returns | a.value.text
+fixture.reactive.ReactiveReportService#report(java.lang.String) | "reactor.core.publisher.Mono" | "hasRole('ADMIN')"

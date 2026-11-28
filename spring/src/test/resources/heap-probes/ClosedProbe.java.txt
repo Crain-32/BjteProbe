@@ -1,0 +1,184 @@
+package probe;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+
+// Heap probes for library calls: library calls fail closed, models yield to overrides, the five shapes' neighbours.
+// p* = the JDK (or the override) can change the value (sound: UNKNOWN | UNKNOWN); k* = it cannot (precise: TRUE | TRUE).
+// Compiled with Probe.java (its PH, WMap, WIterator, ...).
+public class ClosedProbe {
+    public static class EMap extends LinkedHashMap<String, String[]> { final String[] a; public EMap(String[] a) { this.a = a; }
+        @Override public String[] get(Object k) { a[0] = "/b/**"; return super.get(k); } }
+    public static class SMap extends HashMap<String, String> { final String[] a; public SMap(String[] a) { this.a = a; }
+        @Override public String getOrDefault(Object k, String d) { a[0] = "/b/**"; return d; } }
+    public static class RList extends ArrayList<String> { final String[] a; public RList(String[] a) { this.a = a; }
+        @Override public String get(int i) { return a.length > 0 ? "x" : "y"; } }   // reads only
+    public static class StreamList extends ArrayList<String> { final String[] a; public StreamList(String[] a) { this.a = a; }
+        @Override public java.util.stream.Stream<String> stream() { a[0] = "/b/**"; return super.stream(); } }
+    public static class PEntry implements Map.Entry<String, String> { final String[] a; public PEntry(String[] a) { this.a = a; }
+        public String getKey() { return "k"; } public String getValue() { return "v"; } public String setValue(String v) { return v; } }
+    public static class Keeper { public String[] paths; }
+    public static class KBox extends RuntimeException { public final Object held; public KBox(Object held) { super("k"); this.held = held; } }
+
+    static int putVia(Map<String, String> m) { return m.put("k", "v") == null ? 0 : 1; }
+    static String[] getVia(Map<String, String[]> m) { return m.get("k"); }
+    static void keepInArrayAndThrow(Object[] out) { String[] p = {"/a/**"}; out[0] = p; throw new KBox(p); }
+    static void keepInListAndThrowHolder(List<Keeper> out) { Keeper k = new Keeper(); k.paths = new String[]{"/a/**"}; out.add(k); throw new KBox(k); }
+    static void keepAndThrowList(Keeper k) { String[] p = {"/a/**"}; k.paths = p; List<String[]> l = new ArrayList<>(); l.add(p); throw new KBox(l); }
+    static void setEntry(Map.Entry<String, String> e) { e.setValue("/b/**"); }
+
+    // ---- overrides reached through a parameter ----
+    public static void pOverridePutViaParam(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        putVia(new Probe.WMapPut(p));
+        http.SM(p[0]);
+    }
+    public static void pOverrideGetViaParam(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        getVia(new EMap(p));
+        http.SM(p[0]);
+    }
+    public static void pOverrideGetOrDefault(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        new SMap(p).getOrDefault("k", "d");
+        http.SM(p[0]);
+    }
+    public static void pOverrideStream(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        new StreamList(p).stream().count();
+        http.SM(p[0]);
+    }
+    public static void kOverrideReadsOnly(HttpSecurity http) {   // the override only reads
+        String[] p = {"/a/**"};
+        RList l = new RList(p); l.add("x"); l.get(0);
+        http.SM(p[0]);
+    }
+    public static void pOverrideIteratorThroughOneOf(HttpSecurity http, boolean c) {
+        String[] p = {"/a/**"};
+        Iterable<String> it = c ? new Probe.WIterable(p) : new ArrayList<String>();
+        for (String s : it) System.out.println(s);
+        http.SM(p[0]);
+    }
+    // ---- a model that can't produce its result ----
+    public static void pSetValueOnParamEntry(HttpSecurity http) {
+        Map<String, String> m = new HashMap<>(); m.put("k", "/a/**");
+        setEntry(m.entrySet().iterator().next());
+        http.SM(m.get("k"));
+    }
+    public static void kAppEntrySetValue(HttpSecurity http) {   // PEntry's setValue writes nothing
+        Map<String, String> m = new HashMap<>(); m.put("k", "/a/**");
+        new PEntry(new String[]{"x"}).setValue("/b/**");
+        http.SM(m.get("k"));
+    }
+    // ---- library interfaces: the JDK's or a library's class may run ----
+    public static void kIteratorParamHasNext(HttpSecurity http, Iterator<String[]> it) {
+        String[] p = {"/a/**"};
+        while (it.hasNext()) { it.next(); }
+        http.SM(p[0]);   // a control for the loop's end: the chain must be there
+    }
+    public static void pBiConsumerGiven(HttpSecurity http, Supplier<BiConsumer<String, String[]>> s) {
+        String[] p = {"/a/**"};
+        s.get().accept("k", p);
+        http.SM(p[0]);
+    }
+    public static void pFunctionApplied(HttpSecurity http, Supplier<Function<String[], Object>> s) {
+        String[] p = {"/a/**"};
+        s.get().apply(p);
+        http.SM(p[0]);
+    }
+    // ---- copy constructors ----
+    public static void pTreeMapCopy(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        Map<String, String[]> src = new HashMap<>(); src.put("k", p);
+        new TreeMap<>(src).firstEntry().getValue()[0] = "/b/**";
+        http.SM(p[0]);
+    }
+    public static void pHashSetCopyForEach(HttpSecurity http) {
+        Probe.PH h = new Probe.PH(); h.path = "/a/**";
+        List<Probe.PH> src = new ArrayList<>(); src.add(h);
+        for (Probe.PH x : new HashSet<>(src)) x.path = "/b/**";
+        http.SM(h.path);
+    }
+    public static void pArrayDequeCopy(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        List<String[]> src = new ArrayList<>(); src.add(p);
+        new ArrayDeque<>(src).peekFirst()[0] = "/b/**";
+        http.SM(p[0]);
+    }
+    public static void pCopyOnWriteFromArray(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        String[][] rows = {p};
+        new CopyOnWriteArrayList<>(rows).get(0)[0] = "/b/**";
+        http.SM(p[0]);
+    }
+    public static void pCopyOfCopy(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        List<String[]> src = new ArrayList<>(); src.add(p);
+        new LinkedList<>(new ArrayList<>(src)).get(0)[0] = "/b/**";
+        http.SM(p[0]);
+    }
+    public static void pCopyGiven(HttpSecurity http, Probe.Lib lib) {
+        String[] p = {"/a/**"};
+        List<String[]> src = new ArrayList<>(); src.add(p);
+        lib.any(new ArrayList<>(src));
+        http.SM(p[0]);
+    }
+    public static void pUnmodifiableOfCopy(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        List<String[]> src = new ArrayList<>(); src.add(p);
+        Collections.unmodifiableList(new ArrayList<>(src)).get(0)[0] = "/b/**";
+        http.SM(p[0]);
+    }
+    public static void pEnumMapCopy(HttpSecurity http) {
+        String[] p = {"/a/**"};
+        Map<TimeUnit, String[]> src = new HashMap<>(); src.put(TimeUnit.SECONDS, p);
+        new EnumMap<>(src).get(TimeUnit.SECONDS)[0] = "/b/**";
+        http.SM(p[0]);
+    }
+    public static void kCopyThenSourceWritten(HttpSecurity http) {   // the copy isn't the source
+        List<String> src = new ArrayList<>(); src.add("/a/**");
+        List<String> c = new ArrayList<>(src);
+        src.set(0, "/b/**");
+        http.SM(c.get(0));
+    }
+    public static void kCapacityConstructor(HttpSecurity http) {   // new ArrayList<>(8) copies nothing
+        List<String> l = new ArrayList<>(8); l.add("/a/**");
+        http.SM(l.get(0));
+    }
+    // ---- ConcurrentHashMap's views ----
+    public static void pChmKeySetDefaultPutViaView(HttpSecurity http) {
+        ConcurrentHashMap<String, String> m = new ConcurrentHashMap<>(); m.put("k", "/a/**");
+        Set<String> keys = m.keySet("/b/**");
+        keys.add("j");
+        http.SM(m.getOrDefault("j", "/a/**"));
+    }
+    public static void kChmKeySetNoDefault(HttpSecurity http) {   // keySet() can't add
+        ConcurrentHashMap<String, String> m = new ConcurrentHashMap<>(); m.put("k", "/a/**");
+        m.keySet().contains("k");
+        http.SM(m.get("k"));
+    }
+    // ---- throws: what the callee keeps escapes ----
+    public static void pThrowKeptInArray(HttpSecurity http) {
+        Object[] out = new Object[1];
+        try { keepInArrayAndThrow(out); } catch (KBox b) { ((String[]) b.held)[0] = "/b/**"; }
+        http.SM(((String[]) out[0])[0]);
+    }
+    public static void pThrowKeptHolderInList(HttpSecurity http) {
+        List<Keeper> out = new ArrayList<>();
+        try { keepInListAndThrowHolder(out); } catch (KBox b) { ((Keeper) b.held).paths[0] = "/b/**"; }
+        http.SM(out.get(0).paths[0]);
+    }
+    public static void pThrowKeptViaThrownList(HttpSecurity http) {
+        Keeper k = new Keeper();
+        try { keepAndThrowList(k); } catch (KBox b) { ((List<String[]>) b.held).get(0)[0] = "/b/**"; }
+        http.SM(k.paths[0]);
+    }
+    public static void kKeptNotThrown(HttpSecurity http) {   // stored, not thrown, nothing writes it
+        Keeper k = new Keeper();
+        keep(k);
+        http.SM(k.paths[0]);
+    }
+    static void keep(Keeper k) { k.paths = new String[]{"/a/**"}; }
+}

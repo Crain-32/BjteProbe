@@ -1,0 +1,221 @@
+import a.Dup
+
+// Rows whose truth is FALSE never appear; UNKNOWN ones do, with their evidence.
+from item i select i.name, i.size, i.at
+
+// A where clause that is UNKNOWN keeps the row as UNKNOWN, and its evidence joins the row's.
+from item i where big(i) select i.name
+
+// An assumption lets a function decide, and every row that relied on it says so.
+from item i where big(i) select i.name assuming closed()
+from item i where not big(i) select i.name assuming closed()
+
+// 'and' that is false because of one side carries only that side's label; likewise 'or' that is true.
+from item i where i.name == "b" and big(i) select i.name
+from item i where i.name == "b" or big(i) select i.name
+from item i where i.name == "a" or big(i) select i.name
+
+// exists: TRUE if a row is TRUE, stopping at the first, and saying so: the rows after it aren't read ...
+exists item i where i.size == 1
+// ... UNKNOWN when only UNKNOWN rows match ...
+exists item i where i.name == "c"
+// ... FALSE with no rows from complete relations ...
+exists item i where i.name == "zzz"
+// ... and UNKNOWN with no rows when a relation is partial.
+exists klass k where k.name == "zzz"
+exists klass k where k has @Marker
+
+// Names: imported, by id, or a literal binary name.
+from klass k where k has @Dup select k.name
+from klass k where k has @b.Dup select k.name
+from klass k where k has @com.example.Other select k.name
+
+// Joins, subqueries, definitions and settings.
+def sized(n: Int) = from item i where i.size == n select i
+from sized(2) s, klass k where k has @Other select s.name, k.name
+from (from item i where i.size != 1 select i.name) n select n
+def bigOne() = exists item i where big(i)
+exists klass k where bigOne()
+from item i where i == i and i.at.text == "data!/items:1" select i
+with callDepth 3 {
+    from item i where i.size == 1 select i.name
+}
+
+// A result says which settings it was computed under: those a relation or function it read looked at.
+from scoped s select s.name
+with scope All {
+    from scoped s select s.name
+}
+with scope ["b", "c"], callDepth 1 {
+    from scoped s where within(s) select s.name
+}
+from item i where within(i) select i.name
+
+// Against a type symbol, == is the branch (the type and its subtypes; UNKNOWN where the hierarchy is incomplete)
+// and === the node (exactly that type). Between values, == and === are the same.
+from klass k where k == Base select k.name
+from klass k where k === Base select k.name
+from klass k where k !== com.example.A select k.name
+from klass k where k == k and k === k select k.name
+
+// A flow is a relation whose rows the schema's flow function gives, under the settings it reads. Its endpoints are
+// method references or rows of methods (klasses, here); this toy flow is partial when a listed endpoint is empty.
+flow Base#name source Base#load(..) sink Base#save(String) param 0
+with callDepth 3 {
+    flow Base sink (from klass k where k == Base select k)
+}
+flow Base#name sink (from klass k where k.name == "none" select k)
+from (flow Base#name sink Base#save(..)) f select f.text
+// A sink's returns; a source of parameters (strings, in this toy flow), and a sink of them.
+flow Base#name sink Base#load(..) return
+flow Base#name source (from klass k select k.name) sink Base#load(..) return
+flow Base#name source Base#load(..) sink (from klass k select k.name)
+
+// Comparing a variable with an annotation symbol in a where clause narrows it, for the rest of its and chain and for
+// select, so the annotation's typed attributes can be read: == matches the annotation written directly or through a
+// meta-annotation, and === only one written directly. An or narrows to a disjoint union: an attribute every member
+// declares with one type is readable. One they declare with different types (level: an Int on @Marker, a String on
+// @Other) goes through type() and str(), which take any type, or a further narrowing. An attribute an older version
+// spells differently (@Other's grade) is read by its symbol's spellings.
+from mark m select m.klass, m.direct
+from mark m where m == @Marker select m.klass, m.direct, m.level, m.note
+from mark m where m === @Marker select m.klass, m.level
+from mark m where m == @Marker and m.level == 2 select m.klass, m.note
+from mark m where m == @Marker or m == @Other select m, type(m.level), str(m.level)
+from mark m where (m === @Marker or m == @Other) and str(m.level) == "high" select m.klass, str(m.level)
+from mark m where (m == @Marker or m == @Other) and m == @Marker select m.klass, m.level
+
+// A binding may range over a multi-valued attribute of an earlier one: a klass's marks. Its rows narrow as the
+// relation's do, and say whether some may be missing (B's supertypes are incomplete, so its marks are partial here).
+from klass k, k.marks m select k.name, m.direct
+from klass k, k.marks m where m == @Marker select k.name, m.level
+exists klass k, k.marks m where m === @Other
+// Stopped at A's @Marker, it never reads B's marks, so their MARKS_PARTIAL warning isn't in the result (the one above
+// has it), and the result says it stopped. (Partial still: klass itself is.)
+exists klass k, k.marks m where m === @Marker
+
+// A qualified attribute names its annotation, as the Java DSL's get(AttrSym) does: the where clause must narrow to
+// it, and in a union a row of another annotation has no value. Narrowed to one, it is the bare attribute.
+from mark m where m == @Marker or m == @Other select m, m.@Other.level, str(m.level)
+from mark m where m == @Marker and m.@Marker.level == 2 select m.klass, m.@Marker.note, m.note
+// After a fully qualified id, ':' marks where the attribute starts; written with dots only, the id is read at the
+// longest symbol id the names start with. After a simple name, '.' and ':' both do.
+from mark m where m == @Marker select m.@Marker:level, m.@test.Marker:level, m.@test.Marker.level
+
+// A function with no value for a row (a FALSE fact) drops the row; '!' before the call keeps it, its value UNKNOWN.
+// An undetermined value (half of c) keeps its row either way.
+from item i select i.name, half(i)
+from item i select i.name, !half(i)
+
+// < and > compare Ints, as == does: UNKNOWN when either side is undetermined, and FALSE when either doesn't exist, as
+// @Marker's level on B's @Other row doesn't.
+from item i where i.size > 1 select i.name, i.size
+from item i where i.size < 2 or i.size > 20 select i.name
+from mark m where m == @Marker or m == @Other select m.klass, m.@Marker.level > 1
+
+// The built-ins type() and str() take a value of any type: its type's name, and its text (a string as it is, anything
+// else as a result prints it). No value, or the Bool UNKNOWN's text, is no value.
+from item i select str(i.size), type(i.size), str(i.name), type(i.name), str(i), type(i), str(big(i)), type(big(i))
+// The string tests startsWith, endsWith, contains and matches (a Java regular expression, which finds a match anchored
+// only where it says so) answer a Bool: UNKNOWN where an argument is undetermined (c's letters), FALSE where one is a
+// missing element (a's and b's second letter).
+from mark m where m == @Marker
+select m.klass, startsWith(m.klass, "com."), endsWith(m.klass, ".B"), contains(m.klass, "example"), matches(m.klass, "e\\.[AB]$"),
+    matches(m.klass, "^example")
+from item i select i.name, contains("abc", letters(i)[0]), startsWith(letters(i)[1], "")
+
+// On a row narrowed to one annotation, m.text is short for m.value.text (any attribute of the value's type); the row's
+// own attributes come first. It needs an annotation with one attribute, as the scan declares it: with more, the value
+// is UNKNOWN and the result has an error.
+from mark m where m == @Labelled select m.klass, m.text, m.length, m.value.text
+from mark m where m == @Captioned select m.klass, m.color, m.text
+
+// A list (a String[] annotation element) selects as JSON paths and SpEL do: [0] the first element, [0:1] the first one
+// (the end is exclusive). A slice stops at the end; past it there is no element, and the row drops.
+from mark m where m == @Marker select m.klass, m.tags, m.tags[0], m.tags[0:1], m.tags[1:], m.tags[:5], type(m.tags), str(m.tags)
+from mark m where m == @Marker select m.klass, m.tags[1]
+// In a comparison, a value that doesn't exist (an element past the end) equals nothing, so == is FALSE and != TRUE,
+// and the row stays (B has one tag). An undetermined list's element (c's letters) still compares as UNKNOWN.
+from mark m where m == @Marker select m.klass, m.tags[1] == "y", m.tags[1] != "y"
+from item i select i.name, letters(i)[1] == "x", divisors(i)[1] > 1
+// 'value in list', or list first 'list *= value', is TRUE where an element equals the value, as == decides; FALSE where
+// none does (an empty list holds nothing); UNKNOWN where the list is undetermined (c's letters) or, short of a match,
+// the value or an element is. A missing element (past the end) is in nothing.
+from mark m where m == @Marker and ("y" in m.tags or m.tags *= "z") select m.klass, "x" in m.tags, m.tags *= "q", m.tags[1] in m.tags
+from item i select i.name, "b" in letters(i), !half(i) in divisors(i), !half(i) in divisors(i)[1:1]
+
+// A spread, x*, is a row per element. In a select, each row the where clause keeps gives a row per element; the same
+// spread written twice is one element, and two different ones a row per pair, so a row whose list is empty (B's
+// tags[1:]) gives none. A list with no value and nothing in doubt (@Other's row, which has no @Marker tags) gives none
+// either, and an undetermined one (c's letters) a row whose element is UNKNOWN. Grouped or ordered by a spread, the
+// elements are counted or sorted.
+from mark m where m == @Marker select m.klass, m.tags*, str(m.tags*)
+from mark m where m == @Marker select m.klass, m.tags*, m.tags[1:]*
+from mark m where m == @Marker or m == @Other select m.klass, m.@Marker.tags*
+from item i select i.name, letters(i)*
+from item i select letters(i)*, count() groupedBy letters(i)* orderedBy count(), letters(i)*
+// Bound in from, a spread is a variable over the elements, which a where clause can filter. Its list is read where it
+// is bound: a subquery's, or a typed attribute of a variable bound before it, which the where clause narrows (rows it
+// excludes don't read it).
+from (from mark m where m == @Marker select m.tags) l, l* t where t != "y" select l, t
+from mark m, m.tags* t where m == @Marker and t != "y" select m.klass, t
+
+// orderedBy orders rows by its keys, ascending, the first key first: Ints as numbers, strings by their characters,
+// FALSE before TRUE. A row whose key is undetermined (the value can't be determined, or the Bool UNKNOWN) goes after
+// the rows with a value; one with no value (a FALSE fact, or a qualified attribute on another annotation's row) after
+// those. With no key after it, rows keep the order they came in, and their labels.
+from item i select i.name, i.size orderedBy i.size
+from item i select i.name orderedBy big(i), i.name
+from mark m where m == @Marker or m == @Other select m.klass, m.@Marker.level orderedBy m.@Marker.level
+
+// A key after another, written with a comma or then (one rule, and printed with a comma), orders what the one before
+// leaves: its ties, the undetermined rows that stay with it, after its values, and the rows it has no value for,
+// which move on to it. Both spellings below are one query: c (half undetermined) stays with half's rows, a (no half)
+// moves on to i.size. Tasks of one rank are ordered by slot, the order of slots in different groups undetermined.
+from item i select i.name, !half(i), i.size orderedBy half(i) then i.size
+from item i select i.name, !half(i), i.size orderedBy half(i), i.size
+from item i select i.name, !half(i), i.size orderedBy !half(i) then i.size
+from task t select t.name, t.slot orderedBy t.rank then t.slot
+// k1 and k2 merge both keys' values, of one type, into one order; a row with both is ordered by k1's.
+from item i select i.name, !half(i), i.size orderedBy half(i) and i.size
+from mark m where m == @Marker or m == @Other select m.klass, str(m.level) orderedBy m.@Other.level then m.@Marker.level
+
+// groupedBy makes each row a group of rows with equal keys; each column is a key or count(), how many of the
+// group's rows are TRUE. A group that also has UNKNOWN rows keeps its count, UNKNOWN ("2, maybe more"), with those
+// rows as evidence. Without groupedBy, a count() column makes all the rows one group, even none.
+from mark m select m.klass, count() groupedBy m.klass orderedBy count(), m.klass
+from item i select count()
+from item i where i.name == "zzz" select count()
+from item i select big(i), count() groupedBy big(i)
+from klass k select count()
+from mark m select m.klass groupedBy m.klass
+
+// A discriminator (a figure's kind, a trace step's grammar) tells a type's rows apart into variants, each with
+// attributes of its own. Comparing it with a string narrows the variable, as comparing an annotation row with a symbol
+// does: a variant's attribute reads after it. Narrowed to several, an attribute reads bare when it is aligned: declared
+// by a family every member belongs to (radius, for round figures), or by each member with one type (width). A
+// qualifier at the point of use reads one variant's, needs no narrowing, and gives no value on other rows, which equals
+// nothing: the circles' f.*ring.inner == 1 is FALSE.
+from figure f where f.kind == "circle" select f.size, f.diameter, f.radius, f.label
+from figure f where f.kind == "circle" or f.kind == "ring" select f.kind, f.radius
+from figure f where f.kind == "ring" or f.kind == "square" select f.kind, f.width
+from figure f select f.kind, f.*circle.diameter, f.*ring.radius
+from figure f where f.kind == "circle" or f.kind == "square" select f.kind, type(f.label), str(f.label)
+from figure f where f.kind != "square" and f.*ring.inner == 1 select f
+
+// An enum's constants are written as strings, and print by name; orderedBy follows the enum's declaration order.
+from figure f where f.fill == "HOLLOW" or f.fill != "SOLID" select f, f.fill, type(f.fill), str(f.fill)
+from figure f select f.kind, f.fill orderedBy f.fill, f.size
+// A definition's parameter may be of an enum type a domain in scope registers: a string literal passed to it is the
+// constant, as in a comparison.
+with domain test.beta {
+    def tuned(c: Channels) = from signal s where s.band == "fm" and s.channels == c select s
+    from tuned("STEREO") s select s, s.*fm.channels
+    from tuned("MONO") s select s
+}
+
+// A relation may keep its completeness per partition (piece's per group, as trace's per chain): an exists restricted
+// to one partition, by a where conjunct on its key, is decided by that partition's completeness alone. A read of every
+// partition is partial when one is.
+def holds(g: String, n: String) = exists piece p where p.group == g and p.name == n
+from piece q select q, holds(q.group, "four"), holds(q.group, "one")

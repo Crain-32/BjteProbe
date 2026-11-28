@@ -1,0 +1,56 @@
+fixture.old.UrlBuilder#<init>(Ljava/lang/String;)V
+  params v0(this) v1(base)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.old.UrlBuilder#base = v1
+    return
+
+fixture.old.UrlBuilder#userUrl(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.old.UrlBuilder#base
+    v3 = concat(v2, "/users/", v1)
+    return v3
+
+fixture.old.UrlBuilder#innerPath()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = new fixture.old.UrlBuilder$Inner(Lfixture/old/UrlBuilder;)V(v0)
+    v2 = virtual fixture.old.UrlBuilder$Inner#path()Ljava/lang/String; on v1()
+    return v2
+
+fixture.old.UrlBuilder#secret()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "/inner"
+    return v1
+
+fixture.old.UrlBuilder#access$000(Lfixture/old/UrlBuilder;)Ljava/lang/String;
+  params v0(x0)
+  b0:
+    v1 = getfield v0.fixture.old.UrlBuilder#base
+    return v1
+
+fixture.old.UrlBuilder#access$100(Lfixture/old/UrlBuilder;)Ljava/lang/String;
+  params v0(x0)
+  b0:
+    v1 = special fixture.old.UrlBuilder#secret()Ljava/lang/String; on v0()
+    return v1
+
+fixture.old.UrlBuilder$Inner#<init>(Lfixture/old/UrlBuilder;)V
+  params v0(this) v1(this$0)
+  b0:
+    v0.fixture.old.UrlBuilder$Inner#this$0 = v1
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.old.UrlBuilder$Inner#path()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.old.UrlBuilder$Inner#this$0
+    v2 = getfield v1.fixture.old.UrlBuilder#base
+    v3 = getfield v0.fixture.old.UrlBuilder$Inner#this$0
+    v4 = special fixture.old.UrlBuilder#secret()Ljava/lang/String; on v3()
+    v5 = concat(v2, v4)
+    return v5
+

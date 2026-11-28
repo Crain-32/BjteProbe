@@ -1,0 +1,695 @@
+from handler h
+select h.kind, h.stack, h.httpMethods, h.patterns, h.request, h.method, h.consumes, h.produces, h.params, h.headers, h.version
+orderedBy h.method
+-- 77 rows, complete: h.kind | h.stack | h.httpMethods | h.patterns | h.request | h.method | h.consumes | h.produces | h.params | h.headers | h.version
+ANNOTATED | SERVLET | ["GET"] | ["/api/status"] | GET,HEAD /api/status (PATH_PATTERN, trailing slash) | fixture.annotations.ConventionController#status() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/warehouse/list"] | GET,HEAD /warehouse/list (PATH_PATTERN, trailing slash) | fixture.handlers.AbstractListController#list() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | [] | ["/any"] | /any (PATH_PATTERN, trailing slash) | fixture.handlers.AnyMethodController#any() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | [""] | GET,HEAD  (PATH_PATTERN, trailing slash) | fixture.handlers.AnyMethodController#root() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/bindings/attributes"] | GET,HEAD /bindings/attributes (PATH_PATTERN, trailing slash) | fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/bindings"] | POST /bindings (PATH_PATTERN, trailing slash) | fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/bindings/entity"] | POST /bindings/entity (PATH_PATTERN, trailing slash) | fixture.handlers.BindingController#entity(org.springframework.http.HttpEntity) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/bindings/parts"] | POST /bindings/parts (PATH_PATTERN, trailing slash) | fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/bindings/{id}"] | GET,HEAD /bindings/{id} (PATH_PATTERN, trailing slash) | fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/catalog/items"] | POST /catalog/items (PATH_PATTERN, trailing slash) | fixture.handlers.CatalogController#add(fixture.handlers.Item) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/catalog/items/{id}"] | GET,HEAD /catalog/items/{id} (PATH_PATTERN, trailing slash) | fixture.handlers.CatalogController#item(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/component-only/ping"] | GET,HEAD /component-only/ping (PATH_PATTERN, trailing slash) | fixture.handlers.ComponentOnlyHandler#ping() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/conditions/plain"] | GET,HEAD /conditions/plain (PATH_PATTERN, trailing slash) | fixture.handlers.ConditionsController#plain() | [] | ["application/json"] | [] | ["X-Api=1"] | ""
+ANNOTATED | SERVLET | ["GET", "POST"] | ["/conditions/post"] | GET,HEAD,POST /conditions/post (PATH_PATTERN, trailing slash) | fixture.handlers.ConditionsController#post() | ["application/json"] | ["application/json"] | ["mode=full"] | ["X-Api=1"] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/conditions/xml"] | GET,HEAD /conditions/xml (PATH_PATTERN, trailing slash) | fixture.handlers.ConditionsController#xml() | [] | ["application/xml"] | [] | ["X-Api=1"] | ""
+ANNOTATED | SERVLET | ["HEAD"] | ["/head/page"] | HEAD /head/page (PATH_PATTERN, trailing slash) | fixture.handlers.HeadController#head() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/head/page"] | GET,HEAD /head/page (PATH_PATTERN, trailing slash) | fixture.handlers.HeadController#page() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/forms/get-path"] | GET,HEAD /forms/get-path (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#getPath() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/forms/get-value"] | GET,HEAD /forms/get-value (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#getValue() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/forms/item-stream"] | GET,HEAD /forms/item-stream (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#itemStream() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/forms/json"] | GET,HEAD /forms/json (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#json() | [] | ["application/json"] | [] | [] | ""
+ANNOTATED | SERVLET | ["PATCH", "PUT"] | ["/forms/path"] | PATCH,PUT /forms/path (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#pathAndMethods() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/forms"] | POST /forms (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#post() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | [] | ["/forms", "/forms/"] | /forms, /forms/ (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#root() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/forms/spring3"] | GET,HEAD /forms/spring3 (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#springThree() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/forms/text-stream"] | GET,HEAD /forms/text-stream (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#textStream() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/forms/view"] | GET,HEAD /forms/view (PATH_PATTERN, trailing slash) | fixture.handlers.MappingFormsController#view() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["${fixture.handlers.base:/ph}/features/${fixture.feature}"] | GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) | fixture.handlers.PlaceholderController#feature() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["${fixture.handlers.base:/ph}/items"] | GET,HEAD <?>/items (PATH_PATTERN, trailing slash) | fixture.handlers.PlaceholderController#items() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/callable"] | GET,HEAD /responses/callable (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#callable() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/deferred"] | GET,HEAD /responses/deferred (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#deferred() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/entity"] | GET,HEAD /responses/entity (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#entity() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/flux"] | GET,HEAD /responses/flux (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#flux() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/future"] | GET,HEAD /responses/future (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#future() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/http-entity"] | GET,HEAD /responses/http-entity (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#httpEntity() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/list"] | GET,HEAD /responses/list (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#list() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/mono"] | GET,HEAD /responses/mono (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#mono() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/nothing"] | GET,HEAD /responses/nothing (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#nothing() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/optional"] | GET,HEAD /responses/optional (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#optional() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/plain"] | GET,HEAD /responses/plain (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#plain() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/responses/wildcard"] | GET,HEAD /responses/wildcard (PATH_PATTERN, trailing slash) | fixture.handlers.ResponsesController#wildcard() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/public/info"] | GET,HEAD /public/info (PATH_PATTERN, trailing slash) | fixture.handlers.SecuredPathsController#info() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/admin/reset"] | POST /admin/reset (PATH_PATTERN, trailing slash) | fixture.handlers.SecuredPathsController#reset() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/status"] | GET,HEAD /status (PATH_PATTERN, trailing slash) | fixture.handlers.SecuredPathsController#status() | [] | [] | ["verbose"] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/slash/a/"] | GET,HEAD /slash/a/ (PATH_PATTERN, trailing slash) | fixture.handlers.TrailingSlashController#withSlash() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/slash/a"] | GET,HEAD /slash/a (PATH_PATTERN, trailing slash) | fixture.handlers.TrailingSlashController#withoutSlash() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/vars/{id}"] | GET,HEAD /vars/{id} (PATH_PATTERN, trailing slash) | fixture.handlers.VariableRoutesController#byId(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/vars/{id:[0-9]+}/detail"] | GET,HEAD /vars/{id:[0-9]+}/detail (PATH_PATTERN, trailing slash) | fixture.handlers.VariableRoutesController#detail(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/vars/files/**"] | GET,HEAD /vars/files/** (PATH_PATTERN, trailing slash) | fixture.handlers.VariableRoutesController#files() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/vars/files/{*rest}"] | GET,HEAD /vars/files/{*rest} (PATH_PATTERN, trailing slash) | fixture.handlers.VariableRoutesController#rest(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/v1/stock"] | GET,HEAD /v1/stock (PATH_PATTERN, trailing slash) | fixture.handlers.VersionedController#stock() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/warehouse/{id}"] | GET,HEAD /warehouse/{id} (PATH_PATTERN, trailing slash) | fixture.handlers.WarehouseController#one(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["DELETE"] | ["/warehouse/{id}"] | DELETE /warehouse/{id} (PATH_PATTERN, trailing slash) | fixture.handlers.WarehouseController#remove(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["PUT"] | ["/warehouse/{id}"] | PUT /warehouse/{id} (PATH_PATTERN, trailing slash) | fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/warehouse"] | POST /warehouse (PATH_PATTERN, trailing slash) | fixture.handlers.WarehouseController#save(fixture.handlers.Item) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/internal/health"] | GET,HEAD /internal/health (PATH_PATTERN, trailing slash) | fixture.handlers.internal.InternalController#health() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/proxies/orders"] | GET,HEAD /proxies/orders (PATH_PATTERN, trailing slash) | fixture.proxies.OrderController#list() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/proxies/orders"] | POST /proxies/orders (PATH_PATTERN, trailing slash) | fixture.proxies.OrderController#place(fixture.proxies.Order) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/proxies/orders/quote"] | GET,HEAD /proxies/orders/quote (PATH_PATTERN, trailing slash) | fixture.proxies.OrderController#quote(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["DELETE"] | ["/proxies/orders/cache"] | DELETE /proxies/orders/cache (PATH_PATTERN, trailing slash) | fixture.proxies.OrderController#reset() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/proxies/orders/search"] | GET,HEAD /proxies/orders/search (PATH_PATTERN, trailing slash) | fixture.proxies.OrderController#search(java.lang.String) | [] | [] | [] | [] | ""
+FUNCTIONAL | SERVLET | ["POST"] | ["/routed/orders/{id}"] | POST /routed/orders/{id} (PATH_PATTERN, trailing slash) | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | [] | [] | [] | [] | ""
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+FUNCTIONAL | SERVLET | ["POST"] | ["/orders/**"] | POST /orders/** (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | ["application/json"] | [] | [] | [] | ""
+    because BUILDER.POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))) => Route(method(POST).and(contentType(MediaType.APPLICATION_JSON)), OrderHandler::create) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:34@43
+FUNCTIONAL | SERVLET | ["POST", "PUT"] | ["/admin/routes"] | POST /admin/routes (PATH_PATTERN, trailing slash); PUT /admin/routes (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | [] | [] | [] | [] | ""
+    because ROUTER.andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))) => Route(POST("/admin/routes").or(PUT("/admin/routes")), OrderHandler::create) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:46@45
+FUNCTIONAL | SERVLET | ["GET"] | ["/orders/{id}"] | GET /orders/{id} (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | [] | [] | [] | [] | ""
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+FUNCTIONAL | SERVLET | ["GET"] | ["/public/routes/{id}"] | GET /public/routes/{id} (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | [] | [] | [] | [] | ""
+    because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+FUNCTIONAL | SERVLET | ["GET"] | ["/orders"] | GET /orders (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | [] | ["application/json"] | [] | [] | ""
+    because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:35@74
+FUNCTIONAL | SERVLET | ["GET"] | ["/catalog/items"] | GET /catalog/items (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | [] | [] | [] | [] | ""
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn OrderHandler#list(p0(orders))) => Route(GET("/items"), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:38@16
+FUNCTIONAL | SERVLET | ["GET"] | ["/v2/orders"] | GET /v2/orders (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | [] | [] | [] | [] | ""
+    because ROUTER <- route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))) => Route(GET("/orders"), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:48@102
+FUNCTIONAL | SERVLET | ["GET"] | ["/v2/search"] | GET /v2/search (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | [] | [] | ["q=all"] | [] | ""
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))) => Route(GET("/search").and(param("q", "all")), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:49@133
+FUNCTIONAL | SERVLET | ["GET"] | ["/orders-text"] | GET /orders-text (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$orderRoutes$2(org.springframework.web.servlet.function.ServerRequest) | [] | ["text/plain"] | [] | [] | ""
+    because BUILDER.GET("/orders-text", fn RouterConfig#lambda$orderRoutes$2) => Route(GET("/orders-text"), lambda RouterConfig#lambda$orderRoutes$2) @ fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:37@8
+FUNCTIONAL | SERVLET | ["DELETE"] | ["/<?>"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest) | [] | [] | [] | [] | ""
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+ANNOTATED | SERVLET | ["GET"] | ["/ignored-union/status"] | GET,HEAD /ignored-union/status (PATH_PATTERN, trailing slash) | fixture.security.ignoredunion.IgnoredUnionController#status() | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/hello/{who}"] | GET,HEAD /hello/{who} (PATH_PATTERN, trailing slash) | fixture.web.GreetingApiController#hello(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/greetings"] | POST /greetings (PATH_PATTERN, trailing slash) | fixture.web.GreetingController#create(fixture.web.Greeting) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["GET"] | ["/greetings/{name}"] | GET,HEAD /greetings/{name} (PATH_PATTERN, trailing slash) | fixture.web.GreetingController#greet(java.lang.String) | [] | [] | [] | [] | ""
+ANNOTATED | SERVLET | ["POST"] | ["/named/a"] | POST /named/a (PATH_PATTERN, trailing slash) | fixture.web.NamedController#create(java.lang.String) | ["application/json"] | [] | [] | [] | ""
+
+from handler h
+where h.kind == "ANNOTATED" and (h.mappingMethod != h.method or h.method.owner != h.type)
+select h.type, h.method, h.mappingMethod, h.source
+orderedBy h.method
+-- 8 rows, complete: h.type | h.method | h.mappingMethod | h.source
+fixture.handlers.WarehouseController | fixture.handlers.AbstractListController#list() | fixture.handlers.AbstractListController#list() | fixture.handlers.AbstractListController#list()Ljava/util/List;
+fixture.handlers.CatalogController | fixture.handlers.CatalogController#add(fixture.handlers.Item) | fixture.handlers.CatalogApi#add(fixture.handlers.Item) | fixture.handlers.CatalogApi#add(Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.handlers.CatalogController | fixture.handlers.CatalogController#item(java.lang.String) | fixture.handlers.CatalogApi#item(java.lang.String) | fixture.handlers.CatalogApi#item(Ljava/lang/String;)Lfixture/handlers/Item;
+fixture.handlers.WarehouseController | fixture.handlers.WarehouseController#one(java.lang.String) | fixture.handlers.AbstractListController#one(java.lang.String) | fixture.handlers.AbstractListController#one(Ljava/lang/String;)Ljava/lang/Object;
+fixture.handlers.WarehouseController | fixture.handlers.WarehouseController#remove(java.lang.String) | fixture.handlers.AbstractListController#remove(java.lang.String) | fixture.handlers.AbstractListController#remove(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.WarehouseController | fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) | fixture.handlers.AbstractListController#replace(java.lang.String, java.lang.Object) | fixture.handlers.AbstractListController#replace(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+fixture.handlers.WarehouseController | fixture.handlers.WarehouseController#save(fixture.handlers.Item) | fixture.handlers.AbstractListController#save(java.lang.Object) | fixture.handlers.AbstractListController#save(Ljava/lang/Object;)Ljava/lang/Object;
+fixture.web.GreetingApiController | fixture.web.GreetingApiController#hello(java.lang.String) | fixture.web.GreetingApi#hello(java.lang.String) | fixture.web.GreetingApi#hello(Ljava/lang/String;)Ljava/lang/String;
+
+from handlerDetection d
+select d.stack, d.annotation, d.reason, d.source
+-- 4 rows, complete: d.stack | d.annotation | d.reason | d.source
+SERVLET | org.springframework.stereotype.Controller | "isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31)" | org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#isHandler
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#isHandler
+SERVLET | org.springframework.web.bind.annotation.RequestMapping | "isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31)" | org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#isHandler
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#isHandler
+REACTIVE | org.springframework.stereotype.Controller | "isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31)" | org.springframework.web.reactive.result.method.annotation.RequestMappingHandlerMapping#isHandler
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.reactive.result.method.annotation.RequestMappingHandlerMapping#isHandler
+REACTIVE | org.springframework.web.bind.annotation.RequestMapping | "isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31)" | org.springframework.web.reactive.result.method.annotation.RequestMappingHandlerMapping#isHandler
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.reactive.result.method.annotation.RequestMappingHandlerMapping#isHandler
+
+from bean b
+where b.name == "componentOnlyHandler" or b.name == "catalogController" or b.name == "handlerPathConfig"
+select b.name, isHandler(b.class)
+-- 3 rows, complete: b.name | isHandler(b.class)
+"catalogController" | TRUE
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#isHandler
+    because CatalogController has @Controller: a handler @ fixture.handlers.CatalogController
+"componentOnlyHandler" | TRUE
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#isHandler
+    because ComponentOnlyHandler has @RequestMapping: a handler @ fixture.handlers.ComponentOnlyHandler
+"handlerPathConfig" | FALSE
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#isHandler
+    because isHandler accepts a type annotated (in its hierarchy) with @Controller or @RequestMapping (5.3.31) @ org.springframework.web.reactive.result.method.annotation.RequestMappingHandlerMapping#isHandler
+    because HandlerPathConfig has none of @Controller, @RequestMapping in its type hierarchy @ fixture.handlers.HandlerPathConfig
+
+from handler h
+where enabled(h.bean)
+select h.bean.name, count()
+groupedBy h.bean.name
+-- 24 rows, complete: h.bean.name | count()
+"anyMethodController" | 2
+"bindingController" | 5
+"catalogController" | 2
+"componentOnlyHandler" | 1
+"conditionsController" | 3
+"conventionController" | 1
+"greetingApiController" | 1
+"greetingController" | 2
+"headController" | 2
+"ignoredUnionController" | 1
+"internalController" | 1
+"mappingFormsController" | 10
+"named" | 1
+"orderController" | 5
+"placeholderController" | 2
+"responsesController" | 12
+"securedPathsController" | 3
+"trailingSlashController" | 2
+"variableRoutesController" | 4
+"versionedController" | 1
+"warehouseController" | 5
+"orderRoutes" | 5
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+    because BUILDER.POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))) => Route(method(POST).and(contentType(MediaType.APPLICATION_JSON)), OrderHandler::create) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:34@43
+    because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:35@74
+    because BUILDER.GET("/orders-text", fn RouterConfig#lambda$orderRoutes$2) => Route(GET("/orders-text"), lambda RouterConfig#lambda$orderRoutes$2) @ fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:37@8
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn OrderHandler#list(p0(orders))) => Route(GET("/items"), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:38@16
+"routedOrders" | 1
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+"staticRoutes" | 5
+    because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+    because ROUTER.andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))) => Route(POST("/admin/routes").or(PUT("/admin/routes")), OrderHandler::create) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:46@45
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because ROUTER <- route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))) => Route(GET("/orders"), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:48@102
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))) => Route(GET("/search").and(param("q", "all")), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:49@133
+
+from pathPrefix p
+select p.configurer.name, p.stack, p.prefix, p.predicate, p.index, p.source
+-- 2 rows, complete: p.configurer.name | p.stack | p.prefix | p.predicate | p.index | p.source
+"handlerPathConfig" | SERVLET | "/v1" | "forAnnotation(fixture.handlers.VersionOne)" | 0 | fixture.handlers.HandlerPathConfig#configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V:13@15
+    because fixture.handlers.HandlerPathConfig#configurePathMatch(org.springframework.web.servlet.config.annotation.PathMatchConfigurer) adds the path prefix /v1 for forAnnotation(fixture.handlers.VersionOne) @ fixture.handlers.HandlerPathConfig#configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V:13@15
+"handlerPathConfig" | SERVLET | "/internal" | "forBasePackage(fixture.handlers.internal.)" | 1 | fixture.handlers.HandlerPathConfig#configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V:14@34
+    because fixture.handlers.HandlerPathConfig#configurePathMatch(org.springframework.web.servlet.config.annotation.PathMatchConfigurer) adds the path prefix /internal for forBasePackage(fixture.handlers.internal.) @ fixture.handlers.HandlerPathConfig#configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V:14@34
+
+from handler h
+where "/v1/stock" in h.patterns or "/internal/health" in h.patterns
+select h.method, h.patterns
+-- 2 rows, complete: h.method | h.patterns
+fixture.handlers.internal.InternalController#health() | ["/internal/health"]
+fixture.handlers.VersionedController#stock() | ["/v1/stock"]
+
+from handler h
+where not h.request.exact
+select h.patterns, h.request, h.request.holes, resolvePlaceholders(h.request)
+-- 3 rows, complete: h.patterns | h.request | h.request.holes | resolvePlaceholders(h.request)
+["${fixture.handlers.base:/ph}/items"] | GET,HEAD <?>/items (PATH_PATTERN, trailing slash) | ["${fixture.handlers.base:/ph}"] | GET,HEAD /ph/items (PATH_PATTERN, trailing slash)
+    because ${fixture.handlers.base:/ph} uses the default for fixture.handlers.base, which the config files don't set @ fixture.handlers.PlaceholderController#items()Ljava/lang/String;
+    because ${fixture.handlers.base:/ph} resolves to "/ph" @ -
+["${fixture.handlers.base:/ph}/features/${fixture.feature}"] | GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) | ["${fixture.handlers.base:/ph}", "${fixture.feature}"] | GET,HEAD /ph/features/<?> (PATH_PATTERN, trailing slash)
+    because ${fixture.handlers.base:/ph} uses the default for fixture.handlers.base, which the config files don't set @ fixture.handlers.PlaceholderController#feature()Ljava/lang/String;
+    because ${fixture.handlers.base:/ph} resolves to "/ph" @ -
+    because ${fixture.feature} is set by a profile-specific document, and the runtime decides which profiles are active @ fixture.handlers.PlaceholderController#feature()Ljava/lang/String;
+    because ${fixture.feature} stays a hole: the config doesn't decide it @ -
+["/<?>"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | ["path(\"/internal/**\").negate()"] | DELETE? /<?> (PATH_PATTERN, trailing slash)
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+
+from handler h
+where not h.request.exact
+select h.patterns, resolvePlaceholders(h.request)
+assuming profiles("default"), config closed
+-- 3 rows, complete: h.patterns | resolvePlaceholders(h.request)
+["${fixture.handlers.base:/ph}/items"] | GET,HEAD /ph/items (PATH_PATTERN, trailing slash)
+    because ${fixture.handlers.base:/ph} uses the default for fixture.handlers.base, which the config files don't set @ fixture.handlers.PlaceholderController#items()Ljava/lang/String;
+    because ${fixture.handlers.base:/ph} resolves to "/ph" @ -
+["${fixture.handlers.base:/ph}/features/${fixture.feature}"] | GET,HEAD /ph/features/off (PATH_PATTERN, trailing slash)  assuming profiles("default")
+    because ${fixture.handlers.base:/ph} uses the default for fixture.handlers.base, which the config files don't set @ fixture.handlers.PlaceholderController#feature()Ljava/lang/String;
+    because ${fixture.handlers.base:/ph} resolves to "/ph" @ -
+    because ${fixture.feature} resolves to "off" @ -
+["/<?>"] | DELETE? /<?> (PATH_PATTERN, trailing slash)
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+
+from handler a, handler b
+where a.method != b.method and a.type == b.type and a.request.exact and b.request.exact and overlaps(a.request, b.request)
+select a.method, b.method, covers(a.request, b.request), covers(b.request, a.request)
+-- 16 rows, complete: a.method | b.method | covers(a.request, b.request) | covers(b.request, a.request)
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | TRUE | FALSE
+fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | FALSE | TRUE
+fixture.handlers.HeadController#page() | fixture.handlers.HeadController#head() | TRUE | FALSE
+fixture.handlers.HeadController#head() | fixture.handlers.HeadController#page() | FALSE | TRUE
+fixture.handlers.MappingFormsController#root() | fixture.handlers.MappingFormsController#post() | TRUE | FALSE
+fixture.handlers.MappingFormsController#post() | fixture.handlers.MappingFormsController#root() | FALSE | TRUE
+fixture.handlers.TrailingSlashController#withoutSlash() | fixture.handlers.TrailingSlashController#withSlash() | TRUE | FALSE
+fixture.handlers.TrailingSlashController#withSlash() | fixture.handlers.TrailingSlashController#withoutSlash() | FALSE | TRUE
+fixture.handlers.VariableRoutesController#byId(java.lang.String) | fixture.handlers.VariableRoutesController#files() | FALSE | FALSE
+fixture.handlers.VariableRoutesController#byId(java.lang.String) | fixture.handlers.VariableRoutesController#rest(java.lang.String) | FALSE | FALSE
+fixture.handlers.VariableRoutesController#files() | fixture.handlers.VariableRoutesController#byId(java.lang.String) | FALSE | FALSE
+fixture.handlers.VariableRoutesController#files() | fixture.handlers.VariableRoutesController#rest(java.lang.String) | TRUE | TRUE
+fixture.handlers.VariableRoutesController#rest(java.lang.String) | fixture.handlers.VariableRoutesController#byId(java.lang.String) | FALSE | FALSE
+fixture.handlers.VariableRoutesController#rest(java.lang.String) | fixture.handlers.VariableRoutesController#files() | TRUE | TRUE
+fixture.handlers.WarehouseController#one(java.lang.String) | fixture.handlers.AbstractListController#list() | TRUE | FALSE
+fixture.handlers.AbstractListController#list() | fixture.handlers.WarehouseController#one(java.lang.String) | FALSE | TRUE
+
+from handler h, h.method.parameters p
+where h.kind == "ANNOTATED"
+select h.method, p.index, p.type, p.nameSource, binding(p)
+orderedBy h.method, p.index
+-- 39 rows, complete: h.method | p.index | p.type | p.nameSource | binding(p)
+fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | 0 | java.lang.String | METHOD_PARAMETERS | REQUEST_ATTRIBUTE
+    because fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 0 has @RequestAttribute: REQUEST_ATTRIBUTE @ fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
+fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | 1 | java.lang.String | METHOD_PARAMETERS | SESSION_ATTRIBUTE
+    because fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 1 has @SessionAttribute: SESSION_ATTRIBUTE @ fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
+fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | 2 | java.lang.String | METHOD_PARAMETERS | VALUE
+    because fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 2 has @Value: VALUE @ fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
+fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | 3 | org.springframework.ui.Model | METHOD_PARAMETERS | MODEL
+    because fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 3 is a Model: MODEL (ModelMethodProcessor) @ fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
+fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) | 0 | fixture.handlers.Item | METHOD_PARAMETERS | REQUEST_BODY
+    because fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) param 0 has @RequestBody: REQUEST_BODY @ fixture.handlers.BindingController#body(Lfixture/handlers/Item;Lfixture/handlers/Filter;)Ljava/lang/String;
+fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) | 1 | fixture.handlers.Filter | METHOD_PARAMETERS | MODEL_ATTRIBUTE
+    because fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) param 1 has @ModelAttribute: MODEL_ATTRIBUTE @ fixture.handlers.BindingController#body(Lfixture/handlers/Item;Lfixture/handlers/Filter;)Ljava/lang/String;
+fixture.handlers.BindingController#entity(org.springframework.http.HttpEntity) | 0 | org.springframework.http.HttpEntity | METHOD_PARAMETERS | HTTP_ENTITY
+    because fixture.handlers.BindingController#entity(org.springframework.http.HttpEntity) param 0 is a HttpEntity: HTTP_ENTITY (HttpEntityMethodProcessor) @ fixture.handlers.BindingController#entity(Lorg/springframework/http/HttpEntity;)Ljava/lang/String;
+fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) | 0 | org.springframework.web.multipart.MultipartFile | METHOD_PARAMETERS | REQUEST_PART
+    because fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) param 0 has @RequestPart: REQUEST_PART @ fixture.handlers.BindingController#parts(Lorg/springframework/web/multipart/MultipartFile;Lorg/springframework/web/multipart/MultipartFile;)Ljava/lang/String;
+fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) | 1 | org.springframework.web.multipart.MultipartFile | METHOD_PARAMETERS | REQUEST_PARAM
+    because fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) param 1 is a multipart file: a request parameter (RequestParamMethodArgumentResolver, first in RequestMappingHandlerAdapter.getDefaultArgumentResolvers) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultArgumentResolvers
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 1 | java.lang.String | METHOD_PARAMETERS | REQUEST_PARAM
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 1 has @RequestParam: REQUEST_PARAM @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 2 | java.lang.String | METHOD_PARAMETERS | REQUEST_HEADER
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 2 has @RequestHeader: REQUEST_HEADER @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 3 | java.lang.String | METHOD_PARAMETERS | COOKIE
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 3 has @CookieValue: COOKIE @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 4 | java.lang.String | METHOD_PARAMETERS | MATRIX_VARIABLE
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 4 has @MatrixVariable: MATRIX_VARIABLE @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 5 | int | METHOD_PARAMETERS | REQUEST_PARAM
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 5 is a int, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 6 | java.util.Optional | METHOD_PARAMETERS | REQUEST_PARAM
+    because String is a simple value type: BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23) @ org.springframework.beans.BeanUtils#isSimpleValueType
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 6 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 7 | java.util.UUID | METHOD_PARAMETERS | MODEL_ATTRIBUTE
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 7 is a UUID, no simple value type: a model attribute (ModelAttributeMethodProcessor, the catch-all last in RequestMappingHandlerAdapter.getDefaultArgumentResolvers) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 8 | fixture.handlers.Filter | METHOD_PARAMETERS | MODEL_ATTRIBUTE
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 8 is a Filter, no simple value type: a model attribute (ModelAttributeMethodProcessor, the catch-all last in RequestMappingHandlerAdapter.getDefaultArgumentResolvers) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 9 | java.util.Locale | METHOD_PARAMETERS | REQUEST
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 9 is a Locale: REQUEST (ServletRequestMethodArgumentResolver) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 10 | java.security.Principal | METHOD_PARAMETERS | PRINCIPAL
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 10 is a Principal: PRINCIPAL (PrincipalMethodArgumentResolver) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 11 | javax.servlet.http.HttpServletRequest | METHOD_PARAMETERS | REQUEST
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 11 is a HttpServletRequest: REQUEST (ServletRequestMethodArgumentResolver) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | 12 | javax.servlet.http.HttpServletResponse | METHOD_PARAMETERS | RESPONSE
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 12 is a HttpServletResponse: RESPONSE (ServletResponseMethodArgumentResolver) @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.CatalogController#add(fixture.handlers.Item) | 0 | fixture.handlers.Item | METHOD_PARAMETERS | REQUEST_BODY
+    because fixture.handlers.CatalogController#add(fixture.handlers.Item) param 0 has @RequestBody (inherited from fixture.handlers.CatalogApi#add(fixture.handlers.Item)): REQUEST_BODY @ fixture.handlers.CatalogController#add(Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.handlers.CatalogController#item(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.handlers.CatalogController#item(java.lang.String) param 0 has @PathVariable (inherited from fixture.handlers.CatalogApi#item(java.lang.String)): PATH_VARIABLE @ fixture.handlers.CatalogController#item(Ljava/lang/String;)Lfixture/handlers/Item;
+fixture.handlers.VariableRoutesController#byId(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.handlers.VariableRoutesController#byId(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.VariableRoutesController#byId(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.VariableRoutesController#detail(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.handlers.VariableRoutesController#detail(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.VariableRoutesController#detail(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.VariableRoutesController#rest(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.handlers.VariableRoutesController#rest(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.VariableRoutesController#rest(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.WarehouseController#one(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | REQUEST_PARAM
+    because String is a simple value type: BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23) @ org.springframework.beans.BeanUtils#isSimpleValueType
+    because fixture.handlers.WarehouseController#one(java.lang.String) param 0 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.handlers.WarehouseController#one(Ljava/lang/String;)Lfixture/handlers/Item;
+fixture.handlers.WarehouseController#remove(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | REQUEST_PARAM
+    because String is a simple value type: BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23) @ org.springframework.beans.BeanUtils#isSimpleValueType
+    because fixture.handlers.WarehouseController#remove(java.lang.String) param 0 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.handlers.WarehouseController#remove(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) | 0 | java.lang.String | METHOD_PARAMETERS | REQUEST_PARAM
+    because String is a simple value type: BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23) @ org.springframework.beans.BeanUtils#isSimpleValueType
+    because fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) param 0 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.handlers.WarehouseController#replace(Ljava/lang/String;Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) | 1 | fixture.handlers.Item | METHOD_PARAMETERS | MODEL_ATTRIBUTE
+    because fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) param 1 is a Item, no simple value type: a model attribute (ModelAttributeMethodProcessor, the catch-all last in RequestMappingHandlerAdapter.getDefaultArgumentResolvers) @ fixture.handlers.WarehouseController#replace(Ljava/lang/String;Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.handlers.WarehouseController#save(fixture.handlers.Item) | 0 | fixture.handlers.Item | METHOD_PARAMETERS | MODEL_ATTRIBUTE
+    because fixture.handlers.WarehouseController#save(fixture.handlers.Item) param 0 is a Item, no simple value type: a model attribute (ModelAttributeMethodProcessor, the catch-all last in RequestMappingHandlerAdapter.getDefaultArgumentResolvers) @ fixture.handlers.WarehouseController#save(Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.proxies.OrderController#place(fixture.proxies.Order) | 0 | fixture.proxies.Order | METHOD_PARAMETERS | REQUEST_BODY
+    because fixture.proxies.OrderController#place(fixture.proxies.Order) param 0 has @RequestBody: REQUEST_BODY @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+fixture.proxies.OrderController#quote(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | REQUEST_PARAM
+    because fixture.proxies.OrderController#quote(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J
+fixture.proxies.OrderController#search(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | REQUEST_PARAM
+    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+fixture.web.GreetingApiController#hello(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.web.GreetingApiController#hello(java.lang.String) param 0 has @PathVariable (inherited from fixture.web.GreetingApi#hello(java.lang.String)): PATH_VARIABLE @ fixture.web.GreetingApiController#hello(Ljava/lang/String;)Ljava/lang/String;
+fixture.web.GreetingController#create(fixture.web.Greeting) | 0 | fixture.web.Greeting | METHOD_PARAMETERS | REQUEST_BODY
+    because fixture.web.GreetingController#create(fixture.web.Greeting) param 0 has @RequestBody: REQUEST_BODY @ fixture.web.GreetingController#create(Lfixture/web/Greeting;)Lfixture/web/Greeting;
+fixture.web.GreetingController#greet(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.web.GreetingController#greet(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.web.GreetingController#greet(Ljava/lang/String;)Lfixture/web/Greeting;
+fixture.web.NamedController#create(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | REQUEST_PARAM
+    because String is a simple value type: BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23) @ org.springframework.beans.BeanUtils#isSimpleValueType
+    because fixture.web.NamedController#create(java.lang.String) param 0 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+
+from handler h
+where h.kind == "ANNOTATED" and writesBody(h)
+select h.method, responseType(h)
+orderedBy h.method
+-- 63 rows, complete: h.method | responseType(h)
+fixture.annotations.ConventionController#status() | java.lang.String
+    because ConventionController has @ResponseBody (through @RestController): the return value is the body @ fixture.annotations.ConventionController#status()Ljava/lang/String;
+fixture.handlers.AbstractListController#list() | java.util.List
+    because WarehouseController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.AbstractListController#list()Ljava/util/List;
+fixture.handlers.AnyMethodController#any() | java.lang.String
+    because AnyMethodController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.AnyMethodController#any()Ljava/lang/String;
+fixture.handlers.AnyMethodController#root() | java.lang.String
+    because AnyMethodController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.AnyMethodController#root()Ljava/lang/String;
+fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | java.lang.String
+    because BindingController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
+fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) | java.lang.String
+    because BindingController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.BindingController#body(Lfixture/handlers/Item;Lfixture/handlers/Filter;)Ljava/lang/String;
+fixture.handlers.BindingController#entity(org.springframework.http.HttpEntity) | java.lang.String
+    because BindingController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.BindingController#entity(Lorg/springframework/http/HttpEntity;)Ljava/lang/String;
+fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) | java.lang.String
+    because BindingController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.BindingController#parts(Lorg/springframework/web/multipart/MultipartFile;Lorg/springframework/web/multipart/MultipartFile;)Ljava/lang/String;
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) | java.lang.String
+    because BindingController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.CatalogController#add(fixture.handlers.Item) | fixture.handlers.Item
+    because CatalogController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.CatalogController#add(Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.handlers.CatalogController#item(java.lang.String) | fixture.handlers.Item
+    because CatalogController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.CatalogController#item(Ljava/lang/String;)Lfixture/handlers/Item;
+fixture.handlers.ComponentOnlyHandler#ping() | java.lang.String
+    because ComponentOnlyHandler has @ResponseBody: the return value is the body @ fixture.handlers.ComponentOnlyHandler#ping()Ljava/lang/String;
+fixture.handlers.ConditionsController#plain() | java.lang.String
+    because ConditionsController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ConditionsController#plain()Ljava/lang/String;
+fixture.handlers.ConditionsController#post() | java.lang.String
+    because ConditionsController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ConditionsController#post()Ljava/lang/String;
+fixture.handlers.ConditionsController#xml() | java.lang.String
+    because ConditionsController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ConditionsController#xml()Ljava/lang/String;
+fixture.handlers.HeadController#head() | java.lang.String
+    because HeadController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.HeadController#head()Ljava/lang/String;
+fixture.handlers.HeadController#page() | java.lang.String
+    because HeadController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.HeadController#page()Ljava/lang/String;
+fixture.handlers.MappingFormsController#getPath() | java.lang.String
+    because fixture.handlers.MappingFormsController#getPath() has @ResponseBody: the return value is the body @ fixture.handlers.MappingFormsController#getPath()Ljava/lang/String;
+fixture.handlers.MappingFormsController#getValue() | java.lang.String
+    because fixture.handlers.MappingFormsController#getValue() has @ResponseBody: the return value is the body @ fixture.handlers.MappingFormsController#getValue()Ljava/lang/String;
+fixture.handlers.MappingFormsController#itemStream() | fixture.handlers.Item  [UNKNOWN]
+    because reactor.core.publisher.Flux<fixture.handlers.Item> is a Publisher: REACTIVE (ResponseBodyEmitterReturnValueHandler's ReactiveTypeHandler collects it: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because fixture.handlers.MappingFormsController#itemStream() has no @ResponseBody, but MVC's ReactiveTypeHandler streams a multi-value Publisher as server-sent events when the request accepts text/event-stream @ org.springframework.web.servlet.mvc.method.annotation.ReactiveTypeHandler#handleValue
+fixture.handlers.MappingFormsController#json() | java.lang.String
+    because fixture.handlers.MappingFormsController#json() has @ResponseBody: the return value is the body @ fixture.handlers.MappingFormsController#json()Ljava/lang/String;
+fixture.handlers.MappingFormsController#pathAndMethods() | java.lang.String
+    because fixture.handlers.MappingFormsController#pathAndMethods() has @ResponseBody: the return value is the body @ fixture.handlers.MappingFormsController#pathAndMethods()Ljava/lang/String;
+fixture.handlers.MappingFormsController#post() | java.lang.String
+    because fixture.handlers.MappingFormsController#post() has @ResponseBody: the return value is the body @ fixture.handlers.MappingFormsController#post()Ljava/lang/String;
+fixture.handlers.MappingFormsController#root() | java.lang.String
+    because fixture.handlers.MappingFormsController#root() has @ResponseBody: the return value is the body @ fixture.handlers.MappingFormsController#root()Ljava/lang/String;
+fixture.handlers.MappingFormsController#springThree() | java.lang.String
+    because fixture.handlers.MappingFormsController#springThree() has @ResponseBody: the return value is the body @ fixture.handlers.MappingFormsController#springThree()Ljava/lang/String;
+fixture.handlers.MappingFormsController#textStream() | java.lang.String
+    because reactor.core.publisher.Flux<java.lang.String> is a Publisher: REACTIVE (ResponseBodyEmitterReturnValueHandler's ReactiveTypeHandler collects it: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because fixture.handlers.MappingFormsController#textStream() returns a stream of text, which MVC's ReactiveTypeHandler writes whatever the annotations @ org.springframework.web.servlet.mvc.method.annotation.ReactiveTypeHandler#handleValue
+fixture.handlers.PlaceholderController#feature() | java.lang.String
+    because PlaceholderController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.PlaceholderController#feature()Ljava/lang/String;
+fixture.handlers.PlaceholderController#items() | java.lang.String
+    because PlaceholderController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.PlaceholderController#items()Ljava/lang/String;
+fixture.handlers.ResponsesController#callable() | fixture.handlers.Item
+    because java.util.concurrent.Callable<fixture.handlers.Item> is a Callable: ASYNC (CallableMethodReturnValueHandler: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ResponsesController#callable()Ljava/util/concurrent/Callable;
+fixture.handlers.ResponsesController#deferred() | fixture.handlers.Item
+    because org.springframework.web.context.request.async.DeferredResult<org.springframework.http.ResponseEntity<fixture.handlers.Item>> is a DeferredResult: ASYNC (DeferredResultMethodReturnValueHandler: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because org.springframework.http.ResponseEntity<fixture.handlers.Item> is a HttpEntity: ENTITY (HttpEntityMethodProcessor: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+fixture.handlers.ResponsesController#entity() | fixture.handlers.Item
+    because org.springframework.http.ResponseEntity<fixture.handlers.Item> is a HttpEntity: ENTITY (HttpEntityMethodProcessor: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+fixture.handlers.ResponsesController#flux() | fixture.handlers.Item
+    because reactor.core.publisher.Flux<fixture.handlers.Item> is a Publisher: REACTIVE (ResponseBodyEmitterReturnValueHandler's ReactiveTypeHandler collects it: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ResponsesController#flux()Lreactor/core/publisher/Flux;
+fixture.handlers.ResponsesController#future() | fixture.handlers.Item
+    because java.util.concurrent.CompletableFuture<fixture.handlers.Item> is a CompletionStage: ASYNC (DeferredResultMethodReturnValueHandler: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ResponsesController#future()Ljava/util/concurrent/CompletableFuture;
+fixture.handlers.ResponsesController#httpEntity() | java.lang.String
+    because org.springframework.http.HttpEntity<java.lang.String> is a HttpEntity: ENTITY (HttpEntityMethodProcessor: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+fixture.handlers.ResponsesController#list() | java.util.List
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ResponsesController#list()Ljava/util/List;
+fixture.handlers.ResponsesController#mono() | fixture.handlers.Item
+    because reactor.core.publisher.Mono<fixture.handlers.Item> is a Publisher: REACTIVE (ResponseBodyEmitterReturnValueHandler's ReactiveTypeHandler collects it: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ResponsesController#mono()Lreactor/core/publisher/Mono;
+fixture.handlers.ResponsesController#optional() | fixture.handlers.Item
+    because java.util.Optional<fixture.handlers.Item> is a Optional: OPTIONAL (AbstractMessageConverterMethodProcessor unwraps it) @ org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor#writeWithMessageConverters
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ResponsesController#optional()Ljava/util/Optional;
+fixture.handlers.ResponsesController#plain() | fixture.handlers.Item
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.ResponsesController#plain()Lfixture/handlers/Item;
+fixture.handlers.ResponsesController#wildcard() | UNKNOWN  [UNKNOWN]
+    because org.springframework.http.ResponseEntity<?> is a HttpEntity: ENTITY (HttpEntityMethodProcessor: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because fixture.handlers.ResponsesController#wildcard()'s body is declared ?: Spring picks the converter from the value's class at runtime @ fixture.handlers.ResponsesController#wildcard()Lorg/springframework/http/ResponseEntity;
+fixture.handlers.SecuredPathsController#info() | java.lang.String
+    because SecuredPathsController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.SecuredPathsController#info()Ljava/lang/String;
+fixture.handlers.SecuredPathsController#reset() | java.lang.String
+    because SecuredPathsController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.SecuredPathsController#reset()Ljava/lang/String;
+fixture.handlers.SecuredPathsController#status() | java.lang.String
+    because SecuredPathsController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.SecuredPathsController#status()Ljava/lang/String;
+fixture.handlers.TrailingSlashController#withSlash() | java.lang.String
+    because TrailingSlashController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.TrailingSlashController#withSlash()Ljava/lang/String;
+fixture.handlers.TrailingSlashController#withoutSlash() | java.lang.String
+    because TrailingSlashController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.TrailingSlashController#withoutSlash()Ljava/lang/String;
+fixture.handlers.VariableRoutesController#byId(java.lang.String) | java.lang.String
+    because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VariableRoutesController#byId(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.VariableRoutesController#detail(java.lang.String) | java.lang.String
+    because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VariableRoutesController#detail(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.VariableRoutesController#files() | java.lang.String
+    because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VariableRoutesController#files()Ljava/lang/String;
+fixture.handlers.VariableRoutesController#rest(java.lang.String) | java.lang.String
+    because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VariableRoutesController#rest(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.VersionedController#stock() | int
+    because VersionedController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VersionedController#stock()I
+fixture.handlers.WarehouseController#one(java.lang.String) | fixture.handlers.Item
+    because WarehouseController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.WarehouseController#one(Ljava/lang/String;)Lfixture/handlers/Item;
+fixture.handlers.WarehouseController#remove(java.lang.String) | java.lang.String
+    because WarehouseController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.WarehouseController#remove(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) | fixture.handlers.Item
+    because WarehouseController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.WarehouseController#replace(Ljava/lang/String;Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.handlers.WarehouseController#save(fixture.handlers.Item) | fixture.handlers.Item
+    because WarehouseController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.WarehouseController#save(Lfixture/handlers/Item;)Lfixture/handlers/Item;
+fixture.handlers.internal.InternalController#health() | java.lang.String
+    because InternalController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.internal.InternalController#health()Ljava/lang/String;
+fixture.proxies.OrderController#list() | java.util.List
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.proxies.OrderController#list()Ljava/util/List;
+fixture.proxies.OrderController#place(fixture.proxies.Order) | java.lang.String
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+fixture.proxies.OrderController#quote(java.lang.String) | long
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J
+fixture.proxies.OrderController#search(java.lang.String) | java.util.List
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+fixture.security.ignoredunion.IgnoredUnionController#status() | java.lang.String
+    because IgnoredUnionController has @ResponseBody (through @RestController): the return value is the body @ fixture.security.ignoredunion.IgnoredUnionController#status()Ljava/lang/String;
+fixture.web.GreetingApiController#hello(java.lang.String) | java.lang.String
+    because GreetingApiController has @ResponseBody (through @RestController): the return value is the body @ fixture.web.GreetingApiController#hello(Ljava/lang/String;)Ljava/lang/String;
+fixture.web.GreetingController#create(fixture.web.Greeting) | fixture.web.Greeting
+    because GreetingController has @ResponseBody (through @RestController): the return value is the body @ fixture.web.GreetingController#create(Lfixture/web/Greeting;)Lfixture/web/Greeting;
+fixture.web.GreetingController#greet(java.lang.String) | fixture.web.Greeting
+    because GreetingController has @ResponseBody (through @RestController): the return value is the body @ fixture.web.GreetingController#greet(Ljava/lang/String;)Lfixture/web/Greeting;
+fixture.web.NamedController#create(java.lang.String) | java.lang.String
+    because NamedController has @ResponseBody (through @RestController): the return value is the body @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+
+from handler h
+where h.kind == "ANNOTATED" and not writesBody(h)
+select h.method, writesBody(h)
+orderedBy h.method
+-- 4 rows, complete: h.method | writesBody(h)
+fixture.handlers.MappingFormsController#itemStream() | UNKNOWN  [UNKNOWN]
+    because reactor.core.publisher.Flux<fixture.handlers.Item> is a Publisher: REACTIVE (ResponseBodyEmitterReturnValueHandler's ReactiveTypeHandler collects it: MVC's return value handlers, before RequestResponseBodyMethodProcessor (5.3)) @ org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
+    because fixture.handlers.MappingFormsController#itemStream() has no @ResponseBody, but MVC's ReactiveTypeHandler streams a multi-value Publisher as server-sent events when the request accepts text/event-stream @ org.springframework.web.servlet.mvc.method.annotation.ReactiveTypeHandler#handleValue
+fixture.handlers.MappingFormsController#view() | FALSE
+    because fixture.handlers.MappingFormsController#view() has no @ResponseBody, nor has MappingFormsController: the return value is a view or a model attribute @ fixture.handlers.MappingFormsController#view()Ljava/lang/String;
+fixture.handlers.ResponsesController#nothing() | FALSE
+    because fixture.handlers.ResponsesController#nothing() returns void: no body @ fixture.handlers.ResponsesController#nothing()V
+fixture.proxies.OrderController#reset() | FALSE
+    because fixture.proxies.OrderController#reset() returns void: no body @ fixture.proxies.OrderController#reset()V
+
+from handler h
+where h.kind == "FUNCTIONAL"
+select h.bean.name, h.method, h.type, h.mappingMethod, h.source
+orderedBy h.source
+-- 11 rows, complete: h.bean.name | h.method | h.type | h.mappingMethod | h.source
+"routedOrders" | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.routedcalls.RoutedOrderHandler | fixture.routedcalls.RoutedOrderRoutes#routedOrders(fixture.routedcalls.RoutedOrderHandler) | fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+"orderRoutes" | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+"orderRoutes" | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:34@43
+    because BUILDER.POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))) => Route(method(POST).and(contentType(MediaType.APPLICATION_JSON)), OrderHandler::create) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:34@43
+"orderRoutes" | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:35@74
+    because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:35@74
+"orderRoutes" | fixture.routers.RouterConfig#lambda$orderRoutes$2(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.RouterConfig | fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:37@8
+    because BUILDER.GET("/orders-text", fn RouterConfig#lambda$orderRoutes$2) => Route(GET("/orders-text"), lambda RouterConfig#lambda$orderRoutes$2) @ fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:37@8
+"orderRoutes" | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:38@16
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn OrderHandler#list(p0(orders))) => Route(GET("/items"), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:38@16
+"staticRoutes" | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+    because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+"staticRoutes" | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:46@45
+    because ROUTER.andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))) => Route(POST("/admin/routes").or(PUT("/admin/routes")), OrderHandler::create) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:46@45
+"staticRoutes" | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.RouterConfig | fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+"staticRoutes" | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:48@102
+    because ROUTER <- route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))) => Route(GET("/orders"), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:48@102
+"staticRoutes" | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler | fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:49@133
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))) => Route(GET("/search").and(param("q", "all")), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:49@133
+
+from handler h, trace s
+where h.kind == "FUNCTIONAL" and (s.grammar == "webMvcFn" or s.grammar == "webFluxFn") and s.location == h.source
+select h.patterns, s.grammar, s.kind, s.predicate, s.patterns, s.httpMethods, s.handler
+orderedBy h.source
+-- 11 rows, complete: h.patterns | s.grammar | s.kind | s.predicate | s.patterns | s.httpMethods | s.handler
+["/routed/orders/{id}"] | "webMvcFn" | "Route" | "POST(\"/routed/orders/{id}\")" | ["/routed/orders/{id}"] | ["POST"] | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+["/orders/{id}"] | "webMvcFn" | "Route" | "GET(\"/{id}\")" | ["/{id}"] | ["GET"] | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest)
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+["/orders/**"] | "webMvcFn" | "Route" | "method(POST).and(contentType(MediaType.APPLICATION_JSON))" | [] | ["POST"] | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest)
+    because BUILDER.POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))) => Route(method(POST).and(contentType(MediaType.APPLICATION_JSON)), OrderHandler::create) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:34@43
+["/orders"] | "webMvcFn" | "Route" | "GET(\"\").and(accept(MediaType.APPLICATION_JSON))" | [""] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+    because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:35@74
+["/orders-text"] | "webMvcFn" | "Route" | "GET(\"/orders-text\")" | ["/orders-text"] | ["GET"] | fixture.routers.RouterConfig#lambda$orderRoutes$2(org.springframework.web.servlet.function.ServerRequest)
+    because BUILDER.GET("/orders-text", fn RouterConfig#lambda$orderRoutes$2) => Route(GET("/orders-text"), lambda RouterConfig#lambda$orderRoutes$2) @ fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:37@8
+["/catalog/items"] | "webMvcFn" | "Route" | "GET(\"/items\")" | ["/items"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn OrderHandler#list(p0(orders))) => Route(GET("/items"), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:38@16
+["/public/routes/{id}"] | "webMvcFn" | "Route" | "GET(\"/public/routes/{id}\")" | ["/public/routes/{id}"] | ["GET"] | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+["/admin/routes"] | "webMvcFn" | "Route" | "POST(\"/admin/routes\").or(PUT(\"/admin/routes\"))" | ["/admin/routes", "/admin/routes"] | ["POST", "PUT"] | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER.andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))) => Route(POST("/admin/routes").or(PUT("/admin/routes")), OrderHandler::create) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:46@45
+["/<?>"] | "webMvcFn" | "Route" | "path(\"/internal/**\").negate().and(method(DELETE))" | ["/internal/**"] | ["DELETE"] | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+["/v2/orders"] | "webMvcFn" | "Route" | "GET(\"/orders\")" | ["/orders"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER <- route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))) => Route(GET("/orders"), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:48@102
+["/v2/search"] | "webMvcFn" | "Route" | "GET(\"/search\").and(param(\"q\", \"all\"))" | ["/search"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))) => Route(GET("/search").and(param("q", "all")), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:49@133
+
+from handler h, h.method.enclosing e
+where h.kind == "FUNCTIONAL"
+select h.method, e
+-- 2 rows, complete: h.method | e
+fixture.routers.RouterConfig#lambda$orderRoutes$2(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.RouterConfig#lambda$orderRoutes$1(org.springframework.web.servlet.function.RouterFunctions$Builder)
+    because BUILDER.GET("/orders-text", fn RouterConfig#lambda$orderRoutes$2) => Route(GET("/orders-text"), lambda RouterConfig#lambda$orderRoutes$2) @ fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:37@8
+fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler)
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+
+from handler h
+where h.kind == "FUNCTIONAL" and not h.request.exact
+select h.patterns, h.request, h.request.holes
+-- 1 row, complete: h.patterns | h.request | h.request.holes
+["/<?>"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | ["path(\"/internal/**\").negate()"]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+
+from handler h, trace s
+where h.kind == "FUNCTIONAL" and s.grammar == "httpSecurity" and s.kind == "Match" and s.request.exact and covers(s.request, h.request)
+select s.method, s.patterns, h.request, h.method
+-- 12 rows, partial: s.method | s.patterns | h.request | h.method
+fixture.security.adapter.AdapterSecurityConfig#configure(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/public/**"] | GET /public/routes/{id} (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/public/**"] | GET /public/routes/{id} (PATH_PATTERN, trailing slash) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest)
+    because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+fixture.security.adapter.AdapterSecurityConfig#configure(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/public/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /public/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /public/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/public/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /public/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /public/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/dispatch/admin/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /dispatch/admin/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /dispatch/admin/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/kiosk/admin/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /kiosk/admin/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /kiosk/admin/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, org.springframework.web.servlet.handler.HandlerMappingIntrospector) | ["/legacy-api/items/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/items/** (PATH_PATTERN, trailing slash) else unmapped /legacy-api/items/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/items/** (PATH_PATTERN, trailing slash) else unmapped /legacy-api/items/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, org.springframework.web.servlet.handler.HandlerMappingIntrospector) | ["/legacy-api/v[0-9]+/.*"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ -
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, org.springframework.web.servlet.handler.HandlerMappingIntrospector) | ["/legacy-api/ops/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/ops/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/ops/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/app/signup/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /app/signup/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /app/signup/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/reports/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /app/reports/** (PATH_PATTERN, trailing slash) else unmapped /app/reports/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /app/reports/** (PATH_PATTERN, trailing slash) else unmapped /app/reports/** (ANT, legacy **) matches too isn't known @ -
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ["/app/billing/**"] | DELETE? /<?> (PATH_PATTERN, trailing slash) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /app/billing/** (ANT, legacy **) matches too isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /app/billing/** (ANT, legacy **) matches too isn't known @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:22@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@18
+
+from handler h
+where h.kind == "FUNCTIONAL"
+select h.method, writesBody(h), responseType(h)
+-- 11 rows, complete: h.method | writesBody(h) | responseType(h)
+fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+    because fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because BUILDER.POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))) => Route(method(POST).and(contentType(MediaType.APPLICATION_JSON)), OrderHandler::create) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:34@43
+    because fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:35@74
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.RouterConfig#lambda$orderRoutes$2(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because BUILDER.GET("/orders-text", fn RouterConfig#lambda$orderRoutes$2) => Route(GET("/orders-text"), lambda RouterConfig#lambda$orderRoutes$2) @ fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:37@8
+    because fixture.routers.RouterConfig#lambda$orderRoutes$2(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.RouterConfig#lambda$orderRoutes$2(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/items"), fn OrderHandler#list(p0(orders))) => Route(GET("/items"), OrderHandler::list) @ fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:38@16
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+    because fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+    because fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))) => Route(POST("/admin/routes").or(PUT("/admin/routes")), OrderHandler::create) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:46@45
+    because fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@76
+    because fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.RouterConfig#lambda$staticRoutes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))) => Route(GET("/orders"), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:48@102
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))) => Route(GET("/search").and(param("q", "all")), OrderHandler::list) @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:49@133
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+
+from simpleValueType s
+select s.type, s.reason
+-- 11 rows, complete: s.type | s.reason
+java.lang.Boolean | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.lang.Character | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.lang.Enum | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.lang.CharSequence | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.lang.Number | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.util.Date | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.time.temporal.Temporal | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.net.URI | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.net.URL | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.util.Locale | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+java.lang.Class | "BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23)"
+
+from parameterNameDiscovery n
+select n.from, n.reason
+-- 2 rows, complete: n.from | n.reason
+METHOD_PARAMETERS | "DefaultParameterNameDiscoverer asks StandardReflectionParameterNameDiscoverer (javac -parameters)"
+LOCAL_VARIABLE_TABLE | "then LocalVariableTableParameterNameDiscoverer (javac -g): 5.3.31, 6.0.0, 6.0.23"
+
+from parameterAnnotationInheritance i
+select i.from, i.reason
+-- 1 row, complete: i.from | i.reason
+INTERFACE | "HandlerMethod's parameters merge the annotations of the methods they override in the class's interfaces (getInterfaceParameterAnnotations: 5.3.31, 6.0.23; AnnotatedMethod 6.1.0 to 6.1.2), not its superclasses'"
+
+from responseWrapper w
+select w.stack, w.type, w.kind
+-- 19 rows, complete: w.stack | w.type | w.kind
+SERVLET | org.springframework.web.servlet.ModelAndView | VIEW
+SERVLET | org.springframework.web.servlet.View | VIEW
+SERVLET | org.springframework.ui.Model | VIEW
+SERVLET | org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter | STREAM
+SERVLET | org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody | STREAM
+SERVLET | org.springframework.http.HttpEntity | ENTITY
+SERVLET | org.springframework.http.HttpHeaders | HEADERS
+SERVLET | java.util.concurrent.Callable | ASYNC
+SERVLET | org.springframework.web.context.request.async.DeferredResult | ASYNC
+SERVLET | java.util.concurrent.CompletionStage | ASYNC
+SERVLET | org.springframework.util.concurrent.ListenableFuture | ASYNC
+SERVLET | org.springframework.web.context.request.async.WebAsyncTask | ASYNC
+SERVLET | org.reactivestreams.Publisher | REACTIVE
+SERVLET | java.util.Optional | OPTIONAL
+REACTIVE | org.springframework.http.HttpEntity | ENTITY
+REACTIVE | org.springframework.http.HttpHeaders | HEADERS
+REACTIVE | org.reactivestreams.Publisher | REACTIVE
+REACTIVE | java.util.concurrent.CompletionStage | REACTIVE
+REACTIVE | java.util.Optional | OPTIONAL

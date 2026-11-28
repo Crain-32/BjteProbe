@@ -1,0 +1,154 @@
+// SpEL the parser must accept: one expression per line, covering the whole grammar.
+// Literals
+42
+42L
+0x2A
+0x2aL
+3.14
+1e10
+2.5E-3
+1.5f
+7d
+3.toString()
+'it''s'
+"say ""hi"""
+'mixed "quotes"'
+true
+FALSE
+null
+NULL
+// Properties, methods, indexing, navigation
+name
+person.name
+person?.name
+person.address.city
+list[0]
+map['key']
+person['address']['city']
+person?.[0]
+person.[0]
+names.size()
+'abc'.substring(1, 2)
+'abc'.toUpperCase().length()
+greeting.concat('!', )
+person?.getName()?.length()
+a.lt
+gt.and
+and and true
+lt(1)
+a.not()
+#and
+// Collections
+{}
+{:}
+{1, 2, 3}
+{1, {2, 3}}
+{name: 'Nikola', dob: '10-July-1856'}
+{'a': 1, 'b': {x: 2}}
+members.?[age > 18]
+members.^[age > 18]
+members.$[age > 18]
+members.![name]
+members?.?[age > 18]
+members?.![name]
+?[#this > 1]
+![#this * 2]
+[0]
+map[T]
+map[new]
+// Types, constructors, beans, variables, functions
+T(java.lang.Math).random()
+T(String)
+T(int[])
+T(java.util.Map$Entry)
+T(a.lt.b)
+T(a.1L)
+T(a.0x1F)
+T(a.3000000000)
+T(a.1e5)
+T(a.1ex)
+new a.b1.c(1)
+T(java.lang.Integer).MAX_VALUE
+new java.util.ArrayList()
+new String('x')
+new int[4]
+new int[]{1, 2, 3}
+new int[2][]
+@myBean
+@myBean.method()
+@'my.bean'
+@'lt'
+&myFactory
+#var
+#root
+#this
+#root.name
+#reverseString('abc')
+list.#this
+list.#size()
+// Operators
+1 + 2 * 3 - 4 / 2 % 3
+(1 + 2) * 3
+1 - (2 - 3)
+2 ^ 3
+-2 ^ 2
+2 ^ -1
+-x
++5
+!flag
+not flag
+!!flag
+- -1
+-(-1)
+!([0])
+(a++) ^ 2
+2 ^ (x++)
+-x ^ 2
+1 == 1
+1 eq 1
+a != b and c ne d
+a < b or a lt b
+a <= b && a le b
+a > b || a gt b
+a >= b and a ge b
+x div 2
+x mod 2
+x DIV 2
+'a' instanceof T(String)
+name matches '[a-z]+'
+1 between {1, 5}
+a and b or c and d
+a or b and not c
+!(a and b)
+(a or b) and c
+(a < b) == true
+x++
+++x
+x--
+--x
+-x++
+a = 1
+a = b + 1
+name ?: 'default'
+a ?: b ?: c
+a ? b : c
+a ? b : c ? d : e
+a ? b ? c : d : e
+(a ? b : c) ?: d
+x > 0 ? 'positive' : 'negative'
+// Spring reads '++' and a product after a power or a postfix, and drops them (an IGNORED_SPEL warning)
+2^3 ++ 4
+x++ ++ 4
+2 ^ 3 ++ 4 * 5 + 1
+1 < 2 ^ 3 ++ 4
+?: 'x'
+a ?:
+= 1
+// Seen in applications
+hasRole('ADMIN')
+hasRole('ADMIN') and #tenant == authentication.name
+hasAnyAuthority('SCOPE_read', 'SCOPE_write')
+@securityService.canAccess(#id, principal)
+systemProperties['user.region'] ?: 'eu'
+'${x}'.equals('y')
+true and 5 > 3

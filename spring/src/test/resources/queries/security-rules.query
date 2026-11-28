@@ -1,0 +1,140 @@
+with domain spring { // every relation and function below is the spring domain's
+// Rules, filters and method security per chain and per method, composed from the primitives: the security grammars'
+// steps on trace (servlet httpSecurity and reactive serverHttpSecurity, read together through the attributes
+// WebSecurityEffect declares), the beans and their order, the method annotations, and the version facts. Nothing here
+// is a fact of its own: each statement is a definition or a query over them, as an application would write it.
+// security-findings.query imports the definitions. The steps themselves are listed in grammar.query and
+// security-reactive.query, the method annotations in method-security.query and the defaults in security-defaults.query.
+
+// ---- Chains ----
+
+// Where each security chain starts: the value entering the grammar in the HttpSecurity (or ServerHttpSecurity) state.
+// ignoring()'s WebSecurity is no chain.
+def chainRoots() = from trace c
+    where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity") and c.outcome == "ROOT"
+        and c.state == "HTTP"
+    select c
+// The chain bean a traced method builds: the SecurityFilterChain or SecurityWebFilterChain @Bean whose method it is
+// (helpers and customizer lambdas are part of their caller's trace, so its steps all have that method), or the Security
+// 5.x WebSecurityConfigurerAdapter whose configure(HttpSecurity) it is. A method no chain bean owns (a custom DSL's
+// configure) has none.
+def beanMethodIs(b: Bean, m: Method) = exists b.beanMethod x where x == m
+def chainOf(m: Method) = from bean b
+    where (b.class == SecurityFilterChain or b.class == SecurityWebFilterChain) and beanMethodIs(b, m)
+        or b.class == WebSecurityConfigurerAdapter and m.owner == b.class and m.name == "configure"
+    select b
+// Whether a chain has a securityMatcher: one without handles every request. Restricted to the chain (its root), so a
+// partial trace elsewhere doesn't make it UNKNOWN.
+def hasSecurityMatcher(root: Location) = exists trace s
+    where s.root == root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+        and s.kind == "SecurityMatcher"
+
+// Every statement over chains lists the servlet chains (httpSecurity), then the reactive ones, each in the order Spring
+// tries them: PriorityOrdered first, then by order, then where Spring registers them (equal orders from different
+// classes are UNKNOWN). Spring builds only the chains enabled(b) holds for; the rest are listed after them, so that the
+// fixtures' reactive chains (off in their servlet application) and 2.7's adapters (off unless a property is set) show
+// what they configure. Add 'where enabled(b)' to keep only the chains Spring builds.
+from chainRoots() c, chainOf(c.method) b
+select c.grammar, b.name, b.declaredBy, enabled(b), order(b), hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b) then order(b), registered(b)
+
+// Each chain's securityMatchers: the requests it handles.
+from chainRoots() c, chainOf(c.method) b, trace s
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+    and s.kind == "SecurityMatcher"
+select s.grammar, b.name, enabled(b), s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+orderedBy s.grammar, not enabled(b), priorityOrdered(b) then order(b), registered(b), s.index
+
+// ---- Rules ----
+
+// Each chain's rules in order: an access rule, or a negated one (servlet only), paired with its matcher (a Match, or
+// anyRequest()/anyExchange(), an AnyRequest) by the rule's matcher attribute, the matcher step's index in the chain.
+// A rule's attributes are its effect's: rule and ruleArgs on an Access, negatedRule and negatedArgs on a Not, and the
+// other's print UNKNOWN; access(..)'s manager is read as a tree of Security's factories.
+from chainRoots() c, chainOf(c.method) b, trace r, trace m
+where r.root == c.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity")
+    and (r.kind == "Access" or r.kind == "Not")
+    and m.root == r.root and m.index == r.matcher and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity")
+select r.grammar, b.name, enabled(b), m.kind, m.matcherKind, m.httpMethod, m.patterns,
+    r.kind, r.rule, r.ruleArgs, r.manager, r.negatedRule, r.negatedArgs
+orderedBy r.grammar, not enabled(b), priorityOrdered(b) then order(b), registered(b), m.index
+
+// Boot's default chain's rules, when it applies: the application declares no chain (none of the fixtures).
+from bootDefaultChain d
+where d.applies and (d.kind == "AnyRequest" or d.kind == "Access")
+select d.configuration, d.index, d.kind, d.effect
+orderedBy d.index
+
+// ---- Filters ----
+
+// Custom filters on each chain, in the order the chain adds them, where each goes (BEFORE, AFTER or AT the anchor, a
+// servlet filter class or a reactive SecurityWebFiltersOrder) and the filter's class. Where Security puts it among its
+// own filters is the anchor's place in Security's filter order, which no primitive has.
+from chainRoots() c, chainOf(c.method) b, trace f
+where f.root == c.root and (f.grammar == "httpSecurity" or f.grammar == "serverHttpSecurity") and f.kind == "AddFilter"
+select f.grammar, b.name, enabled(b), f.index, f.filterPosition, f.filterType,
+    f.*httpSecurity.anchorType, f.*serverHttpSecurity.anchorOrder
+orderedBy f.grammar, not enabled(b), priorityOrdered(b) then order(b), registered(b), f.index
+
+// The filters a chain's custom DSL adds (http.with(new AuditDsl(), ..), apply(..) before 7.0): the DSL's
+// configure(HttpSecurity) is a trace of its own, found by the DSL's class; DSLs in the order the chain applies them.
+from chainRoots() c, chainOf(c.method) b, trace d, trace f
+where d.root == c.root and d.grammar == "httpSecurity" and d.kind == "CustomDsl"
+    and f.grammar == "httpSecurity" and f.kind == "AddFilter" and f.method.owner == d.dslType
+select b.name, enabled(b), d.index, d.dslType, f.index, f.filterPosition, f.filterType, f.anchorType
+orderedBy not enabled(b), priorityOrdered(b) then order(b), registered(b), d.index, f.index
+
+// Filter beans, in their order: Boot registers each servlet Filter with the servlet container, and WebFlux applies each
+// WebFilter to every exchange, outside every security chain (a chain that also adds one, as apiChain adds auditFilter,
+// runs it twice). WebFilter has no vocabulary symbol, so its class is named; it is in spring-web 5.3 to 7.
+from bean b
+where b.class == Filter or b.class == org.springframework.web.server.WebFilter
+select b.name, b.class, enabled(b), order(b)
+orderedBy not enabled(b), priorityOrdered(b) then order(b), registered(b)
+
+// ---- Method security ----
+
+// The annotations a method-security switch governs (methodSecurityDefault lists them): @PreAuthorize, @PostAuthorize,
+// @PreFilter, @PostFilter, @Secured, @RolesAllowed, @PermitAll and @DenyAll.
+def governed(t: Type) = exists methodSecurityDefault d where d.governs == t
+// Whether the switch that governs annotation t is on: an enabling annotation (@EnableMethodSecurity,
+// @EnableGlobalMethodSecurity) on a configuration Spring builds, whose attribute for t's family
+// (methodSecurityDefault's attribute) is TRUE. The typed attribute is merged, so it is the one the application writes,
+// else the enabler's default at this version.
+def switchedOn(t: Type) = exists methodSecurityDefault d, bean b, b.class.annotation e
+    where d.governs == t and (e == @EnableMethodSecurity or e == @EnableGlobalMethodSecurity)
+        and e.annotation == d.enabler
+        and (d.attribute == "prePostEnabled" and e.prePostEnabled or d.attribute == "securedEnabled" and e.securedEnabled
+            or d.attribute == "jsr250Enabled" and e.jsr250Enabled)
+        and enabled(b)
+
+// Per method, at each level Spring's lookup reads, the governed annotations (written there or brought by a composed
+// annotation, root) and whether their switch is on. Which level wins is the scanned version's lookup, not computed
+// here. At the method:
+from method m, m.annotation a
+where governed(a.annotation)
+select m, a.annotation, a.root, switchedOn(a.annotation)
+// At the class that declares it (its methods, not constructors, static methods or lambda bodies; annotation types'
+// elements aren't methods Spring secures):
+from method m, m.owner.annotation a
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic
+    and governed(a.annotation)
+select m, a.annotation, a.root, switchedOn(a.annotation)
+// At the methods it overrides or implements:
+from method m, m.overridden o, o.annotation a
+where governed(a.annotation)
+select m, o, a.annotation, a.root, switchedOn(a.annotation)
+// At its class's supertypes:
+from method m, m.owner.supertype s, s.annotation a
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic
+    and governed(a.annotation)
+select m, s, a.annotation, a.root, switchedOn(a.annotation)
+
+// Reactive method security: @EnableReactiveMethodSecurity on a configuration Spring builds turns on the pre/post
+// annotations for methods returning a Publisher: its return type is Publisher or a subtype (Mono, Flux).
+def reactiveSwitchedOn() = exists bean b, b.class.annotation e where e == @EnableReactiveMethodSecurity and enabled(b)
+from method m, m.annotation a
+where m.returnType == org.reactivestreams.Publisher
+    and (a == @PreAuthorize or a == @PostAuthorize or a == @PreFilter or a == @PostFilter)
+select m, m.returns, a.annotation, reactiveSwitchedOn()
+}

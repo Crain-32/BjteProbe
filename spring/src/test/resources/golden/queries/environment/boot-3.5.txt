@@ -1,0 +1,164 @@
+from activationKey k
+select k.key, k.status
+-- 2 rows, complete: k.key | k.status
+"spring.config.activate.on-profile" | "HONOURED"
+"spring.profiles" | "REJECTED"
+
+from placeholderSyntax s
+select s.unclosed, s.escape
+-- 1 row, complete: s.unclosed | s.escape
+"PREFIX_AS_TEXT" | "\\"
+
+from spelSyntax s
+select s.names, s.dottedIndex, s.unsupportedCharacter, s.maxLength
+-- 1 row, complete: s.names | s.dottedIndex | s.unsupportedCharacter | s.maxLength
+"UNICODE" | TRUE | "PARSE_EXCEPTION" | 10000
+
+from configDocument d
+select d.file, d.index, d.onProfile, d.rejected, d.entries
+-- 5 rows, complete: d.file | d.index | d.onProfile | d.rejected | d.entries
+"application.yml" | 0 | "" | FALSE | 9
+"application.yml" | 1 | "staging" | FALSE | 2
+"application.yml" | 2 | "" | TRUE | 2
+"application.properties" | 0 | "" | FALSE | 7
+"application-staging.properties" | 0 | "" | FALSE | 1
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from property p
+where effective(p)
+select p.key, p.value, p.source
+assuming config closed
+-- 15 rows, complete: p.key | p.value | p.source
+"fixture.feature" | "off" | build/resources/main!/application.yml:13
+"fixture.retry.backoff-millis" | "250" | build/resources/main!/application.yml:16
+"fixture.users-endpoint" | "${fixture.users-url}/users" | build/resources/main!/application.yml:12
+"fixture.users-url" | "http://users-service" | build/resources/main!/application.yml:11  assuming config closed
+"server.port" | "8081" | build/resources/main!/application.yml:2
+"spring.application.name" | "fixture" | build/resources/main!/application.yml:5
+"spring.data.redis.host" | "cache.internal" | build/resources/main!/application.yml:8  assuming config closed
+"spring.data.redis.port" | "6380" | build/resources/main!/application.yml:9
+"fixture.echo" | "${fixture.echo}-${fixture.echo}" | build/resources/main!/application.properties:5
+"fixture.retry.max-attempts" | "5" | build/resources/main!/application.properties:2
+"spring.redis.timeout" | "2s" | build/resources/main!/application.properties:3
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter" | "," | build/resources/main!/application.properties:11
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-name" | "permissions" | build/resources/main!/application.properties:9
+"spring.security.oauth2.resourceserver.jwt.authority-prefix" | "PERM_" | build/resources/main!/application.properties:10
+"spring.security.oauth2.resourceserver.jwt.jwk-set-uri" | "https://idp.example.com/.well-known/jwks.json" | build/resources/main!/application.properties:8
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from property p
+where effective(p)
+select p.key, p.value, p.source
+assuming profiles("staging")
+-- 16 rows, complete: p.key | p.value | p.source
+"fixture.feature" | "off" | build/resources/main!/application.yml:13
+"fixture.retry.backoff-millis" | "250" | build/resources/main!/application.yml:16
+"fixture.users-endpoint" | "${fixture.users-url}/users" | build/resources/main!/application.yml:12
+"server.port" | "8081" | build/resources/main!/application.yml:2
+"spring.application.name" | "fixture" | build/resources/main!/application.yml:5
+"spring.data.redis.port" | "6380" | build/resources/main!/application.yml:9
+"spring.config.activate.on-profile" | "staging" | build/resources/main!/application.yml:21  assuming profiles("staging")
+"spring.data.redis.host" | "cache.staging.internal" | build/resources/main!/application.yml:24  assuming profiles("staging")
+"fixture.echo" | "${fixture.echo}-${fixture.echo}" | build/resources/main!/application.properties:5
+"fixture.retry.max-attempts" | "5" | build/resources/main!/application.properties:2
+"spring.redis.timeout" | "2s" | build/resources/main!/application.properties:3
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter" | "," | build/resources/main!/application.properties:11
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-name" | "permissions" | build/resources/main!/application.properties:9
+"spring.security.oauth2.resourceserver.jwt.authority-prefix" | "PERM_" | build/resources/main!/application.properties:10
+"spring.security.oauth2.resourceserver.jwt.jwk-set-uri" | "https://idp.example.com/.well-known/jwks.json" | build/resources/main!/application.properties:8
+"fixture.users-url" | "http://users-service.staging" | build/resources/main!/application-staging.properties:1  assuming profiles("staging")
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from property p
+where effective(p)
+select p.key, p.value, p.source
+assuming profiles("legacy")
+-- 15 rows, complete: p.key | p.value | p.source
+"fixture.feature" | "off" | build/resources/main!/application.yml:13
+"fixture.retry.backoff-millis" | "250" | build/resources/main!/application.yml:16
+"fixture.users-endpoint" | "${fixture.users-url}/users" | build/resources/main!/application.yml:12
+"fixture.users-url" | "http://users-service" | build/resources/main!/application.yml:11  assuming profiles("legacy")
+"server.port" | "8081" | build/resources/main!/application.yml:2
+"spring.application.name" | "fixture" | build/resources/main!/application.yml:5
+"spring.data.redis.host" | "cache.internal" | build/resources/main!/application.yml:8  assuming profiles("legacy")
+"spring.data.redis.port" | "6380" | build/resources/main!/application.yml:9
+"fixture.echo" | "${fixture.echo}-${fixture.echo}" | build/resources/main!/application.properties:5
+"fixture.retry.max-attempts" | "5" | build/resources/main!/application.properties:2
+"spring.redis.timeout" | "2s" | build/resources/main!/application.properties:3
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter" | "," | build/resources/main!/application.properties:11
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-name" | "permissions" | build/resources/main!/application.properties:9
+"spring.security.oauth2.resourceserver.jwt.authority-prefix" | "PERM_" | build/resources/main!/application.properties:10
+"spring.security.oauth2.resourceserver.jwt.jwk-set-uri" | "https://idp.example.com/.well-known/jwks.json" | build/resources/main!/application.properties:8
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from property p
+where effective(p)
+select p.key, p.value
+-- 18 rows, complete: p.key | p.value
+"fixture.feature" | "off"
+"fixture.retry.backoff-millis" | "250"
+"fixture.users-endpoint" | "${fixture.users-url}/users"
+"fixture.users-url" | "http://users-service"  [UNKNOWN]
+    because Which value of fixture.users-url wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:11
+"server.port" | "8081"
+"spring.application.name" | "fixture"
+"spring.data.redis.host" | "cache.internal"  [UNKNOWN]
+    because Which value of spring.data.redis.host wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:8
+"spring.data.redis.port" | "6380"
+"spring.config.activate.on-profile" | "staging"  [UNKNOWN]
+    because Which value of spring.config.activate.on-profile wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:21
+"spring.data.redis.host" | "cache.staging.internal"  [UNKNOWN]
+    because Which value of spring.data.redis.host wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:24
+"fixture.echo" | "${fixture.echo}-${fixture.echo}"
+"fixture.retry.max-attempts" | "5"
+"spring.redis.timeout" | "2s"
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-delimiter" | ","
+"spring.security.oauth2.resourceserver.jwt.authorities-claim-name" | "permissions"
+"spring.security.oauth2.resourceserver.jwt.authority-prefix" | "PERM_"
+"spring.security.oauth2.resourceserver.jwt.jwk-set-uri" | "https://idp.example.com/.well-known/jwks.json"
+"fixture.users-url" | "http://users-service.staging"  [UNKNOWN]
+    because Which value of fixture.users-url wins depends on the active profiles, which the runtime decides @ build/resources/main!/application-staging.properties:1
+diagnostic WARNING PROPERTY_REMOVED: spring.redis.timeout is no longer read; use spring.data.redis.timeout (since 3.0.0) @ build/resources/main!/application.properties:3
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from boot() c
+select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature"), propertyValue("fixture.audit.enabled")
+-- 1 row, complete: propertyValue("fixture.users-endpoint") | propertyValue("fixture.feature") | propertyValue("fixture.audit.enabled")
+"http://users-service/users" | "off" | UNKNOWN  [UNKNOWN]
+    because fixture.users-endpoint reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ build/resources/main!/application.yml:12
+    because fixture.audit.enabled is not set in the config files, so the runtime decides it @ -
+
+from boot() c
+select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature")
+assuming profiles("staging")
+-- 1 row, complete: propertyValue("fixture.users-endpoint") | propertyValue("fixture.feature")
+"http://users-service.staging/users" | "off"  assuming profiles("staging")
+
+from boot() c
+select propertyValue("fixture.audit.enabled")
+assuming config closed
+-- 0 rows, complete: propertyValue("fixture.audit.enabled")
+
+from boot() c
+select resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}"), c.version
+-- 1 row, complete: resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}") | c.version
+"fallback-5" | "3.5.16"
+    because ${fixture.unknown:fallback}-${fixture.retry.max-attempts} uses the default for fixture.unknown, which the config files don't set @ -
+
+from boot() c
+select propertyValue("fixture.echo")
+assuming config closed
+-- 1 row, complete: propertyValue("fixture.echo")
+UNKNOWN  [UNKNOWN]
+    because fixture.echo has a circular placeholder reference (fixture.echo -> fixture.echo), which Spring refuses, so the runtime would have to set one of those keys @ build/resources/main!/application.properties:5
+
+from boot() c
+select resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}")
+assuming config closed
+-- 1 row, complete: resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}")
+"fallback-5"
+    because ${fixture.unknown:fallback}-${fixture.retry.max-attempts} uses the default for fixture.unknown, which the config files don't set @ -

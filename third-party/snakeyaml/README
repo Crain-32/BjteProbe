@@ -1,0 +1,10 @@
+SnakeYAML (org.yaml:snakeyaml), a YAML parser for Java.
+
+bprobe includes SnakeYAML's classes, unmodified, to read Spring applications' YAML configuration. The version is the
+one `bprobe --version` names. SnakeYAML is under the Apache License, Version 2.0: LICENSE here. Its jar, sources jar
+and pom carry no NOTICE file.
+
+    Copyright (c) 2008, SnakeYAML   (as SnakeYAML's source files state it)
+
+SnakeYAML's source code: https://bitbucket.org/snakeyaml/snakeyaml, and for each release the sources jar on Maven
+Central, https://repo1.maven.org/maven2/org/yaml/snakeyaml/<version>/snakeyaml-<version>-sources.jar

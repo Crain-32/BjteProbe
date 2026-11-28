@@ -1,0 +1,40 @@
+ANNOTATION org.springframework.web.bind.annotation.GetMapping from spring-web-7.1.0.jar
+  @java.lang.annotation.Target(value={ElementType.METHOD})
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @java.lang.annotation.Documented
+  @org.springframework.web.bind.annotation.RequestMapping(method={RequestMethod.GET})
+  method name()Ljava/lang/String; [abstract public] no-code returns java.lang.String default ""
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+  method value()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+  method path()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+  method params()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+  method headers()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+  method consumes()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+  method produces()[Ljava/lang/String; [abstract public] no-code returns java.lang.String[] default {}
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+  method version()Ljava/lang/String; [abstract public] no-code returns java.lang.String default ""
+    @org.springframework.core.annotation.AliasFor(annotation=org.springframework.web.bind.annotation.RequestMapping.class)
+ANNOTATION org.springframework.security.config.annotation.web.configuration.EnableWebSecurity from spring-security-config-7.2.0.jar
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @java.lang.annotation.Target(value={ElementType.TYPE})
+  @java.lang.annotation.Documented
+  @org.springframework.context.annotation.Import(value={org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration.class, org.springframework.security.config.annotation.web.configuration.SpringWebMvcImportSelector.class, org.springframework.security.config.annotation.web.configuration.OAuth2ImportSelector.class, org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.class, org.springframework.security.config.annotation.web.configuration.ObservationImportSelector.class})
+  @org.springframework.security.config.annotation.authentication.configuration.EnableGlobalAuthentication
+  method debug()Z [abstract public] no-code returns boolean default false
+ANNOTATION org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity from spring-security-config-7.2.0.jar
+  @java.lang.annotation.Retention(value=RetentionPolicy.RUNTIME)
+  @java.lang.annotation.Target(value={ElementType.TYPE})
+  @java.lang.annotation.Documented
+  @org.springframework.context.annotation.Import(value={org.springframework.security.config.annotation.method.configuration.MethodSecuritySelector.class})
+  method prePostEnabled()Z [abstract public] no-code returns boolean default true
+  method securedEnabled()Z [abstract public] no-code returns boolean default false
+  method jsr250Enabled()Z [abstract public] no-code returns boolean default false
+  method proxyTargetClass()Z [abstract public] no-code returns boolean default false
+  method mode()Lorg/springframework/context/annotation/AdviceMode; [abstract public] no-code returns org.springframework.context.annotation.AdviceMode default AdviceMode.PROXY
+  method offset()I [abstract public] no-code returns int default 0
+CLASS org.springframework.http.HttpMethod from spring-web-7.1.0.jar

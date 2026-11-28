@@ -1,0 +1,245 @@
+== 1 +
+t:1:3: error MALFORMED_SPEL: '+' has no right operand
+  1 +
+    ^
+
+== (1 + 2
+t:1:7: error MALFORMED_SPEL: The expression ends without ')' to close '('
+  (1 + 2
+        ^
+
+== a < b < c
+t:1:7: error MALFORMED_SPEL: Unexpected '<' after a complete expression
+  a < b < c
+        ^
+
+== 2 ^ 3 ^ 4
+t:1:7: error MALFORMED_SPEL: Unexpected '^' after a complete expression
+  2 ^ 3 ^ 4
+        ^
+
+== 'unterminated
+t:1:1: error MALFORMED_SPEL: This string has no closing '
+  'unterminated
+  ^^^^^^^^^^^^^
+
+== "also unterminated
+t:1:1: error MALFORMED_SPEL: This string has no closing "
+  "also unterminated
+  ^^^^^^^^^^^^^^^^^^
+
+== a | b
+t:1:3: error MALFORMED_SPEL: '|' on its own is not an operator; write '||' or 'or'
+  a | b
+    ^
+
+== a \ b
+t:1:3: error MALFORMED_SPEL: A backslash is not an escape in SpEL; double the quote to put one in a string
+  a \ b
+    ^
+
+== 3.5L
+t:1:1: error MALFORMED_SPEL: A real number can't have the long suffix L
+  3.5L
+  ^^^^
+
+== 0x
+t:1:1: error MALFORMED_SPEL: '0x' is not an int
+  0x
+  ^^
+
+== 1e
+t:1:1: error MALFORMED_SPEL: The exponent of '1e' has no digits
+  1e
+  ^^
+
+== 1e+
+t:1:1: error MALFORMED_SPEL: The exponent of '1e+' has no digits
+  1e+
+  ^^^
+
+== 3000000000
+t:1:1: error MALFORMED_SPEL: '3000000000' is not an int; write 3000000000L for a long
+  3000000000
+  ^^^^^^^^^^
+
+== 0xFFFFFFFF
+t:1:1: error MALFORMED_SPEL: '0xFFFFFFFF' is not an int
+  0xFFFFFFFF
+  ^^^^^^^^^^
+
+== T.foo
+t:1:2: error MALFORMED_SPEL: Expected '(' after T, not '.'
+  T.foo
+   ^
+
+== T(
+t:1:3: error MALFORMED_SPEL: The expression ends where a type name should be
+  T(
+    ^
+
+== new Foo
+t:1:8: error MALFORMED_SPEL: A constructor call needs '(' after the type
+  new Foo
+         ^
+
+== @
+t:1:1: error MALFORMED_SPEL: A bean reference is @name or @'name'
+  @
+  ^
+
+== #
+t:1:2: error MALFORMED_SPEL: Expected a variable or function name after '#', not the end of the expression
+  #
+   ^
+
+== a.
+t:1:2: error MALFORMED_SPEL: The expression ends after '.'
+  a.
+   ^
+
+== a.?[
+t:1:3: error MALFORMED_SPEL: The expression ends where the selection criteria should be
+  a.?[
+    ^^
+
+== a.?[]
+t:1:5: error MALFORMED_SPEL: Expected the selection criteria, not ']'
+  a.?[]
+      ^
+
+== {1, 2
+t:1:6: error MALFORMED_SPEL: The expression ends without '}' to close the list
+  {1, 2
+       ^
+
+== {1 2}
+t:1:4: error MALFORMED_SPEL: Expected ',' or '}' in the list, or ':' in a map, not '2'
+  {1 2}
+     ^
+
+== {a: 1, b}
+t:1:9: error MALFORMED_SPEL: Expected ':' after the map key, not '}'
+  {a: 1, b}
+          ^
+
+== f(1, 2
+t:1:7: error MALFORMED_SPEL: The expression ends without ')' to close the arguments
+  f(1, 2
+        ^
+
+== f(,)
+t:1:3: error MALFORMED_SPEL: Expected an argument, not ','
+  f(,)
+    ^
+
+== .foo
+t:1:1: error MALFORMED_SPEL: Unexpected '.' where an expression should start
+  .foo
+  ^
+
+== a = b ? c : d
+t:1:7: error MALFORMED_SPEL: Unexpected '?' after a complete expression
+  a = b ? c : d
+        ^
+
+== 1 2
+t:1:3: error MALFORMED_SPEL: Unexpected '2' after a complete expression
+  1 2
+    ^
+
+== a ~ b
+t:1:3: error MALFORMED_SPEL: Unsupported character '~'
+  a ~ b
+    ^
+
+== == 1
+t:1:1: error MALFORMED_SPEL: '==' has no left operand
+  == 1
+  ^^
+
+== a and
+t:1:3: error MALFORMED_SPEL: 'and' has no right operand
+  a and
+    ^^^
+
+== 99999999999999999999L
+t:1:1: error MALFORMED_SPEL: '99999999999999999999L' is not a long
+  99999999999999999999L
+  ^^^^^^^^^^^^^^^^^^^^^
+
+== 1ex
+t:1:1: error MALFORMED_SPEL: '1ex' is not a real number: its exponent has no digits
+  1ex
+  ^^^
+
+== 1e+x
+t:1:1: error MALFORMED_SPEL: '1e+x' is not a real number: its exponent has no digits
+  1e+x
+  ^^^^
+
+== 2^3 ++
+t:1:5: error MALFORMED_SPEL: '++' has no right operand
+  2^3 ++
+      ^^
+
+== 2^3 ++ 4 ++ 5
+t:1:13: error MALFORMED_SPEL: Unexpected '5' after a complete expression
+  2^3 ++ 4 ++ 5
+              ^
+
+== 2^3 -- 4
+t:1:5: error MALFORMED_SPEL: Unexpected '--' after a complete expression
+  2^3 -- 4
+      ^^
+
+== x++--
+t:1:4: error MALFORMED_SPEL: Unexpected '--' after a complete expression
+  x++--
+     ^^
+
+== a++^2
+t:1:4: error MALFORMED_SPEL: Unexpected '^' after a complete expression
+  a++^2
+     ^
+
+== 2^x++
+t:1:4: error MALFORMED_SPEL: '++' has no right operand
+  2^x++
+     ^^
+
+== #lt
+t:1:2: error MALFORMED_SPEL: 'lt' is an operator, which Spring doesn't take as a variable or function name
+  #lt
+   ^^
+
+== a.#ne(1)
+t:1:4: error MALFORMED_SPEL: 'ne' is an operator, which Spring doesn't take as a variable or function name
+  a.#ne(1)
+     ^^
+
+== @lt
+t:1:2: error MALFORMED_SPEL: 'lt' is an operator, which Spring doesn't take as a bean name; write @'lt'
+  @lt
+   ^^
+
+== &div
+t:1:2: error MALFORMED_SPEL: 'div' is an operator, which Spring doesn't take as a bean name; write &'div'
+  &div
+   ^^^
+
+== T(a.1.5)
+t:1:5: error MALFORMED_SPEL: Expected ')' to close T(, not '1.5'
+  T(a.1.5)
+      ^^^
+
+== T(a.1e-5)
+t:1:5: error MALFORMED_SPEL: Expected ')' to close T(, not '1e-5'
+  T(a.1e-5)
+      ^^^^
+
+== T(a.'b')
+t:1:5: error MALFORMED_SPEL: Expected ')' to close T(, not ''b''
+  T(a.'b')
+      ^^^
+

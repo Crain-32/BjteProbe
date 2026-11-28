@@ -1,0 +1,26 @@
+with domain spring { // every relation and function below is the spring domain's
+// What Security and Boot decide by default at this scan's versions (spring.security): ingredients, each row with what
+// determined it (basis) and its evidence.
+
+// Which matcher requestMatchers(String...) and securityMatcher(String...) build: Mvc or Ant by classpath and
+// servlets, PathPattern from Security 7 (or 6.5 with a Builder bean); none in 5.7, which has neither method.
+from requestMatcherDefault d select d.kind, d.basis, d.servletPathKey, d.servletPath, d.reason
+// Which dispatches authorizeHttpRequests authorizes again: only REQUEST in Security 5, every one from 6.0.
+from authorizationDispatcherTypes d select d.dispatcherType, d.filtered
+// The method-security switches, their defaults and the annotations each turns on.
+from methodSecurityDefault d select d.enabler, d.attribute, d.enabledByDefault, d.governs
+// The role prefix: Security's ROLE_, and what a GrantedAuthorityDefaults bean replaces it with.
+from rolePrefix r select r.prefix, r.basis, r.bean, r.source
+// Whether {placeholders} in method-security meta-annotations are expanded: not before 6.3; from 6.3 with a bean.
+from methodSecurityTemplates t select t.expanded, t.basis, t.bean, t.type, t.source
+// Boot's default chain, in Boot's order, and whether the application leaves it in place.
+from bootDefaultChain c select c.configuration, c.index, c.kind, c.effect, c.applies
+
+// Joined with the traces: the patterns given as strings, and the matcher the default builds for them.
+from requestMatcherDefault d, trace s
+where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind == "REQUEST"
+select s.method, s.kind, s.patterns, d.kind
+// A declared role prefix overrides the default: the one that applies.
+def declaresPrefix() = exists rolePrefix o where o.basis == "DECLARED"
+from rolePrefix r where r.basis == "DECLARED" or not declaresPrefix() select r.prefix, r.basis
+}

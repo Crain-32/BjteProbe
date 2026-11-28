@@ -1,0 +1,139 @@
+from bean b, b.beanMethod m, chainRoots() c, mechanisms() s
+where c.method == m and s.root == c.root and enabled(b)
+select b.name, order(b), s.effect
+orderedBy priorityOrdered(b), order(b), registered(b), s.index
+-- 10 rows, partial: b.name | order(b) | s.effect
+"api" | 0 | "Authentication(HTTP_BASIC)"
+    because @Order(0) on fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"apiChain" | 3 | "Authentication(OAUTH2_RESOURCE_SERVER)"
+    because @Order(3) on fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) @ fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+"apiChain" | 3 | "BearerToken(JWT)"
+    because @Order(3) on fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) @ fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+"apiChain" | 3 | "Authentication(HTTP_BASIC)"
+    because @Order(3) on fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) @ fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+"matcherChain" | 4 | "Authentication(OAUTH2_RESOURCE_SERVER)"
+    because @Order(4) on fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, org.springframework.web.servlet.handler.HandlerMappingIntrospector) @ fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lorg/springframework/web/servlet/handler/HandlerMappingIntrospector;)Lorg/springframework/security/web/SecurityFilterChain;
+"matcherChain" | 4 | "BearerToken(OPAQUE)"
+    because @Order(4) on fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, org.springframework.web.servlet.handler.HandlerMappingIntrospector) @ fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lorg/springframework/web/servlet/handler/HandlerMappingIntrospector;)Lorg/springframework/security/web/SecurityFilterChain;
+"matcherChain" | 4 | "Authentication(X509)"
+    because @Order(4) on fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, org.springframework.web.servlet.handler.HandlerMappingIntrospector) @ fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lorg/springframework/web/servlet/handler/HandlerMappingIntrospector;)Lorg/springframework/security/web/SecurityFilterChain;
+"webChain" | 5 | "Authentication(FORM_LOGIN)"
+    because @Order(5) on fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"webChain" | 5 | "Authentication(REMEMBER_ME)"
+    because @Order(5) on fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"channelChain" | 7 | "Authentication(HTTP_BASIC)"
+    because @Order(7) on fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:22@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@18
+
+from bean b, chainRoots() c, mechanisms() s
+where b.class == WebSecurityConfigurerAdapter and c.method.owner == b.class and s.root == c.root
+select b.name, enabled(b), order(b), s.effect
+orderedBy priorityOrdered(b), order(b), registered(b), s.index
+-- 1 row, partial: b.name | enabled(b) | order(b) | s.effect
+"adapterSecurityConfig" | FALSE | 100 | "Authentication(HTTP_BASIC)"
+    because fixture.security.adapters is not set in the config files, and matchIfMissing is false @ fixture.security.adapter.AdapterSecurityConfig
+    because @Order(100) on org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter @ org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:22@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@18
+
+from bootDefaultChain c
+where c.kind == "Authentication"
+select c.effect, c.applies
+-- 2 rows, complete: c.effect | c.applies
+"Authentication(FORM_LOGIN)" | FALSE
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+"Authentication(HTTP_BASIC)" | FALSE
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+
+from adapterChainConflict c
+select c.configurer, c.chain, c.failure, c.source
+-- 1 row, complete: c.configurer | c.chain | c.failure | c.source
+org.springframework.security.config.annotation.web.WebSecurityConfigurer | org.springframework.security.web.SecurityFilterChain | "Found WebSecurityConfigurerAdapter as well as SecurityFilterChain. Please select just one." | org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration#springSecurityFilterChain
+    because an application with WebSecurityConfigurer beans (a WebSecurityConfigurerAdapter is one) and SecurityFilterChain beans doesn't start: Assert.state fails with "Found WebSecurityConfigurerAdapter as well as SecurityFilterChain. Please select just one." @ org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration#springSecurityFilterChain
+
+from trace s
+where s.grammar == "authority" and s.kind == "Set"
+select s.state, s.call, s.value, s.valueType, s.object
+-- 4 rows, complete: s.state | s.call | s.value | s.valueType | s.object
+"GRANTED_AUTHORITIES" | "setAuthoritiesClaimName" | "roles" | UNKNOWN | fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;:51@4
+"GRANTED_AUTHORITIES" | "setAuthorityPrefix" | "ROLE_" | UNKNOWN | fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;:51@4
+"JWT_CONVERTER" | "setJwtGrantedAuthoritiesConverter" | UNKNOWN | org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter | fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;:54@24
+"JWT_CONVERTER" | "setPrincipalClaimName" | "preferred_username" | UNKNOWN | fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;:54@24
+
+from jwtAuthorityDefault d
+select d.type, d.setter, d.value, d.settable
+-- 5 rows, complete: d.type | d.setter | d.value | d.settable
+org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter | "setAuthoritiesClaimName" | "scope, scp" | TRUE
+    because unless setAuthoritiesClaimName sets it, the authorities come from the first of these claims the token has; a chain's jwt() uses its jwtAuthenticationConverter(..), else the JwtAuthenticationConverter bean, else a new JwtAuthenticationConverter @ org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter#WELL_KNOWN_AUTHORITIES_CLAIM_NAMES
+org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter | "setAuthorityPrefix" | "SCOPE_" | TRUE
+    because unless setAuthorityPrefix sets it, each authority is the claim's value with this prefix; a chain's jwt() uses its jwtAuthenticationConverter(..), else the JwtAuthenticationConverter bean, else a new JwtAuthenticationConverter @ org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter#DEFAULT_AUTHORITY_PREFIX
+org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter | "setAuthoritiesClaimDelimiter" | " " | FALSE
+    because a claim given as one string is split on spaces, which nothing changes: there is no setAuthoritiesClaimDelimiter before 6.1; a chain's jwt() uses its jwtAuthenticationConverter(..), else the JwtAuthenticationConverter bean, else a new JwtAuthenticationConverter @ org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter#getAuthorities
+org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "setPrincipalClaimName" | "sub" | TRUE
+    because unless setPrincipalClaimName sets it, the authentication's name is this claim's value; a chain's jwt() uses its jwtAuthenticationConverter(..), else the JwtAuthenticationConverter bean, else a new JwtAuthenticationConverter @ org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter#principalClaimName
+org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "setJwtGrantedAuthoritiesConverter" | "new JwtGrantedAuthoritiesConverter()" | TRUE
+    because unless setJwtGrantedAuthoritiesConverter sets it, its authorities come from a JwtGrantedAuthoritiesConverter with that converter's defaults; a chain's jwt() uses its jwtAuthenticationConverter(..), else the JwtAuthenticationConverter bean, else a new JwtAuthenticationConverter @ org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter#jwtGrantedAuthoritiesConverter
+
+from bean b, b.beanMethod m, chainRoots() r, converterSettings() e, converterSets() c
+where e.grammar == "httpSecurity" and c.grammar == "authority" and r.method == m and e.root == r.root and c.object == e.argObject
+select b.name, e.argType, c.call, c.value, c.valueType
+-- 2 rows, partial: b.name | e.argType | c.call | c.value | c.valueType
+"apiChain" | org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "setJwtGrantedAuthoritiesConverter" | UNKNOWN | org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter
+"apiChain" | org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "setPrincipalClaimName" | "preferred_username" | UNKNOWN
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:22@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@18
+
+from converterSettings() e, converterSets() j, converterSets() g
+where e.grammar == "httpSecurity" and j.grammar == "authority" and g.grammar == "authority" and j.object == e.argObject and j.call == "setJwtGrantedAuthoritiesConverter" and g.object == j.valueObject
+select e.argType, g.call, g.value
+-- 2 rows, partial: e.argType | g.call | g.value
+org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "setAuthoritiesClaimName" | "roles"
+org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "setAuthorityPrefix" | "ROLE_"
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:22@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@18
+
+from converterRoots() r, jwtAuthorityDefault d
+where (r.state == "GRANTED_AUTHORITIES" and d.type.simpleName == "JwtGrantedAuthoritiesConverter" or r.state == "JWT_CONVERTER" and d.type.simpleName == "JwtAuthenticationConverter") and d.settable and not isSet(r.root, d.setter)
+select r.method, d.setter, d.value
+-- 0 rows, complete: r.method | d.setter | d.value
+diagnostic INFO STOPPED_AT_MATCH: isSet's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from resourceServerProperty r
+select r.key, r.target, r.setter, r.triggers, r.applies, propertyValue(r.key)
+-- 2 rows, complete: r.key | r.target | r.setter | r.triggers | r.applies | propertyValue(r.key)
+"spring.security.oauth2.resourceserver.jwt.jwk-set-uri" | "JwtDecoder" | "" | TRUE | TRUE | UNKNOWN  [UNKNOWN]
+    because Boot builds a JwtDecoder from spring.security.oauth2.resourceserver.jwt.jwk-set-uri when it is set: the application declares no JwtDecoder bean @ org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerJwtConfiguration$JwtDecoderConfiguration
+    because spring.security.oauth2.resourceserver.jwt.jwk-set-uri is not set in the config files, so the runtime decides it @ -
+"spring.security.oauth2.resourceserver.jwt.issuer-uri" | "JwtDecoder" | "" | TRUE | TRUE | UNKNOWN  [UNKNOWN]
+    because Boot builds a JwtDecoder from spring.security.oauth2.resourceserver.jwt.issuer-uri when it is set: the application declares no JwtDecoder bean @ org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerJwtConfiguration$JwtDecoderConfiguration
+    because spring.security.oauth2.resourceserver.jwt.issuer-uri is not set in the config files, so the runtime decides it @ -
+
+from trace s
+where s.grammar == "authority" and (s.kind == "Hierarchy" or s.kind == "RolePrefix" or s.kind == "Role" or s.kind == "Implies")
+select s.kind, s.call, s.value, s.implied
+-- 1 row, complete: s.kind | s.call | s.value | s.implied
+"Hierarchy" | "setHierarchy" | "ROLE_ADMIN > ROLE_STAFF\nROLE_STAFF > ROLE_USER > ROLE_GUEST" | UNKNOWN
+
+from trace s, s.edge h
+where s.grammar == "authority"
+select h.higher.name, h.lower.name, h.higher > h.lower, h.lower > h.higher
+orderedBy h.lower
+-- 3 rows, complete: h.higher.name | h.lower.name | h.higher > h.lower | h.lower > h.higher
+"ROLE_USER" | "ROLE_GUEST" | TRUE | FALSE
+"ROLE_STAFF" | "ROLE_USER" | TRUE | FALSE
+"ROLE_ADMIN" | "ROLE_STAFF" | TRUE | FALSE
+
+from trace s, s.edge h
+where s.grammar == "authority"
+select h.lower.name, role("ADMIN").name, role("ADMIN") > h.lower, authority("ROLE_ADMIN") > h.lower
+-- 3 rows, complete: h.lower.name | role("ADMIN").name | role("ADMIN") > h.lower | authority("ROLE_ADMIN") > h.lower
+"ROLE_STAFF" | "ADMIN" | UNKNOWN | TRUE
+    because hasRole("ADMIN") checks the authority ADMIN: the GrantedAuthorityDefaults bean grantedAuthorityDefaults sets the role prefix "" @ fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+    because no path of edges joins ROLE_STAFF and ADMIN in the role hierarchy at fixture.security.auth.AuthChainsConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;:69@4, so neither implies the other @ -
+"ROLE_USER" | "ADMIN" | UNKNOWN | TRUE
+    because hasRole("ADMIN") checks the authority ADMIN: the GrantedAuthorityDefaults bean grantedAuthorityDefaults sets the role prefix "" @ fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+    because no path of edges joins ROLE_USER and ADMIN in the role hierarchy at fixture.security.auth.AuthChainsConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;:69@4, so neither implies the other @ -
+"ROLE_GUEST" | "ADMIN" | UNKNOWN | TRUE
+    because hasRole("ADMIN") checks the authority ADMIN: the GrantedAuthorityDefaults bean grantedAuthorityDefaults sets the role prefix "" @ fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+    because no path of edges joins ROLE_GUEST and ADMIN in the role hierarchy at fixture.security.auth.AuthChainsConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;:69@4, so neither implies the other @ -

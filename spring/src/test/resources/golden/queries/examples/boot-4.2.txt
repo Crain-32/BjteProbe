@@ -1,0 +1,191 @@
+exists bean b
+where b.name == "userService"
+-- FALSE, complete
+
+exists bean b
+where b.name == "greetingController"
+-- TRUE, complete
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from bean b
+where b.class has @Controller
+select b.name, b.source
+-- 20 rows, complete: b.name | b.source
+"anyMethodController" | fixture.handlers.AnyMethodController
+"bindingController" | fixture.handlers.BindingController
+"catalogController" | fixture.handlers.CatalogController
+"conditionsController" | fixture.handlers.ConditionsController
+"conventionController" | fixture.annotations.ConventionController
+"greetingApiController" | fixture.web.GreetingApiController
+"greetingController" | fixture.web.GreetingController
+"headController" | fixture.handlers.HeadController
+"ignoredUnionController" | fixture.security.ignoredunion.IgnoredUnionController
+"internalController" | fixture.handlers.internal.InternalController
+"mappingFormsController" | fixture.handlers.MappingFormsController
+"named" | fixture.web.NamedController
+"orderController" | fixture.proxies.OrderController
+"placeholderController" | fixture.handlers.PlaceholderController
+"responsesController" | fixture.handlers.ResponsesController
+"securedPathsController" | fixture.handlers.SecuredPathsController
+"trailingSlashController" | fixture.handlers.TrailingSlashController
+"variableRoutesController" | fixture.handlers.VariableRoutesController
+"versionedController" | fixture.handlers.VersionedController
+"warehouseController" | fixture.handlers.WarehouseController
+
+from annotatedWith(@RestController) c
+where enabled(c)
+select c.name
+assuming profiles("prod"), config closed
+-- 19 rows, complete: c.name
+"anyMethodController"
+"bindingController"
+"catalogController"
+"conditionsController"
+"conventionController"
+"greetingApiController"
+"greetingController"
+"headController"
+"ignoredUnionController"
+"internalController"
+"named"
+"orderController"
+"placeholderController"
+"responsesController"
+"securedPathsController"
+"trailingSlashController"
+"variableRoutesController"
+"versionedController"
+"warehouseController"
+
+from configBeans() b
+where enabled(b)
+select b.name
+-- 10 rows, complete: b.name
+"auditConfig"
+"cloudOnlyService"  [UNKNOWN]
+    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+"expressionConfig"
+"featureConfig"
+"limitsSettings"
+"propertiesConfig"
+"retryingClient"
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+"stagingBanner"  [UNKNOWN]
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+"stagingOnlyConfig"  [UNKNOWN]
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig
+"usersSettings"
+
+from configBeans() b
+where enabled(b)
+select b.name
+assuming config closed
+-- 8 rows, complete: b.name
+"auditConfig"
+"cloudOnlyService"  [UNKNOWN]
+    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+"expressionConfig"
+"featureConfig"
+"limitsSettings"
+"propertiesConfig"
+"retryingClient"
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+"usersSettings"
+
+from configBeans() b
+where enabled(b)
+select b.name
+assuming profiles("staging")
+-- 10 rows, complete: b.name
+"auditConfig"
+"cloudOnlyService"  [UNKNOWN]
+    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+"expressionConfig"
+"featureConfig"
+"limitsSettings"
+"propertiesConfig"
+"retryingClient"
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+"stagingBanner"  assuming profiles("staging")
+    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+"stagingOnlyConfig"  assuming profiles("staging")
+    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig
+"usersSettings"
+
+from configBeans() b
+where enabled(b)
+select b.name
+assuming profiles("legacy"), config closed
+-- 8 rows, complete: b.name
+"auditConfig"
+"cloudOnlyService"  [UNKNOWN]
+    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+"expressionConfig"
+"featureConfig"
+"limitsSettings"
+"propertiesConfig"
+"retryingClient"
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+"usersSettings"
+
+from bean b
+where b.name == "featureGreeting" or b.name == "stagingBanner" or b.name == "auditTrail" or b.name == "fixtureClock"
+select b.name, enabled(b)
+-- 4 rows, complete: b.name | enabled(b)
+"auditTrail" | FALSE
+    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ fixture.config.AuditConfig#auditTrail()Ljava/lang/String;
+"featureGreeting" | FALSE
+    because fixture.feature=off, not on @ fixture.config.FeatureConfig#featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting;
+"fixtureClock" | UNKNOWN
+    because @ConditionalOnMissingBean is decided by the running application @ fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()Ljava/time/Clock;
+"stagingBanner" | UNKNOWN
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+
+from property p
+where p.key == "fixture.feature" or p.key == "spring.profiles"
+select p.value, p.document.file, p.document.onProfile, p.document.rejected, p.source
+-- 3 rows, complete: p.value | p.document.file | p.document.onProfile | p.document.rejected | p.source
+"off" | "application.yml" | "" | FALSE | build/resources/main!/application.yml:13
+"on" | "application.yml" | "" | TRUE | build/resources/main!/application.yml:30
+"legacy" | "application.yml" | "" | TRUE | build/resources/main!/application.yml:28
+diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration document stops this Spring Boot version from starting; use spring.config.activate.on-profile @ build/resources/main!/application.yml:28
+
+from bean b
+where b.class has @org.springframework.context.annotation.Configuration and b.kind == "COMPONENT"
+select b.name
+-- 35 rows, complete: b.name
+"auditConfig"
+"authChainsConfig"
+"courierConfig"
+"dispatcherSecurityConfig"
+"dslChainsConfig"
+"edefcConfig"
+"enocandConfig"
+"expressionConfig"
+"featureConfig"
+"filterChainSecurityConfig"
+"fixtureApplication"
+"handlerPathConfig"
+"ignoredUnionConfig"
+"ignoringConfig"
+"legacyAutoConfiguration"
+"matcherObjectsConfig"
+"methodSecurityConfig"
+"ncConfig"
+"negatedSecurityConfig"
+"openChainsConfig"
+"orderConfig"
+"orderedChainsConfig"
+"pagerConfig"
+"propertiesConfig"
+"proxyConfig"
+"pumpConfig"
+"reactiveMethodSecurityConfig"
+"reactiveOpenChainConfig"
+"reactiveSecurityConfig"
+"routedOrderRoutes"
+"routerConfig"
+"stagingOnlyConfig"
+"templateConfig"
+"tieConfig"
+"usersConfig"

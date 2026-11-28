@@ -1,0 +1,234 @@
+import def chainRoots, chainOf, hasSecurityMatcher from "security-rules.query"
+
+with domain spring { // every relation and function below is the spring domain's
+// Which security rule decides each endpoint: the indirect join between the security matchers' request
+// (security-requests.query) and the handlers' (handlers.query), through spring.web's covers and overlaps. "The first
+// chain" and "the first rule" are text definitions with not exists and <, with no construct of their own. The chains
+// are security-rules.query's (imported above).
+//
+// Security tries ignoring() first, then the chains in order: the first chain whose securityMatcher matches the request
+// handles it, and in that chain the first rule whose matcher matches decides. A request is (method, path, dispatcher
+// type): a GET mapping answers HEAD too, and a matcher may be limited to dispatcher types. Every answer is three-valued:
+// a link the denotations can't decide (a hole, a regex, a matcher no one can read) is UNKNOWN, and so is whatever rests
+// on it, never a guessed FALSE.
+//
+// Two readings per endpoint: "some" (a chain or a rule gets some of its requests: it overlaps them, and nothing before
+// it takes them all) and "all" (it gets every one: it covers them, and nothing before it takes any). An endpoint split
+// between two rules has a row for each, and neither is "all".
+//
+// Completeness: trace is complete per chain. A "not exists" over the chains reads their roots (c.outcome == "ROOT"),
+// which are there however partial a chain is, and each chain's steps (s.root == c.root), as complete as that chain; a
+// read narrowed to a grammar (s.grammar == "httpSecurity") is as complete as that grammar's chains. An exists inside
+// another answers for what it read, so the outer one reads its TRUE, FALSE or UNKNOWN. So a partial chain elsewhere
+// (4.2's httpClient chain with an unfixed URL) decides nothing here; a partial chain read here
+// (DispatcherSecurityConfig's, which reads past withObjectPostProcessor; 2.7 and 3.5's DslChainsConfig, past
+// requiresChannel) leaves UNKNOWN only what rests on it.
+//
+// The evaluator binds every variable before it reads the where clause (no pushdown), and "and" stops at its first
+// FALSE, so the conjuncts that drop most rows cheaply come first: the stack and the trace structure, then whether the
+// chain meets the endpoint at all (once per chain and endpoint, memoised), then the rule's matcher, then the rest.
+
+// ---- Chain order ----
+
+// Whether chain x comes before chain y in Spring's order: PriorityOrdered first, then by order, then by registration
+// (equal orders in different classes are UNKNOWN: Spring's order there is the order it found the classes in). A bean
+// that isn't PriorityOrdered has no priorityOrdered(b): exists(priorityOrdered(x)) says "x is PriorityOrdered". The
+// bean z only gives the exists a binding: a Bool definition's body is an exists.
+def chainBefore(x: Bean, y: Bean) = exists bean z
+    where z == x and (priorityOrdered(x) < priorityOrdered(y)
+        or exists(priorityOrdered(x)) and exists(order(y))
+        or order(x) < order(y)
+        or (priorityOrdered(x) == priorityOrdered(y) or order(x) == order(y)) and registered(x) < registered(y))
+
+// Whether the chain whose root step is c matches every request r denotes (covers) or some of them (meets): Spring
+// builds it (enabled(b), its bean's), and one of its securityMatchers does, or it has none and matches every request.
+// Several securityMatchers that only together cover r don't: the language has no union of denotations. Each reads one
+// chain (s.root == c.root), and in it only its SecurityMatcher steps and its root (s.outcome == "ROOT", always there),
+// so it is as complete as that chain's SecurityMatcher steps: a chain that read past calls that can't set its matcher
+// is complete there (s.outcome == "ROOT" says the second alternative reads the chain's head, which is always there). A
+// chain whose bean may not be built (@Profile, a condition) is UNKNOWN where its matchers take r, never TRUE, and FALSE
+// where Spring surely doesn't build it; a root no chain bean owns (a custom DSL's configure) is no chain, and FALSE.
+// enabled(b) comes last, so the trace step s is still read by its chain's root.
+def chainCovers(c: TraceStep, r: RequestPattern) = exists chainOf(c.method) b, trace s
+    where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.root == c.root
+        and (s.kind == "SecurityMatcher" and covers(s.request, r) or s.outcome == "ROOT" and s.index == c.index and not hasSecurityMatcher(c.root))
+        and enabled(b)
+def chainMeets(c: TraceStep, r: RequestPattern) = exists chainOf(c.method) b, trace s
+    where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.root == c.root
+        and (s.kind == "SecurityMatcher" and overlaps(s.request, r) or s.outcome == "ROOT" and s.index == c.index and not hasSecurityMatcher(c.root))
+        and enabled(b)
+
+// Whether a chain Spring builds, of the same stack, before chain b (root step c) matches every request of r, or some.
+def earlierChainCovers(c: TraceStep, b: Bean, r: RequestPattern) = exists chainRoots() d, chainOf(d.method) e
+    where d.grammar == c.grammar and d.root != c.root and enabled(e) and chainBefore(e, b) and chainCovers(d, r)
+def earlierChainMeets(c: TraceStep, b: Bean, r: RequestPattern) = exists chainRoots() d, chainOf(d.method) e
+    where d.grammar == c.grammar and d.root != c.root and enabled(e) and chainBefore(e, b) and chainMeets(d, r)
+
+// Whether ignoring() (WebSecurity, servlet only) takes every request of r, or some: those skip every chain. ignoring()
+// is one union: every matcher it is given, in any WebSecurityCustomizer, is a chain of its own ahead of the others, so
+// each Ignore step's request is all of them (as a chain's securityMatchers are one), and ignoredAll reads ignores that
+// take r only together: fixture.security.ignoredunion's GET and HEAD.
+//
+// A customizer Spring may not register (@Profile, a condition) counts only where it runs: TRUE only where the ignores
+// whose customizers surely run take r, FALSE only where no ignore that may run takes r, and UNKNOWN between:
+// fixture.findings.loneconditional's lone @Profile("dev") customizer, ignoredmaybe's GET for sure with HEAD under the
+// profile, and ignoredtogether's GET and HEAD, both under it. An Ignore step's request reads the statement's
+// assumptions, as enabled(b) does (MatcherRequests): a customizer surely running under them is sure, one surely off
+// contributes nothing, one that may run is in the upper reading only. Every step reads that one value, so ignoredAll
+// and ignoredSome are the raw read, covers(i.request, r) and overlaps(i.request, r), with no enabled(b) and no
+// customizer bean. Reading enabled(b) there too would be redundant, and give a wrong FALSE where a customizer bean's
+// object can't be read: with a @Profile("dev") a() returning new IgnoreX() and an unconditional b() returning a field,
+// IgnoreX's code may run through b, so under profiles("prod") ignoring() may take /x/status (UNKNOWN), where enabled(a)
+// says FALSE. A row under an assumption carries no "assuming" label; the header names what the statement assumes. Code
+// no customizer bean is known to run (a static helper(WebSecurity) no bean calls) may run, so is in the upper reading
+// only, unless the statement runs under ignoreDeadCode, where it contributes nothing.
+//
+// The ignoring() steps are read chain by chain, through the WebSecurity chains' roots (i.root == w.root), so a partial
+// HttpSecurity chain doesn't make them UNKNOWN. The roots are a definition's rows rather than a binding narrowed in the
+// where clause: every binding is read for every row before the where clause (no pushdown), so a trace i bound after
+// a trace w would read each HttpSecurity chain too, and be as partial as the most partial one. A root's bean,
+// w.method.customizerBean b (the spring domain's), stays for a query that wants it; these two don't bind it.
+def webRoots() = from trace w
+    where w.grammar == "httpSecurity" and w.outcome == "ROOT" and w.state == "WEB"
+    select w
+
+def ignoredAll(r: RequestPattern) = exists webRoots() w, trace i
+    where i.root == w.root and i.grammar == "httpSecurity" and i.kind == "Ignore" and covers(i.request, r)
+def ignoredSome(r: RequestPattern) = exists webRoots() w, trace i
+    where i.root == w.root and i.grammar == "httpSecurity" and i.kind == "Ignore" and overlaps(i.request, r)
+
+// The chain (root step c, bean b) handles some of the requests of r: Spring builds it, it meets them, and neither
+// ignoring() nor an earlier chain takes them all. It handles all of them: it covers them, and neither ignoring() nor an
+// earlier chain takes any. The exists binds the chain's bean (z == b) only to have a binding.
+def handlesSome(c: TraceStep, b: Bean, r: RequestPattern) = exists bean z
+    where z == b and enabled(b) and chainMeets(c, r) and not ignoredAll(r)
+        and not earlierChainCovers(c, b, r)
+def handlesAll(c: TraceStep, b: Bean, r: RequestPattern) = exists bean z
+    where z == b and enabled(b) and chainCovers(c, r) and not ignoredSome(r)
+        and not earlierChainMeets(c, b, r)
+
+// ---- Rule order ----
+
+// Whether a matcher before m in its chain (a rule's Match, or anyRequest()) matches every request of r, or some. One
+// chain each: as complete as it is.
+def earlierRuleCovers(m: TraceStep, r: RequestPattern) = exists trace x
+    where (x.grammar == "httpSecurity" or x.grammar == "serverHttpSecurity") and x.root == m.root
+        and (x.kind == "Match" or x.kind == "AnyRequest") and x.index < m.index and covers(x.request, r)
+def earlierRuleMeets(m: TraceStep, r: RequestPattern) = exists trace x
+    where (x.grammar == "httpSecurity" or x.grammar == "serverHttpSecurity") and x.root == m.root
+        and (x.kind == "Match" or x.kind == "AnyRequest") and x.index < m.index and overlaps(x.request, r)
+
+// ---- ignoring() first ----
+
+// Endpoints ignoring() reaches: Security skips every chain for these requests, so no rule, authentication, CSRF
+// protection or header applies. ignoredAll TRUE: every request of the endpoint, by one ignore or several together;
+// FALSE, with ignoredSome TRUE: some, as with GET /status ignored while the mapping also answers HEAD /status, which
+// still goes to the chains. One row per endpoint: every Ignore step reads the union, so a row per step would repeat it.
+from handler h
+where h.stack == "SERVLET" and ignoredSome(h.request)
+select h.method, h.request, ignoredAll(h.request)
+orderedBy h.method
+
+// ---- Which chain handles each endpoint ----
+
+// For each endpoint, the chains that handle some of its requests, in Spring's order: the chain meets them, and neither
+// ignoring() nor an earlier chain takes them all (handlesSome). The last column is "all" (handlesAll). The cheap
+// conjuncts come first, though handlesSome repeats them (no pushdown; the definitions are memoised).
+from handler h, chainRoots() c, chainOf(c.method) b
+where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
+    and enabled(b) and chainMeets(c, h.request) and handlesSome(c, b, h.request)
+select h.method, h.request, b.name, handlesAll(c, b, h.request)
+orderedBy h.method, priorityOrdered(b), order(b), registered(b)
+
+// Endpoints no chain handles, and that ignoring() doesn't take: no security filter runs for their requests at all.
+// (An exists is a statement or a definition's body, never an expression, so the inner one is a definition.)
+def handled(h: Handler) = exists chainRoots() c, chainOf(c.method) b
+    where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
+        and handlesSome(c, b, h.request)
+from handler h
+where not ignoredAll(h.request) and not handled(h)
+select h.method, h.request
+orderedBy h.method
+
+// ---- Which rule decides each endpoint ----
+
+// The rule matchers of the chain whose root step is c (a rule's Match, or anyRequest()), and the rules of matcher step
+// m (access rules and negated ones, not()). As definitions, each chain's and each matcher's are read once (memoised),
+// and a statement binding them reads only those: binding trace twice reads every step for every step, before the where
+// clause narrows them (no pushdown). One chain each: as complete as it is.
+def matchersOf(c: TraceStep) = from trace m
+    where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (m.kind == "Match" or m.kind == "AnyRequest")
+    select m
+def rulesOf(m: TraceStep) = from trace r
+    where (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.root == m.root and r.matcher == m.index
+        and (r.kind == "Access" or r.kind == "Not")
+    select r
+
+// In each chain that handles some of an endpoint's requests (handlesSome, last: it is the dearest), the rules that
+// decide them: the rule's matcher meets them and no earlier matcher in the chain takes them all. The last column is
+// "all": the rule's matcher covers them and no earlier one meets any. Access rules and negated ones (not()) alike;
+// r.effect is the rule as the grammar reads it. The chain's matchers and their rules are the definitions' rows above;
+// m and r are narrowed to the two grammars here, as a definition's rows aren't.
+from handler h, chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m) r
+where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
+    and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity")
+    and enabled(b) and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request)
+    and handlesSome(c, b, h.request)
+select h.method, h.request, b.name, m.request, r.effect, covers(m.request, h.request) and not earlierRuleMeets(m, h.request)
+orderedBy h.method, priorityOrdered(b), order(b), registered(b), m.index
+
+// ---- Endpoints only permitAll reaches ----
+
+// An endpoint some chain handles, every rule deciding its requests permitAll: an anonymous request is let through.
+// ignoring()'s endpoints (above) are open too, with no chain at all.
+def decidedBy(h: Handler, permit: Bool) = exists chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m) r
+    where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
+        and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity")
+        and (r.kind == "Access" and r.rule == "permitAll") == permit
+        and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request)
+        and handlesSome(c, b, h.request)
+from handler h
+where decidedBy(h, true) and not decidedBy(h, false)
+select h.method, h.request
+orderedBy h.method
+
+// ---- Rules no handler reaches ----
+
+// The rules of the chains Spring builds that decide no endpoint's request: no handler's requests reach the chain and
+// meet the rule's matcher before an earlier matcher takes them all. Dead configuration, or a mistyped path. An UNKNOWN
+// row is a rule whose matcher, or whose chain's place, can't be determined.
+def reaches(c: TraceStep, b: Bean, m: TraceStep, mr: RequestPattern) = exists handler h
+    where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
+        and chainMeets(c, h.request) and overlaps(mr, h.request) and not earlierRuleCovers(m, h.request)
+        and handlesSome(c, b, h.request)
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity")
+    and (m.kind == "Match" or m.kind == "AnyRequest")
+    and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.root == m.root and r.matcher == m.index
+    and (r.kind == "Access" or r.kind == "Not") and enabled(b) and not reaches(c, b, m, m.request)
+select c.grammar, b.name, m.request, r.effect
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
+
+// ---- HEAD and dispatcher types ----
+
+// A GET mapping answers HEAD as well, so a GET-only matcher covers its GET and not its HEAD: the HEAD request goes on
+// to the next matcher. Per exact endpoint answering HEAD, the exact matchers that meet it without covering it (but the
+// dispatcher-type matchers, below, which meet every endpoint).
+from handler h, trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+    and (s.kind == "Match" or s.kind == "SecurityMatcher" or s.kind == "Ignore")
+    and (s.grammar == "httpSecurity" and h.stack == "SERVLET" or s.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
+    and s.matcherKind != "DISPATCHER_TYPE" and "HEAD" in h.request.methods and h.request.exact and s.request.exact
+    and overlaps(s.request, h.request) and not covers(s.request, h.request)
+select h.method, h.request, s.kind, s.request
+orderedBy h.method, s.location
+
+// A dispatcher-type matcher (dispatcherTypeMatchers(FORWARD, ERROR)) matches every path, on those dispatches only: it
+// meets every endpoint without covering it, so an endpoint's REQUEST dispatch goes on to the next rule. Counted per
+// matcher rather than listed per endpoint.
+from handler h, trace m
+where m.grammar == "httpSecurity" and m.kind == "Match" and m.matcherKind == "DISPATCHER_TYPE" and h.stack == "SERVLET"
+    and overlaps(m.request, h.request)
+select m.method, m.request, covers(m.request, h.request), count()
+groupedBy m.method, m.request, covers(m.request, h.request)
+}

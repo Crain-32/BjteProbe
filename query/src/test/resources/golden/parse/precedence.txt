@@ -1,0 +1,202 @@
+== problems
+== tree
+Document imports=[]
+  statements[0]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="item"
+        where: Binary op=OR
+          left: Binary op=OR
+            left: Get attribute="x"
+              target: Name name="a"
+            right: Binary op=AND
+              left: Get attribute="y"
+                target: Name name="a"
+              right: Not
+                operand: Binary op=EQ
+                  left: Get attribute="z"
+                    target: Name name="a"
+                  right: Int value=1
+          right: Binary op=HAS
+            left: Get attribute="v"
+              target: Get attribute="w"
+                target: Call function="f"
+                  args[0]: Name name="a"
+            right: AnnotationRef name="X"
+      columns[0]: Name name="a"
+  statements[1]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="item"
+        where: Binary op=AND
+          left: Binary op=AND
+            left: Binary op=OR
+              left: Get attribute="x"
+                target: Name name="a"
+              right: Get attribute="y"
+                target: Name name="a"
+            right: Not
+              operand: Binary op=AND
+                left: Get attribute="z"
+                  target: Name name="a"
+                right: Get attribute="w"
+                  target: Name name="a"
+          right: Not
+            operand: Not
+              operand: Get attribute="v"
+                target: Name name="a"
+      columns[0]: Binary op=EQ
+        left: Get attribute="x"
+          target: Name name="a"
+        right: Binary op=EQ
+          left: Get attribute="y"
+            target: Name name="a"
+          right: Get attribute="z"
+            target: Name name="a"
+      columns[1]: Binary op=EQ
+        left: Not
+          operand: Get attribute="x"
+            target: Name name="a"
+        right: Get attribute="y"
+          target: Name name="a"
+  statements[2]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="item"
+        where: Binary op=OR
+          left: Binary op=AND
+            left: Binary op=IDENTICAL
+              left: Get attribute="p"
+                target: Name name="a"
+              right: Name name="T"
+            right: Binary op=NE
+              left: Get attribute="q"
+                target: Name name="a"
+              right: Str value="s\"q\\n\n\t"
+          right: Not
+            operand: Binary op=NOT_IDENTICAL
+              left: Get attribute="r"
+                target: Name name="a"
+              right: Name name="U"
+      columns[0]: Call function="f" args=[]
+      columns[1]: Call function="g"
+        args[0]: Name name="a"
+        args[1]: Int value=1
+        args[2]: Bool value=true
+        args[3]: Bool value=false
+        args[4]: Str value="x"
+  statements[3]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="item"
+        where: Binary op=OR
+          left: Binary op=AND
+            left: Binary op=LT
+              left: Get attribute="x"
+                target: Name name="a"
+              right: Int value=1
+            right: Not
+              operand: Binary op=GT
+                left: Get attribute="y"
+                  target: Name name="a"
+                right: Int value=2
+          right: Binary op=EQ
+            left: Binary op=LT
+              left: Get attribute="z"
+                target: Name name="a"
+              right: Int value=3
+            right: Bool value=true
+      columns[0]: Binary op=GT
+        left: Get attribute="x"
+          target: Name name="a"
+        right: Get attribute="y"
+          target: Name name="a"
+  statements[4]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="item"
+        where: Binary op=OR
+          left: Binary op=AND
+            left: Not
+              operand: Binary op=IN
+                left: Get attribute="x"
+                  target: Name name="a"
+                right: Get attribute="y"
+                  target: Name name="a"
+            right: Binary op=IN
+              left: Str value="s"
+              right: Get attribute="y"
+                target: Name name="a"
+          right: Binary op=EQ
+            left: Binary op=IN
+              left: Get attribute="z"
+                target: Name name="a"
+              right: Get attribute="w"
+                target: Name name="a"
+            right: Bool value=true
+      columns[0]: Binary op=IN
+        left: Get attribute="x"
+          target: Name name="a"
+        right: Get attribute="y"
+          target: Name name="a"
+      columns[1]: Binary op=IN
+        left: Get attribute="x"
+          target: Name name="a"
+        right: Get attribute="y"
+          target: Name name="a"
+  statements[5]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="item"
+      columns[0]: Get attribute="source"
+        target: Name name="a"
+      columns[1]: Get attribute="select"
+        target: Name name="a"
+      columns[2]: Get attribute="where"
+        target: Get attribute="from"
+          target: Name name="a"
+  statements[6]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="item"
+        where: Binary op=IN
+          left: Get attribute="in"
+            target: Name name="a"
+          right: Get attribute="has"
+            target: Name name="a"
+      columns[0]: Get attribute="in"
+        target: Name name="a"
+== text
+from item a
+where a.x or a.y and not a.z == 1 or f(a).w.v has @X
+select a
+
+from item a
+where (a.x or a.y) and not (a.z and a.w) and not not a.v
+select a.x == (a.y == a.z), (not a.x) == a.y
+
+from item a
+where a.p === T and a.q != "s\"q\\n\n\t" or not a.r !== U
+select f(), g(a, 1, true, false, "x")
+
+from item a
+where a.x < 1 and not a.y > 2 or (a.z < 3) == true
+select a.x > a.y
+
+from item a
+where not a.x in a.y and "s" in a.y or (a.z in a.w) == true
+select a.x in a.y, a.x in a.y
+
+from item a
+select a.source, a.select, a.from.where
+
+from item a
+where a.in in a.has
+select a.in

@@ -1,0 +1,14 @@
+Lanterna (com.googlecode.lanterna:lanterna), a Java library for text-based terminal user interfaces.
+
+bprobe includes Lanterna's classes, unmodified, for its full-screen front end (bprobe --tui). The version is the one
+`bprobe --version` names. Lanterna is free software, under the GNU Lesser General Public License, version 3 or (at
+your option) any later version: COPYING.LESSER here, which adds to the GNU General Public License, version 3, in
+COPYING.
+
+    Copyright (C) 2010-2020 Martin Berglund   (as Lanterna's source files state it)
+
+Lanterna's source code: https://github.com/mabe02/lanterna, and for each release the sources jar on Maven Central,
+https://repo1.maven.org/maven2/com/googlecode/lanterna/lanterna/<version>/lanterna-<version>-sources.jar
+
+Lanterna's classes are the entries under com/googlecode/lanterna/ in the bprobe file (a zip). You may replace them
+with a modified Lanterna of the same API and run bprobe with it.

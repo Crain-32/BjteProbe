@@ -1,0 +1,80 @@
+with domain spring { // every relation and function below is the spring domain's
+// Endpoints, composed from the primitives: the handler relation (annotated methods and router functions alike),
+// binding(p), writesBody(h) and responseType(h), and the calls through Spring, targets(c), proxied(c) and advice(c).
+// Nothing here is a fact of its own.
+
+// ---- Endpoints ----
+
+// Every endpoint: its handler method and class, the paths as Spring combines them (class with method, by version), its
+// HTTP methods ("any" when none are listed: size(h.httpMethods) == 0, never an empty list read as a list), the requests
+// it answers as Security sees them, and whether it writes a body with the body's type, unwrapped. A functional route's
+// body depends on the ServerResponse it builds at runtime, so both are UNKNOWN there. !responseType(h) keeps the rows
+// that write no body (responseType has no value there; writesBody(h) is FALSE).
+from handler h
+select h.kind, h.stack, h.type, h.method, h.patterns, h.httpMethods, size(h.httpMethods) == 0, h.request, writesBody(h),
+    !responseType(h)
+orderedBy h.stack, h.method, h.source
+
+// Where each route is declared: h.method is the method that runs, a lambda's own for a lambda route; h.definedIn is the
+// method whose code declares the route, the @Bean router method for a lambda and a method reference alike, with no walk
+// through h.method.enclosing. For an annotated handler it is h.method, so only the routes are listed.
+from handler h
+where h.kind == "FUNCTIONAL"
+select h.method, h.request, h.definedIn
+orderedBy h.source
+
+// The request body: the parameter Spring binds from the body (@RequestBody, an HttpEntity, a request's InputStream),
+// and its type. An endpoint with none has no row: there is no optional join to keep it in the list above, so this is a
+// statement of its own. A router function reads its body from the ServerRequest at runtime: binding(p) is UNKNOWN
+// there, so its handler's parameter is a row, UNKNOWN.
+from handler h, h.method.parameters p
+where binding(p) == "REQUEST_BODY"
+select h.method, h.request, p.index, p.type
+orderedBy h.method, p.index
+
+// Every parameter of a handler and what Spring binds it from, by version (an unannotated simple type is a request
+// parameter, UUID from 6.1; a name only the local variable table has can't be bound from 6.1). A router function's
+// handler takes the ServerRequest, which no argument resolver binds: binding(p) is UNKNOWN, with no value.
+from handler h, h.method.parameters p
+select h.method, p.index, p.name, p.type, p.nameSource, binding(p)
+orderedBy h.method, p.index
+
+// ---- Calls out of each handler ----
+
+// Each handler's calls into the application's own code, one level, by what stands between the call and what runs:
+// SELF (the receiver is this: no proxy, so the callee's advice never applies), PROXIED (a proxy runs advice(c), in
+// order, around targets(c)) and DIRECT (no proxy: a static call, a new object, a non-bean, a method the proxy can't
+// advise). The language has no conditional expression, so the three are three statements; an UNKNOWN proxied(c) is in
+// both PROXIED and DIRECT, UNKNOWN in each. Calls into libraries (ResponseEntity.ok(), a String's methods) are left out
+// by the target's origin; drop that conjunct for every call.
+from handler h, h.method.calls c
+where c.target.owner.origin == "APPLICATION" and c.receiver == "THIS"
+select "SELF", h.method, c.target, c.kind, targets(c), proxied(c), advice(c)
+orderedBy h.method, c.location
+from handler h, h.method.calls c
+where c.target.owner.origin == "APPLICATION" and c.receiver != "THIS" and proxied(c)
+select "PROXIED", h.method, c.target, c.receiver, targets(c), advice(c)
+orderedBy h.method, c.location
+from handler h, h.method.calls c
+where c.target.owner.origin == "APPLICATION" and c.receiver != "THIS" and not proxied(c)
+select "DIRECT", h.method, c.target, c.receiver, targets(c), proxied(c)
+orderedBy h.method, c.location
+
+// The graph a level further, through targets(c): what each handler's callees call in turn, with the advice around
+// each. Each level is one more binding; the language has no recursion, so a whole call graph is a fixed depth.
+from handler h, h.method.calls c, targets(c)* t, t.calls d
+where c.target.owner.origin == "APPLICATION" and d.target.owner.origin == "APPLICATION"
+select h.method, t, d.target, d.receiver, targets(d), proxied(d), advice(d)
+orderedBy h.method, c.location, d.location
+
+// ---- What the endpoints share ----
+
+// Endpoints whose requests meet: the same path and method mapped twice, a trailing-slash pair (Framework 5.3), a
+// variable route that also matches a literal one. Spring picks the more specific (moreSpecific); a tie is an
+// ambiguous mapping. Each pair once, by source location, would need an ordering on locations; the language has none,
+// so each pair is listed both ways, once each way.
+from handler a, handler b
+where a.stack == b.stack and a.source != b.source and overlaps(a.request, b.request)
+select a.method, a.request, b.method, b.request, covers(a.request, b.request), moreSpecific(a.request, b.request)
+orderedBy a.method, b.method
+}

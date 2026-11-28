@@ -1,0 +1,26 @@
+from feature f
+select f.name
+-- 2 rows, complete: f.name
+"both"
+"new"
+
+from feature f
+select f.name
+assuming version("test-lib", "1.5")
+-- 2 rows, complete: f.name
+"both"
+"old"  assuming version("test-lib", "1.5")
+    because feature.old applies only under the assumed version @ -
+diagnostic WARNING HYPOTHETICAL_VERSION: The scan has test-lib 2.0, but the statement assumes version("test-lib", "1.5"): strategies are chosen for the assumed version, and the classes are still the scanned ones @ -
+diagnostic INFO OLD_STYLE: old-style features @ -
+
+from feature f
+select f.name
+assuming version("test-lib", "[2.0,3.0)")
+-- 2 rows, complete: f.name
+"both"
+"new"
+
+exists feature f
+where f.name == "old"
+-- FALSE, complete

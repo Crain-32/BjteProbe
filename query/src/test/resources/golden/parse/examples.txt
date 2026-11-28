@@ -1,0 +1,608 @@
+== problems
+== tree
+Document
+  imports[0]: Import path="web.servlet.function.RouterFunctions" kind=ONE members=[]
+  imports[1]: Import path="web.bind.annotation" kind=ALL members=[]
+  imports[2]: Import path="stereotype" kind=SOME members=[Component, Service]
+  imports[3]: Import path="security.query" kind=DEFINITIONS members=[rulesPerChain, chains]
+  statements[0]: Run
+    query: Exists assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=EQ
+          left: Get attribute="name"
+            target: Name name="b"
+          right: Str value="userService"
+  statements[1]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=HAS
+          left: Get attribute="class"
+            target: Name name="b"
+          right: AnnotationRef name="Transactional"
+      columns[0]: Get attribute="name"
+        target: Name name="b"
+      columns[1]: Get attribute="source"
+        target: Name name="b"
+  statements[2]: Definition name="annotatedWith"
+    params[0]: Param name="a" type="Annotation"
+    body: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=HAS
+          left: Get attribute="class"
+            target: Name name="b"
+          right: Name name="a"
+      columns[0]: Name name="b"
+  statements[3]: Run
+    query: Select groupedBy=[] orderedBy=[]
+      from: From
+        bindings[0]: Binding name="c"
+          source: Invoke function="annotatedWith"
+            args[0]: AnnotationRef name="RestController"
+        where: Call function="enabled"
+          args[0]: Name name="c"
+      columns[0]: Get attribute="name"
+        target: Name name="c"
+      assuming[0]: AssumeCall name="profiles"
+        args[0]: Str value="prod"
+      assuming[1]: ConfigClosed
+  statements[4]: Definition name="restHandlers" params=[]
+    body: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="h"
+          source: Relation name="handler"
+        where: Binary op=HAS
+          left: Get attribute="controller"
+            target: Name name="h"
+          right: AnnotationRef name="RestController"
+      columns[0]: Get attribute="method"
+        target: Name name="h"
+  statements[5]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="x"
+          source: Subquery
+            query: Select groupedBy=[] orderedBy=[] assuming=[]
+              from: From
+                bindings[0]: Binding name="b"
+                  source: Relation name="bean"
+                where: Binary op=HAS
+                  left: Get attribute="class"
+                    target: Name name="b"
+                  right: AnnotationRef name="com.acme.Audited"
+              columns[0]: Name name="b"
+        bindings[1]: Binding name="p"
+          source: Relation name="property"
+        where: Binary op=AND
+          left: Binary op=EQ
+            left: Get attribute="name"
+              target: Name name="x"
+            right: Get attribute="key"
+              target: Name name="p"
+          right: Not
+            operand: Binary op=OR
+              left: Binary op=EQ
+                left: Get attribute="value"
+                  target: Name name="p"
+                right: Str value=""
+              right: Binary op=EQ
+                left: Get attribute="value"
+                  target: Name name="p"
+                right: Str value="false"
+      columns[0]: Get attribute="name"
+        target: Name name="x"
+      columns[1]: Get attribute="value"
+        target: Name name="p"
+  statements[6]: With
+    settings[0]: Setting name="callDepth"
+      value: Int value=10
+    settings[1]: Setting name="cut"
+      value: Bool value=true
+    body[0]: Run
+      query: Exists assuming=[]
+        from: From
+          bindings[0]: Binding name="b"
+            source: Relation name="bean"
+          where: Binary op=NE
+            left: Get attribute="name"
+              target: Name name="b"
+            right: Str value="x"
+    body[1]: With
+      settings[0]: Setting name="label"
+        value: Str value="inner"
+      body[0]: Run
+        query: Exists assuming=[]
+          from: From
+            bindings[0]: Binding name="b"
+              source: Relation name="bean"
+            where: Binary op=EQ
+              left: Get attribute="name"
+                target: Name name="b"
+              right: Str value="y"
+  statements[7]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="m"
+          source: Relation name="method"
+        bindings[1]: Binding name="a"
+          source: Navigate attribute="annotation"
+            target: Name name="m"
+        where: Binary op=EQ
+          left: Name name="a"
+          right: AnnotationRef name="PreAuthorize"
+      columns[0]: Name name="m"
+      columns[1]: Get attribute="text"
+        target: Get attribute="value"
+          target: Name name="a"
+  statements[8]: Run
+    query: Exists assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        bindings[1]: Binding name="a"
+          source: Navigate attribute="annotation"
+            target: Get attribute="class"
+              target: Name name="b"
+        where: Binary op=IDENTICAL
+          left: Name name="a"
+          right: AnnotationRef name="Service"
+  statements[9]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="annotation"
+        where: Binary op=OR
+          left: Binary op=EQ
+            left: Name name="a"
+            right: AnnotationRef name="PreAuthorize"
+          right: Binary op=EQ
+            left: Name name="a"
+            right: AnnotationRef name="web.bind.annotation.RequestMapping"
+      columns[0]: Get attribute="text"
+        target: Qualified annotation="PreAuthorize" attribute="value"
+          target: Name name="a"
+      columns[1]: Qualified annotation="web.bind.annotation.RequestMapping" attribute="value"
+        target: Name name="a"
+      columns[2]: Qualified annotation="PreAuthorize" attribute="value"
+        target: Name name="a"
+  statements[10]: Run
+    query: Exists assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="annotation"
+        where: Binary op=EQ
+          left: Get attribute="value"
+            target: Get attribute="RequestMapping"
+              target: Get attribute="annotation"
+                target: Qualified annotation="web" attribute="bind"
+                  target: Name name="a"
+          right: Str value=""
+  statements[11]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="s"
+          source: Relation name="trace"
+        where: Binary op=OR
+          left: Binary op=EQ
+            left: Get attribute="grammar"
+              target: Name name="s"
+            right: Str value="httpSecurity"
+          right: Binary op=EQ
+            left: Get attribute="grammar"
+              target: Name name="s"
+            right: Str value="serverHttpSecurity"
+      columns[0]: GrammarQualified grammar="httpSecurity" attribute="matcherKind"
+        target: Name name="s"
+      columns[1]: GrammarQualified grammar="serverHttpSecurity" attribute="x"
+        target: Name name="s"
+  statements[12]: Run
+    query: Select assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=NE
+          left: Get attribute="name"
+            target: Name name="b"
+          right: Str value=""
+      columns[0]: Get attribute="class"
+        target: Name name="b"
+      columns[1]: Call function="count" args=[]
+      groupedBy[0]: Get attribute="class"
+        target: Name name="b"
+      orderedBy[0]: Call function="count" args=[]
+      orderedBy[1]: Get attribute="class"
+        target: Name name="b"
+  statements[13]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="n"
+          source: Subquery
+            query: Select groupedBy=[] assuming=[]
+              from: From
+                bindings[0]: Binding name="b"
+                  source: Relation name="bean"
+              columns[0]: Get attribute="name"
+                target: Name name="b"
+              orderedBy[0]: Get attribute="name"
+                target: Name name="b"
+      columns[0]: Name name="n"
+  statements[14]: Run
+    query: Select groupedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+      columns[0]: Get attribute="name"
+        target: Name name="b"
+      orderedBy[0]: Call function="priorityOrdered"
+        args[0]: Name name="b"
+      orderedBy[1]: Call function="order"
+        args[0]: Name name="b"
+      orderedBy[2]: Merge
+        left: Get attribute="name"
+          target: Name name="b"
+        right: Get attribute="id"
+          target: Name name="b"
+      orderedBy[3]: Binary op=OR
+        left: Get attribute="x"
+          target: Name name="b"
+        right: Get attribute="y"
+          target: Name name="b"
+      orderedBy[4]: Not
+        operand: Get attribute="z"
+          target: Name name="b"
+      orderedBy[5]: Binary op=AND
+        left: Get attribute="x"
+          target: Name name="b"
+        right: Get attribute="y"
+          target: Name name="b"
+  statements[15]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="annotation"
+        where: Binary op=EQ
+          left: Name name="a"
+          right: AnnotationRef name="Secured"
+      columns[0]: Index
+        target: Get attribute="value"
+          target: Name name="a"
+        selector: At index=0
+      columns[1]: Index
+        target: Get attribute="value"
+          target: Name name="a"
+        selector: Slice from=0 to=2
+      columns[2]: Index
+        target: Get attribute="value"
+          target: Name name="a"
+        selector: Slice from=1
+      columns[3]: Index
+        target: Get attribute="value"
+          target: Name name="a"
+        selector: Slice to=2
+      columns[4]: Get attribute="text"
+        target: Index
+          target: Get attribute="value"
+            target: Name name="a"
+          selector: At index=0
+      columns[5]: Spread
+        target: Get attribute="value"
+          target: Name name="a"
+      columns[6]: Spread
+        target: Index
+          target: Get attribute="value"
+            target: Name name="a"
+          selector: Slice from=1
+  statements[16]: Run
+    query: Select groupedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="annotation"
+        where: Binary op=EQ
+          left: Name name="a"
+          right: AnnotationRef name="Secured"
+      columns[0]: Name name="a"
+      columns[1]: Call function="str"
+        args[0]: Spread
+          target: Get attribute="value"
+            target: Name name="a"
+      columns[2]: Get attribute="length"
+        target: Spread
+          target: Get attribute="value"
+            target: Name name="a"
+      columns[3]: Not
+        operand: Spread
+          target: Get attribute="flags"
+            target: Name name="a"
+      orderedBy[0]: Spread
+        target: Get attribute="value"
+          target: Name name="a"
+  statements[17]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="s"
+          source: Relation name="trace"
+        bindings[1]: Binding name="p"
+          source: Spread
+            target: GrammarQualified grammar="httpSecurity" attribute="patterns"
+              target: Name name="s"
+        bindings[2]: Binding name="q"
+          source: Spread
+            target: Index
+              target: Get attribute="patterns"
+                target: Name name="s"
+              selector: Slice from=1
+        bindings[3]: Binding name="r"
+          source: Spread
+            target: Call function="f"
+              args[0]: Name name="s"
+        bindings[4]: Binding name="t"
+          source: Spread
+            target: Get attribute="list"
+              target: OrUnknown
+                call: Call function="g"
+                  args[0]: Name name="s"
+        bindings[5]: Binding name="v"
+          source: Spread
+            target: Qualified annotation="Secured" attribute="value"
+              target: Name name="a"
+        where: Binary op=NE
+          left: Name name="p"
+          right: Name name="q"
+      columns[0]: Name name="p"
+  statements[18]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="s"
+          source: Relation name="trace"
+        where: Binary op=OR
+          left: Binary op=AND
+            left: Binary op=IN
+              left: Str value="/admin/**"
+              right: Get attribute="patterns"
+                target: Name name="s"
+            right: Binary op=IN
+              left: Str value="/api/**"
+              right: Get attribute="patterns"
+                target: Name name="s"
+          right: Binary op=IN
+            left: Str value="/x"
+            right: Index
+              target: Get attribute="patterns"
+                target: Name name="s"
+              selector: Slice from=0 to=1
+      columns[0]: Name name="s"
+      columns[1]: Binary op=IN
+        left: Get attribute="kind"
+          target: Name name="s"
+        right: Get attribute="kinds"
+          target: Name name="s"
+  statements[19]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+      columns[0]: Get attribute="name"
+        target: Name name="b"
+      columns[1]: OrUnknown
+        call: Call function="getOrder"
+          args[0]: Get attribute="class"
+            target: Name name="b"
+      columns[2]: Get attribute="name"
+        target: OrUnknown
+          call: Call function="priorityOrdered"
+            args[0]: Name name="b"
+  statements[20]: With
+    settings[0]: Setting name="scope"
+      value: Combine op=OR
+        left: Combine op=AND
+          left: Combine op=OR
+            left: Word word="App"
+            right: Word word="Beans"
+          right: Str value="com.acme.*"
+        right: Word word="All"
+    settings[1]: Setting name="callDepth"
+      value: Int value=3
+    body[0]: Run
+      query: Exists assuming=[]
+        from: From
+          bindings[0]: Binding name="b"
+            source: Relation name="bean"
+  statements[21]: With
+    settings[0]: Setting name="domain"
+      value: Word word="spring"
+    body[0]: Run
+      query: Select groupedBy=[] orderedBy=[] assuming=[]
+        from: From
+          bindings[0]: Binding name="b"
+            source: Relation name="bean"
+          where: Call function="enabled"
+            args[0]: Name name="b"
+        columns[0]: Get attribute="name"
+          target: Name name="b"
+  statements[22]: With
+    settings[0]: Setting name="domain"
+      value: Items
+        items[0]: Word word="spring.web"
+        items[1]: Word word="messaging"
+    settings[1]: Setting name="scope"
+      value: Word word="Beans"
+    body[0]: Run
+      query: Select groupedBy=[] orderedBy=[] assuming=[]
+        from: From
+          bindings[0]: Binding name="p"
+            source: Relation name="route"
+          bindings[1]: Binding name="q"
+            source: Navigate attribute="route"
+              target: Name name="messaging"
+          where: Binary op=AND
+            left: Call function="web.covers"
+              args[0]: Name name="p"
+              args[1]: Name name="q"
+            right: OrUnknown
+              call: Call function="spring.web.overlaps"
+                args[0]: Name name="p"
+                args[1]: Name name="q"
+        columns[0]: Name name="p"
+        columns[1]: Call function="web.handlers"
+          args[0]: Name name="q"
+    body[1]: Run
+      query: Flow returns=false assuming=[]
+        subject: FieldRef type="B" name="foo"
+        sink: Invoke function="web.handlers"
+          args[0]: Name name="x"
+  statements[23]: Assumptions name="noTx"
+    assumptions[0]: AssumeCall name="notAutoconfigured"
+      args[0]: Str value="TransactionAutoConfiguration"
+    assumptions[1]: ConfigClosed
+  statements[24]: With
+    settings[0]: Setting name="domain"
+      value: Word word="spring"
+    settings[1]: Setting name="assumptions"
+      value: Items
+        items[0]: Word word="noTx"
+        items[1]: Word word="prod"
+    body[0]: Run
+      query: Select groupedBy=[] orderedBy=[] assuming=[]
+        from: From
+          bindings[0]: Binding name="b"
+            source: Relation name="bean"
+          where: Binary op=AND
+            left: Binary op=AND
+              left: Call function="exists"
+                args[0]: Call function="priorityOrdered"
+                  args[0]: Name name="b"
+              right: Binary op=EQ
+                left: Call function="size"
+                  args[0]: Get attribute="tags"
+                    target: Name name="b"
+                right: Int value=0
+            right: Binary op=LT
+              left: Call function="registered"
+                args[0]: Name name="a"
+              right: Call function="registered"
+                args[0]: Name name="b"
+        columns[0]: Name name="b"
+== text
+import web.servlet.function.RouterFunctions
+import web.bind.annotation.*
+import stereotype.{Component, Service}
+import def rulesPerChain, chains from "security.query"
+
+exists bean b
+where b.name == "userService"
+
+from bean b
+where b.class has @Transactional
+select b.name, b.source
+
+def annotatedWith(a: Annotation) =
+    from bean b
+    where b.class has a
+    select b
+
+from annotatedWith(@RestController) c
+where enabled(c)
+select c.name
+assuming profiles("prod"), config closed
+
+def restHandlers() =
+    from handler h
+    where h.controller has @RestController
+    select h.method
+
+from (from bean b where b.class has @com.acme.Audited select b) x, property p
+where x.name == p.key and not (p.value == "" or p.value == "false")
+select x.name, p.value
+
+with callDepth 10, cut true {
+    exists bean b
+    where b.name != "x"
+
+    with label "inner" {
+        exists bean b
+        where b.name == "y"
+    }
+}
+
+from method m, m.annotation a
+where a == @PreAuthorize
+select m, a.value.text
+
+exists bean b, b.class.annotation a
+where a === @Service
+
+from annotation a
+where a == @PreAuthorize or a == @web.bind.annotation.RequestMapping
+select a.@PreAuthorize.value.text, a.@web.bind.annotation.RequestMapping:value, a.@PreAuthorize.value
+
+exists annotation a
+where a.@web.bind.annotation.RequestMapping.value == ""
+
+from trace s
+where s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity"
+select s.*httpSecurity.matcherKind, s.*serverHttpSecurity.x
+
+from bean b
+where b.name != ""
+select b.class, count()
+groupedBy b.class
+orderedBy count(), b.class
+
+from (from bean b select b.name orderedBy b.name) n
+select n
+
+from bean b
+select b.name
+orderedBy priorityOrdered(b), order(b), b.name and b.id, (b.x or b.y), not b.z, (b.x and b.y)
+
+from annotation a
+where a == @Secured
+select a.value[0], a.value[0:2], a.value[1:], a.value[:2], a.value[0].text, a.value*, a.value[1:]*
+
+from annotation a
+where a == @Secured
+select a, str(a.value*), a.value*.length, not a.flags*
+orderedBy a.value*
+
+from trace s, s.*httpSecurity.patterns* p, s.patterns[1:]* q, f(s)* r, !g(s).list* t, a.@Secured.value* v
+where p != q
+select p
+
+from trace s
+where "/admin/**" in s.patterns and "/api/**" in s.patterns or "/x" in s.patterns[0:1]
+select s, s.kind in s.kinds
+
+from bean b
+select b.name, !getOrder(b.class), !priorityOrdered(b).name
+
+with scope (App or Beans) and "com.acme.*" or All, callDepth 3 {
+    exists bean b
+}
+
+with domain spring {
+    from bean b
+    where enabled(b)
+    select b.name
+}
+
+with domain [spring.web, messaging], scope Beans {
+    from route p, messaging.route q
+    where web.covers(p, q) and !spring.web.overlaps(p, q)
+    select p, web.handlers(q)
+
+    flow B#foo
+    sink web.handlers(x)
+}
+
+assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"), config closed
+
+with domain spring, assumptions [noTx, prod] {
+    from bean b
+    where exists(priorityOrdered(b)) and size(b.tags) == 0 and registered(a) < registered(b)
+    select b
+}

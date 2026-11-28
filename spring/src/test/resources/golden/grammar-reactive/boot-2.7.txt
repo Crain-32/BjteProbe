@@ -1,0 +1,58 @@
+# serverHttpSecurity: HTTP keep-self else nested opaque(HTTP|SPEC), EXCHANGES opaque(EXCHANGES|ACCESS), ACCESS opaque(EXCHANGES|ACCESS), SPEC keep-self else nested opaque(HTTP|SPEC)
+fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"})) => SecurityMatcher(PATH_PATTERN, ["/api/**"])
+  HTTP.authorizeExchange(fn ReactiveSecurityConfig#lambda$apiChain$0) => AuthorizeExchange
+    EXCHANGES.pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}) => Match(PATH_PATTERN, HttpMethod.GET, ["/api/public/**"])
+    ACCESS.permitAll() => Access(permitAll)
+    EXCHANGES.pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}) => Match(PATH_PATTERN, ["/api/admin/**", "/api/ops/**"])
+    ACCESS.hasRole("ADMIN") => Access(hasRole, ["ADMIN"])
+    EXCHANGES.pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}) => Match(PATH_PATTERN, HttpMethod.DELETE, ["/api/**"])
+    ACCESS.hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"}) => Access(hasAnyAuthority, ["SCOPE_delete", "SCOPE_admin"])
+    EXCHANGES.matchers(ServerWebExchangeMatcher[]{0: new InternalNetworkMatcher()}) => Match(CUSTOM, [new InternalNetworkMatcher()])
+    ACCESS.hasIpAddress("10.0.0.0/8") => Access(hasIpAddress, ["10.0.0.0/8"])
+    EXCHANGES.pathMatchers(String[]{0: "/api/audit/**"}) => Match(PATH_PATTERN, ["/api/audit/**"])
+    ACCESS.access(AuthorityReactiveAuthorizationManager#hasRole("AUDITOR")) => Access(access, [AuthorityReactiveAuthorizationManager#hasRole("AUDITOR")])
+    EXCHANGES.anyExchange() => AnyRequest
+    ACCESS.authenticated() => Access(authenticated)
+  HTTP.oauth2ResourceServer(fn ReactiveSecurityConfig#lambda$apiChain$1) => Authentication(OAUTH2_RESOURCE_SERVER)
+    SPEC.jwt(Customizer#withDefaults()) => BearerToken(JWT)
+  HTTP.csrf(fn ReactiveSecurityConfig#lambda$apiChain$2) => Configure(csrf)
+    SPEC.disable() => Disable
+  HTTP.securityContextRepository(NoOpServerSecurityContextRepository#getInstance()) (kept)
+  HTTP.addFilterAt(new AuditWebFilter(), SecurityWebFiltersOrder.AUTHENTICATION) => AddFilter(AT, new AuditWebFilter(), SecurityWebFiltersOrder.AUTHENTICATION)
+  HTTP.build()
+
+fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")) => SecurityMatcher(PATH_PATTERN, ["/web/**"])
+  HTTP.authorizeExchange() => AuthorizeExchange
+  EXCHANGES.pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}) => Match(PATH_PATTERN, ["/web/login", "/web/public/**"])
+  ACCESS.permitAll() => Access(permitAll)
+  EXCHANGES.anyExchange() => AnyRequest
+  ACCESS.authenticated() => Access(authenticated)
+  EXCHANGES.and()
+  HTTP.httpBasic() => Authentication(HTTP_BASIC)
+  SPEC.and()
+  HTTP.formLogin() => Authentication(FORM_LOGIN)
+  SPEC.loginPage("/web/login") => Setting(loginPage, ["/web/login"])
+  SPEC.and()
+  HTTP.headers() => Configure(headers)
+  SPEC.hsts() (opaque)
+  HTTP|SPEC.includeSubdomains(1) (opaque)
+  SPEC.and() (resolved past hsts, includeSubdomains)
+  SPEC.frameOptions() (opaque)
+  SPEC.disable() => Disable (resolved past frameOptions)
+  SPEC.and()
+  HTTP.build()
+
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+  HTTP <- p0(http)
+  HTTP.securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"})) => SecurityMatcher(PATH_PATTERN, ["/web/**"])
+  HTTP.authorizeExchange(fn ReactiveOpenChainConfig#lambda$reactiveOpenChain$0) => AuthorizeExchange
+    EXCHANGES.anyExchange() => AnyRequest
+    ACCESS.permitAll() => Access(permitAll)
+    EXCHANGES.pathMatchers(String[]{0: "/web/admin/**"}) => Match(PATH_PATTERN, ["/web/admin/**"])
+    ACCESS.hasRole("ADMIN") => Access(hasRole, ["ADMIN"])
+  HTTP.build()
+

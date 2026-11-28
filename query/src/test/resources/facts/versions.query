@@ -1,0 +1,5 @@
+// test-lib's version decides which feature strategies run.
+from feature f select f.name
+from feature f select f.name assuming version("test-lib", "1.5")
+from feature f select f.name assuming version("test-lib", "[2.0,3.0)")
+exists feature f where f.name == "old"

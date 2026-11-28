@@ -1,0 +1,2313 @@
+fixture.FixtureApplication#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.FixtureApplication#main([Ljava/lang/String;)V
+  call L9 SpringApplication#run(FixtureApplication.class, p0(args))
+
+fixture.annotations.ConventionController#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.annotations.ConventionController#status()Ljava/lang/String;
+  returns "ok"
+
+fixture.autoconfig.FixtureAutoConfiguration#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()Ljava/time/Clock;
+  call L14 Clock#systemUTC()
+  returns Clock#systemUTC()
+
+fixture.autoconfig.LegacyAutoConfiguration#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.beanfields.CourierConfig#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.beanfields.CourierConfig#expressCourier()Lfixture/beanfields/Courier;
+  returns new ExpressCourier()
+
+fixture.beanfields.Couriers#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.beanfields.Couriers#<clinit>()V
+  write L5 Couriers.fallback = new SpareCourier()
+
+fixture.beanfields.ExpressCourier#<init>()V
+  call L3 this.Object#<init>()
+
+fixture.beanfields.ExpressCourier#deliver(Ljava/lang/String;)V
+  call L6 System.out.PrintStream#println(concat("express ", p0(message)))
+
+fixture.beanfields.Forwarder#<init>()V
+  call L12 this.Forwarder#<init>(new LocalCourier())
+
+fixture.beanfields.Forwarder#<init>(Lfixture/beanfields/Courier;)V
+  call L16 this.Object#<init>()
+  write L17 this.courier = p0(courier)
+
+fixture.beanfields.Forwarder#forward(Ljava/lang/String;)V
+  call L21 this.courier.Courier#deliver(p0(message))
+
+fixture.beanfields.LocalCourier#<init>()V
+  call L3 this.Object#<init>()
+
+fixture.beanfields.LocalCourier#deliver(Ljava/lang/String;)V
+  call L6 System.out.PrintStream#println(concat("local ", p0(message)))
+
+fixture.beanfields.Shipments#<init>(Lfixture/beanfields/Courier;)V
+  call L21 this.Object#<init>()
+  write L12 this.local = new LocalCourier()
+  write L22 this.injected = p0(injected)
+  write L23 this.shared = Couriers.fallback
+  write L24 this.current = new LocalCourier()
+
+fixture.beanfields.Shipments#viaInjected(Ljava/lang/String;)V
+  call L28 this.injected.Courier#deliver(p0(message))
+
+fixture.beanfields.Shipments#viaLocal(Ljava/lang/String;)V
+  call L32 this.local.Courier#deliver(p0(message))
+
+fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V
+  call L36 this.shared.Courier#deliver(p0(message))
+
+fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V
+  call L40 this.current.Courier#deliver(p0(message))
+
+fixture.beanfields.Shipments#viaWired(Ljava/lang/String;)V
+  call L44 this.wired.Courier#deliver(p0(message))
+
+fixture.beanfields.Shipments#use(Lfixture/beanfields/Courier;)V
+  write L48 this.current = p0(courier)
+
+fixture.beanfields.SpareCourier#<init>()V
+  call L3 this.Object#<init>()
+
+fixture.beanfields.SpareCourier#deliver(Ljava/lang/String;)V
+  call L6 System.out.PrintStream#println(concat("spare ", p0(message)))
+
+fixture.beanfields.Standby#<init>()V
+  call L10 this.Object#<init>()
+  write L11 this.courier = new LocalCourier()
+
+fixture.beanfields.Standby#<init>(Lfixture/beanfields/Courier;)V
+  call L14 this.Object#<init>()
+  write L15 this.courier = p0(courier)
+
+fixture.beanfields.Standby#cover(Ljava/lang/String;)V
+  call L19 this.courier.Courier#deliver(p0(message))
+
+fixture.beanrules.CoApple#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.CoApple#eat(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("CoApple:", p0(what))
+
+fixture.beanrules.CoBanana#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.CoBanana#eat(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("CoBanana:", p0(what))
+
+fixture.beanrules.CoUser#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.beanrules.CoUser#count()I
+  call L25 this.list.List#size()
+  returns this.list.List#size()
+
+fixture.beanrules.EmLoose#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.beanrules.EmLoose#boo(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("EmLoose:", p0(what))
+
+fixture.beanrules.EmReal#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.EmReal#go(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("EmReal:", p0(what))
+
+fixture.beanrules.EmUser#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.beanrules.EmUser#go(Ljava/lang/String;)Ljava/lang/String;
+  call L17 this.port.EmPort#go(p0(what))
+  returns this.port.EmPort#go(p0(what))
+
+fixture.beanrules.EmUser#boo(Ljava/lang/String;)Ljava/lang/String;
+  call L21 this.ghost.EmGhost#boo(p0(what))
+  returns this.ghost.EmGhost#boo(p0(what))
+
+fixture.beanrules.RawApple#<init>()V
+  call L3 this.Object#<init>()
+
+fixture.beanrules.RawAppleBox#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.beanrules.RawAppleBox#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("RawAppleBox:", p0(what))
+
+fixture.beanrules.RawPear#<init>()V
+  call L3 this.Object#<init>()
+
+fixture.beanrules.RawRawBox#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.beanrules.RawRawBox#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("RawRawBox:", p0(what))
+
+fixture.beanrules.RawUser#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.beanrules.RawUser#open(Ljava/lang/String;)Ljava/lang/String;
+  call L15 this.box.RawBox#open(p0(what))
+  returns this.box.RawBox#open(p0(what))
+
+fixture.beanrules.RawUser#openPear(Ljava/lang/String;)Ljava/lang/String;
+  call L19 this.pearBox.RawBox#open(p0(what))
+  returns this.pearBox.RawBox#open(p0(what))
+
+fixture.beanrules.RsAlpha#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.beanrules.RsAlpha#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("RsAlpha:", p0(what))
+
+fixture.beanrules.RsBeta#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.RsBeta#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("RsBeta:", p0(what))
+
+fixture.beanrules.RsUser#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.beanrules.RsUser#setRsBeta(Lfixture/beanrules/RsGate;)V
+  write L23 this.viaSetter = p0(gate)
+
+fixture.beanrules.RsUser#open(Ljava/lang/String;)Ljava/lang/String;
+  call L27 this.rsBeta.RsGate#open(p0(what))
+  returns this.rsBeta.RsGate#open(p0(what))
+
+fixture.beanrules.RsUser#openNamed(Ljava/lang/String;)Ljava/lang/String;
+  call L31 this.named.RsGate#open(p0(what))
+  returns this.named.RsGate#open(p0(what))
+
+fixture.beanrules.RsUser#openOther(Ljava/lang/String;)Ljava/lang/String;
+  call L35 this.other.RsGate#open(p0(what))
+  returns this.other.RsGate#open(p0(what))
+
+fixture.beanrules.RsUser#openSetter(Ljava/lang/String;)Ljava/lang/String;
+  call L39 this.viaSetter.RsGate#open(p0(what))
+  returns this.viaSetter.RsGate#open(p0(what))
+
+fixture.beanrules.TieA#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.TieA#go(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("TieA:", p0(what))
+
+fixture.beanrules.TieB#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.TieB#go(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("TieB:", p0(what))
+
+fixture.beanrules.TieC#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.TieC#go(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("TieC:", p0(what))
+
+fixture.beanrules.TieConfig#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.beanrules.TieConfig#tieA()Lfixture/beanrules/TieA;
+  returns new TieA()
+
+fixture.beanrules.TieConfig#tieB()Lfixture/beanrules/TieB;
+  returns new TieB()
+
+fixture.beanrules.TieConfig#tieC()Lfixture/beanrules/TieC;
+  returns new TieC()
+
+fixture.beanrules.TieUser#<init>(Lfixture/beanrules/TiePort;)V
+  call L9 this.Object#<init>()
+  write L10 this.port = p0(port)
+
+fixture.beanrules.TieUser#go(Ljava/lang/String;)Ljava/lang/String;
+  call L14 this.port.TiePort#go(p0(what))
+  returns this.port.TiePort#go(p0(what))
+
+fixture.beanrules.WildIntBin#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.WildIntBin#dump(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("WildIntBin:", p0(what))
+
+fixture.beanrules.WildStrBin#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanrules.WildStrBin#dump(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("WildStrBin:", p0(what))
+
+fixture.beanrules.WildUser#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.beanrules.WildUser#dump(Ljava/lang/String;)Ljava/lang/String;
+  call L13 this.bin.WildBin#dump(p0(what))
+  returns this.bin.WildBin#dump(p0(what))
+
+fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;)V
+  call L14 this.Object#<init>()
+  call L15 p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service")
+  call L15 p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()
+  call L16 p1(webClientBuilder).Builder#baseUrl("http://orders-service")
+  call L16 p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()
+  write L15 this.restTemplate = p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()
+  write L16 this.webClient = p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()
+
+fixture.client.Clients#user(Ljava/lang/String;)Ljava/lang/String;
+  call L20 this.restTemplate.RestTemplate#getForObject("/users/{id}", String.class, Object[]{0: p0(id)})
+  returns this.restTemplate.RestTemplate#getForObject("/users/{id}", String.class, Object[]{0: p0(id)})
+
+fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;
+  call L26 this.restTemplate.RestTemplate#getForObject(concat(oneof("http://accounts.internal" | "https://accounts.example.com"), "/accounts/", p0(id)), String.class, Object[]{})
+  returns this.restTemplate.RestTemplate#getForObject(concat(oneof("http://accounts.internal" | "https://accounts.example.com"), "/accounts/", p0(id)), String.class, Object[]{})
+
+fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;
+  call L30 this.webClient.WebClient#get()
+  call L30 this.webClient.WebClient#get().RequestHeadersUriSpec#uri("/orders/{id}", Object[]{0: p0(id)})
+  call L30 this.webClient.WebClient#get().RequestHeadersUriSpec#uri("/orders/{id}", Object[]{0: p0(id)}).RequestHeadersSpec#retrieve()
+  call L30 this.webClient.WebClient#get().RequestHeadersUriSpec#uri("/orders/{id}", Object[]{0: p0(id)}).RequestHeadersSpec#retrieve().ResponseSpec#bodyToMono(String.class)
+  returns this.webClient.WebClient#get().RequestHeadersUriSpec#uri("/orders/{id}", Object[]{0: p0(id)}).RequestHeadersSpec#retrieve().ResponseSpec#bodyToMono(String.class)
+
+fixture.config.AuditConfig#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.config.AuditConfig#auditTrail()Ljava/lang/String;
+  returns "audit"
+
+fixture.config.CloudOnlyService#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.config.ExpressionConfig#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+  returns "retrying"
+
+fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
+  returns "pdf"
+
+fixture.config.FeatureConfig#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.config.FeatureConfig#featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting;
+  call L13 p0(settings).UsersSettings#endpoint()
+  returns new Greeting(p0(settings).UsersSettings#endpoint())
+
+fixture.config.LimitsSettings#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.config.LimitsSettings#maxRequests()I
+  returns this.maxRequests
+
+fixture.config.LimitsSettings#region()Ljava/lang/String;
+  returns this.region
+
+fixture.config.OnCloud#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.config.OnCloud#matches(Lorg/springframework/context/annotation/ConditionContext;Lorg/springframework/core/type/AnnotatedTypeMetadata;)Z
+  call L11 p0(context).ConditionContext#getEnvironment()
+  call L11 p0(context).ConditionContext#getEnvironment().Environment#containsProperty("KUBERNETES_SERVICE_HOST")
+  returns p0(context).ConditionContext#getEnvironment().Environment#containsProperty("KUBERNETES_SERVICE_HOST")
+
+fixture.config.PropertiesConfig#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.config.StagingOnlyConfig#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+  returns "staging"
+
+fixture.config.UsersSettings#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.config.UsersSettings#endpoint()Ljava/lang/String;
+  returns this.endpoint
+
+fixture.config.UsersSettings#maxAttempts()I
+  returns this.maxAttempts
+
+fixture.feed.FeedA#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.feed.FeedA#read()Ljava/lang/String;
+  returns "/a/**"
+
+fixture.feed.FeedB#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.feed.FeedB#read()Ljava/lang/String;
+  returns "/b/**"
+
+fixture.feed.Gate#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.feed.Gate#open(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("open ", p0(path)))
+
+fixture.feed.Reader#<init>(Lfixture/feed/Feed;Lfixture/feed/Gate;)V
+  call L11 this.Object#<init>()
+  write L12 this.feed = p0(feed)
+  write L13 this.gate = p1(gate)
+
+fixture.feed.Reader#pass()V
+  call L17 this.feed.Feed#read()
+  call L18 this.gate.Gate#open(this.feed.Feed#read())
+
+fixture.flowdispatch.EfA#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.EfA#get()Ljava/lang/String;
+  returns "a"
+
+fixture.flowdispatch.EfUser#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.flowdispatch.EfUser#emptyFirst()V
+  call L30 this.empty.EfPort#get()
+  call L30 this.q.EfPort#get()
+  call L30 System.out.PrintStream#println(concat(this.empty.EfPort#get(), this.q.EfPort#get()))
+
+fixture.flowdispatch.EgenApple#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.flowdispatch.EgenPear#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.flowdispatch.EgenReal#<init>()V
+  call L19 this.Object#<init>()
+
+fixture.flowdispatch.EgenReal#go(Ljava/lang/String;)V
+  call L21 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EgenUser#<init>()V
+  call L26 this.Object#<init>()
+
+fixture.flowdispatch.EgenUser#go(Ljava/lang/String;)V
+  call L31 this.p.EgenPort#go(p0(s))
+
+fixture.flowdispatch.ElistReal#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.flowdispatch.ElistReal#go(Ljava/lang/String;)V
+  call L15 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.ElistUser#<init>()V
+  call L20 this.Object#<init>()
+
+fixture.flowdispatch.ElistUser#go(Ljava/lang/String;)V
+  call L25 this.ps.List#get(0)
+  call L25 this.ps.List#get(0).ElistPort#go(p0(s))
+
+fixture.flowdispatch.EnocandConfig#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.flowdispatch.EnocandConfig#enocandReal()Lfixture/flowdispatch/EnocandReal;
+  returns new EnocandReal()
+
+fixture.flowdispatch.EnocandReal#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.EnocandReal#go(Ljava/lang/String;)V
+  call L16 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EnocandUser#<init>()V
+  call L29 this.Object#<init>()
+
+fixture.flowdispatch.EnocandUser#go(Ljava/lang/String;)V
+  call L34 this.p.EnocandPort#go(p0(s))
+
+fixture.flowdispatch.EoptReal#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.EoptReal#go(Ljava/lang/String;)V
+  call L16 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EoptReal#echo(Ljava/lang/String;)Ljava/lang/String;
+  returns p0(s)
+
+fixture.flowdispatch.EoptUser#<init>()V
+  call L25 this.Object#<init>()
+
+fixture.flowdispatch.EoptUser#go(Ljava/lang/String;)V
+  call L30 this.p.EoptPort#go(p0(s))
+
+fixture.flowdispatch.EoptUser#echo(Ljava/lang/String;)V
+  call L35 this.p.EoptPort#echo(p0(s))
+  call L35 System.out.PrintStream#println(this.p.EoptPort#echo(p0(s)))
+
+fixture.flowdispatch.EoptionalReal#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.flowdispatch.EoptionalReal#go(Ljava/lang/String;)V
+  call L15 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EoptionalUser#<init>()V
+  call L20 this.Object#<init>()
+
+fixture.flowdispatch.EoptionalUser#go(Ljava/lang/String;)V
+  call L25 this.p.Optional#get()
+  call L25 this.p.Optional#get().EoptionalPort#go(p0(s))
+
+fixture.flowdispatch.EprovReal#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.flowdispatch.EprovReal#go(Ljava/lang/String;)V
+  call L15 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EprovUser#<init>()V
+  call L20 this.Object#<init>()
+
+fixture.flowdispatch.EprovUser#go(Ljava/lang/String;)V
+  call L25 this.p.ObjectProvider#getIfAvailable()
+  call L25 this.p.ObjectProvider#getIfAvailable().EprovPort#go(p0(s))
+
+fixture.flowdispatch.EqualReal#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.EqualReal#go(Ljava/lang/String;)V
+  call L16 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EqualUser#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.flowdispatch.EqualUser#go(Ljava/lang/String;)V
+  call L27 this.p.EqualPort#go(p0(s))
+
+fixture.flowdispatch.EreqReal#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.flowdispatch.EreqReal#go(Ljava/lang/String;)V
+  call L14 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EreqUser#<init>()V
+  call L19 this.Object#<init>()
+
+fixture.flowdispatch.EreqUser#go(Ljava/lang/String;)V
+  call L24 this.p.EreqPort#go(p0(s))
+
+fixture.flowdispatch.EreqqReal#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.EreqqReal#go(Ljava/lang/String;)V
+  call L16 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EreqqUser#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.flowdispatch.EreqqUser#go(Ljava/lang/String;)V
+  call L27 this.p.EreqqPort#go(p0(s))
+
+fixture.flowdispatch.EresOther#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.flowdispatch.EresReal#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.EresReal#go(Ljava/lang/String;)V
+  call L16 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EresUser#<init>()V
+  call L25 this.Object#<init>()
+
+fixture.flowdispatch.EresUser#go(Ljava/lang/String;)V
+  call L31 this.p.EresPort#go(p0(s))
+
+fixture.flowdispatch.EsetqReal#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.EsetqReal#go(Ljava/lang/String;)V
+  call L16 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EsetqUser#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.flowdispatch.EsetqUser#setP(Lfixture/flowdispatch/EsetqPort;)V
+  write L26 this.p = p0(p)
+
+fixture.flowdispatch.EsetqUser#go(Ljava/lang/String;)V
+  call L30 this.p.EsetqPort#go(p0(s))
+
+fixture.flowdispatch.EsetterReal#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.flowdispatch.EsetterReal#go(Ljava/lang/String;)V
+  call L14 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EsetterUser#<init>()V
+  call L19 this.Object#<init>()
+
+fixture.flowdispatch.EsetterUser#setP(Lfixture/flowdispatch/EsetterPort;)V
+  write L24 this.p = p0(p)
+
+fixture.flowdispatch.EsetterUser#go(Ljava/lang/String;)V
+  call L28 this.p.EsetterPort#go(p0(s))
+
+fixture.flowdispatch.EwildApple#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.flowdispatch.EwildPear#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.flowdispatch.EwildReal#<init>()V
+  call L19 this.Object#<init>()
+
+fixture.flowdispatch.EwildReal#go(Ljava/lang/String;)V
+  call L21 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.EwildUser#<init>()V
+  call L26 this.Object#<init>()
+
+fixture.flowdispatch.EwildUser#go(Ljava/lang/String;)V
+  call L31 this.p.EwildPort#go(p0(s))
+
+fixture.flowdispatch.GuCircle#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.flowdispatch.GuCircle#name()Ljava/lang/String;
+  returns "circle"
+
+fixture.flowdispatch.GuCircle#draw(Ljava/lang/String;)V
+  call L19 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.GuHexagon#<init>()V
+  call L43 this.Object#<init>()
+
+fixture.flowdispatch.GuHexagon#name()Ljava/lang/String;
+  returns "hexagon"
+
+fixture.flowdispatch.GuHexagon#draw(Ljava/lang/String;)V
+  call L49 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.GuPainter#<init>()V
+  call L64 this.Object#<init>()
+
+fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V
+  call L66 p0(shape).GuShape#name()
+  call L66 System.out.PrintStream#println(p0(shape).GuShape#name())
+
+fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V
+  call L70 p0(shape).GuShape#draw(p1(s))
+
+fixture.flowdispatch.GuSquare#<init>()V
+  call L23 this.Object#<init>()
+
+fixture.flowdispatch.GuSquare#name()Ljava/lang/String;
+  returns "square"
+
+fixture.flowdispatch.GuSquare#draw(Ljava/lang/String;)V
+  call L29 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.GuStar#<init>()V
+  call L53 this.Object#<init>()
+
+fixture.flowdispatch.GuStar#name()Ljava/lang/String;
+  returns "star"
+
+fixture.flowdispatch.GuStar#draw(Ljava/lang/String;)V
+  call L59 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.GuTriangle#<init>()V
+  call L33 this.Object#<init>()
+
+fixture.flowdispatch.GuTriangle#name()Ljava/lang/String;
+  returns "triangle"
+
+fixture.flowdispatch.GuTriangle#draw(Ljava/lang/String;)V
+  call L39 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.NbBase#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.flowdispatch.NbBase#draw(Ljava/lang/String;)V
+  call L12 System.out.PrintStream#println(concat("base ", p0(s)))
+
+fixture.flowdispatch.NbFour#<init>()V
+  call L34 this.NbBase#<init>()
+
+fixture.flowdispatch.NbFour#draw(Ljava/lang/String;)V
+  call L36 System.out.PrintStream#println(concat("four ", p0(s)))
+
+fixture.flowdispatch.NbOne#<init>()V
+  call L16 this.NbBase#<init>()
+
+fixture.flowdispatch.NbOne#draw(Ljava/lang/String;)V
+  call L18 System.out.PrintStream#println(concat("one ", p0(s)))
+
+fixture.flowdispatch.NbThree#<init>()V
+  call L28 this.NbBase#<init>()
+
+fixture.flowdispatch.NbThree#draw(Ljava/lang/String;)V
+  call L30 System.out.PrintStream#println(concat("three ", p0(s)))
+
+fixture.flowdispatch.NbTwo#<init>()V
+  call L22 this.NbBase#<init>()
+
+fixture.flowdispatch.NbTwo#draw(Ljava/lang/String;)V
+  call L24 System.out.PrintStream#println(concat("two ", p0(s)))
+
+fixture.flowdispatch.NbUser#<init>()V
+  call L41 this.Object#<init>()
+
+fixture.flowdispatch.NbUser#go(Ljava/lang/String;)V
+  call L46 this.b.NbBase#draw(p0(s))
+
+fixture.flowdispatch.NbUser#any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V
+  call L50 p0(x).NbBase#draw(p1(s))
+
+fixture.flowdispatch.NcConfig#<init>()V
+  call L22 this.Object#<init>()
+
+fixture.flowdispatch.NcConfig#ncSupplier()Ljava/util/function/Supplier;
+  returns fn NcImpl#<init>
+
+fixture.flowdispatch.NcConfig#ncPort(Ljava/util/function/Supplier;)Lfixture/flowdispatch/NcPort;
+  call L30 p0(supplier).Supplier#get()
+  returns p0(supplier).Supplier#get()
+
+fixture.flowdispatch.NcImpl#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.flowdispatch.NcImpl#go(Ljava/lang/String;)V
+  call L17 System.out.PrintStream#println(p0(s))
+
+fixture.flowdispatch.NcUser#<init>()V
+  call L35 this.Object#<init>()
+
+fixture.flowdispatch.NcUser#go(Ljava/lang/String;)V
+  call L40 this.p.NcPort#go(p0(s))
+
+fixture.flowdispatch.TwA#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.flowdispatch.TwA#get()Ljava/lang/String;
+  returns "a"
+
+fixture.flowdispatch.TwB#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.flowdispatch.TwB#get()Ljava/lang/String;
+  returns "b"
+
+fixture.flowdispatch.TwMixer#<init>(Lfixture/flowdispatch/TwA;Lfixture/flowdispatch/TwB;Lfixture/flowdispatch/TwOut;)V
+  call L33 this.Object#<init>()
+  write L34 this.a = p0(a)
+  write L35 this.b = p1(b)
+  write L36 this.out = p2(out)
+
+fixture.flowdispatch.TwMixer#mix()V
+  call L40 this.a.TwA#get()
+  call L40 this.b.TwB#get()
+  call L40 this.out.TwOut#take(concat(this.a.TwA#get(), this.b.TwB#get()))
+
+fixture.flowdispatch.TwMixer#either(Z)V
+  call L44 this.a.TwA#get()
+  call L44 this.b.TwB#get()
+  call L44 this.out.TwOut#take(oneof(this.a.TwA#get() | this.b.TwB#get()))
+
+fixture.flowdispatch.TwOut#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.flowdispatch.TwOut#take(Ljava/lang/String;)V
+  call L23 System.out.PrintStream#println(p0(s))
+
+fixture.generics.BaseRepository#<init>()V
+  call L8 this.Object#<init>()
+  write L9 this.items = new ArrayList()
+
+fixture.generics.BaseRepository#findById(Ljava/lang/Long;)Ljava/util/Optional;
+  call L13 p0(id).Long#longValue()
+  call L13 this.items.List#size()
+  call L13 p0(id).Long#intValue()
+  call L13 this.items.List#get(p0(id).Long#intValue())
+  call L13 Optional#of(this.items.List#get(p0(id).Long#intValue()))
+  call L13 Optional#empty()
+  returns oneof(Optional#empty() | Optional#of(this.items.List#get(p0(id).Long#intValue())))
+
+fixture.generics.BaseRepository#findAll()Ljava/util/List;
+  returns this.items
+
+fixture.generics.BaseRepository#findById(Ljava/lang/Object;)Ljava/util/Optional;
+  call L8 this.BaseRepository#findById(p0)
+  returns this.BaseRepository#findById(p0)
+
+fixture.generics.GreetingRepository#<init>()V
+  call L8 this.BaseRepository#<init>()
+
+fixture.generics.Repository#count()J
+  call L13 this.Repository#findAll()
+  call L13 this.Repository#findAll().List#size()
+  returns opaque(i2l){List#size()@Repository#count@L13, Repository#findAll()@Repository#count@L13, this}
+
+fixture.handlers.AbstractListController#<init>()V
+  call L17 this.Object#<init>()
+
+fixture.handlers.AbstractListController#list()Ljava/util/List;
+  call L20 List#of()
+  returns List#of()
+
+fixture.handlers.AbstractListController#replace(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+  returns p1(body)
+
+fixture.handlers.AnyMethodController#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.handlers.AnyMethodController#any()Ljava/lang/String;
+  returns "any"
+
+fixture.handlers.AnyMethodController#root()Ljava/lang/String;
+  returns "root"
+
+fixture.handlers.BindingController#<init>()V
+  call L34 this.Object#<init>()
+
+fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;)Ljava/lang/String;
+  returns p0(id)
+
+fixture.handlers.BindingController#body(Lfixture/handlers/Item;Lfixture/handlers/Filter;)Ljava/lang/String;
+  call L45 p0(item).Item#getName()
+  returns p0(item).Item#getName()
+
+fixture.handlers.BindingController#entity(Lorg/springframework/http/HttpEntity;)Ljava/lang/String;
+  call L50 p0(entity).HttpEntity#getBody()
+  returns p0(entity).HttpEntity#getBody()
+
+fixture.handlers.BindingController#parts(Lorg/springframework/web/multipart/MultipartFile;Lorg/springframework/web/multipart/MultipartFile;)Ljava/lang/String;
+  call L55 p0(file).MultipartFile#getName()
+  returns p0(file).MultipartFile#getName()
+
+fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
+  returns p0(a)
+
+fixture.handlers.CatalogController#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.handlers.CatalogController#item(Ljava/lang/String;)Lfixture/handlers/Item;
+  call L11 new Item().Item#setId(p0(id))
+  returns new Item()
+
+fixture.handlers.CatalogController#add(Lfixture/handlers/Item;)Lfixture/handlers/Item;
+  returns p0(item)
+
+fixture.handlers.ComponentOnlyHandler#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.handlers.ComponentOnlyHandler#ping()Ljava/lang/String;
+  returns "pong"
+
+fixture.handlers.ConditionsController#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.handlers.ConditionsController#plain()Ljava/lang/String;
+  returns "plain"
+
+fixture.handlers.ConditionsController#post()Ljava/lang/String;
+  returns "post"
+
+fixture.handlers.ConditionsController#xml()Ljava/lang/String;
+  returns "<xml/>"
+
+fixture.handlers.Filter#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handlers.Filter#getTerm()Ljava/lang/String;
+  returns this.term
+
+fixture.handlers.Filter#setTerm(Ljava/lang/String;)V
+  write L13 this.term = p0(term)
+
+fixture.handlers.Filter#getLimit()I
+  returns this.limit
+
+fixture.handlers.Filter#setLimit(I)V
+  write L21 this.limit = p0(limit)
+
+fixture.handlers.HandlerPathConfig#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.handlers.HandlerPathConfig#configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V
+  call L13 HandlerTypePredicate#forAnnotation(Class[]{0: VersionOne.class})
+  call L13 p0(configurer).PathMatchConfigurer#addPathPrefix("/v1", HandlerTypePredicate#forAnnotation(Class[]{0: VersionOne.class}))
+  call L14 HandlerTypePredicate#forBasePackage(String[]{0: "fixture.handlers.internal"})
+  call L14 p0(configurer).PathMatchConfigurer#addPathPrefix("/internal", HandlerTypePredicate#forBasePackage(String[]{0: "fixture.handlers.internal"}))
+
+fixture.handlers.HeadController#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.handlers.HeadController#page()Ljava/lang/String;
+  returns "page"
+
+fixture.handlers.HeadController#head()Ljava/lang/String;
+  returns ""
+
+fixture.handlers.Item#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handlers.Item#getId()Ljava/lang/String;
+  returns this.id
+
+fixture.handlers.Item#setId(Ljava/lang/String;)V
+  write L13 this.id = p0(id)
+
+fixture.handlers.Item#getName()Ljava/lang/String;
+  returns this.name
+
+fixture.handlers.Item#setName(Ljava/lang/String;)V
+  write L21 this.name = p0(name)
+
+fixture.handlers.MappingFormsController#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.handlers.MappingFormsController#springThree()Ljava/lang/String;
+  returns "spring3"
+
+fixture.handlers.MappingFormsController#pathAndMethods()Ljava/lang/String;
+  returns "path"
+
+fixture.handlers.MappingFormsController#getValue()Ljava/lang/String;
+  returns "value"
+
+fixture.handlers.MappingFormsController#getPath()Ljava/lang/String;
+  returns "path"
+
+fixture.handlers.MappingFormsController#root()Ljava/lang/String;
+  returns "root"
+
+fixture.handlers.MappingFormsController#post()Ljava/lang/String;
+  returns "posted"
+
+fixture.handlers.MappingFormsController#json()Ljava/lang/String;
+  returns "{}"
+
+fixture.handlers.MappingFormsController#textStream()Lreactor/core/publisher/Flux;
+  call L62 Flux#just(String[]{0: "a", 1: "b"})
+  returns Flux#just(String[]{0: "a", 1: "b"})
+
+fixture.handlers.MappingFormsController#itemStream()Lreactor/core/publisher/Flux;
+  call L68 Flux#empty()
+  returns Flux#empty()
+
+fixture.handlers.MappingFormsController#view()Ljava/lang/String;
+  returns "forms"
+
+fixture.handlers.PlaceholderController#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.handlers.PlaceholderController#items()Ljava/lang/String;
+  returns "items"
+
+fixture.handlers.PlaceholderController#feature()Ljava/lang/String;
+  returns "feature"
+
+fixture.handlers.ResponsesController#<init>()V
+  call L19 this.Object#<init>()
+
+fixture.handlers.ResponsesController#plain()Lfixture/handlers/Item;
+  returns new Item()
+
+fixture.handlers.ResponsesController#entity()Lorg/springframework/http/ResponseEntity;
+  call L27 ResponseEntity#ok(new Item())
+  returns ResponseEntity#ok(new Item())
+
+fixture.handlers.ResponsesController#httpEntity()Lorg/springframework/http/HttpEntity;
+  returns new HttpEntity("body")
+
+fixture.handlers.ResponsesController#wildcard()Lorg/springframework/http/ResponseEntity;
+  call L37 ResponseEntity#noContent()
+  call L37 ResponseEntity#noContent().HeadersBuilder#build()
+  returns ResponseEntity#noContent().HeadersBuilder#build()
+
+fixture.handlers.ResponsesController#optional()Ljava/util/Optional;
+  call L42 Optional#empty()
+  returns Optional#empty()
+
+fixture.handlers.ResponsesController#callable()Ljava/util/concurrent/Callable;
+  returns fn Item#<init>
+
+fixture.handlers.ResponsesController#deferred()Lorg/springframework/web/context/request/async/DeferredResult;
+  returns new DeferredResult()
+
+fixture.handlers.ResponsesController#future()Ljava/util/concurrent/CompletableFuture;
+  call L57 CompletableFuture#completedFuture(new Item())
+  returns CompletableFuture#completedFuture(new Item())
+
+fixture.handlers.ResponsesController#mono()Lreactor/core/publisher/Mono;
+  call L62 Mono#just(new Item())
+  returns Mono#just(new Item())
+
+fixture.handlers.ResponsesController#flux()Lreactor/core/publisher/Flux;
+  call L67 Flux#just(new Item())
+  returns Flux#just(new Item())
+
+fixture.handlers.ResponsesController#list()Ljava/util/List;
+  call L72 List#of()
+  returns List#of()
+
+fixture.handlers.ResponsesController#nothing()V
+
+fixture.handlers.SecuredPathsController#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.handlers.SecuredPathsController#info()Ljava/lang/String;
+  returns "info"
+
+fixture.handlers.SecuredPathsController#reset()Ljava/lang/String;
+  returns "reset"
+
+fixture.handlers.SecuredPathsController#status()Ljava/lang/String;
+  returns "ok"
+
+fixture.handlers.TrailingSlashController#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.handlers.TrailingSlashController#withoutSlash()Ljava/lang/String;
+  returns "without"
+
+fixture.handlers.TrailingSlashController#withSlash()Ljava/lang/String;
+  returns "with"
+
+fixture.handlers.VariableRoutesController#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.handlers.VariableRoutesController#byId(Ljava/lang/String;)Ljava/lang/String;
+  returns p0(id)
+
+fixture.handlers.VariableRoutesController#detail(Ljava/lang/String;)Ljava/lang/String;
+  returns p0(id)
+
+fixture.handlers.VariableRoutesController#files()Ljava/lang/String;
+  returns "files"
+
+fixture.handlers.VariableRoutesController#rest(Ljava/lang/String;)Ljava/lang/String;
+  returns p0(rest)
+
+fixture.handlers.VersionedController#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.handlers.VersionedController#stock()I
+  returns 3
+
+fixture.handlers.WarehouseController#<init>()V
+  call L9 this.AbstractListController#<init>()
+
+fixture.handlers.WarehouseController#one(Ljava/lang/String;)Lfixture/handlers/Item;
+  call L13 new Item().Item#setId(p0(id))
+  returns new Item()
+
+fixture.handlers.WarehouseController#save(Lfixture/handlers/Item;)Lfixture/handlers/Item;
+  returns p0(body)
+
+fixture.handlers.WarehouseController#remove(Ljava/lang/String;)Ljava/lang/String;
+  returns p0(id)
+
+fixture.handlers.WarehouseController#replace(Ljava/lang/String;Lfixture/handlers/Item;)Lfixture/handlers/Item;
+  call L29 p1(body).Item#setId(p0(id))
+  returns p1(body)
+
+fixture.handlers.WarehouseController#replace(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+  call L7 this.WarehouseController#replace(p0, p1)
+  returns this.WarehouseController#replace(p0, p1)
+
+fixture.handlers.WarehouseController#save(Ljava/lang/Object;)Ljava/lang/Object;
+  call L7 this.WarehouseController#save(p0)
+  returns this.WarehouseController#save(p0)
+
+fixture.handlers.WarehouseController#one(Ljava/lang/String;)Ljava/lang/Object;
+  call L7 this.WarehouseController#one(p0)
+  returns this.WarehouseController#one(p0)
+
+fixture.handlers.internal.InternalController#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.handlers.internal.InternalController#health()Ljava/lang/String;
+  returns "up"
+
+fixture.handmade.BikeCarrier#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handmade.BikeCarrier#carry(Ljava/lang/String;)V
+  call L7 System.out.PrintStream#println(concat("bike ", p0(parcel)))
+
+fixture.handmade.ParcelDesk#<init>(Lfixture/handmade/Carrier;)V
+  call L11 this.Object#<init>()
+  write L12 this.carrier = p0(carrier)
+  write L14 this.spare = new ParcelEscort(p0(carrier))
+
+fixture.handmade.ParcelDesk#byBike()Lfixture/handmade/ParcelDispatch;
+  returns new ParcelDispatch(new BikeCarrier())
+
+fixture.handmade.ParcelDesk#escort()Lfixture/handmade/ParcelEscort;
+  returns new ParcelEscort(this.carrier)
+
+fixture.handmade.ParcelDesk#spare()Lfixture/handmade/ParcelEscort;
+  returns this.spare
+
+fixture.handmade.ParcelDispatch#<init>(Lfixture/handmade/Carrier;)V
+  call L13 this.Object#<init>()
+  write L14 this.carrier = p0(carrier)
+
+fixture.handmade.ParcelDispatch#send(Ljava/lang/String;)V
+  call L18 this.carrier.Carrier#carry(p0(parcel))
+
+fixture.handmade.ParcelEscort#<init>(Lfixture/handmade/Carrier;)V
+  call L13 this.Object#<init>()
+  write L14 this.carrier = p0(carrier)
+
+fixture.handmade.ParcelEscort#guard(Ljava/lang/String;)V
+  call L18 this.carrier.Carrier#carry(p0(parcel))
+
+fixture.handmade.ParcelRelay#<init>(Lfixture/handmade/Carrier;)V
+  call L13 this.Object#<init>()
+  write L14 this.carrier = p0(carrier)
+
+fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V
+  call L18 this.carrier.Carrier#carry(p0(parcel))
+
+fixture.handmade.RelayMaker#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handmade.RelayMaker#relayFor(Lfixture/handmade/Carrier;)Lfixture/handmade/ParcelRelay;
+  returns new ParcelRelay(p0(carrier))
+
+fixture.handmade.TruckCarrier#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.handmade.TruckCarrier#carry(Ljava/lang/String;)V
+  call L10 System.out.PrintStream#println(concat("truck ", p0(parcel)))
+
+fixture.handmade.VanCarrier#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.handmade.VanCarrier#carry(Ljava/lang/String;)V
+  call L7 System.out.PrintStream#println(concat("van ", p0(parcel)))
+
+fixture.methodsecurity.AdminService#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.methodsecurity.AdminService#resetAll()Ljava/lang/String;
+  returns "reset"
+
+fixture.methodsecurity.MethodSecurityConfig#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.methodsecurity.ReportService#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+  returns "export"
+
+fixture.methodsecurity.ReportService#audit(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("audited ", p0(report))
+
+fixture.methodsecurity.ReportService#owner()Ljava/lang/String;
+  returns "owner"
+
+fixture.methodsecurity.TenantService#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.methodsecurity.TenantService#purge(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("purged ", p0(tenant))
+
+fixture.methodsecurity.families.AccountService#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.methodsecurity.families.AccountService#account(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("account ", p0(id))
+
+fixture.methodsecurity.families.AccountService#owner(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("owner of ", p0(id))
+
+fixture.methodsecurity.families.FamiliesService#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.methodsecurity.families.FamiliesService#rotateKeys()Ljava/lang/String;
+  returns "rotated"
+
+fixture.methodsecurity.families.FamiliesService#auditLog()Ljava/lang/String;
+  returns "log"
+
+fixture.methodsecurity.families.FamiliesService#status()Ljava/lang/String;
+  returns "up"
+
+fixture.methodsecurity.families.FamiliesService#decommission()Ljava/lang/String;
+  returns "never"
+
+fixture.methodsecurity.families.FamiliesService#summary()Ljava/lang/String;
+  returns "summary"
+
+fixture.methodsecurity.families.FamiliesService#notify(Ljava/util/List;Ljava/lang/String;)I
+  call L43 p0(users).List#size()
+  returns p0(users).List#size()
+
+fixture.methodsecurity.families.FamiliesService#documents()Ljava/util/List;
+  call L48 List#of("public-a", "private-b")
+  returns List#of("public-a", "private-b")
+
+fixture.methodsecurity.families.LedgerService#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.methodsecurity.families.LedgerService#balance()Ljava/lang/String;
+  returns "0"
+
+fixture.methodsecurity.families.LedgerService#close()Ljava/lang/String;
+  returns "closed"
+
+fixture.methodsecurity.findings.ArchiveService#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.methodsecurity.findings.ArchiveService#purge(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("purged ", p0(archive))
+
+fixture.methodsecurity.findings.ArchiveService#list()Ljava/lang/String;
+  returns "archives"
+
+fixture.methodsecurity.global.GlobalMethodSecurityConfig#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.order.AnnotatedOrder#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.order.ComputedOrder#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.order.ComputedOrder#getOrder()I
+  call L11 Integer#getInteger("fixture.order", 3)
+  call L11 Integer#getInteger("fixture.order", 3).Integer#intValue()
+  returns Integer#getInteger("fixture.order", 3).Integer#intValue()
+
+fixture.order.ConstantOrder#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.order.ConstantOrder#getOrder()I
+  returns 5
+
+fixture.order.FieldOrder#<init>()V
+  call L11 this.Object#<init>()
+  write L12 this.order = 20
+
+fixture.order.FieldOrder#getOrder()I
+  returns this.order
+
+fixture.order.FirstOfAll#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.order.FirstOfAll#getOrder()I
+  returns -2147483648
+
+fixture.order.OrderConfig#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.order.OrderConfig#firstTask()Ljava/lang/Runnable;
+  returns fn OrderConfig#lambda$firstTask$0
+
+fixture.order.OrderConfig#orderedTask()Ljava/lang/Runnable;
+  returns new OrderedTask()
+
+fixture.order.OrderConfig#lambdaTask()Ljava/lang/Runnable;
+  returns fn OrderConfig#lambda$lambdaTask$0
+
+fixture.order.OrderConfig#lambda$lambdaTask$0()V
+
+fixture.order.OrderConfig#lambda$firstTask$0()V
+
+fixture.order.OrderedTask#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.order.OrderedTask#run()V
+
+fixture.order.OrderedTask#getOrder()I
+  returns 9
+
+fixture.order.PriorityOrder#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.order.Unordered#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.proxies.AsyncMailer#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.proxies.AsyncMailer#mail(Ljava/lang/String;)V
+  call L16 System.out.PrintStream#println(p0(to))
+
+fixture.proxies.AuditHandler#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.proxies.AuditHandler#invoke(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+  call L10 p1(method).Method#getName()
+  call L10 System.out.PrintStream#println(p1(method).Method#getName())
+  returns null
+
+fixture.proxies.MailChannel#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.proxies.MailChannel#send(Ljava/lang/String;)V
+  call L11 System.out.PrintStream#println(concat("mail ", p0(message)))
+
+fixture.proxies.Order#<init>(Ljava/lang/String;J)V
+  call L8 this.Object#<init>()
+  write L9 this.id = p0(id)
+  write L10 this.total = p1(total)
+
+fixture.proxies.Order#getId()Ljava/lang/String;
+  returns this.id
+
+fixture.proxies.Order#getTotal()J
+  returns this.total
+
+fixture.proxies.OrderController#<init>(Lfixture/proxies/OrderService;Lfixture/proxies/PriceService;Lfixture/proxies/ReceiptService;Lfixture/methodsecurity/AdminService;)V
+  call L23 this.Object#<init>()
+  write L24 this.orders = p0(orders)
+  write L25 this.prices = p1(prices)
+  write L26 this.receipts = p2(receipts)
+  write L27 this.admin = p3(admin)
+
+fixture.proxies.OrderController#list()Ljava/util/List;
+  call L32 this.orders.OrderService#list()
+  returns this.orders.OrderService#list()
+
+fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+  call L37 this.orders.OrderService#search(p0(name))
+  returns this.orders.OrderService#search(p0(name))
+
+fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+  call L42 this.OrderController#check(p0(order))
+  call L43 this.orders.OrderService#place(p0(order))
+  call L44 this.orders.OrderService#placeFinal(p0(order))
+  call L45 this.receipts.ReceiptService#send(p0(order))
+  call L46 OrderService#describe(p0(order))
+  returns OrderService#describe(p0(order))
+
+fixture.proxies.OrderController#quote(Ljava/lang/String;)J
+  call L51 this.prices.PriceService#price(p0(sku))
+  call L51 this.prices.PriceService#quote(p0(sku))
+  returns opaque(ladd){PriceService#price()@OrderController#quote@L51, PriceService#quote()@OrderController#quote@L51, p0(sku), this.prices}
+
+fixture.proxies.OrderController#reset()V
+  call L56 this.prices.PriceService#reset()
+  call L57 this.admin.AdminService#resetAll()
+  call L58 this.orders.OrderService#announce("reset")
+
+fixture.proxies.OrderController#check(Lfixture/proxies/Order;)V
+  call L62 p0(order).Order#getId()
+
+fixture.proxies.OrderRepository#<init>(Lorg/springframework/jdbc/core/JdbcTemplate;)V
+  call L13 this.Object#<init>()
+  write L14 this.jdbc = p0(jdbc)
+
+fixture.proxies.OrderRepository#findAll()Ljava/util/List;
+  call L18 this.jdbc.JdbcTemplate#query("select id, total from orders", fn OrderRepository#lambda$findAll$0)
+  returns this.jdbc.JdbcTemplate#query("select id, total from orders", fn OrderRepository#lambda$findAll$0)
+
+fixture.proxies.OrderRepository#search(Ljava/lang/String;)Ljava/util/List;
+  call L23 this.jdbc.JdbcTemplate#queryForList(concat("select id, total from orders where name = '", p0(name), "'"))
+  returns this.jdbc.JdbcTemplate#queryForList(concat("select id, total from orders where name = '", p0(name), "'"))
+
+fixture.proxies.OrderRepository#searchBound(Ljava/lang/String;)Ljava/util/List;
+  call L28 this.jdbc.JdbcTemplate#queryForList("select id, total from orders where name = ?", Object[]{0: p0(name)})
+  returns this.jdbc.JdbcTemplate#queryForList("select id, total from orders where name = ?", Object[]{0: p0(name)})
+
+fixture.proxies.OrderRepository#lambda$findAll$0(Ljava/sql/ResultSet;I)Lfixture/proxies/Order;
+  call L18 p0(row).ResultSet#getString("id")
+  call L18 p0(row).ResultSet#getLong("total")
+  returns new Order(p0(row).ResultSet#getString("id"), p0(row).ResultSet#getLong("total"))
+
+fixture.proxies.OrderService#<init>(Lfixture/proxies/AuditPort;Lfixture/proxies/PaymentService;Lfixture/proxies/OrderRepository;Lfixture/proxies/Channel;Lfixture/proxies/Mailer;)V
+  call L21 this.Object#<init>()
+  write L22 this.audit = p0(audit)
+  write L23 this.payments = p1(payments)
+  write L24 this.repository = p2(repository)
+  write L25 this.channel = p3(channel)
+  write L26 this.mailer = p4(mailer)
+
+fixture.proxies.OrderService#place(Lfixture/proxies/Order;)V
+  call L31 this.audit.AuditPort#record("placed")
+  call L32 this.payments.PaymentService#charge(p0(order))
+  call L33 this.OrderService#validate(p0(order))
+
+fixture.proxies.OrderService#validate(Lfixture/proxies/Order;)V
+  call L38 p0(order).Order#getTotal()
+
+fixture.proxies.OrderService#placeFinal(Lfixture/proxies/Order;)V
+  call L46 p0(order).Order#getId()
+  call L46 System.out.PrintStream#println(p0(order).Order#getId())
+
+fixture.proxies.OrderService#reconcile()V
+  call L52 System.out.PrintStream#println("reconcile")
+
+fixture.proxies.OrderService#list()Ljava/util/List;
+  call L56 this.repository.OrderRepository#findAll()
+  returns this.repository.OrderRepository#findAll()
+
+fixture.proxies.OrderService#search(Ljava/lang/String;)Ljava/util/List;
+  call L60 this.repository.OrderRepository#search(p0(name))
+  returns this.repository.OrderRepository#search(p0(name))
+
+fixture.proxies.OrderService#announce(Ljava/lang/String;)V
+  call L64 this.channel.Channel#send(p0(message))
+
+fixture.proxies.OrderService#settle(Lfixture/proxies/Order;)V
+  call L69 this.payments.PaymentService#settle(p0(order))
+  call L70 p0(order).Order#getId()
+  call L70 this.mailer.Mailer#mail(p0(order).Order#getId())
+
+fixture.proxies.OrderService#describe(Lfixture/proxies/Order;)Ljava/lang/String;
+  call L74 p0(order).Order#getId()
+  call L74 p0(order).Order#getTotal()
+  returns concat(p0(order).Order#getId(), " ", p0(order).Order#getTotal())
+
+fixture.proxies.OrderService$Reconciler#<init>(Lfixture/proxies/OrderService;)V
+  call L82 this.Object#<init>()
+  write L83 this.orders = p0(orders)
+
+fixture.proxies.OrderService$Reconciler#run()V
+  call L87 this.orders.OrderService#reconcile()
+
+fixture.proxies.PaymentService#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.proxies.PaymentService#charge(Lfixture/proxies/Order;)J
+  call L11 p0(order).Order#getTotal()
+  returns p0(order).Order#getTotal()
+
+fixture.proxies.PaymentService#settle(Lfixture/proxies/Order;)V
+  call L17 p0(order).Order#getTotal()
+  call L17 System.out.PrintStream#println(p0(order).Order#getTotal())
+
+fixture.proxies.PaymentService#refund(Lfixture/proxies/Order;)V
+  call L21 p0(order).Order#getId()
+  call L21 System.out.PrintStream#println(p0(order).Order#getId())
+
+fixture.proxies.PriceService#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.proxies.PriceService#price(Ljava/lang/String;)J
+  call L13 p0(sku).String#length()
+  returns opaque(i2l){String#length()@PriceService#price@L13, p0(sku)}
+
+fixture.proxies.PriceService#reset()V
+  call L18 System.out.PrintStream#println("reset")
+
+fixture.proxies.PriceService#quote(Ljava/lang/String;)J
+  call L24 p0(sku).String#length()
+  returns opaque(lmul){String#length()@PriceService#quote@L24, p0(sku)}
+
+fixture.proxies.ProxyConfig#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.proxies.ProxyConfig#auditPort()Lfixture/proxies/AuditPort;
+  call L18 AuditPort.class.Class#getClassLoader()
+  call L18 Proxy#newProxyInstance(AuditPort.class.Class#getClassLoader(), Class[]{0: AuditPort.class}, new AuditHandler())
+  returns Proxy#newProxyInstance(AuditPort.class.Class#getClassLoader(), Class[]{0: AuditPort.class}, new AuditHandler())
+
+fixture.proxies.ReceiptService#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.proxies.ReceiptService#send(Lfixture/proxies/Order;)V
+  call L13 p0(order).Order#getId()
+  call L13 System.out.PrintStream#println(p0(order).Order#getId())
+
+fixture.proxies.SmsChannel#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.proxies.SmsChannel#send(Ljava/lang/String;)V
+  call L11 System.out.PrintStream#println(concat("sms ", p0(message)))
+
+fixture.qualified.Auditor#<init>(Lfixture/qualified/Ledger;)V
+  call L10 this.Object#<init>()
+  write L11 this.ledger = p0(ledger)
+
+fixture.qualified.Auditor#audit(Ljava/lang/String;)V
+  call L15 this.ledger.Ledger#record(p0(entry))
+
+fixture.qualified.BackupLedger#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.qualified.BackupLedger#record(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("backup ", p0(entry)))
+
+fixture.qualified.BeaconSignal#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.qualified.BeaconSignal#send(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("beacon ", p0(message)))
+
+fixture.qualified.BeanDock#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.qualified.BeanDock#moor(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("bean ", p0(ship)))
+
+fixture.qualified.BikeHauler#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.qualified.BikeHauler#carry(Ljava/lang/String;)V
+  call L7 System.out.PrintStream#println(concat("bike ", p0(parcel)))
+
+fixture.qualified.Dial#<init>(Lfixture/qualified/Gauge;)V
+  call L13 this.Object#<init>()
+  write L14 this.gauge = p0(highGauge)
+
+fixture.qualified.Dial#show(Ljava/lang/String;)Ljava/lang/String;
+  call L18 this.gauge.Gauge#read(p0(what))
+  returns this.gauge.Gauge#read(p0(what))
+
+fixture.qualified.DockMaker#<init>(Lfixture/qualified/Dock;)V
+  call L11 this.Object#<init>()
+  write L12 this.made = new QualDock(p0(dock))
+
+fixture.qualified.DockMaker#made()Lfixture/qualified/QualDock;
+  returns this.made
+
+fixture.qualified.DroneHauler#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.qualified.DroneHauler#carry(Ljava/lang/String;)V
+  call L10 System.out.PrintStream#println(concat("drone ", p0(parcel)))
+
+fixture.qualified.FastLane#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.qualified.FastLane#pass(Ljava/lang/String;)V
+  call L10 System.out.PrintStream#println(concat("FastLane ", p0(car)))
+
+fixture.qualified.FlareSignal#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.qualified.FlareSignal#send(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("flare ", p0(message)))
+
+fixture.qualified.HaulEscort#<init>(Lfixture/qualified/Hauler;)V
+  call L14 this.Object#<init>()
+  write L15 this.hauler = p0(hauler)
+
+fixture.qualified.HaulEscort#guard(Ljava/lang/String;)V
+  call L19 this.hauler.Hauler#carry(p0(parcel))
+
+fixture.qualified.HighGauge#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.qualified.HighGauge#read(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("HighGauge:", p0(what))
+
+fixture.qualified.Junction#<init>(Lfixture/qualified/Lane;)V
+  call L10 this.Object#<init>()
+  write L11 this.lane = p0(lane)
+
+fixture.qualified.Junction#open(Ljava/lang/String;)V
+  call L15 this.lane.Lane#pass(p0(car))
+
+fixture.qualified.Lookout#<init>(Lfixture/qualified/Signal;)V
+  call L10 this.Object#<init>()
+  write L11 this.signal = p0(flare)
+
+fixture.qualified.Lookout#watch(Ljava/lang/String;)V
+  call L15 this.signal.Signal#send(p0(message))
+
+fixture.qualified.LoudPump#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.qualified.LoudPump#pump(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("loud ", p0(what)))
+
+fixture.qualified.LowGauge#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.qualified.LowGauge#read(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("LowGauge:", p0(what))
+
+fixture.qualified.MainLedger#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.qualified.MainLedger#record(Ljava/lang/String;)V
+  call L11 System.out.PrintStream#println(concat("main ", p0(entry)))
+
+fixture.qualified.NightDesk#<init>(Lfixture/qualified/Hauler;)V
+  call L11 this.Object#<init>()
+  write L12 this.spare = new HaulEscort(p0(hauler))
+
+fixture.qualified.NightDesk#spare()Lfixture/qualified/HaulEscort;
+  returns this.spare
+
+fixture.qualified.Panel#<init>(Lfixture/qualified/Gauge;)V
+  call L10 this.Object#<init>()
+  write L11 this.gauge = p0(gauge)
+
+fixture.qualified.Panel#show(Ljava/lang/String;)Ljava/lang/String;
+  call L15 this.gauge.Gauge#read(p0(what))
+  returns this.gauge.Gauge#read(p0(what))
+
+fixture.qualified.PumpConfig#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.qualified.PumpConfig#hush()Lfixture/qualified/Pump;
+  returns new QuietPump()
+
+fixture.qualified.QualDock#<init>(Lfixture/qualified/Dock;)V
+  call L10 this.Object#<init>()
+  write L11 this.dock = p0(dock)
+
+fixture.qualified.QualDock#run(Ljava/lang/String;)V
+  call L15 this.dock.Dock#moor(p0(ship))
+
+fixture.qualified.QuietPump#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.qualified.QuietPump#pump(Ljava/lang/String;)V
+  call L10 System.out.PrintStream#println(concat("quiet ", p0(what)))
+
+fixture.qualified.Registry#<init>(Ljava/util/List;Ljava/util/Optional;Lorg/springframework/beans/factory/ObjectProvider;)V
+  call L15 this.Object#<init>()
+  write L16 this.ledgers = p0(ledgers)
+  write L17 this.ledger = p1(ledger)
+  write L18 this.gauges = p2(gauges)
+
+fixture.qualified.Registry#size()I
+  call L22 this.ledgers.List#size()
+  call L22 this.ledger.Optional#isPresent()
+  call L22 this.gauges.ObjectProvider#getIfAvailable()
+  returns opaque(iadd){List#size()@Registry#size@L22, this.ledgers}
+
+fixture.qualified.SlowLane#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.qualified.SlowLane#pass(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("SlowLane ", p0(car)))
+
+fixture.qualified.SpareDock#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.qualified.SpareDock#moor(Ljava/lang/String;)V
+  call L7 System.out.PrintStream#println(concat("spare ", p0(ship)))
+
+fixture.qualified.TruckHauler#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.qualified.TruckHauler#carry(Ljava/lang/String;)V
+  call L10 System.out.PrintStream#println(concat("truck ", p0(parcel)))
+
+fixture.qualified.Well#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.qualified.Well#draw(Ljava/lang/String;)V
+  call L19 this.pump.Pump#pump(p0(what))
+
+fixture.reactive.AuditWebFilter#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.reactive.AuditWebFilter#filter(Lorg/springframework/web/server/ServerWebExchange;Lorg/springframework/web/server/WebFilterChain;)Lreactor/core/publisher/Mono;
+  call L12 p1(chain).WebFilterChain#filter(p0(exchange))
+  returns p1(chain).WebFilterChain#filter(p0(exchange))
+
+fixture.reactive.InternalNetworkMatcher#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.reactive.InternalNetworkMatcher#matches(Lorg/springframework/web/server/ServerWebExchange;)Lreactor/core/publisher/Mono;
+  call L11 p0(exchange).ServerWebExchange#getRequest()
+  call L11 p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getHeaders()
+  call L11 p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getHeaders().HttpHeaders#getFirst("X-Internal")
+  call L11 MatchResult#match()
+  call L11 MatchResult#notMatch()
+  returns oneof(MatchResult#match() | MatchResult#notMatch())
+
+fixture.reactive.ReactiveMethodSecurityConfig#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.reactive.ReactiveReportService#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.reactive.ReactiveReportService#report(Ljava/lang/String;)Lreactor/core/publisher/Mono;
+  call L12 Mono#just(p0(id))
+  returns Mono#just(p0(id))
+
+fixture.reactive.ReactiveSecurityConfig#<init>()V
+  call L27 this.Object#<init>()
+
+fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+  call L35 ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"})
+  call L35 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"}))
+  call L36 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveSecurityConfig#lambda$apiChain$0)
+  call L43 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveSecurityConfig#lambda$apiChain$0).ServerHttpSecurity#oauth2ResourceServer(fn ReactiveSecurityConfig#lambda$apiChain$1)
+  call L44 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveSecurityConfig#lambda$apiChain$0).ServerHttpSecurity#oauth2ResourceServer(fn ReactiveSecurityConfig#lambda$apiChain$1).ServerHttpSecurity#csrf(fn ReactiveSecurityConfig#lambda$apiChain$2)
+  call L45 NoOpServerSecurityContextRepository#getInstance()
+  call L45 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveSecurityConfig#lambda$apiChain$0).ServerHttpSecurity#oauth2ResourceServer(fn ReactiveSecurityConfig#lambda$apiChain$1).ServerHttpSecurity#csrf(fn ReactiveSecurityConfig#lambda$apiChain$2).ServerHttpSecurity#securityContextRepository(NoOpServerSecurityContextRepository#getInstance())
+  call L46 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/api/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveSecurityConfig#lambda$apiChain$0).ServerHttpSecurity#oauth2ResourceServer(fn ReactiveSecurityConfig#lambda$apiChain$1).ServerHttpSecurity#csrf(fn ReactiveSecurityConfig#lambda$apiChain$2).ServerHttpSecurity#securityContextRepository(NoOpServerSecurityContextRepository#getInstance()).ServerHttpSecurity#addFilterAt(new AuditWebFilter(), SecurityWebFiltersOrder.AUTHENTICATION)
+  call L47 p0(http).ServerHttpSecurity#build()
+  returns p0(http).ServerHttpSecurity#build()
+
+fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+  call L58 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**"))
+  call L59 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange()
+  call L60 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"})
+  call L60 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll()
+  call L61 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange()
+  call L61 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated()
+  call L62 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and()
+  call L63 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic()
+  call L63 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and()
+  call L64 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin()
+  call L64 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login")
+  call L64 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and()
+  call L65 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers()
+  call L65 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts()
+  call L65 p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts().HstsSpec#includeSubdomains(1)
+  call L65 p0(http).ServerHttpSecurity#securityMatcher(cut(depth){new PathPatternParserServerWebExchangeMatcher@ReactiveSecurityConfig#webChain@L58}).ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts().HstsSpec#includeSubdomains(1).HstsSpec#and()
+  call L65 cut(depth){ServerHttpSecurity#securityMatcher()@ReactiveSecurityConfig#webChain@L58, new PathPatternParserServerWebExchangeMatcher@ReactiveSecurityConfig#webChain@L58, p0(http)}.ServerHttpSecurity#authorizeExchange().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/login", 1: "/web/public/**"}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts().HstsSpec#includeSubdomains(1).HstsSpec#and().HeaderSpec#frameOptions()
+  call L65 cut(depth){ServerHttpSecurity#authorizeExchange()@ReactiveSecurityConfig#webChain@L59, ServerHttpSecurity#securityMatcher()@ReactiveSecurityConfig#webChain@L58, new PathPatternParserServerWebExchangeMatcher@ReactiveSecurityConfig#webChain@L58, p0(http)}.AuthorizeExchangeSpec#pathMatchers(cut(depth){new Object@ReactiveSecurityConfig#webChain@L59}).Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts().HstsSpec#includeSubdomains(1).HstsSpec#and().HeaderSpec#frameOptions().FrameOptionsSpec#disable()
+  call L65 cut(depth){AuthorizeExchangeSpec#pathMatchers()@ReactiveSecurityConfig#webChain@L60, ServerHttpSecurity#authorizeExchange()@ReactiveSecurityConfig#webChain@L59, ServerHttpSecurity#securityMatcher()@ReactiveSecurityConfig#webChain@L58, new Object@ReactiveSecurityConfig#webChain@L59, new PathPatternParserServerWebExchangeMatcher@ReactiveSecurityConfig#webChain@L58, p0(http)}.Access#permitAll().AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts().HstsSpec#includeSubdomains(1).HstsSpec#and().HeaderSpec#frameOptions().FrameOptionsSpec#disable().HeaderSpec#and()
+  call L66 cut(depth){Access#permitAll()@ReactiveSecurityConfig#webChain@L60, AuthorizeExchangeSpec#pathMatchers()@ReactiveSecurityConfig#webChain@L60, ServerHttpSecurity#authorizeExchange()@ReactiveSecurityConfig#webChain@L59, ServerHttpSecurity#securityMatcher()@ReactiveSecurityConfig#webChain@L58, new Object@ReactiveSecurityConfig#webChain@L59, new PathPatternParserServerWebExchangeMatcher@ReactiveSecurityConfig#webChain@L58, p0(http)}.AuthorizeExchangeSpec#anyExchange().Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts().HstsSpec#includeSubdomains(1).HstsSpec#and().HeaderSpec#frameOptions().FrameOptionsSpec#disable().HeaderSpec#and().ServerHttpSecurity#build()
+  returns cut(depth){Access#permitAll()@ReactiveSecurityConfig#webChain@L60, AuthorizeExchangeSpec#anyExchange()@ReactiveSecurityConfig#webChain@L61, AuthorizeExchangeSpec#pathMatchers()@ReactiveSecurityConfig#webChain@L60, ServerHttpSecurity#authorizeExchange()@ReactiveSecurityConfig#webChain@L59, ServerHttpSecurity#securityMatcher()@ReactiveSecurityConfig#webChain@L58, new Object@ReactiveSecurityConfig#webChain@L59, new PathPatternParserServerWebExchangeMatcher@ReactiveSecurityConfig#webChain@L58, p0(http)}.Access#authenticated().AuthorizeExchangeSpec#and().ServerHttpSecurity#httpBasic().HttpBasicSpec#and().ServerHttpSecurity#formLogin().FormLoginSpec#loginPage("/web/login").FormLoginSpec#and().ServerHttpSecurity#headers().HeaderSpec#hsts().HstsSpec#includeSubdomains(1).HstsSpec#and().HeaderSpec#frameOptions().FrameOptionsSpec#disable().HeaderSpec#and().ServerHttpSecurity#build()
+
+fixture.reactive.ReactiveSecurityConfig#lambda$apiChain$2(Lorg/springframework/security/config/web/server/ServerHttpSecurity$CsrfSpec;)V
+  call L44 p0(csrf).CsrfSpec#disable()
+
+fixture.reactive.ReactiveSecurityConfig#lambda$apiChain$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$OAuth2ResourceServerSpec;)V
+  call L43 Customizer#withDefaults()
+  call L43 p0(resourceServer).OAuth2ResourceServerSpec#jwt(Customizer#withDefaults())
+
+fixture.reactive.ReactiveSecurityConfig#lambda$apiChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
+  call L37 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"})
+  call L37 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll()
+  call L38 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"})
+  call L38 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN")
+  call L39 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"})
+  call L39 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}).Access#hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"})
+  call L40 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}).Access#hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"}).AuthorizeExchangeSpec#matchers(ServerWebExchangeMatcher[]{0: new InternalNetworkMatcher()})
+  call L40 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}).Access#hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"}).AuthorizeExchangeSpec#matchers(ServerWebExchangeMatcher[]{0: new InternalNetworkMatcher()}).Access#hasIpAddress("10.0.0.0/8")
+  call L41 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}).Access#hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"}).AuthorizeExchangeSpec#matchers(ServerWebExchangeMatcher[]{0: new InternalNetworkMatcher()}).Access#hasIpAddress("10.0.0.0/8").AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/audit/**"})
+  call L41 AuthorityReactiveAuthorizationManager#hasRole("AUDITOR")
+  call L41 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}).Access#hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"}).AuthorizeExchangeSpec#matchers(ServerWebExchangeMatcher[]{0: new InternalNetworkMatcher()}).Access#hasIpAddress("10.0.0.0/8").AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/audit/**"}).Access#access(AuthorityReactiveAuthorizationManager#hasRole("AUDITOR"))
+  call L42 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}).Access#hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"}).AuthorizeExchangeSpec#matchers(ServerWebExchangeMatcher[]{0: new InternalNetworkMatcher()}).Access#hasIpAddress("10.0.0.0/8").AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/audit/**"}).Access#access(AuthorityReactiveAuthorizationManager#hasRole("AUDITOR")).AuthorizeExchangeSpec#anyExchange()
+  call L42 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/api/public/**"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/admin/**", 1: "/api/ops/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/api/**"}).Access#hasAnyAuthority(String[]{0: "SCOPE_delete", 1: "SCOPE_admin"}).AuthorizeExchangeSpec#matchers(ServerWebExchangeMatcher[]{0: new InternalNetworkMatcher()}).Access#hasIpAddress("10.0.0.0/8").AuthorizeExchangeSpec#pathMatchers(String[]{0: "/api/audit/**"}).Access#access(AuthorityReactiveAuthorizationManager#hasRole("AUDITOR")).AuthorizeExchangeSpec#anyExchange().Access#authenticated()
+
+fixture.reactive.findings.ReactiveOpenChainConfig#<init>()V
+  call L20 this.Object#<init>()
+
+fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+  call L24 ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"})
+  call L24 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"}))
+  call L25 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveOpenChainConfig#lambda$reactiveOpenChain$0)
+  call L28 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveOpenChainConfig#lambda$reactiveOpenChain$0).ServerHttpSecurity#build()
+  returns p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveOpenChainConfig#lambda$reactiveOpenChain$0).ServerHttpSecurity#build()
+
+fixture.reactive.findings.ReactiveOpenChainConfig#lambda$reactiveOpenChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
+  call L26 p0(exchanges).AuthorizeExchangeSpec#anyExchange()
+  call L26 p0(exchanges).AuthorizeExchangeSpec#anyExchange().Access#permitAll()
+  call L27 p0(exchanges).AuthorizeExchangeSpec#anyExchange().Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/admin/**"})
+  call L27 p0(exchanges).AuthorizeExchangeSpec#anyExchange().Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/web/admin/**"}).Access#hasRole("ADMIN")
+
+fixture.reflective.ArgsWorker#<init>(Lfixture/reflective/Tool;)V
+  call L10 this.Object#<init>()
+  write L11 this.tool = p0(tool)
+
+fixture.reflective.ArgsWorker#work(Ljava/lang/String;)V
+  call L15 this.tool.Tool#use(p0(job))
+
+fixture.reflective.CreatedWorker#<init>(Lfixture/reflective/Tool;)V
+  call L10 this.Object#<init>()
+  write L11 this.tool = p0(tool)
+
+fixture.reflective.CreatedWorker#work(Ljava/lang/String;)V
+  call L15 this.tool.Tool#use(p0(job))
+
+fixture.reflective.Hammer#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.reflective.Hammer#use(Ljava/lang/String;)V
+  call L9 System.out.PrintStream#println(concat("hammer ", p0(job)))
+
+fixture.reflective.ProvidedWorker#<init>(Lfixture/reflective/Tool;)V
+  call L10 this.Object#<init>()
+  write L11 this.tool = p0(tool)
+
+fixture.reflective.ProvidedWorker#work(Ljava/lang/String;)V
+  call L15 this.tool.Tool#use(p0(job))
+
+fixture.reflective.ReflectWorker#<init>(Lfixture/reflective/Tool;)V
+  call L10 this.Object#<init>()
+  write L11 this.tool = p0(tool)
+
+fixture.reflective.ReflectWorker#work(Ljava/lang/String;)V
+  call L15 this.tool.Tool#use(p0(job))
+
+fixture.reflective.UtilWorker#<init>(Lfixture/reflective/Tool;)V
+  call L10 this.Object#<init>()
+  write L11 this.tool = p0(tool)
+
+fixture.reflective.UtilWorker#work(Ljava/lang/String;)V
+  call L15 this.tool.Tool#use(p0(job))
+
+fixture.reflective.Workshop#<init>(Lorg/springframework/beans/factory/config/AutowireCapableBeanFactory;Lorg/springframework/beans/factory/BeanFactory;Lorg/springframework/beans/factory/ObjectProvider;)V
+  call L16 this.Object#<init>()
+  write L17 this.factory = p0(factory)
+  write L18 this.beans = p1(beans)
+  write L19 this.provider = p2(provider)
+
+fixture.reflective.Workshop#reflect()Lfixture/reflective/ReflectWorker;
+  call L23 ReflectWorker.class.Class#getDeclaredConstructor(Class[]{0: Tool.class})
+  call L23 ReflectWorker.class.Class#getDeclaredConstructor(Class[]{0: Tool.class}).Constructor#newInstance(Object[]{0: new Wrench()})
+  returns ReflectWorker.class.Class#getDeclaredConstructor(Class[]{0: Tool.class}).Constructor#newInstance(Object[]{0: new Wrench()})
+
+fixture.reflective.Workshop#create()Lfixture/reflective/CreatedWorker;
+  call L27 this.factory.AutowireCapableBeanFactory#createBean(CreatedWorker.class)
+  returns this.factory.AutowireCapableBeanFactory#createBean(CreatedWorker.class)
+
+fixture.reflective.Workshop#withArgs()Lfixture/reflective/ArgsWorker;
+  call L31 this.beans.BeanFactory#getBean(ArgsWorker.class, Object[]{0: new Wrench()})
+  returns this.beans.BeanFactory#getBean(ArgsWorker.class, Object[]{0: new Wrench()})
+
+fixture.reflective.Workshop#provided()Lfixture/reflective/ProvidedWorker;
+  call L35 this.provider.ObjectProvider#getObject(Object[]{0: new Wrench()})
+  returns this.provider.ObjectProvider#getObject(Object[]{0: new Wrench()})
+
+fixture.reflective.Workshop#util()Lfixture/reflective/UtilWorker;
+  call L39 UtilWorker.class.Class#getDeclaredConstructor(Class[]{0: Tool.class})
+  call L39 BeanUtils#instantiateClass(UtilWorker.class.Class#getDeclaredConstructor(Class[]{0: Tool.class}), Object[]{0: new Wrench()})
+  returns BeanUtils#instantiateClass(UtilWorker.class.Class#getDeclaredConstructor(Class[]{0: Tool.class}), Object[]{0: new Wrench()})
+
+fixture.reflective.Wrench#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reflective.Wrench#use(Ljava/lang/String;)V
+  call L7 System.out.PrintStream#println(concat("wrench ", p0(job)))
+
+fixture.routedcalls.RoutedOrderHandler#<init>(Lfixture/proxies/OrderService;Lfixture/proxies/AuditPort;)V
+  call L20 this.Object#<init>()
+  write L21 this.orders = p0(orders)
+  write L22 this.audit = p1(audit)
+
+fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L26 p0(request).ServerRequest#pathVariable("id")
+  call L27 this.orders.OrderService#place(new Order(p0(request).ServerRequest#pathVariable("id"), 1L))
+  call L28 this.audit.AuditPort#record(p0(request).ServerRequest#pathVariable("id"))
+  call L29 ServerResponse#status(201)
+  call L29 ServerResponse#status(201).BodyBuilder#build()
+  returns ServerResponse#status(201).BodyBuilder#build()
+
+fixture.routedcalls.RoutedOrderRoutes#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
+  call L16 RequestPredicates#POST("/routed/orders/{id}")
+  call L16 Objects#requireNonNull(p0(handler))
+  call L16 RouterFunctions#route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler)))
+  returns RouterFunctions#route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler)))
+
+fixture.routers.OrderHandler#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L11 ServerResponse#ok()
+  call L11 ServerResponse#ok().BodyBuilder#body("orders")
+  returns ServerResponse#ok().BodyBuilder#body("orders")
+
+fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L15 ServerResponse#ok()
+  call L15 p0(request).ServerRequest#pathVariable("id")
+  call L15 ServerResponse#ok().BodyBuilder#body(p0(request).ServerRequest#pathVariable("id"))
+  returns ServerResponse#ok().BodyBuilder#body(p0(request).ServerRequest#pathVariable("id"))
+
+fixture.routers.OrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L19 ServerResponse#status(201)
+  call L19 ServerResponse#status(201).BodyBuilder#build()
+  returns ServerResponse#status(201).BodyBuilder#build()
+
+fixture.routers.RouterConfig#<init>()V
+  call L28 this.Object#<init>()
+
+fixture.routers.RouterConfig#orderRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
+  call L31 RouterFunctions#route()
+  call L32 RouterFunctions#route().Builder#path("/orders", fn RouterConfig#lambda$orderRoutes$0(p0(orders)))
+  call L36 RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN})
+  call L36 RouterFunctions#route().Builder#path("/orders", fn RouterConfig#lambda$orderRoutes$0(p0(orders))).Builder#nest(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}), fn RouterConfig#lambda$orderRoutes$1)
+  call L38 RouterFunctions#route().Builder#path("/orders", fn RouterConfig#lambda$orderRoutes$0(p0(orders))).Builder#nest(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}), fn RouterConfig#lambda$orderRoutes$1).Builder#path("/catalog", fn RouterConfig#lambda$orderRoutes$3(p0(orders)))
+  call L39 RouterFunctions#route().Builder#path("/orders", fn RouterConfig#lambda$orderRoutes$0(p0(orders))).Builder#nest(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}), fn RouterConfig#lambda$orderRoutes$1).Builder#path("/catalog", fn RouterConfig#lambda$orderRoutes$3(p0(orders))).Builder#before(fn RouterConfig#lambda$orderRoutes$4)
+  call L40 RouterFunctions#route().Builder#path("/orders", fn RouterConfig#lambda$orderRoutes$0(p0(orders))).Builder#nest(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}), fn RouterConfig#lambda$orderRoutes$1).Builder#path("/catalog", fn RouterConfig#lambda$orderRoutes$3(p0(orders))).Builder#before(fn RouterConfig#lambda$orderRoutes$4).Builder#build()
+  returns RouterFunctions#route().Builder#path("/orders", fn RouterConfig#lambda$orderRoutes$0(p0(orders))).Builder#nest(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}), fn RouterConfig#lambda$orderRoutes$1).Builder#path("/catalog", fn RouterConfig#lambda$orderRoutes$3(p0(orders))).Builder#before(fn RouterConfig#lambda$orderRoutes$4).Builder#build()
+
+fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
+  call L45 RequestPredicates#GET("/public/routes/{id}")
+  call L45 Objects#requireNonNull(p0(orders))
+  call L45 RouterFunctions#route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders)))
+  call L46 RequestPredicates#POST("/admin/routes")
+  call L46 RequestPredicates#PUT("/admin/routes")
+  call L46 RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes"))
+  call L46 Objects#requireNonNull(p0(orders))
+  call L46 RouterFunctions#route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))).RouterFunction#andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders)))
+  call L47 RequestPredicates#path("/internal/**")
+  call L47 RequestPredicates#path("/internal/**").RequestPredicate#negate()
+  call L47 RequestPredicates#method(HttpMethod.DELETE)
+  call L47 RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE))
+  call L47 RouterFunctions#route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))).RouterFunction#andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))).RouterFunction#andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0)
+  call L48 RequestPredicates#path("/v2")
+  call L48 RequestPredicates#GET("/orders")
+  call L48 Objects#requireNonNull(p0(orders))
+  call L48 RouterFunctions#route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders)))
+  call L49 RequestPredicates#GET("/search")
+  call L49 RequestPredicates#param("q", "all")
+  call L49 RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all"))
+  call L49 Objects#requireNonNull(p0(orders))
+  call L49 RouterFunctions#route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders)))
+  call L48 RouterFunctions#route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))).RouterFunction#andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))).RouterFunction#andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0).RouterFunction#andNest(RequestPredicates#path("/v2"), RouterFunctions#route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))))
+  returns RouterFunctions#route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))).RouterFunction#andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))).RouterFunction#andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0).RouterFunction#andNest(RequestPredicates#path("/v2"), RouterFunctions#route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))))
+
+fixture.routers.RouterConfig#lambda$staticRoutes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L47 ServerResponse#noContent()
+  call L47 ServerResponse#noContent().HeadersBuilder#build()
+  returns ServerResponse#noContent().HeadersBuilder#build()
+
+fixture.routers.RouterConfig#lambda$orderRoutes$4(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerRequest;
+  returns p0(request)
+
+fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
+  call L38 RequestPredicates#GET("/items")
+  call L38 Objects#requireNonNull(p0(orders))
+  call L38 RouterFunctions#route(RequestPredicates#GET("/items"), fn OrderHandler#list(p0(orders)))
+  returns RouterFunctions#route(RequestPredicates#GET("/items"), fn OrderHandler#list(p0(orders)))
+
+fixture.routers.RouterConfig#lambda$orderRoutes$1(Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V
+  call L37 p0(builder).Builder#GET("/orders-text", fn RouterConfig#lambda$orderRoutes$2)
+
+fixture.routers.RouterConfig#lambda$orderRoutes$2(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L37 ServerResponse#ok()
+  call L37 ServerResponse#ok().BodyBuilder#body("orders")
+  returns ServerResponse#ok().BodyBuilder#body("orders")
+
+fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V
+  call L33 Objects#requireNonNull(p0(orders))
+  call L33 p1(builder).Builder#GET("/{id}", fn OrderHandler#get(p0(orders)))
+  call L34 RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON})
+  call L34 Objects#requireNonNull(p0(orders))
+  call L34 p1(builder).Builder#GET("/{id}", fn OrderHandler#get(p0(orders))).Builder#POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders)))
+  call L35 RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON})
+  call L35 Objects#requireNonNull(p0(orders))
+  call L35 p1(builder).Builder#GET("/{id}", fn OrderHandler#get(p0(orders))).Builder#POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))).Builder#GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders)))
+
+fixture.security.adapter.AdapterSecurityConfig#<init>()V
+  call L19 this.WebSecurityConfigurerAdapter#<init>()
+
+fixture.security.adapter.AdapterSecurityConfig#configure(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L22 p0(http).HttpSecurity#antMatcher("/public/**")
+  call L22 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests()
+  call L23 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"})
+  call L23 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll()
+  call L24 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"})
+  call L24 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN")
+  call L25 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").ExpressionInterceptUrlRegistry#anyRequest()
+  call L25 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#authenticated()
+  call L26 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#and()
+  call L27 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#and().HttpSecurity#httpBasic()
+  call L28 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#and().HttpSecurity#httpBasic().HttpBasicConfigurer#and()
+  call L29 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#and().HttpSecurity#httpBasic().HttpBasicConfigurer#and().HttpSecurity#csrf()
+  call L29 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().ExpressionInterceptUrlRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#and().HttpSecurity#httpBasic().HttpBasicConfigurer#and().HttpSecurity#csrf().CsrfConfigurer#disable()
+
+fixture.security.auth.AuthChainsConfig#<init>()V
+  call L26 this.Object#<init>()
+
+fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L30 p0(http).HttpSecurity#requestMatchers(fn AuthChainsConfig#lambda$apiChain$0)
+  call L31 p0(http).HttpSecurity#requestMatchers(fn AuthChainsConfig#lambda$apiChain$0).HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$apiChain$1)
+  call L32 p0(http).HttpSecurity#requestMatchers(fn AuthChainsConfig#lambda$apiChain$0).HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$apiChain$1).HttpSecurity#oauth2ResourceServer(fn AuthChainsConfig#lambda$apiChain$2(this))
+  call L33 p0(http).HttpSecurity#requestMatchers(fn AuthChainsConfig#lambda$apiChain$0).HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$apiChain$1).HttpSecurity#oauth2ResourceServer(fn AuthChainsConfig#lambda$apiChain$2(this)).HttpSecurity#httpBasic(fn AuthChainsConfig#lambda$apiChain$4)
+  call L34 p0(http).HttpSecurity#requestMatchers(fn AuthChainsConfig#lambda$apiChain$0).HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$apiChain$1).HttpSecurity#oauth2ResourceServer(fn AuthChainsConfig#lambda$apiChain$2(this)).HttpSecurity#httpBasic(fn AuthChainsConfig#lambda$apiChain$4).HttpSecurity#addFilterBefore(new ForwardedHeaderFilter(), BasicAuthenticationFilter.class)
+  call L35 p0(http).HttpSecurity#requestMatchers(fn AuthChainsConfig#lambda$apiChain$0).HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$apiChain$1).HttpSecurity#oauth2ResourceServer(fn AuthChainsConfig#lambda$apiChain$2(this)).HttpSecurity#httpBasic(fn AuthChainsConfig#lambda$apiChain$4).HttpSecurity#addFilterBefore(new ForwardedHeaderFilter(), BasicAuthenticationFilter.class).HttpSecurity#addFilterAfter(p1(auditFilter), BearerTokenAuthenticationFilter.class)
+  call L36 p0(http).HttpSecurity#requestMatchers(fn AuthChainsConfig#lambda$apiChain$0).HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$apiChain$1).HttpSecurity#oauth2ResourceServer(fn AuthChainsConfig#lambda$apiChain$2(this)).HttpSecurity#httpBasic(fn AuthChainsConfig#lambda$apiChain$4).HttpSecurity#addFilterBefore(new ForwardedHeaderFilter(), BasicAuthenticationFilter.class).HttpSecurity#addFilterAfter(p1(auditFilter), BearerTokenAuthenticationFilter.class).HttpSecurity#requiresChannel(fn AuthChainsConfig#lambda$apiChain$5)
+  call L37 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L43 p0(http).HttpSecurity#antMatcher("/web/**")
+  call L43 p0(http).HttpSecurity#antMatcher("/web/**").HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$webChain$0)
+  call L44 p0(http).HttpSecurity#antMatcher("/web/**").HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$webChain$0).HttpSecurity#formLogin(fn AuthChainsConfig#lambda$webChain$1)
+  call L45 p0(http).HttpSecurity#antMatcher("/web/**").HttpSecurity#authorizeHttpRequests(fn AuthChainsConfig#lambda$webChain$0).HttpSecurity#formLogin(fn AuthChainsConfig#lambda$webChain$1).HttpSecurity#rememberMe(fn AuthChainsConfig#lambda$webChain$2)
+  call L46 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;
+  call L52 new JwtGrantedAuthoritiesConverter().JwtGrantedAuthoritiesConverter#setAuthoritiesClaimName("roles")
+  call L53 new JwtGrantedAuthoritiesConverter().JwtGrantedAuthoritiesConverter#setAuthorityPrefix("ROLE_")
+  call L55 new JwtAuthenticationConverter().JwtAuthenticationConverter#setJwtGrantedAuthoritiesConverter(new JwtGrantedAuthoritiesConverter())
+  call L56 new JwtAuthenticationConverter().JwtAuthenticationConverter#setPrincipalClaimName("preferred_username")
+  returns new JwtAuthenticationConverter()
+
+fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+  returns new GrantedAuthorityDefaults("")
+
+fixture.security.auth.AuthChainsConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;
+  call L70 new RoleHierarchyImpl().RoleHierarchyImpl#setHierarchy("ROLE_ADMIN > ROLE_STAFF\nROLE_STAFF > ROLE_USER > ROLE_GUEST")
+  returns new RoleHierarchyImpl()
+
+fixture.security.auth.AuthChainsConfig#lambda$webChain$2(Lorg/springframework/security/config/annotation/web/configurers/RememberMeConfigurer;)V
+  call L45 p0(remember).RememberMeConfigurer#key("remember-key")
+  call L45 p0(remember).RememberMeConfigurer#key("remember-key").RememberMeConfigurer#tokenValiditySeconds(3600)
+
+fixture.security.auth.AuthChainsConfig#lambda$webChain$1(Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;)V
+  call L44 p0(form).FormLoginConfigurer#loginPage("/web/login")
+  call L44 p0(form).FormLoginConfigurer#loginPage("/web/login").FormLoginConfigurer#permitAll()
+
+fixture.security.auth.AuthChainsConfig#lambda$webChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L43 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L43 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.security.auth.AuthChainsConfig#lambda$apiChain$5(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  call L36 p0(channel).ChannelRequestMatcherRegistry#anyRequest()
+  call L36 p0(channel).ChannelRequestMatcherRegistry#anyRequest().RequiresChannelUrl#requiresSecure()
+
+fixture.security.auth.AuthChainsConfig#lambda$apiChain$4(Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;)V
+  call L33 p0(basic).HttpBasicConfigurer#realmName("api")
+
+fixture.security.auth.AuthChainsConfig#lambda$apiChain$2(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer;)V
+  call L32 p0(server).OAuth2ResourceServerConfigurer#jwt(fn AuthChainsConfig#lambda$apiChain$3(this))
+
+fixture.security.auth.AuthChainsConfig#lambda$apiChain$3(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer$JwtConfigurer;)V
+  call L32 this.AuthChainsConfig#jwtAuthenticationConverter()
+  call L32 p0(jwt).JwtConfigurer#jwtAuthenticationConverter(this.AuthChainsConfig#jwtAuthenticationConverter())
+
+fixture.security.auth.AuthChainsConfig#lambda$apiChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L31 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L31 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.security.auth.AuthChainsConfig#lambda$apiChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V
+  call L30 p0(matchers).RequestMatcherConfigurer#antMatchers(String[]{0: "/api/**"})
+  call L30 p0(matchers).RequestMatcherConfigurer#antMatchers(String[]{0: "/api/**"}).RequestMatcherConfigurer#antMatchers(HttpMethod.GET, String[]{0: "/v2/**"})
+
+fixture.security.chain.FilterChainSecurityConfig#<init>()V
+  call L17 this.Object#<init>()
+
+fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L21 p0(http).HttpSecurity#antMatcher("/public/**")
+  call L21 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeHttpRequests(fn FilterChainSecurityConfig#lambda$api$0)
+  call L25 Customizer#withDefaults()
+  call L25 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeHttpRequests(fn FilterChainSecurityConfig#lambda$api$0).HttpSecurity#httpBasic(Customizer#withDefaults())
+  call L26 p0(http).HttpSecurity#antMatcher("/public/**").HttpSecurity#authorizeHttpRequests(fn FilterChainSecurityConfig#lambda$api$0).HttpSecurity#httpBasic(Customizer#withDefaults()).HttpSecurity#csrf(fn FilterChainSecurityConfig#lambda$api$1)
+  call L27 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.chain.FilterChainSecurityConfig#lambda$api$1(Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;)V
+  call L26 p0(csrf).CsrfConfigurer#disable()
+
+fixture.security.chain.FilterChainSecurityConfig#lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L22 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/public/**"})
+  call L22 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll()
+  call L23 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"})
+  call L23 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN")
+  call L24 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L24 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/public/**"}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(HttpMethod.POST, String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.security.dispatch.DispatcherSecurityConfig#<init>()V
+  call L16 this.Object#<init>()
+
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L19 p0(http).HttpSecurity#antMatcher("/dispatch/**")
+  call L20 p0(http).HttpSecurity#antMatcher("/dispatch/**").HttpSecurity#authorizeHttpRequests(fn DispatcherSecurityConfig#lambda$dispatch$0)
+  call L25 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L21 p0(auth).AuthorizationManagerRequestMatcherRegistry#withObjectPostProcessor(NoPostProcessing.NONE)
+  call L22 p0(auth).AuthorizationManagerRequestMatcherRegistry#withObjectPostProcessor(NoPostProcessing.NONE).AuthorizationManagerRequestMatcherRegistry#dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR})
+  call L22 p0(auth).AuthorizationManagerRequestMatcherRegistry#withObjectPostProcessor(NoPostProcessing.NONE).AuthorizationManagerRequestMatcherRegistry#dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR}).AuthorizedUrl#permitAll()
+  call L23 p0(auth).AuthorizationManagerRequestMatcherRegistry#withObjectPostProcessor(NoPostProcessing.NONE).AuthorizationManagerRequestMatcherRegistry#dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/dispatch/admin/**"})
+  call L23 p0(auth).AuthorizationManagerRequestMatcherRegistry#withObjectPostProcessor(NoPostProcessing.NONE).AuthorizationManagerRequestMatcherRegistry#dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/dispatch/admin/**"}).AuthorizedUrl#hasRole("ADMIN")
+  call L24 p0(auth).AuthorizationManagerRequestMatcherRegistry#withObjectPostProcessor(NoPostProcessing.NONE).AuthorizationManagerRequestMatcherRegistry#dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/dispatch/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L24 p0(auth).AuthorizationManagerRequestMatcherRegistry#withObjectPostProcessor(NoPostProcessing.NONE).AuthorizationManagerRequestMatcherRegistry#dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/dispatch/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.security.dispatch.NoPostProcessing#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.security.dispatch.NoPostProcessing#<clinit>()V
+  write L7 NoPostProcessing.NONE = new 1()
+
+fixture.security.dispatch.NoPostProcessing$1#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.security.dispatch.NoPostProcessing$1#postProcess(Ljava/lang/Object;)Ljava/lang/Object;
+  returns p0(object)
+
+fixture.security.dsl.AuditDsl#<init>()V
+  call L9 this.AbstractHttpConfigurer#<init>()
+  write L10 this.level = "low"
+
+fixture.security.dsl.AuditDsl#level(Ljava/lang/String;)Lfixture/security/dsl/AuditDsl;
+  write L13 this.level = p0(level)
+  returns this
+
+fixture.security.dsl.AuditDsl#configure(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L19 p0(http).HttpSecurity#addFilterAfter(new ShallowEtagHeaderFilter(), AnonymousAuthenticationFilter.class)
+
+fixture.security.dsl.AuditDsl#configure(Lorg/springframework/security/config/annotation/SecurityBuilder;)V
+  call L9 this.AuditDsl#configure(p0)
+
+fixture.security.dsl.DslChainsConfig#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L19 p0(http).HttpSecurity#antMatcher("/dsl/**")
+  call L20 p0(http).HttpSecurity#antMatcher("/dsl/**").HttpSecurity#authorizeHttpRequests(fn DslChainsConfig#lambda$dslChain$0)
+  call L21 p0(http).HttpSecurity#antMatcher("/dsl/**").HttpSecurity#authorizeHttpRequests(fn DslChainsConfig#lambda$dslChain$0).HttpSecurity#apply(new AuditDsl())
+  call L21 p0(http).HttpSecurity#antMatcher("/dsl/**").HttpSecurity#authorizeHttpRequests(fn DslChainsConfig#lambda$dslChain$0).HttpSecurity#apply(new AuditDsl()).AuditDsl#level("high")
+  call L22 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L28 p0(http).HttpSecurity#antMatcher("/secure/**")
+  call L29 p0(http).HttpSecurity#antMatcher("/secure/**").HttpSecurity#requiresChannel()
+  call L29 p0(http).HttpSecurity#antMatcher("/secure/**").HttpSecurity#requiresChannel().ChannelRequestMatcherRegistry#anyRequest()
+  call L29 p0(http).HttpSecurity#antMatcher("/secure/**").HttpSecurity#requiresChannel().ChannelRequestMatcherRegistry#anyRequest().RequiresChannelUrl#requiresSecure()
+  call L30 p0(http).HttpSecurity#antMatcher("/secure/**").HttpSecurity#requiresChannel().ChannelRequestMatcherRegistry#anyRequest().RequiresChannelUrl#requiresSecure().ChannelRequestMatcherRegistry#and()
+  call L31 p0(http).HttpSecurity#antMatcher("/secure/**").HttpSecurity#requiresChannel().ChannelRequestMatcherRegistry#anyRequest().RequiresChannelUrl#requiresSecure().ChannelRequestMatcherRegistry#and().HttpSecurity#httpBasic()
+  call L32 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.dsl.DslChainsConfig#lambda$dslChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L20 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L20 p0(auth).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.security.enable.EnableOnlyConfig#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.security.enable.EnableOnlyConfig#securityMarker()Ljava/lang/String;
+  returns "marker"
+
+fixture.security.findings.OpenChainsConfig#<init>()V
+  call L16 this.Object#<init>()
+
+fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L25 p0(http).HttpSecurity#antMatcher("/open/**")
+  call L26 p0(http).HttpSecurity#antMatcher("/open/**").HttpSecurity#authorizeHttpRequests(fn OpenChainsConfig#lambda$openChain$0)
+  call L28 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L35 p0(http).HttpSecurity#antMatcher("/closed/**")
+  call L35 p0(http).HttpSecurity#antMatcher("/closed/**").HttpSecurity#authorizeHttpRequests(fn OpenChainsConfig#lambda$closedChain$0)
+  call L36 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L43 p0(http).HttpSecurity#antMatcher("/kiosk/**")
+  call L43 p0(http).HttpSecurity#antMatcher("/kiosk/**").HttpSecurity#authorizeHttpRequests(fn OpenChainsConfig#lambda$fallbackChain$0)
+  call L46 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.findings.OpenChainsConfig#lambda$fallbackChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L44 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/kiosk/admin/**"})
+  call L44 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/kiosk/admin/**"}).AuthorizedUrl#hasRole("ADMIN")
+  call L45 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/kiosk/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L45 p0(authz).AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/kiosk/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.security.findings.OpenChainsConfig#lambda$closedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L35 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L35 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#denyAll()
+
+fixture.security.findings.OpenChainsConfig#lambda$openChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L27 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L27 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.security.ignoredunion.IgnoredUnionConfig#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.security.ignoredunion.IgnoredUnionConfig#ignoreUnionGet()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn IgnoredUnionConfig#lambda$ignoreUnionGet$0
+
+fixture.security.ignoredunion.IgnoredUnionConfig#ignoreUnionHead()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn IgnoredUnionConfig#lambda$ignoreUnionHead$0
+
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L22 p0(web).WebSecurity#ignoring()
+  call L22 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#mvcMatchers(HttpMethod.HEAD, String[]{0: "/ignored-union/status"})
+
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L17 p0(web).WebSecurity#ignoring()
+  call L17 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#mvcMatchers(HttpMethod.GET, String[]{0: "/ignored-union/status"})
+
+fixture.security.ignoredunion.IgnoredUnionController#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.security.ignoredunion.IgnoredUnionController#status()Ljava/lang/String;
+  returns "up"
+
+fixture.security.ignoring.IgnoringConfig#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.security.ignoring.IgnoringConfig#ignoreStatic()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  returns fn IgnoringConfig#lambda$ignoreStatic$0
+
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  call L13 p0(web).WebSecurity#ignoring()
+  call L14 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#antMatchers(String[]{0: "/static/**", 1: "/favicon.ico"})
+  call L15 p0(web).WebSecurity#ignoring().IgnoredRequestConfigurer#antMatchers(String[]{0: "/static/**", 1: "/favicon.ico"}).IgnoredRequestConfigurer#antMatchers(HttpMethod.GET, String[]{0: "/status"})
+
+fixture.security.matchers.MatcherObjectsConfig#<init>()V
+  call L21 this.Object#<init>()
+
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lorg/springframework/web/servlet/handler/HandlerMappingIntrospector;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L25 p0(http).HttpSecurity#requestMatcher(new AntPathRequestMatcher("/legacy-api/**"))
+  call L26 p0(http).HttpSecurity#requestMatcher(new AntPathRequestMatcher("/legacy-api/**")).HttpSecurity#authorizeHttpRequests(fn MatcherObjectsConfig#lambda$matcherChain$0(p1(introspector)))
+  call L33 p0(http).HttpSecurity#requestMatcher(new AntPathRequestMatcher("/legacy-api/**")).HttpSecurity#authorizeHttpRequests(fn MatcherObjectsConfig#lambda$matcherChain$0(p1(introspector))).HttpSecurity#oauth2ResourceServer(fn MatcherObjectsConfig#lambda$matcherChain$1)
+  call L34 p0(http).HttpSecurity#requestMatcher(new AntPathRequestMatcher("/legacy-api/**")).HttpSecurity#authorizeHttpRequests(fn MatcherObjectsConfig#lambda$matcherChain$0(p1(introspector))).HttpSecurity#oauth2ResourceServer(fn MatcherObjectsConfig#lambda$matcherChain$1).HttpSecurity#x509(fn MatcherObjectsConfig#lambda$matcherChain$3)
+  call L35 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$3(Lorg/springframework/security/config/annotation/web/configurers/X509Configurer;)V
+  call L34 p0(x509).X509Configurer#subjectPrincipalRegex("CN=(.*?)(?:,|$)")
+
+fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$1(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer;)V
+  call L33 p0(server).OAuth2ResourceServerConfigurer#opaqueToken(fn MatcherObjectsConfig#lambda$matcherChain$2)
+
+fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$2(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer$OpaqueTokenConfigurer;)V
+  call L33 p0(token).OpaqueTokenConfigurer#introspectionUri("https://idp.example.com/introspect")
+  call L33 p0(token).OpaqueTokenConfigurer#introspectionUri("https://idp.example.com/introspect").OpaqueTokenConfigurer#introspectionClientCredentials("fixture", "secret")
+
+fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$0(Lorg/springframework/web/servlet/handler/HandlerMappingIntrospector;Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L27 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")})
+  call L27 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN")
+  call L28 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)})
+  call L28 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated()
+  call L29 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")})
+  call L29 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}).AuthorizedUrl#permitAll()
+  call L30 PathRequest#toStaticResources()
+  call L30 PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()
+  call L30 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()})
+  call L30 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()}).AuthorizedUrl#permitAll()
+  call L31 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/legacy-api/ops/**"})
+  call L31 AuthorityAuthorizationManager#hasRole("OPS")
+  call L31 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/legacy-api/ops/**"}).AuthorizedUrl#access(AuthorityAuthorizationManager#hasRole("OPS"))
+  call L32 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/legacy-api/ops/**"}).AuthorizedUrl#access(AuthorityAuthorizationManager#hasRole("OPS")).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L32 p1(auth).AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new MvcRequestMatcher(p0(introspector), "/legacy-api/items/**")}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new RegexRequestMatcher("/legacy-api/v[0-9]+/.*", null)}).AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: new AntPathRequestMatcher("/legacy-api/health", "GET")}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#requestMatchers(RequestMatcher[]{0: PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()}).AuthorizedUrl#permitAll().AuthorizationManagerRequestMatcherRegistry#antMatchers(String[]{0: "/legacy-api/ops/**"}).AuthorizedUrl#access(AuthorityAuthorizationManager#hasRole("OPS")).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#denyAll()
+
+fixture.security.negated.NegatedSecurityConfig#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L18 p0(http).HttpSecurity#antMatcher("/app/**")
+  call L19 p0(http).HttpSecurity#antMatcher("/app/**").HttpSecurity#authorizeRequests(fn NegatedSecurityConfig#lambda$accounts$0)
+  call L24 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.negated.NegatedSecurityConfig#lambda$accounts$0(Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry;)V
+  call L20 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"})
+  call L20 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not()
+  call L20 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated()
+  call L21 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"})
+  call L21 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"}).MvcMatchersAuthorizedUrl#servletPath("/app")
+  call L21 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"}).MvcMatchersAuthorizedUrl#servletPath("/app").AuthorizedUrl#hasRole("ANALYST")
+  call L22 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"}).MvcMatchersAuthorizedUrl#servletPath("/app").AuthorizedUrl#hasRole("ANALYST").ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/billing/**"})
+  call L22 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"}).MvcMatchersAuthorizedUrl#servletPath("/app").AuthorizedUrl#hasRole("ANALYST").ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/billing/**"}).AuthorizedUrl#not()
+  call L22 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"}).MvcMatchersAuthorizedUrl#servletPath("/app").AuthorizedUrl#hasRole("ANALYST").ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/billing/**"}).AuthorizedUrl#not().AuthorizedUrl#hasRole("TRIAL")
+  call L23 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"}).MvcMatchersAuthorizedUrl#servletPath("/app").AuthorizedUrl#hasRole("ANALYST").ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/billing/**"}).AuthorizedUrl#not().AuthorizedUrl#hasRole("TRIAL").ExpressionInterceptUrlRegistry#anyRequest()
+  call L23 p0(auth).ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/signup/**"}).AuthorizedUrl#not().AuthorizedUrl#authenticated().ExpressionInterceptUrlRegistry#mvcMatchers(String[]{0: "/reports/**"}).MvcMatchersAuthorizedUrl#servletPath("/app").AuthorizedUrl#hasRole("ANALYST").ExpressionInterceptUrlRegistry#antMatchers(String[]{0: "/app/billing/**"}).AuthorizedUrl#not().AuthorizedUrl#hasRole("TRIAL").ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.security.ordered.AdminAdapterConfig#<init>()V
+  call L17 this.WebSecurityConfigurerAdapter#<init>()
+
+fixture.security.ordered.AdminAdapterConfig#configure(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L20 p0(http).HttpSecurity#antMatcher("/admin/**")
+  call L20 p0(http).HttpSecurity#antMatcher("/admin/**").HttpSecurity#authorizeRequests()
+  call L20 p0(http).HttpSecurity#antMatcher("/admin/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#anyRequest()
+  call L20 p0(http).HttpSecurity#antMatcher("/admin/**").HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#hasRole("ADMIN")
+
+fixture.security.ordered.OrderedChainsConfig#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L15 p0(http).HttpSecurity#antMatcher("/reports/**")
+  call L15 p0(http).HttpSecurity#antMatcher("/reports/**").HttpSecurity#authorizeHttpRequests(fn OrderedChainsConfig#lambda$reportsChain$0)
+  call L16 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L22 p0(http).HttpSecurity#antMatcher("/admin/**")
+  call L22 p0(http).HttpSecurity#antMatcher("/admin/**").HttpSecurity#authorizeHttpRequests(fn OrderedChainsConfig#lambda$adminChain$0)
+  call L23 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.security.ordered.OrderedChainsConfig#lambda$adminChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L22 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L22 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#hasRole("ADMIN")
+
+fixture.security.ordered.OrderedChainsConfig#lambda$reportsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L15 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L15 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
+fixture.security.users.UsersConfig#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.security.users.UsersConfig#users()Lorg/springframework/security/core/userdetails/UserDetailsService;
+  returns new InMemoryUserDetailsManager()
+
+fixture.sinkset.BrightLamp#<init>()V
+  call L8 this.Lamp#<init>()
+
+fixture.sinkset.BrightLamp#shine(Ljava/lang/String;)V
+  call L11 System.out.PrintStream#println(concat("bright ", p0(text)))
+
+fixture.sinkset.Lamp#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.sinkset.Lamp#shine(Ljava/lang/String;)V
+  call L14 System.out.PrintStream#println(concat("lamp ", p0(text)))
+
+fixture.sinkset.Porch#<init>(Lfixture/sinkset/Lamp;)V
+  call L10 this.Object#<init>()
+  write L11 this.lamp = p0(lamp)
+
+fixture.sinkset.Porch#greet(Ljava/lang/String;)V
+  call L15 this.lamp.Lamp#shine(p0(text))
+
+fixture.web.AuditFilter#<init>()V
+  call L12 this.OncePerRequestFilter#<init>()
+
+fixture.web.AuditFilter#doFilterInternal(Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;Ljavax/servlet/FilterChain;)V
+  call L16 p1(response).HttpServletResponse#setHeader("X-Audited", "true")
+  call L17 p2(chain).FilterChain#doFilter(p0(request), p1(response))
+
+fixture.web.Greeting#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.web.Greeting#<init>(Ljava/lang/String;)V
+  call L13 this.Object#<init>()
+  write L14 this.message = p0(message)
+
+fixture.web.Greeting#getMessage()Ljava/lang/String;
+  returns this.message
+
+fixture.web.Greeting#setMessage(Ljava/lang/String;)V
+  write L23 this.message = p0(message)
+
+fixture.web.GreetingApiController#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.web.GreetingApiController#hello(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("Hello, ", p0(who))
+
+fixture.web.GreetingController#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.web.GreetingController#greet(Ljava/lang/String;)Lfixture/web/Greeting;
+  returns new Greeting(concat("Hello, ", p0(name)))
+
+fixture.web.GreetingController#create(Lfixture/web/Greeting;)Lfixture/web/Greeting;
+  returns p0(greeting)
+
+fixture.web.NamedController#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+  returns p0(body)
+

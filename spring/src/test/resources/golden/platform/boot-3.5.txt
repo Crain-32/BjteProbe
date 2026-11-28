@@ -1,0 +1,25 @@
+librariesComplete true
+components
+  jackson2 2.21.4
+    com.fasterxml.jackson.core:jackson-databind:2.21.4 (pom.properties) @ jackson-databind-2.21.4.jar!/META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.properties
+  reactor-core 3.7.19
+    reactor-core 3.7.19 (Implementation-Version) @ reactor-core-3.7.19.jar!/META-INF/MANIFEST.MF
+  servlet-api 6.0
+    jakarta/servlet/ Specification-Version 6.0 @ tomcat-embed-core-10.1.55.jar!/META-INF/MANIFEST.MF
+  spring-boot 3.5.16
+    spring-boot 3.5.16 (Implementation-Version) @ spring-boot-3.5.16.jar!/META-INF/MANIFEST.MF
+  spring-framework 6.2.19
+    spring-core 6.2.19 (Implementation-Version) @ spring-core-6.2.19.jar!/META-INF/MANIFEST.MF
+  spring-security 6.5.11
+    spring-security-core 6.5.11 (Implementation-Version) @ spring-security-core-6.5.11.jar!/META-INF/MANIFEST.MF
+classes
+  FALSE javax.servlet.Filter
+  TRUE jakarta.servlet.Filter
+  FALSE org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+  TRUE org.springframework.web.client.RestClient
+  TRUE org.springframework.boot.web.client.RestTemplateBuilder
+  FALSE org.springframework.boot.restclient.RestTemplateBuilder
+  TRUE com.fasterxml.jackson.databind.ObjectMapper
+  FALSE tools.jackson.databind.ObjectMapper
+  TRUE java.lang.String
+diagnostics (none)

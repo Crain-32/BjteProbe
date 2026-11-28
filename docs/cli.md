@@ -1,0 +1,608 @@
+# The `bprobe` command line
+
+`bprobe` runs a query file on one or more compiled applications and prints the results, as text or as JSON lines. With
+`--tui` it is a full-screen editor that keeps the applications loaded and runs statements on them as you write.
+
+For the query language itself, see [the query language](query-language.md) and [writing queries](writing-queries.md).
+
+## Building it
+
+```sh
+$ ./gradlew :cli:bprobe            # writes cli/build/bprobe; ./gradlew build builds it too
+$ cli/build/bprobe --version
+bprobe 0.1.0-SNAPSHOT
+includes Lanterna 3.1.5 (LGPL-3.0), SnakeYAML 2.7 (Apache-2.0); see META-INF/licenses
+```
+
+`cli/build/bprobe` is one executable file: a short shell script in front of a runnable jar. It needs JDK 25. Copy it
+anywhere on your `PATH`; `java -jar cli/build/bprobe …` works too. The bundled libraries and their licenses are listed
+in [THIRD-PARTY.md](../THIRD-PARTY.md); the license texts are inside the executable under `META-INF/licenses/`.
+
+## Usage
+
+```
+$ bprobe --help
+Usage: bprobe --sources <path>... [options]
+
+Runs a query file on each source and prints the results.
+
+  --sources <path>...      what to scan, one scan per path, in order:
+                             a Spring Boot jar or war (with its libraries),
+                             a .classpath file (classes=, resources= and lib= lines),
+                             or a class directory or plain jar (classes only)
+                           each scan is named by the file's stem (employee-service.jar -> employee-service)
+  --query-file <file>      the query file; without it, the query is read from standard input
+  --output-file <file>     where to write the output; without it, standard output
+  --output-format <fmt>    text (the default) or jsonl
+  --path <dir>             where `import def ... from "f.query"` looks after the query file's directory
+                             (the working directory for standard input); may be repeated
+  --with '<settings>'      settings for every statement: --with 'domain spring, callDepth 10'
+  --assume '<assumptions>' assumptions for every statement: --assume 'profiles("prod"), config closed'
+  --tui                    the full-screen front end
+  --no-index               with --tui, no background call-site indexing
+  --help                   this text
+  --version                the version
+
+Exit status: 0 it ran, 1 the query has errors, 2 a usage or I/O error, 3 an internal error.
+```
+
+A first run, on a `.classpath` file for a Spring Boot 4.2 application:
+
+```
+$ cat beans.query
+with domain spring {
+    from bean b where b.name == "greetingController" select b, b.name, b.source
+    exists bean b where b.name == "greetingController"
+}
+$ bprobe --sources boot-4.2.classpath --query-file beans.query
+from bean b
+where b.name == "greetingController"
+select b, b.name, b.source
+-- 1 row, complete: b | b.name | b.source
+greetingController | "greetingController" | fixture.web.GreetingController
+
+exists bean b
+where b.name == "greetingController"
+-- TRUE, complete
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+```
+
+The flags in detail:
+
+- **`--sources <path>...`** takes every argument up to the next flag. Each path is one scan; the query runs on each in
+  that order ([Sources](#sources)).
+- **`--query-file <file>`**: the query. Without it, the query is read from standard input (`bprobe --sources app.jar <
+  q.query`); if standard input is a terminal, that is a usage error.
+- **`--output-file <file>`**: where the output goes, created or truncated; without it, standard output. Output is
+  always UTF-8. It may not be a file the run reads (the query file, a source, or an entry of a `.classpath` file).
+- **`--output-format text|jsonl`**: [Output](#output).
+- **`--path <dir>`**, repeatable: where imports look after the importing file's directory
+  ([Imports](#imports-and---path)). A directory that doesn't exist is a usage error (exit 2):
+  `bprobe: --path: no such directory: lib2 (see bprobe --help)`.
+- **`--with '<settings>'`** and **`--assume '<assumptions>'`**: settings and assumptions for every statement
+  ([below](#--with-and---assume)).
+- **`--tui`**: the full-screen front end ([The TUI](#the-tui)). **`--no-index`** turns off its background indexing; the
+  one-shot command accepts it and ignores it.
+- **`--help`** and **`--version`** print and exit 0, whatever else is on the line.
+
+Every flag but `--path` may be given once. An unknown flag, a repeated flag, a stray argument, a flag with no value
+and an empty value are usage errors. `--flag=value` is not accepted; write `--flag value`. A value that starts with
+`--` is read as the next flag:
+
+```
+$ bprobe --sources boot-4.2.classpath --query-file=beans.query
+bprobe: unknown flag --query-file=beans.query (see bprobe --help)
+$ bprobe --sources boot-4.2.classpath --query-file --with
+bprobe: --query-file needs a file (see bprobe --help)
+```
+
+## Sources
+
+Each `--sources` path is one scan, named by its file name without the last extension.
+
+| Path | Read as | Libraries | Scan name |
+|---|---|---|---|
+| A Spring Boot jar (it has `BOOT-INF/`), or a Boot war (it has `WEB-INF/lib/` and `WEB-INF/classpath.idx`) | The application classes, then the nested library jars in `classpath.idx` order | Complete: the archive's own | `shop-app.jar` → `shop-app` |
+| Any other war (named `.war`, or with `WEB-INF/classes/`, `WEB-INF/lib/` or `WEB-INF/web.xml`) | `WEB-INF/classes/`, then each `WEB-INF/lib/*.jar` in name order | Incomplete: the servlet container brings its own jars | `shop.war` → `shop` |
+| A `.classpath` file | Its `classes=`, `resources=` and `lib=` lines ([below](#the-classpath-file)) | Complete when it has `lib=` lines | `boot-4.2.classpath` → `boot-4.2` |
+| A directory, or any other jar | Classes only | Unknown | `build/classes/java/main` → `main` |
+
+"Libraries complete" means the scan holds everything the application runs with, so a class that isn't there is
+absent. When they are incomplete or unknown, an answer that depends on a missing class is UNKNOWN rather than FALSE.
+The same question on the same application, read four ways:
+
+```
+$ cat servlet.query
+with domain spring { exists webApplicationType w where w.type == "SERVLET" }
+$ bprobe --sources shop-app.jar boot-4.2.classpath build/classes/java/main --query-file servlet.query
+== shop-app ==
+exists webApplicationType w
+where w.type == "SERVLET"
+-- TRUE, complete
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, …) @ org.springframework.boot.WebApplicationType#deduce()
+…
+== boot-4.2 ==
+…
+-- TRUE, complete
+…
+== main ==
+exists webApplicationType w
+where w.type == "SERVLET"
+-- UNKNOWN, complete  assuming version("spring-boot", "[3.0,4.0.1)"), version("spring-boot", "[4.0.1,)")
+    because Boot deduces SERVLET from the classpath (DispatcherHandler maybe present, DispatcherServlet maybe present, …), if what isn't known allows @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+…
+diagnostic INFO UNVERIFIED_VERSION: The scan can't tell whether [platform.web-application-type.3.0, platform.web-application-type.4.0.1] apply to webApplicationType, so their rows are UNKNOWN and say what they assume @ -
+$ bprobe --sources shop.war --query-file servlet.query      # a war without the servlet container's jars
+exists webApplicationType w
+where w.type == "SERVLET"
+-- UNKNOWN, complete
+    because Boot deduces SERVLET from the classpath (Servlet maybe present, ConfigurableWebApplicationContext present, …), if what isn't known allows @ org.springframework.boot.WebApplicationType#deduce()
+```
+
+Details:
+
+- **A war for a servlet container**: only entries directly under `WEB-INF/lib/` ending in `.jar` are libraries, as a
+  container reads them. A jar in it that can't be read is skipped (`UNREADABLE_ARCHIVE`, a warning) and the rest still
+  load. A war with no classes under `WEB-INF/classes/` is noted (`NO_APPLICATION_CLASSES`). A jar that merely holds
+  something under `WEB-INF/` (web resources, say) is not a war: it is read as classes only.
+- **`WEB-INF/lib-provided/`** (a Spring Boot executable war's jars that the container would provide): a Boot war with
+  `classpath.idx` reads them as libraries, as `java -jar` runs it. A war without `classpath.idx` doesn't
+  (`PROVIDED_LIBRARIES_SKIPPED`, info).
+- **A Boot jar without `classpath.idx`** (Boot before 2.3) reads its libraries in name order (`NO_CLASSPATH_INDEX`).
+- The codes above, and `MISSING_INPUT` below, are diagnostics the engine records with the scan. `bprobe` doesn't print
+  them, in text, jsonl or the TUI, so such a scan's results still read as complete (see
+  [limitations](limitations.md)).
+- **Two sources with the same name**, a missing or unreadable path, or a file that is neither a directory, a
+  `.classpath` file nor a zip, are usage errors before anything loads:
+
+  ```
+  $ bprobe --sources boot-4.2.classpath a/boot-4.2.classpath --query-file beans.query
+  bprobe: --sources: …/boot-4.2.classpath and …/a/boot-4.2.classpath would both be the scan 'boot-4.2'; each scan is named by its file's stem, so rename one (see bprobe --help)
+  $ bprobe --sources gone.jar --query-file beans.query
+  bprobe: --sources: no such file or directory: gone.jar (see bprobe --help)
+  ```
+
+- The scans run one at a time: each is loaded, queried and closed before the next.
+
+### The `.classpath` file
+
+A text file, one `key=path` per line, that names one application's classes and the libraries it runs with:
+
+```
+# comments and blank lines are skipped
+classes=build/classes/java/main          a class directory or jar of application code; several may be joined with ':'
+resources=build/resources/main           application resources (read as application code, as Boot does)
+lib=/home/me/.m2/.../spring-web-7.0.jar  a library jar or class directory, in classpath order
+```
+
+- A relative path is relative to the `.classpath` file's directory. Leading and trailing blanks, a byte order mark and
+  CRLF line ends are ignored. `classes=` entries are joined with the platform's path separator (`:`, or `;` on
+  Windows).
+- With at least one `lib=` line the libraries are complete; with none, the scan is classes only.
+- A `classes=` or `resources=` path that doesn't exist is skipped (the engine records `MISSING_INPUT`, which `bprobe`
+  doesn't print). A `lib=`
+  path that doesn't exist is an error, since the libraries would be claimed complete without it.
+- Any other key, a line with no `=`, or a key with no path is an error naming the file and line:
+
+  ```
+  $ bprobe --sources bad.classpath --query-file beans.query
+  bprobe: …/bad.classpath:2: unknown key 'libs'; a .classpath has classes=, resources= and lib= lines (see bprobe --help)
+  ```
+
+### Making one for your build
+
+**Gradle.** The runtime classpath of the `main` source set is what the application runs with. A task in your
+`build.gradle.kts` can write it (it is configuration-cache compatible):
+
+```kotlin
+// Writes build/bprobe.classpath: the main source set's classes and resources, then its runtime libraries.
+val bprobeClasspath by tasks.registering {
+    val main = sourceSets.main.get()
+    val classes = main.output.classesDirs
+    val resources = main.output.resourcesDir!!
+    val libraries: FileCollection = configurations.runtimeClasspath.get()
+    val out = layout.buildDirectory.file("bprobe.classpath")
+    dependsOn(main.output)
+    inputs.files(libraries)
+    outputs.file(out)
+    doLast {
+        val lines = classes.files.map { "classes=$it" } + "resources=$resources" + libraries.files.map { "lib=$it" }
+        out.get().asFile.writeText(lines.joinToString("\n", postfix = "\n"))
+    }
+}
+```
+
+```
+$ ./gradlew -q bprobeClasspath
+$ head -3 build/bprobe.classpath
+classes=…/demo/build/classes/java/main
+resources=…/demo/build/resources/main
+lib=…/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-starter-webmvc/4.2.0/…/spring-boot-starter-webmvc-4.2.0.jar
+$ bprobe --sources build/bprobe.classpath --query-file handlers.query
+from handler h
+select h.method, h.patterns, h.httpMethods
+-- 1 row, complete: h.method | h.patterns | h.httpMethods
+demo.DemoApplication#hello() | ["/hello"] | ["GET"]
+```
+
+**Maven, or any other build.** Write the same three kinds of line: `classes=` for the compiled classes directory
+(`target/classes`), `resources=` if resources are copied elsewhere, and one `lib=` per runtime dependency jar, in
+classpath order. If your build produces a Spring Boot jar or war, you can pass that instead and skip the file.
+
+## Imports and `--path`
+
+`import def a from "f.query"` resolves relative to the directory of the file that writes it, then in each `--path`
+directory in order. For the query itself that is the query file's directory, or the working directory when the query
+comes from standard input. Nothing is imported implicitly.
+
+```
+$ cat lib/shared.query
+with domain spring {
+    def named(n: String) = from bean b where b.name == n select b
+}
+$ cat q/main.query
+import def named from "shared.query"
+with domain spring {
+    from named("greetingController") b select b.name, b.class
+}
+$ bprobe --sources boot-4.2.classpath --query-file q/main.query
+q/main.query:1:1: error UNKNOWN_FILE: There is no query file shared.query
+  import def named from "shared.query"
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+q/main.query:3:10: error UNKNOWN_FUNCTION: There is no function or definition named named
+      from named("greetingController") b select b.name, b.class
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+$ bprobe --sources boot-4.2.classpath --query-file q/main.query --path lib
+from named("greetingController") b
+select b.name, b.class
+-- 1 row, complete: b.name | b.class
+"greetingController" | fixture.web.GreetingController
+```
+
+A file imported from a `--path` directory resolves its own imports from its own directory first, then the `--path`
+directories; it never searches the query file's directory unless that is one of them. One file reached by two names
+(`../a/x.query`, a symbolic link) is one file; a cycle of imports is an `IMPORT_CYCLE` error. Messages name each file as
+its import wrote it.
+
+## `--with` and `--assume`
+
+`--with` takes a setting list and `--assume` an assumption list, written as in the language (`with …` and `assumptions
+<name> = …`). They apply to every statement in the file, as if the file's statements were wrapped like this:
+
+```
+<the file's imports>
+with domain <every domain the file names> {
+    assumptions <cli> = <--assume>
+    with assumptions <cli>, <--with> {
+        <the file's statements>
+    }
+}
+```
+
+The configuration from `--assume` is named `<cli>`, a name a query file can't write, so it never clashes with one the
+file declares. The file's own `with` and `assumptions` still apply, nested inside: an inner `with` overrides a setting,
+and of two assumptions on the same key the nearest wins. The result header shows what is in force:
+
+```
+$ cat props.query
+with domain spring {
+    def boot() = from component c where c.name == "spring-boot" select c
+    from boot() c select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature")
+}
+$ bprobe --sources boot-4.2.classpath --query-file props.query
+from boot() c
+select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature")
+-- 1 row, complete: propertyValue("fixture.users-endpoint") | propertyValue("fixture.feature")
+"http://users-service/users" | "off"  [UNKNOWN]
+    because fixture.users-endpoint reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ build/resources/main!/application.yml:12
+$ bprobe --sources boot-4.2.classpath --query-file props.query --assume 'profiles("staging"), config closed'
+from boot() c
+select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature")
+-- 1 row, complete, assumptions <cli> = profiles("staging"), config closed: propertyValue("fixture.users-endpoint") | propertyValue("fixture.feature")
+"http://users-service.staging/users" | "off"  assuming profiles("staging")
+```
+
+```
+$ bprobe --sources boot-4.2.classpath --query-file calls.query --with 'callDepth 10'
+from method m, m.calls c
+where m == fixture.proxies.OrderService#announce(..)
+select c.target, targets(c), proxied(c)
+-- 1 row, complete, under callDepth 10, scope App: c.target | targets(c) | proxied(c)
+…
+```
+
+- **Domains.** `--assume` is declared inside every domain the file names in its `with domain` blocks, so an assumption
+  such as `config closed` works when the file says `with domain spring { … }`. A file that names no domain needs
+  `--with 'domain spring'`; the error says so:
+
+  ```
+  $ bprobe --sources boot-4.2.classpath --query-file nodomain.query --assume 'config closed'
+  nodomain.query:1:6: error UNKNOWN_RELATION: There is no relation named bean here: bean is in domain spring (spring.beans): add 'with domain spring'
+  …
+  <--assume>:1:1: error UNKNOWN_ASSUMPTION: There is no assumption named config closed here: config closed is in domain spring (spring.environment): pass --with 'domain spring', or name the domain in the query file: with domain spring { ... }
+    config closed
+    ^^^^^^^^^^^^^
+  ```
+
+  With `--assume`, a statement outside the file's `with domain` blocks also runs with those domains in scope.
+- **The flags are parsed, never spliced in as text.** A syntax error in a flag is a usage error (exit 2); a type error
+  (an unknown setting, an argument of the wrong type) is a query error (exit 1), reported against the flag:
+
+  ```
+  $ bprobe --sources boot-4.2.classpath --query-file beans.query --with 'domain spring } from bean b select b'
+  bprobe: <--with>:1:15: error EXPECTED_EOF: Expected the end of the input after the settings, found '}' (see bprobe --help)
+  $ bprobe --sources boot-4.2.classpath --query-file beans.query --with 'callDepth 10, nosuch 3'
+  <--with>:1:15: error UNKNOWN_SETTING: There is no setting named nosuch
+    callDepth 10, nosuch 3
+                  ^^^^^^^^
+  ```
+
+## Output
+
+The query runs on each scan in turn, in `--sources` order. Each scan is separate: there are no joins across scans.
+
+### text
+
+What the engine renders for each result: the run's warnings first, then for each statement its text, its header line
+(`-- 1 row, complete, under callDepth 10: columns`), its rows with each row's evidence (`because …`) and assumptions
+(`assuming …`), and the statement's diagnostics. With more than one source, a `== <scan> ==` line comes before each
+scan's output, with a blank line between scans (see [Sources](#sources) for an example). A row's labels: `[UNKNOWN]`
+when it may not hold, `[AMBIGUOUS]` when Spring's choice depends on what the scan can't decide, `[partial]` when the row
+may be incomplete.
+
+### jsonl
+
+One JSON object per line, UTF-8, each with `"kind"` and `"scan"`. Per scan, in order:
+
+1. a `warning` line for each of the run's warnings;
+2. for each statement: a `statement` line, a `row` line per row, and a `summary` line;
+3. or, when the query has errors, an `error` line for each error and a `warning` line for each of its warnings, and
+   nothing else.
+
+| Line | Fields, always present, in this order |
+|---|---|
+| `warning` | `kind`, `scan`, `severity` (`warning`), `code`, `location` (`file:line:col`, or a name), `message` |
+| `statement` | `kind`, `scan`, `index` (from 0, per scan), `query` (the statement's canonical text), `columns`, `types`, `settings` (name → value), `configurations` (name → the assumptions of it in force) |
+| `row` | `kind`, `scan`, `index`, `values` (in column order), `truth` (`TRUE` or `UNKNOWN`), `completeness` (`complete` or `partial`), `ambiguous`, `evidence` (as text prints it after `because`), `assumptions` (as text prints it after `assuming`) |
+| `summary` | `kind`, `scan`, `index`, `rows`, `completeness`, `diagnostics` (each `{"severity", "code", "location", "message"}`) |
+| `error` | `kind`, `scan` (`null` for a syntax error, found before any scan loads), `severity`, `code`, `location`, `message` |
+
+**Values**: an entity is `{"id": "…", "text": "…"}`, where `text` is what text output prints and `id` is stable for that
+entity in that scan; the same entity has a different `id` in another scan, so join scans' outputs on `text`. Strings and
+numbers are JSON strings and numbers; an enum constant is its name (`"INTERFACE"`); a `Bool` is `true` or `false`; a
+list is an array; an UNKNOWN value is `null`. A truth statement (`exists`, a `flow` without `select`) has one column,
+`truth`, of type `Truth`, and one row whose value is `"TRUE"`, `"UNKNOWN"` or `"FALSE"`.
+
+The `beans.query` run above, as jsonl:
+
+```
+$ bprobe --sources boot-4.2.classpath --query-file beans.query --output-format jsonl
+{"kind":"statement","scan":"boot-4.2","index":0,"query":"from bean b\nwhere b.name == \"greetingController\"\nselect b, b.name, b.source","columns":["b","b.name","b.source"],"types":["Bean","String","Location"],"settings":{},"configurations":{}}
+{"kind":"row","scan":"boot-4.2","index":0,"values":[{"id":"bean:10480fc70f7267ab","text":"greetingController"},"greetingController",{"id":"location:e04d423e7f59c84c","text":"fixture.web.GreetingController"}],"truth":"TRUE","completeness":"complete","ambiguous":false,"evidence":[],"assumptions":[]}
+{"kind":"summary","scan":"boot-4.2","index":0,"rows":1,"completeness":"complete","diagnostics":[]}
+{"kind":"statement","scan":"boot-4.2","index":1,"query":"exists bean b\nwhere b.name == \"greetingController\"","columns":["truth"],"types":["Truth"],"settings":{},"configurations":{}}
+{"kind":"row","scan":"boot-4.2","index":1,"values":["TRUE"],"truth":"TRUE","completeness":"complete","ambiguous":false,"evidence":[],"assumptions":[]}
+{"kind":"summary","scan":"boot-4.2","index":1,"rows":1,"completeness":"complete","diagnostics":[{"severity":"info","code":"STOPPED_AT_MATCH","location":"-","message":"exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result"}]}
+```
+
+A list, a `Bool` and an ambiguous row, with the settings the answer depends on:
+
+```
+$ bprobe --sources boot-4.2.classpath --query-file calls.query --output-format jsonl
+{"kind":"statement","scan":"boot-4.2","index":0,"query":"from method m, m.calls c\nwhere m == fixture.proxies.OrderService#announce(..)\nselect c.target, targets(c), proxied(c)","columns":["c.target","targets(c)","proxied(c)"],"types":["Method","List<Method>","Bool"],"settings":{"callDepth":"8","scope":"App"},"configurations":{}}
+{"kind":"row","scan":"boot-4.2","index":0,"values":[{"id":"method:21eb25a45e71d457","text":"fixture.proxies.Channel#send(java.lang.String)"},[{"id":"method:eb3485bb79f96bf6","text":"fixture.proxies.MailChannel#send(java.lang.String)"},{"id":"method:1b64fbf19dc94e91","text":"fixture.proxies.SmsChannel#send(java.lang.String)"}],false],"truth":"TRUE","completeness":"complete","ambiguous":true,"evidence":["AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ …", …],"assumptions":[]}
+{"kind":"summary","scan":"boot-4.2","index":0,"rows":1,"completeness":"complete","diagnostics":[]}
+```
+
+A configuration from `--assume`:
+
+```
+$ bprobe --sources boot-4.2.classpath --query-file props.query --assume 'profiles("staging")' --output-format jsonl
+{"kind":"statement","scan":"boot-4.2","index":0,"query":"from boot() c\nselect propertyValue(\"fixture.users-endpoint\"), propertyValue(\"fixture.feature\")","columns":["propertyValue(\"fixture.users-endpoint\")","propertyValue(\"fixture.feature\")"],"types":["String","String"],"settings":{},"configurations":{"<cli>":["profiles(\"staging\")"]}}
+…
+```
+
+Errors, a syntax error (before any scan) and a type error (on a scan). The errors also go to standard error, as in text:
+
+```
+$ echo 'with domain spring { from bean b where select b.nam }' | bprobe --sources boot-4.2.classpath --output-format jsonl
+<stdin>:1:40: error RESERVED_WORD: Expected an expression, found the reserved word 'select'
+  with domain spring { from bean b where select b.nam }
+                                         ^^^^^^
+{"kind":"error","scan":null,"severity":"error","code":"RESERVED_WORD","location":"<stdin>:1:40","message":"Expected an expression, found the reserved word 'select'"}
+$ echo 'with domain spring { from bean b select b.nam }' | bprobe --sources boot-4.2.classpath --output-format jsonl
+<stdin>:1:41: error NO_SUCH_ATTRIBUTE: Bean has no attribute nam; it has id, name, kind, class, type, factoryMethod, declaredBy, mode, source
+  with domain spring { from bean b select b.nam }
+                                          ^^^^^
+{"kind":"error","scan":"boot-4.2","severity":"error","code":"NO_SUCH_ATTRIBUTE","location":"<stdin>:1:41","message":"Bean has no attribute nam; it has id, name, kind, class, type, factoryMethod, declaredBy, mode, source"}
+```
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | It ran. |
+| 1 | The query has parse or type errors. Each goes to standard error as `file:line:col: error CODE: message`, the line and a caret, and so does each warning; in jsonl each is also an `error` (or `warning`) line in the output. |
+| 2 | A usage or I/O error: a bad flag, a missing source, an unreadable or non-UTF-8 query or `.classpath` file, an output file the run reads. One line on standard error: `bprobe: <what> (see bprobe --help)`. |
+| 3 | An internal error in `bprobe` or the engine (a bug): `bprobe: internal error: …`, or `bprobe: internal error on scan <name>: …` while a scan's statements run, and a stack trace. |
+
+A syntax error stops before any scan loads. A type error stops at the first scan where it is found (some checks need
+the scan); the scans before it have printed their output. The query file is named in messages as given on the command
+line (`q/main.query:1:1`); standard input is `<stdin>`.
+
+```
+$ bprobe --sources boot-4.2.classpath --query-file nope.query
+bprobe: --query-file: no such file: nope.query (see bprobe --help)                     # exit 2
+$ bprobe --sources boot-4.2.classpath --query-file latin.query
+bprobe: latin.query is not UTF-8 text (see bprobe --help)                              # exit 2
+$ bprobe --sources boot-4.2.classpath --query-file beans.query --output-file beans.query
+bprobe: --output-file: beans.query is …/beans.query, which this run reads (see bprobe --help)   # exit 2
+$ bprobe --sources boot-4.2.classpath                    # standard input is a terminal
+bprobe: no query: give --query-file, or pipe the query to standard input (see bprobe --help)   # exit 2
+$ bprobe --sources boot-4.2.classpath --query-file deep.query     # 20,000 nested parentheses
+bprobe: internal error: java.lang.StackOverflowError
+java.lang.StackOverflowError
+	at dev.crain.bjteprobe.query.text.Parser.peek(Parser.java:949)
+…                                                                                      # exit 3
+```
+
+## JVM options
+
+`$JAVA_HOME` picks the JVM (`$JAVA_HOME/bin/java`; else `java` on the `PATH`), which must be JDK 25. `$BPROBE_OPTS`
+passes options to it:
+
+```sh
+$ BPROBE_OPTS='-Xmx2g' bprobe --sources app.jar --query-file q.query
+```
+
+`./gradlew build` (or `./gradlew :cli:bprobeAot`) also writes `cli/build/bprobe.aot`, an ahead-of-time cache that
+shortens the JVM's start. The executable uses `<itself>.aot` when it exists and your options (`$BPROBE_OPTS`,
+`$JDK_JAVA_OPTIONS`, `$JAVA_TOOL_OPTIONS`, `$_JAVA_OPTIONS`) don't choose a class-data archive or read options from a
+file. A cache that doesn't match the executable is ignored silently; the output is the same either way. To keep it when
+you install `bprobe` elsewhere, copy both files together, keeping their modification times (`cp -p`).
+
+## The TUI
+
+```sh
+$ bprobe --tui --sources boot-4.2.classpath shop-app.jar --query-file q/main.query --path lib
+$ bprobe --tui --sources app.jar --with 'domain spring, callDepth 10' --no-index
+$ bprobe --tui                  # no scans and no file: Ctrl-L adds a scan, Ctrl-O opens a file
+```
+
+The command line is checked as for the one-shot command; a mistake is exit 2 before the screen opens. `--output-format`
+picks the starting format. `--output-file` is not accepted with `--tui`, and the TUI needs a terminal on both standard
+input and standard output:
+
+```
+$ bprobe --sources boot-4.2.classpath --query-file beans.query --tui < /dev/null
+bprobe: --tui needs a terminal: standard input and standard output must both be one (see bprobe --help)
+$ bprobe --sources boot-4.2.classpath --query-file beans.query --output-file out.txt --tui
+bprobe: --output-file is not used with --tui: the results show in the TUI (see bprobe --help)
+```
+
+### The screen
+
+```
+ bprobe │ q/main.query │ scan: boot-4.2 │ text │ F1 keys
+─ scans (2) ─────────────│─ editor: q/main.query · line 1, column 1 ────────────────────────────────
+▶ boot-4.2               │import def named from "shared.query"
+    ready                │with domain spring {
+  shop-app               │    from named("greetingController") b select b.name, b.class
+    ready                │}
+─ defs (1) ──────────────│
+  named(n: String)       │
+    lib/shared.query:2   │
+                         │
+                         │─ results: F5 on boot-4.2 · text · exit 0 · 4 ms · 4 lines ───────────────
+                         │from named("greetingController") b
+                         │select b.name, b.class
+                         │-- 1 row, complete: b.name | b.class
+                         │"greetingController" | fixture.web.GreetingController
+                         │
+F5: exit 0 in 4 ms
+```
+
+- **The editor** (top right) holds the query file.
+- **The results** (bottom right) show exactly what the one-shot command prints for the same buffer, scans and format:
+  standard output, then standard error under a `── standard error ──` line. The header says what ran, on which scans,
+  the format, the exit status the one-shot command would give, the time, and the line count.
+- **The side list** (left): the scans, each `loading`, `indexing (n/m)`, `ready` or its error, with `▶` on the active
+  one; then the definitions the buffer has or imports, each with its file and line.
+- The title bar names the file (`*` when unsaved), the active scan, the format and the number of syntax errors. The
+  bottom line is a question, the last message, or a summary of the keys.
+
+Long rows scroll sideways. Below 40x10 the screen says it is too small; the keys still work.
+
+### Keys
+
+As F1 lists them (a fallback after the slash, for terminals that don't send the first key):
+
+| Key | Action |
+|---|---|
+| F5 / Ctrl-R | run the buffer on the active scan |
+| Ctrl-E | run the statement at the cursor |
+| Shift-F5 / Ctrl-G | run the buffer on every scan (also F17, which a Linux console sends for Shift-F5) |
+| Esc / Ctrl-X | cancel the running statement (the queue goes on) |
+| Ctrl-S | save (asks for a file when there is none) |
+| Ctrl-O | open a `.query` file (asks first if the buffer is unsaved); a missing file, a directory or a file that isn't UTF-8 is refused and the buffer is unchanged |
+| F2 / Ctrl-N | switch the active scan |
+| F3 / Ctrl-T | toggle the format: text or jsonl (the next run prints it) |
+| Tab / Shift-Tab | next or previous pane: editor, results, scans, defs |
+| Ctrl-L | add a scan (a path, as `--sources` takes it) |
+| Ctrl-D | drop the active scan, after a y/n question |
+| F1 / Ctrl-K | the keys; any key closes them |
+| Ctrl-Q / Ctrl-C | quit (twice with unsaved changes) |
+
+In the panes:
+
+- **Editor**: arrows, PgUp/PgDn, Home/End; Ctrl-Home and Ctrl-End go to the top and bottom.
+- **Results**: arrows, PgUp/PgDn and Home/End scroll; Ctrl-Home and Ctrl-End go to the top and bottom.
+- **Scans**: Enter makes the selected scan active; Delete or `d` drops it; Insert or `a` adds one.
+- **Defs**: Enter goes to a definition that is in the buffer.
+- **A question** (a path, or y/n) takes Enter or y/n; Esc, Ctrl-C or Ctrl-Q cancel it. Ctrl-X still cancels the
+  running statement while a question is open, and the question stays.
+
+The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive, and restores the terminal on
+exit.
+
+### The buffer is a `.query` file
+
+- `--query-file` opens it. If it doesn't exist, the buffer is empty and named after it (`new file new.query: Ctrl-S
+  writes it`).
+- Ctrl-S writes it back as UTF-8, keeping its line endings, final line break and byte order mark as they were. Saving
+  over another existing file asks first; a file a scan reads is never overwritten.
+- The buffer runs under its file's name, so problems read `q/main.query:5:11: error …` as the one-shot command's do; a
+  buffer with no file is `<stdin>`. Imports resolve from the file's directory, then each `--path`.
+- Nothing lives only in the session: a file saved here gives the same output with the one-shot command.
+
+### Scans
+
+- Every `--sources` scan loads at start, in order; the first is active.
+- A source that can't be read is listed with its error, and the others load. Running on it is exit 2 with that error,
+  as the one-shot command would give; so is Shift-F5 while the list holds it.
+- Ctrl-L adds a scan; a second scan with the same name is refused. Ctrl-D (then y) drops the active scan at once and
+  frees its memory once no statement uses it. A queued run that reaches a dropped scan stops with exit 2,
+  `the scan <name> was dropped`; a finished run's results header adds `scan dropped since`.
+
+### Background indexing
+
+Unless `--no-index` is given, each scan, once loaded, builds its call-site index in the background (showing `indexing
+(n/m)`, then `ready`), so the first statement that follows calls (`targets(c)`, `m.callers`, `flow`) doesn't pay for it.
+Up to five scans index at once; further ones wait (`indexing (0/?)`). A statement run meanwhile doesn't wait for the
+index: it takes the scan after the current unit and builds what it needs itself, and the index resumes after it. Its
+header then reads `running; the index (n/m) waits for it`. Answers are the same with and without the index. A scan
+whose index failed reads `ready (index failed: …)`; with `--with` or `--assume` flags whose own index can't be built,
+`ready (no index for --with/--assume: …)`, and the statements report what is wrong with the flags.
+
+### Running and cancelling
+
+F5, Ctrl-E and Shift-F5 run off the screen's thread, so the TUI stays usable. Runs queue and run in the order asked
+(`F5: the buffer on boot-4.2, queued after 1`); none replaces another.
+
+**Esc** (or **Ctrl-X**) cancels the running statement, usually within milliseconds. The results show what the one-shot
+command would have printed up to it, and say where it stopped; the queue then carries on:
+
+```
+─ results: F5 on boot-4.2 · text · cancelled after 5.7 s · 7 lines ──────────────────────────────────
+from bean b
+where b.name == "greetingController"
+select b.name
+-- 1 row, complete: b.name
+"greetingController"
+── standard error ──
+bprobe: cancelled after 5.7 s, in statement 2 of 2 on boot-4.2 (the results above are the first statement's on boot-4.2)
+```
+
+The next statement answers as if nothing had been cancelled. Quitting while a statement runs cancels it and drops the
+queue. In the one-shot command, Ctrl-C simply ends the process.
+
+### The statement at the cursor (Ctrl-E)
+
+Ctrl-E runs one statement: the one the cursor is in, or, between statements, the last one that starts before the
+cursor. In a `def` or an `assumptions` declaration there is none, and it says so. The statement runs with what it
+depends on (the imports, the definitions it uses, the configurations it switches on, and the `with` blocks around it),
+and nothing else; its errors are reported at the buffer's line and column.
+
+An error in anything it depends on stops it; errors elsewhere in the buffer don't. Those are shown under it, as
+`bprobe: the buffer has 1 error that the statement at the cursor doesn't depend on, which don't stop it:`, with their
+line and column. So you can run a finished statement while the next one is half written.

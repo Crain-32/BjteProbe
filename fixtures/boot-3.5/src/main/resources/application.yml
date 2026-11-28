@@ -1,0 +1,30 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: fixture
+  data:
+    redis:
+      host: cache.internal
+      port: 6380
+fixture:
+  users-url: http://users-service
+  users-endpoint: ${fixture.users-url}/users
+  feature: "off"
+  retry:
+    maxAttempts: 3
+    backoff-millis: 250
+---
+spring:
+  config:
+    activate:
+      on-profile: staging
+  data:
+    redis:
+      host: cache.staging.internal
+---
+# The legacy activation key: Boot 2.4-2.7 still read it (deprecated); Boot 3.0 fails to start on it.
+spring:
+  profiles: legacy
+fixture:
+  feature: "on"

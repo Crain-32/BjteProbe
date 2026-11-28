@@ -1,0 +1,27 @@
+package dev.crain.bjteprobe.code;
+
+import java.lang.reflect.AccessFlag;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * A method parameter. Where its name came from matters: Spring 6.1 and later read names only from the
+ * {@code MethodParameters} attribute ({@code javac -parameters}); earlier versions also fell back to the local
+ * variable table.
+ */
+public record ParamInfo(Optional<String> name, NameSource nameSource, JvmType type, Optional<GenericType> genericType,
+        Set<AccessFlag> flags, List<AnnotationInfo> annotations) {
+    public ParamInfo {
+        flags = Set.copyOf(flags);
+        annotations = List.copyOf(annotations);
+    }
+
+    public enum NameSource {
+        /** The {@code MethodParameters} attribute, written by {@code javac -parameters} and by Kotlin. */
+        METHOD_PARAMETERS,
+        /** The {@code LocalVariableTable}, written by {@code javac -g}. Only methods with code have one. */
+        LOCAL_VARIABLE_TABLE,
+        NONE
+    }
+}

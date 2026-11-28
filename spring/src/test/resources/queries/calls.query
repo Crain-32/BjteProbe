@@ -1,0 +1,134 @@
+// Calls through Spring: targets(c), proxied(c) and advice(c), the implied joins the spring domain supplies. Without the
+// domain a query sees only the call as the class file writes it: c.target, the method the instruction names.
+from method m, m.calls c where m == fixture.proxies.OrderService#place(..) select c.target, c.receiver
+
+with domain spring { // every relation and function below is the spring domain's
+
+// A JDK proxy bean runs its InvocationHandler; a proxied bean's @Transactional method runs inside its transaction; a
+// self-call never goes through the proxy, so validate's @Transactional never applies.
+from method m, m.calls c
+where m == fixture.proxies.OrderService#place(..)
+select c.target, targets(c), proxied(c), advice(c)
+
+// A handler's call graph, one level: SELF where the receiver is this, PROXIED where proxied(c), DIRECT otherwise.
+// placeFinal is final and CGLIB can't override it; describe is static; check is the controller's own; quote is both
+// cached and transactional, at one order, so the list is UNKNOWN (Spring keeps the advisors' registration order).
+// resetAll is AdminService's, its @PreAuthorize on under @EnableMethodSecurity.
+from handler h, h.method.calls c
+where h.type == fixture.proxies.OrderController
+select h.method, c.target, c.receiver, targets(c), proxied(c), advice(c)
+
+// The rest of the fixture's cases. announce: two beans could serve the call, each under a profile. The call is read as
+// a branch: targets(c) lists both, TRUE ("may run"), labelled [AMBIGUOUS]; proxied(c) and advice(c) are known because
+// both candidates agree. settle: a package-private @Transactional method (read from Framework 6.0), and an @Async-only
+// bean behind an interface whose final method is advised through a JDK proxy to 7.0.1, and not through 7.0.2's CGLIB
+// proxy. run: a nestmate calling the bean's private method, which no proxy can override.
+from method m, m.calls c
+where m == fixture.proxies.OrderService#announce(..) or m == fixture.proxies.OrderService#settle(..) or m.owner == fixture.proxies.OrderService$Reconciler
+select m, c.target, targets(c), proxied(c), advice(c)
+
+// Under a profile, one Channel bean is left: the call has one target.
+from method m, m.calls c where m == fixture.proxies.OrderService#announce(..) select c.target, targets(c), proxied(c)
+assuming profiles("mail")
+
+// Every call in the fixture that goes through a Spring proxy with advice, by the advice's family.
+from method m, m.calls c, advice(c)* a
+where m.owner.package == "fixture.proxies"
+select m, c.target, a.family, a.annotation, a.attributes, a.order
+
+// The version facts: how Boot proxies (classes, unless a property says no), each advisor's order, reach and place.
+from proxyingDefault d select d.classProxying, d.autoKey, d.classKey, d.reason
+from adviceDefault d select d.family, d.annotation, d.enabler, d.order, d.orderAttribute, d.publicOnly, d.first, d.classProxying
+from methodSecurityAdvice d select d.family, d.annotation, d.enabler, d.switch, d.order, d.orderAttribute
+}
+
+// Under the domain, m.callers follows targets(c). AuditHandler#invoke is called wherever a method of the AuditPort
+// proxy is; MailChannel#send wherever Channel#send is called on the injected channel, which two beans could serve
+// (TRUE, "may", labelled [AMBIGUOUS]); OrderService#place by the controller, the router function's handler and nothing
+// else.
+with domain spring {
+from method m, m.callers c
+where m == fixture.proxies.AuditHandler#invoke(..) or m == fixture.proxies.MailChannel#send(..) or m == fixture.proxies.OrderService#place(..)
+select m, c.method, c.target
+// Under a profile one Channel bean is left: the call reaches MailChannel#send for sure.
+from method m, m.callers c where m == fixture.proxies.MailChannel#send(..) select m, c.method, c.target
+assuming profiles("mail")
+// An ambiguous call is a branch, each candidate's method a callee that may run. Channel#send with ==, which matches its
+// implementations too: MailChannel#send and SmsChannel#send are each called by OrderService#announce, TRUE,
+// [AMBIGUOUS]. The interface's method itself (===) has no callers of its own under the domain.
+from method m, m.callers c where m == fixture.proxies.Channel#send(..) select m, c.method
+from method m, m.callers c where m === fixture.proxies.Channel#send(..) select m, c.method
+}
+// Outside the domain the same text reads the declared graph: no instruction names either method.
+from method m, m.callers c where m == fixture.proxies.AuditHandler#invoke(..) or m == fixture.proxies.MailChannel#send(..) select m, c.method
+
+// A router function's handler calling a @Transactional service goes through its proxy, as a controller does
+// (fixture.routedcalls, in every generation).
+with domain spring {
+from handler h, h.method.calls c
+where h.method.owner == fixture.routedcalls.RoutedOrderHandler
+  and (c.target == fixture.proxies.OrderService#place(..) or c.target == fixture.proxies.AuditPort#record(..))
+select h.kind, h.method, c.target, targets(c), proxied(c), advice(c)
+}
+
+// A call on a bean's field follows how the field is set (fixture.beanfields, in every generation). Injected (a
+// constructor parameter, the @Autowired constructor of two, or @Autowired on the field): the beans that fit, here
+// expressCourier, an @Bean method declared as Courier whose object is an ExpressCourier. Assigned with new (an
+// initialiser, or the no-argument constructor Spring calls when none is @Autowired): exactly that class, not a bean, so
+// never proxied. Assigned from a static field, or written again outside the constructor: UNKNOWN, with the reason.
+with domain spring {
+from method m, m.calls c
+where m.owner.package == "fixture.beanfields" and c.target.name == "deliver"
+select m, targets(c), proxied(c)
+// m.callers follows targets(c): LocalCourier#deliver is called where a field holds a LocalCourier for sure, and, UNKNOWN,
+// where a field's value isn't known.
+from method m, m.callers c where m.owner.package == "fixture.beanfields" and m.name == "deliver" select m, c.method
+}
+
+// An object of a bean class the application makes itself is a further path (fixture.handmade, in every generation).
+// ParcelDispatch's Carrier is injected (TruckCarrier, the only Carrier bean), and ParcelDesk#byBike makes a
+// ParcelDispatch with a new BikeCarrier: both objects exist, so a call on the field runs on either (the union, TRUE).
+// ParcelRelay is also made from RelayMaker#relayFor's parameter, which isn't followed: UNKNOWN, with the reason.
+// ParcelEscort is also made from what Spring injects into ParcelDesk (its constructor's parameter, and its field): the
+// beans, as for an injected field.
+with domain spring {
+from method m, m.calls c
+where m.owner.package == "fixture.handmade" and c.target.name == "carry"
+select m, targets(c), proxied(c)
+from method m, m.callers c where m.owner.package == "fixture.handmade" and m.name == "carry" select m, c.method
+}
+
+// Spring's choice of injected bean is read, as each version makes it (fixture.qualified, in every generation).
+// HaulEscort is injected under @Qualifier("truck"), and NightDesk makes one with what Spring injects under
+// @Qualifier("drone"): both objects exist, so the call runs on either, TRUE. QualDock is also made by DockMaker from a
+// @Qualifier("beanDock") parameter: BeanDock, TRUE. Auditor: the @Primary Ledger. Lookout: the Signal its parameter,
+// flare, names. Panel: the lowest @Priority. Dial: its parameter is named highGauge, which 5.3 reads after @Priority
+// (LowGauge) and 6.2 on before it (HighGauge). Junction: the custom qualifier @Express. Well: @Qualifier("quiet") is on
+// the class of an @Bean method's object, not its declared type, which Spring reads depending on whether the bean was
+// made yet: UNKNOWN, saying why.
+with domain spring {
+from method m, m.calls c
+where m.owner.package == "fixture.qualified" and c.target.owner.package == "fixture.qualified" and c.kind != "NEW"
+select m, targets(c), proxied(c)
+// m.callers follows targets(c): DroneHauler#carry and TruckHauler#carry are each called by HaulEscort#guard; BikeHauler#carry
+// by nothing.
+from method m, m.callers c where m.owner.package == "fixture.qualified" and m.name == "carry" select m, c.method
+}
+
+// A bean class made where code-query's NEW index doesn't look, by reflection or the bean factory (fixture.reflective,
+// in every generation). Each worker's Tool is the Hammer bean, and Workshop also makes each one, with a Wrench as its
+// argument or with what Spring injects then: a call on its field is UNKNOWN, with the reason naming the call
+// ([Hammer#use], TRUE, would be wrong).
+with domain spring {
+from method m, m.calls c where m.owner.package == "fixture.reflective" and c.target.name == "use" select m, targets(c), proxied(c)
+}
+
+// targets(c) through the five shapes of Spring's choice (fixture.beanrules, every generation): the strict generic match
+// before a raw @Primary one; a bounded wildcard; 5.3's @Priority tie (UNKNOWN on 2.7); @Resource by name first, on
+// fields and a setter; and where Spring injects nothing (EmUser), no target, UNKNOWN, saying so, not the class
+// hierarchy's list.
+with domain spring {
+from method m, m.calls c
+where m.owner.package == "fixture.beanrules" and c.target.owner.package == "fixture.beanrules" and c.kind != "NEW"
+select m, targets(c), proxied(c)
+}

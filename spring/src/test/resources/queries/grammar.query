@@ -1,0 +1,145 @@
+with domain spring { // every relation and function below is the spring domain's
+// Grammar traces, one row per step: the HttpSecurity DSL and outbound HTTP clients.
+
+// Where each chain starts: the values entering a grammar, and the state they enter.
+from trace s
+where s.outcome == "ROOT"
+select s.grammar, s.state, s.call, s.args, s.root
+
+// The security configuration, in trace order: the state each call was made in, and its effect.
+from trace s
+where s.grammar == "httpSecurity" and s.outcome != "ROOT"
+select s.index, s.depth, s.outcome, s.state, s.call, s.effect
+
+// Every access rule, negated or not, and the chain it belongs to.
+from trace s
+where s.kind == "Access" or s.kind == "Not"
+select s.effect, s.outcome, s.root
+
+// What the grammars didn't recognise, and what the state's policy did with it.
+from trace s
+where s.outcome != "ROOT" and s.outcome != "RECOGNISED" and s.outcome != "RESOLVED"
+select s.grammar, s.state, s.call, s.outcome, s.location
+
+// Where an opaque value was resolved, and the unrecognised calls the resolution read past: the effect rests on a guess
+// about what they did.
+from trace s
+where s.outcome == "RESOLVED"
+select s.grammar, s.state, s.call, s.effect, s.skipped, s.location
+
+// Outbound calls.
+from trace s
+where s.grammar == "httpClient" and s.effect != ""
+select s.kind, s.effect
+
+// A step as the trace renders it.
+from trace s
+where s.call == "dispatcherTypeMatchers"
+select s
+
+// Each grammar declares attributes of its steps, readings of their typed effects: narrowed to the grammar, a query
+// reads them. Here every URL rule's matcher, by the method traced: the method family that built it, the HTTP method it
+// is limited to (UNKNOWN when none), and its patterns.
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Match"
+select s.method, s.matcherKind, s.httpMethod, s.patterns
+// A spread is a row per element: each pattern a chain's rules match, with the patterns bound as a variable, so the
+// where clause can filter them (the grammar qualifier reads them before any narrowing). A matcher with no patterns the
+// code fixes gives no rows.
+from trace s, s.*httpSecurity.patterns* p
+where s.grammar == "httpSecurity" and s.kind == "Match" and p != "/**"
+select s.method, s.matcherKind, p
+
+// The authorization API each chain's rules go through, and the chains whose matchers are Security's choice.
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Authorize"
+select s.api, s.root
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "SecurityMatcher" and s.matcherKind == "REQUEST"
+select s.patterns[0], s.root
+
+// Access rules and negated ones are different effects, so they are different attributes. A reading has no value on a
+// step whose effect it doesn't read (a rule's configurer): it prints and compares as UNKNOWN, so a query narrows by
+// kind first.
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Access"
+select s.rule, s.ruleArgs
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Not"
+select s.negatedRule, s.negatedArgs
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Configure"
+select s.configurer, s.root
+
+// Outbound calls: the URL or template a step gives, the HTTP method a fluent request starts with, RestTemplate's
+// exchange, and how the response is read.
+from trace s
+where s.grammar == "httpClient" and s.effect != ""
+select s.kind, s.url, s.httpMethod, s.exchange, s.body
+
+// A union of the two grammars reads httpMethod bare: each declares it, with one type. A qualifier reads one grammar's
+// attribute at the point of use, with no value on the other grammar's rows.
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "httpClient") and (s.kind == "Match" or s.kind == "Request")
+select s.grammar, s.httpMethod, s.*httpSecurity.matcherKind, s.*httpClient.url
+
+// The attributes both security stacks share are WebSecurityEffect's (matcherKind, patterns, rule, mechanism,
+// filterType, ...): they read on httpSecurity's steps as its own do. Authentication mechanisms, and the settings and
+// token formats their configurers record, by chain:
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Authentication"
+select s.mechanism, s.root
+from trace s
+where s.grammar == "httpSecurity" and (s.kind == "Setting" or s.kind == "BearerToken")
+select s.kind, s.tokenFormat, s.setting, s.settingArgs, s.root
+
+// Custom filters, where each goes, and custom DSLs: the classes their values show.
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "AddFilter"
+select s.filterPosition, s.filterType, s.anchorType, s.method
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "CustomDsl"
+select s.dslType, s.root
+
+// Matchers the application builds are read for what they were built as; a custom or undetermined one keeps the class
+// its value shows. ignoring() matchers are Ignore steps, which no chain sees.
+from trace s
+where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind != "REQUEST"
+select s.kind, s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Ignore"
+select s.matcherKind, s.httpMethod, s.patterns, s.method
+
+// access(AuthorizationManager), read as a tree of Security's factories.
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Access" and s.rule == "access"
+select s.manager, s.managerOps, s.ruleArgs
+
+// A rule pairs with its matcher by value: its matcher attribute is the index of the Match or AnyRequest step its
+// receiver leads to, past the steps with no effect between them, however many (not(), hasVariable(..), and on 5.7
+// servletPath(..), a modifier read past), so one plain join on root and index pairs every rule, equalTo's through
+// hasVariable and not too: every rule of the fixtures has one. A rule whose receiver leads to no matcher has no value.
+// The rules are a definition, so the join starts from a few rows; its rows aren't narrowed, so the join narrows r
+// again.
+def rules() = from trace s where s.grammar == "httpSecurity" and (s.kind == "Access" or s.kind == "Not") select s
+from rules() r, trace m
+where r.grammar == "httpSecurity" and m.root == r.root and m.index == r.matcher
+select m.method, m.effect, r.effect
+
+// Router functions: webMvcFn and webFluxFn, two grammars of one family (RouterEffect), whose attributes read bare on a
+// union of the two. Each route and nest, as the trace steps that make them: the predicate as the code chains it, the
+// patterns and HTTP methods it names (before a nest's prefix), and a route's handler method. A Consumer lambda's calls
+// are one level deeper; a Supplier's router is a chain of its own.
+from trace s
+where (s.grammar == "webMvcFn" or s.grammar == "webFluxFn") and (s.kind == "Route" or s.kind == "Nest")
+select s.method, s.index, s.depth, s.kind, s.predicate, s.patterns, s.httpMethods, s.handler
+
+// Completeness is kept per chain (root): a chain where a value was dropped, or calls were read past, may be missing
+// what they configured, and is partial on its own. An exists restricted to one chain depends on that chain alone:
+// whether each chain permits some requests outright is FALSE where its chain is complete, UNKNOWN where it isn't.
+def permitsSome(root: Location) = exists trace s
+    where s.root == root and s.grammar == "httpSecurity" and s.kind == "Access" and s.rule == "permitAll"
+from trace c
+where c.grammar == "httpSecurity" and c.outcome == "ROOT"
+select c.method, permitsSome(c.root)
+}

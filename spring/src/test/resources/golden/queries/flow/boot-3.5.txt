@@ -1,0 +1,721 @@
+flow.query:7:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.Employee is no vocabulary symbol, and the scan has no class fixture.lineage.Employee
+flow.query:7:43: warning LITERAL_CLASS_ABSENT: fixture.lineage.SalaryMessage is no vocabulary symbol, and the scan has no class fixture.lineage.SalaryMessage
+flow.query:11:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:11:43: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerDto is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerDto
+flow.query:14:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerRecord is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerRecord
+flow.query:14:49: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerRecord is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerRecord
+flow.query:14:90: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerDto is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerDto
+flow.query:18:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerDto is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerDto
+flow.query:18:46: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerDto is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerDto
+flow.query:21:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:21:36: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerRecord is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerRecord
+flow.query:22:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:22:36: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerRecord is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerRecord
+flow.query:25:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.EmployeeDto is no vocabulary symbol, and the scan has no class fixture.lineage.EmployeeDto
+flow.query:25:46: warning LITERAL_CLASS_ABSENT: fixture.lineage.ProfileView is no vocabulary symbol, and the scan has no class fixture.lineage.ProfileView
+flow.query:26:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.EmployeeDto is no vocabulary symbol, and the scan has no class fixture.lineage.EmployeeDto
+flow.query:26:39: warning LITERAL_CLASS_ABSENT: fixture.lineage.ProfileMapper is no vocabulary symbol, and the scan has no class fixture.lineage.ProfileMapper
+flow.query:31:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:31:43: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
+flow.query:32:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
+flow.query:32:41: warning LITERAL_CLASS_ABSENT: fixture.lineage.Chain is no vocabulary symbol, and the scan has no class fixture.lineage.Chain
+flow.query:34:10: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
+flow.query:34:45: warning LITERAL_CLASS_ABSENT: fixture.lineage.Chain is no vocabulary symbol, and the scan has no class fixture.lineage.Chain
+flow.query:39:59: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerDto is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerDto
+flow.query:40:12: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:41:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:41:67: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerRecord is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerRecord
+
+flow fixture.lineage.Employee#salary
+sink fixture.lineage.SalaryMessage#new(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.PayEntry#salary
+sink fixture.lineage.LedgerDto#new(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.LedgerRecord#salary
+source fixture.lineage.LedgerRecord#of(..)
+sink fixture.lineage.LedgerDto#new(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.LedgerDto#salary
+source fixture.lineage.LedgerDto#of(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.PayEntry
+sink fixture.lineage.LedgerRecord#new(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.PayEntry
+sink fixture.lineage.LedgerRecord#new(..) param 0
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.EmployeeDto#salary
+sink fixture.lineage.ProfileView#setSalary(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.EmployeeDto
+sink fixture.lineage.ProfileMapper#update(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.PayEntry#salary
+sink fixture.lineage.Leaf#new(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.Leaf#salary
+source fixture.lineage.Chain#hop12(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.lineage.Leaf#salary
+source fixture.lineage.Chain#hop12(..)
+-- 0 rows, complete, under callDepth 13, flowDepth 16: flow
+
+from (flow fixture.lineage.PayEntry#salary sink ledgerConstructors()) f
+where f.kind == "DIRECT"
+select f.via, f.at, f.origin
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: f.via | f.at | f.origin
+
+flow fixture.lineage.PayEntry#name
+sink (from method m where m == fixture.lineage.LedgerRecord#new(..) select m) param 0
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow fixture.web.Greeting#message
+sink fixture.web.Greeting#new(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow fixture.web.Greeting#message
+source fixture.web.GreetingController#greet(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+
+flow String
+source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
+sink JdbcTemplate#queryForList(..) param 0
+-- 1 row, complete, under callDepth 8, flowDepth 16: flow
+fixture.proxies.OrderController#search(java.lang.String) -> org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) param 0 at arg0 DERIVED
+    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderRepository#search(Ljava/lang/String;)Ljava/util/List;:23@10
+    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+
+flow fixture.proxies.Order#total
+source fixture.proxies.OrderRepository#findAll(..)
+sink (from handler h where writesBody(h) select h.method) return
+-- 1 row, complete, under callDepth 8, flowDepth 16: flow
+fixture.proxies.OrderRepository#findAll() -> fixture.proxies.OrderController#list() at return[].total DIRECT
+    because Order.total read from OrderRepository#findAll()@OrderService#list@L56 in OrderController#list @ fixture.proxies.OrderController#list()Ljava/util/List;
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.proxies.OrderController#list()Ljava/util/List;
+
+flow fixture.proxies.Order
+source (from handler h, h.method.parameters p where binding(p) == "REQUEST_BODY" select p)
+-- 4 rows, complete, under callDepth 8, flowDepth 16: flow
+fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderController#place(fixture.proxies.Order) at return DERIVED
+    because Order.id read from p0(order) in OrderController#place @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+    because fixture.proxies.OrderController#place(fixture.proxies.Order) param 0 has @RequestBody: REQUEST_BODY @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderController#place(fixture.proxies.Order) at return DERIVED
+    because Order.total read from p0(order) in OrderController#place @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+    because fixture.proxies.OrderController#place(fixture.proxies.Order) param 0 has @RequestBody: REQUEST_BODY @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+fixture.proxies.OrderController#place(fixture.proxies.Order) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT
+    because Order.id read from p0(order) in OrderController#place @ fixture.proxies.OrderService#placeFinal(Lfixture/proxies/Order;)V:46@7
+    because fixture.proxies.OrderController#place(fixture.proxies.Order) param 0 has @RequestBody: REQUEST_BODY @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+fixture.proxies.OrderController#place(fixture.proxies.Order) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT
+    because Order.id read from p0(order) in OrderController#place @ fixture.proxies.ReceiptService#send(Lfixture/proxies/Order;)V:13@7
+    because fixture.proxies.OrderController#place(fixture.proxies.Order) param 0 has @RequestBody: REQUEST_BODY @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;
+
+from (flow String source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)) f
+select f.start, f.end, f.at, f.kind, f.origin
+-- 6 rows, complete, under callDepth 8, flowDepth 16: f.start | f.end | f.at | f.kind | f.origin
+fixture.proxies.OrderController#search(java.lang.String) | fixture.proxies.OrderController#search(java.lang.String) | "return" | "DERIVED" | "p0(name)"
+    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+fixture.proxies.OrderController#search(java.lang.String) | org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) | "arg0" | "DERIVED" | "p0(name)"
+    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderRepository#search(Ljava/lang/String;)Ljava/util/List;:23@10
+    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@RoutedOrderHandler#create@L26"  [UNKNOWN]
+    because the value read from ServerRequest#pathVariable()@RoutedOrderHandler#create@L26 in RoutedOrderHandler#create @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:28@30
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+    because a functional handler isn't invoked through argument resolvers: fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | "return" | "DERIVED" | "ServerRequest#pathVariable()@OrderHandler#get@L15"  [UNKNOWN]
+    because the value read from ServerRequest#pathVariable()@OrderHandler#get@L15 in OrderHandler#get @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | org.springframework.web.servlet.function.ServerResponse$BodyBuilder#body(java.lang.Object) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@OrderHandler#get@L15"  [UNKNOWN]
+    because the value read from ServerRequest#pathVariable()@OrderHandler#get@L15 in OrderHandler#get @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:15@11
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.web.NamedController#create(java.lang.String) | fixture.web.NamedController#create(java.lang.String) | "return" | "DIRECT" | "p0(body)"
+    because the value read from p0(body) in NamedController#create @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+    because String is a simple value type: ClassUtils.isSimpleValueType lists it (6.1.0, 6.2.8, 7.0.0) @ org.springframework.util.ClassUtils#isSimpleValueType
+    because fixture.web.NamedController#create(java.lang.String) param 0 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+
+flow String
+source (from handler h, h.method.parameters p where h.kind == "ANNOTATED" and (binding(p) == "REQUEST_PARAM" or binding(p) == "PATH_VARIABLE" or binding(p) == "REQUEST_HEADER") select p)
+sink (from handler h where writesBody(h) select h.method) return
+-- 11 rows, complete, under callDepth 8, flowDepth 16: flow
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) -> fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) at return DIRECT
+    because the value read from p0(id) in BindingController#read @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)Ljava/lang/String;
+    because BindingController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)Ljava/lang/String;
+    because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)Ljava/lang/String;
+fixture.handlers.CatalogController#item(java.lang.String) -> fixture.handlers.CatalogController#item(java.lang.String) at return.id DIRECT
+    because the value read from p0(id) in CatalogController#item @ fixture.handlers.CatalogController#item(Ljava/lang/String;)Lfixture/handlers/Item;
+    because CatalogController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.CatalogController#item(Ljava/lang/String;)Lfixture/handlers/Item;
+    because fixture.handlers.CatalogController#item(java.lang.String) param 0 has @PathVariable (inherited from fixture.handlers.CatalogApi#item(java.lang.String)): PATH_VARIABLE @ fixture.handlers.CatalogController#item(Ljava/lang/String;)Lfixture/handlers/Item;
+fixture.handlers.VariableRoutesController#byId(java.lang.String) -> fixture.handlers.VariableRoutesController#byId(java.lang.String) at return DIRECT
+    because the value read from p0(id) in VariableRoutesController#byId @ fixture.handlers.VariableRoutesController#byId(Ljava/lang/String;)Ljava/lang/String;
+    because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VariableRoutesController#byId(Ljava/lang/String;)Ljava/lang/String;
+    because fixture.handlers.VariableRoutesController#byId(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.VariableRoutesController#byId(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.VariableRoutesController#detail(java.lang.String) -> fixture.handlers.VariableRoutesController#detail(java.lang.String) at return DIRECT
+    because the value read from p0(id) in VariableRoutesController#detail @ fixture.handlers.VariableRoutesController#detail(Ljava/lang/String;)Ljava/lang/String;
+    because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VariableRoutesController#detail(Ljava/lang/String;)Ljava/lang/String;
+    because fixture.handlers.VariableRoutesController#detail(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.VariableRoutesController#detail(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.VariableRoutesController#rest(java.lang.String) -> fixture.handlers.VariableRoutesController#rest(java.lang.String) at return DIRECT
+    because the value read from p0(rest) in VariableRoutesController#rest @ fixture.handlers.VariableRoutesController#rest(Ljava/lang/String;)Ljava/lang/String;
+    because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.VariableRoutesController#rest(Ljava/lang/String;)Ljava/lang/String;
+    because fixture.handlers.VariableRoutesController#rest(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.handlers.VariableRoutesController#rest(Ljava/lang/String;)Ljava/lang/String;
+fixture.handlers.WarehouseController#one(java.lang.String) -> fixture.handlers.WarehouseController#one(java.lang.String) at return.id DIRECT
+    because the value read from p0(id) in WarehouseController#one @ fixture.handlers.WarehouseController#one(Ljava/lang/String;)Lfixture/handlers/Item;
+    because WarehouseController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.WarehouseController#one(Ljava/lang/String;)Lfixture/handlers/Item;
+    because fixture.handlers.WarehouseController#one(java.lang.String) param 0 has @PathVariable (inherited from fixture.handlers.AbstractListController#one(java.lang.String)): PATH_VARIABLE @ fixture.handlers.WarehouseController#one(Ljava/lang/String;)Lfixture/handlers/Item;
+fixture.handlers.WarehouseController#remove(java.lang.String) -> fixture.handlers.WarehouseController#remove(java.lang.String) at return DIRECT
+    because the value read from p0(id) in WarehouseController#remove @ fixture.handlers.WarehouseController#remove(Ljava/lang/String;)Ljava/lang/String;
+    because WarehouseController has @ResponseBody (through @RestController): the return value is the body @ fixture.handlers.WarehouseController#remove(Ljava/lang/String;)Ljava/lang/String;
+    because fixture.handlers.WarehouseController#remove(java.lang.String) param 0 has @PathVariable (inherited from fixture.handlers.AbstractListController#remove(java.lang.String)): PATH_VARIABLE @ fixture.handlers.WarehouseController#remove(Ljava/lang/String;)Ljava/lang/String;
+fixture.proxies.OrderController#search(java.lang.String) -> fixture.proxies.OrderController#search(java.lang.String) at return DERIVED
+    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+fixture.web.GreetingApiController#hello(java.lang.String) -> fixture.web.GreetingApiController#hello(java.lang.String) at return DERIVED
+    because the value read from p0(who) in GreetingApiController#hello @ fixture.web.GreetingApiController#hello(Ljava/lang/String;)Ljava/lang/String;
+    because GreetingApiController has @ResponseBody (through @RestController): the return value is the body @ fixture.web.GreetingApiController#hello(Ljava/lang/String;)Ljava/lang/String;
+    because fixture.web.GreetingApiController#hello(java.lang.String) param 0 has @PathVariable (inherited from fixture.web.GreetingApi#hello(java.lang.String)): PATH_VARIABLE @ fixture.web.GreetingApiController#hello(Ljava/lang/String;)Ljava/lang/String;
+fixture.web.GreetingController#greet(java.lang.String) -> fixture.web.GreetingController#greet(java.lang.String) at return.message DERIVED
+    because the value read from p0(name) in GreetingController#greet @ fixture.web.GreetingController#greet(Ljava/lang/String;)Lfixture/web/Greeting;
+    because GreetingController has @ResponseBody (through @RestController): the return value is the body @ fixture.web.GreetingController#greet(Ljava/lang/String;)Lfixture/web/Greeting;
+    because fixture.web.GreetingController#greet(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.web.GreetingController#greet(Ljava/lang/String;)Lfixture/web/Greeting;
+fixture.web.NamedController#create(java.lang.String) -> fixture.web.NamedController#create(java.lang.String) at return DIRECT
+    because the value read from p0(body) in NamedController#create @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+    because NamedController has @ResponseBody (through @RestController): the return value is the body @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+    because String is a simple value type: ClassUtils.isSimpleValueType lists it (6.1.0, 6.2.8, 7.0.0) @ org.springframework.util.ClassUtils#isSimpleValueType
+    because fixture.web.NamedController#create(java.lang.String) param 0 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+
+flow String
+sink fixture.proxies.AuditHandler#invoke(..)
+-- 1 row, partial, under callDepth 8, flowDepth 16: flow
+fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) -> fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) param 2 at arg2[] DIRECT
+    because the value read from ServerRequest#pathVariable()@RoutedOrderHandler#create@L26 in RoutedOrderHandler#create @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:28@30
+diagnostic INFO FLOW_UNMODELLED: RequestHeadersUriSpec#uri is given p0(id), which is or holds the subject, and nothing says what it does with it @ fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@19
+diagnostic INFO FLOW_UNMODELLED: RequestHeadersUriSpec#uri is given p0(id), which is or holds the subject, and nothing says what it does with it @ fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@19
+diagnostic INFO FLOW_UNMODELLED: RestTemplate#getForObject is given p0(id), which is or holds the subject, and nothing says what it does with it @ fixture.client.Clients#user(Ljava/lang/String;)Ljava/lang/String;:24@16
+diagnostic INFO FLOW_UNMODELLED: JdbcTemplate#queryForList is given p0(name), which is or holds the subject, and nothing says what it does with it @ fixture.proxies.OrderRepository#searchBound(Ljava/lang/String;)Ljava/util/List;:28@14
+
+flow String
+source (from method m, m.parameters p where m == fixture.proxies.OrderService#announce(..) select p)
+sink fixture.proxies.MailChannel#send(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.MailChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.proxies.OrderService#announce(..) select p)
+sink fixture.proxies.SmsChannel#send(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.SmsChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+
+flow String
+source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
+sink (from method m, m.parameters p where m.owner == fixture.proxies.OrderRepository select p)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.proxies.OrderController#search(java.lang.String) -> fixture.proxies.OrderRepository#search(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderService#search(Ljava/lang/String;)Ljava/util/List;:60@5
+    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
+
+flow String
+sink (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
+-- 0 rows, partial, under callDepth 8, flowDepth 16: flow
+diagnostic INFO FLOW_UNMODELLED: RequestHeadersUriSpec#uri is given p0(id), which is or holds the subject, and nothing says what it does with it @ fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@19
+diagnostic INFO FLOW_UNMODELLED: RequestHeadersUriSpec#uri is given p0(id), which is or holds the subject, and nothing says what it does with it @ fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@19
+diagnostic INFO FLOW_UNMODELLED: RestTemplate#getForObject is given p0(id), which is or holds the subject, and nothing says what it does with it @ fixture.client.Clients#user(Ljava/lang/String;)Ljava/lang/String;:24@16
+diagnostic INFO FLOW_UNMODELLED: JdbcTemplate#queryForList is given p0(name), which is or holds the subject, and nothing says what it does with it @ fixture.proxies.OrderRepository#searchBound(Ljava/lang/String;)Ljava/util/List;:28@14
+
+flow String
+source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
+sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "ExpressCourier" and m.name == "deliver" select m)
+-- 5 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.beanfields.Forwarder#forward(java.lang.String) -> fixture.beanfields.ExpressCourier#deliver(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(message) in Forwarder#forward @ fixture.beanfields.Forwarder#forward(Ljava/lang/String;)V:21@5
+fixture.beanfields.Shipments#viaCurrent(java.lang.String) -> fixture.beanfields.ExpressCourier#deliver(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(message) in Shipments#viaCurrent @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+    because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+fixture.beanfields.Shipments#viaInjected(java.lang.String) -> fixture.beanfields.ExpressCourier#deliver(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(message) in Shipments#viaInjected @ fixture.beanfields.Shipments#viaInjected(Ljava/lang/String;)V:28@5
+fixture.beanfields.Shipments#viaShared(java.lang.String) -> fixture.beanfields.ExpressCourier#deliver(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(message) in Shipments#viaShared @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+    because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+fixture.beanfields.Shipments#viaWired(java.lang.String) -> fixture.beanfields.ExpressCourier#deliver(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(message) in Shipments#viaWired @ fixture.beanfields.Shipments#viaWired(Ljava/lang/String;)V:44@5
+
+flow String
+source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
+sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "LocalCourier" and m.name == "deliver" select m)
+-- 4 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.beanfields.Shipments#viaCurrent(java.lang.String) -> fixture.beanfields.LocalCourier#deliver(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(message) in Shipments#viaCurrent @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+    because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+fixture.beanfields.Shipments#viaLocal(java.lang.String) -> fixture.beanfields.LocalCourier#deliver(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(message) in Shipments#viaLocal @ fixture.beanfields.Shipments#viaLocal(Ljava/lang/String;)V:32@5
+fixture.beanfields.Shipments#viaShared(java.lang.String) -> fixture.beanfields.LocalCourier#deliver(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(message) in Shipments#viaShared @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+    because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+fixture.beanfields.Standby#cover(java.lang.String) -> fixture.beanfields.LocalCourier#deliver(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(message) in Standby#cover @ fixture.beanfields.Standby#cover(Ljava/lang/String;)V:19@5
+
+flow String
+source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
+sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "SpareCourier" and m.name == "deliver" select m)
+-- 2 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.beanfields.Shipments#viaCurrent(java.lang.String) -> fixture.beanfields.SpareCourier#deliver(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(message) in Shipments#viaCurrent @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+    because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+fixture.beanfields.Shipments#viaShared(java.lang.String) -> fixture.beanfields.SpareCourier#deliver(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(message) in Shipments#viaShared @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+    because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+
+flow String
+source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
+sink (from method m where m.owner.package == "fixture.handmade" and m.owner.simpleName == "TruckCarrier" and m.name == "carry" select m)
+-- 3 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.handmade.ParcelDispatch#send(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelDispatch#send @ fixture.handmade.ParcelDispatch#send(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelEscort#guard(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelEscort#guard @ fixture.handmade.ParcelEscort#guard(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelRelay#pass(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(parcel) in ParcelRelay#pass @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+
+flow String
+source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
+sink (from method m where m.owner.package == "fixture.handmade" and m.owner.simpleName == "BikeCarrier" and m.name == "carry" select m)
+-- 2 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.handmade.ParcelDispatch#send(java.lang.String) -> fixture.handmade.BikeCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelDispatch#send @ fixture.handmade.ParcelDispatch#send(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelRelay#pass(java.lang.String) -> fixture.handmade.BikeCarrier#carry(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(parcel) in ParcelRelay#pass @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+
+flow String
+source (from method m, m.parameters p where m.name == "announce" select p)
+sink (from method m, m.parameters p where m.name == "send" and m.owner.simpleName != "Channel" select p)
+-- 2 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.MailChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.SmsChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+
+flow String
+source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
+sink (from method m where m.owner.package == "fixture.handmade" and m.name == "carry" and m.owner.simpleName != "Carrier" select m)
+-- 6 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.handmade.ParcelDispatch#send(java.lang.String) -> fixture.handmade.BikeCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelDispatch#send @ fixture.handmade.ParcelDispatch#send(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelDispatch#send(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelDispatch#send @ fixture.handmade.ParcelDispatch#send(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelEscort#guard(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelEscort#guard @ fixture.handmade.ParcelEscort#guard(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelRelay#pass(java.lang.String) -> fixture.handmade.BikeCarrier#carry(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(parcel) in ParcelRelay#pass @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelRelay#pass(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(parcel) in ParcelRelay#pass @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelRelay#pass(java.lang.String) -> fixture.handmade.VanCarrier#carry(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(parcel) in ParcelRelay#pass @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+
+flow String
+source (from method m, m.parameters p where m.name == "announce" select p)
+sink fixture.proxies.Channel#send(..)
+-- 3 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.Channel#send(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.MailChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.SmsChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+
+flow String
+source (from method m, m.parameters p where m.name == "announce" or m.name == "guard" select p)
+sink (from method m where m == fixture.proxies.SmsChannel#send(..) or m == fixture.handmade.TruckCarrier#carry(..) select m)
+-- 2 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.handmade.ParcelEscort#guard(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelEscort#guard @ fixture.handmade.ParcelEscort#guard(Ljava/lang/String;)V:18@5
+fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.SmsChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
+sink (from method m where m.owner.package == "fixture.sinkset" and m.name == "shine" select m)
+-- 2 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.sinkset.Porch#greet(java.lang.String) -> fixture.sinkset.BrightLamp#shine(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(text) in Porch#greet @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+    because AMBIGUOUS: 2 beans could be injected into Porch.lamp (brightLamp, lamp); which one serves the call depends on their conditions @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+fixture.sinkset.Porch#greet(java.lang.String) -> fixture.sinkset.Lamp#shine(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(text) in Porch#greet @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+    because AMBIGUOUS: 2 beans could be injected into Porch.lamp (brightLamp, lamp); which one serves the call depends on their conditions @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
+sink fixture.sinkset.BrightLamp#shine(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.sinkset.Porch#greet(java.lang.String) -> fixture.sinkset.BrightLamp#shine(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(text) in Porch#greet @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+    because AMBIGUOUS: 2 beans could be injected into Porch.lamp (brightLamp, lamp); which one serves the call depends on their conditions @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
+sink (from method m where m.owner.package == "fixture.sinkset" and m.owner.simpleName == "Lamp" and m.name == "shine" select m)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.sinkset.Porch#greet(java.lang.String) -> fixture.sinkset.Lamp#shine(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from p0(text) in Porch#greet @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+    because AMBIGUOUS: 2 beans could be injected into Porch.lamp (brightLamp, lamp); which one serves the call depends on their conditions @ fixture.sinkset.Porch#greet(Ljava/lang/String;)V:15@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p)
+sink fixture.qualified.TruckHauler#carry(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.qualified.HaulEscort#guard(java.lang.String) -> fixture.qualified.TruckHauler#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in HaulEscort#guard @ fixture.qualified.HaulEscort#guard(Ljava/lang/String;)V:19@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p)
+sink fixture.qualified.DroneHauler#carry(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.qualified.HaulEscort#guard(java.lang.String) -> fixture.qualified.DroneHauler#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in HaulEscort#guard @ fixture.qualified.HaulEscort#guard(Ljava/lang/String;)V:19@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p)
+sink fixture.qualified.BikeHauler#carry(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.qualified.Auditor#audit(..) select p)
+sink fixture.qualified.BackupLedger#record(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.qualified.Dial#show(..) select p)
+sink fixture.qualified.LowGauge#read(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.qualified.Dial#show(..) select p)
+sink fixture.qualified.HighGauge#read(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.qualified.Dial#show(java.lang.String) -> fixture.qualified.HighGauge#read(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(what) in Dial#show @ fixture.qualified.Dial#show(Ljava/lang/String;)Ljava/lang/String;:18@5
+
+flow String
+source fixture.feed.FeedA#read(..)
+sink fixture.feed.Gate#open(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16: flow
+fixture.feed.FeedA#read() -> fixture.feed.Gate#open(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Reader#pass()V:18@15
+    because AMBIGUOUS: 2 beans could be injected into Reader.feed (feedA, feedB); which one serves the call depends on their conditions @ fixture.feed.Reader#pass()V:17@4
+
+flow String
+source fixture.feed.FeedB#read(..)
+sink fixture.feed.Gate#open(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16: flow
+fixture.feed.FeedB#read() -> fixture.feed.Gate#open(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Reader#pass()V:18@15
+    because AMBIGUOUS: 2 beans could be injected into Reader.feed (feedA, feedB); which one serves the call depends on their conditions @ fixture.feed.Reader#pass()V:17@4
+
+flow String
+source (from method m where m.owner.package == "fixture.feed" and m.name == "read" and m.owner.simpleName != "Feed" select m)
+sink fixture.feed.Gate#open(..)
+-- 2 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.feed.FeedA#read() -> fixture.feed.Gate#open(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Reader#pass()V:18@15
+    because AMBIGUOUS: 2 beans could be injected into Reader.feed (feedA, feedB); which one serves the call depends on their conditions @ fixture.feed.Reader#pass()V:17@4
+fixture.feed.FeedB#read() -> fixture.feed.Gate#open(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Reader#pass()V:18@15
+    because AMBIGUOUS: 2 beans could be injected into Reader.feed (feedA, feedB); which one serves the call depends on their conditions @ fixture.feed.Reader#pass()V:17@4
+
+flow String
+source fixture.feed.Feed#read(..)
+sink fixture.feed.Gate#open(..)
+-- 3 rows, complete, under callDepth 8, flowDepth 16: flow
+fixture.feed.Feed#read() -> fixture.feed.Gate#open(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Reader#pass()V:18@15
+fixture.feed.FeedA#read() -> fixture.feed.Gate#open(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Reader#pass()V:18@15
+    because AMBIGUOUS: 2 beans could be injected into Reader.feed (feedA, feedB); which one serves the call depends on their conditions @ fixture.feed.Reader#pass()V:17@4
+fixture.feed.FeedB#read() -> fixture.feed.Gate#open(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Reader#pass()V:18@15
+    because AMBIGUOUS: 2 beans could be injected into Reader.feed (feedA, feedB); which one serves the call depends on their conditions @ fixture.feed.Reader#pass()V:17@4
+
+flow String
+source fixture.feed.FeedA#read(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16: flow
+fixture.feed.FeedA#read() -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [AMBIGUOUS]
+    because the value read from Feed#read()@Reader#pass@L17 in Reader#pass @ fixture.feed.Gate#open(Ljava/lang/String;)V:9@9
+    because AMBIGUOUS: 2 beans could be injected into Reader.feed (feedA, feedB); which one serves the call depends on their conditions @ fixture.feed.Reader#pass()V:17@4
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#go(..) select p)
+sink fixture.flowdispatch.EoptReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#go(..) select p)
+sink fixture.flowdispatch.EoptPort#go(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.EoptUser#go(java.lang.String) -> fixture.flowdispatch.EoptPort#go(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(s) in EoptUser#go @ fixture.flowdispatch.EoptUser#go(Ljava/lang/String;)V:30@5
+    because Spring injects nothing into EoptUser.p: no application bean is a fixture.flowdispatch.EoptPort; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EoptUser#go(Ljava/lang/String;)V:30@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#echo(..) select p)
+sink java.io.PrintStream#println(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.EoptUser#echo(java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [UNKNOWN]
+    because the value read from EoptPort#echo()@EoptUser#echo@L35 in EoptUser#echo @ fixture.flowdispatch.EoptUser#echo(Ljava/lang/String;)V:35@13
+    because Spring injects nothing into EoptUser.p: no application bean is a fixture.flowdispatch.EoptPort; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EoptUser#echo(Ljava/lang/String;)V:35@8
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EqualUser#go(..) select p)
+sink fixture.flowdispatch.EqualReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EreqqUser#go(..) select p)
+sink fixture.flowdispatch.EreqqReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EreqUser#go(..) select p)
+sink fixture.flowdispatch.EreqReal#go(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.EreqUser#go(java.lang.String) -> fixture.flowdispatch.EreqReal#go(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(s) in EreqUser#go @ fixture.flowdispatch.EreqUser#go(Ljava/lang/String;)V:24@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EgenUser#go(..) select p)
+sink fixture.flowdispatch.EgenReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EwildUser#go(..) select p)
+sink fixture.flowdispatch.EwildReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EnocandUser#go(..) select p)
+sink fixture.flowdispatch.EnocandReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EdefcUser#go(..) select p)
+sink fixture.flowdispatch.EdefcReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EresUser#go(..) select p)
+sink fixture.flowdispatch.EresReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EsetterUser#go(..) select p)
+sink fixture.flowdispatch.EsetterReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EsetqUser#go(..) select p)
+sink fixture.flowdispatch.EsetqReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EoptionalUser#go(..) select p)
+sink fixture.flowdispatch.EoptionalReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.ElistUser#go(..) select p)
+sink fixture.flowdispatch.ElistReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.EprovUser#go(..) select p)
+sink fixture.flowdispatch.EprovReal#go(..)
+-- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+
+from method m, m.calls c
+where m.owner.package == "fixture.flowdispatch" and m.name == "go" and m.owner.simpleName != "EoptReal" and c.target.name == "go"
+select m, targets(c)
+-- 15 rows, complete, under callDepth 8, scope App: m | targets(c)
+fixture.flowdispatch.EdefcUser#go(java.lang.String) | []  [UNKNOWN]
+    because bean edefcReal is @Bean(defaultCandidate = false), injected only where a qualifier selects it @ fixture.flowdispatch.EdefcUser#go(Ljava/lang/String;)V:34@5
+    because Spring injects nothing into EdefcUser.p: no application bean of its type is a candidate; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EdefcUser#go(Ljava/lang/String;)V:34@5
+fixture.flowdispatch.EgenUser#go(java.lang.String) | []  [UNKNOWN]
+    because bean egenReal isn't a fixture.flowdispatch.EgenPort<fixture.flowdispatch.EgenPear>: its type arguments differ @ fixture.flowdispatch.EgenUser#go(Ljava/lang/String;)V:31@5
+    because Spring injects nothing into EgenUser.p: no application bean of its type matches its type arguments; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EgenUser#go(Ljava/lang/String;)V:31@5
+fixture.flowdispatch.ElistUser#go(java.lang.String) | []  [UNKNOWN]
+    because Spring injects nothing into ElistUser.ps: no application bean is a fixture.flowdispatch.ElistPort to collect; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.ElistUser#go(Ljava/lang/String;)V:25@14
+fixture.flowdispatch.EnocandUser#go(java.lang.String) | []  [UNKNOWN]
+    because bean enocandReal is @Bean(autowireCandidate = false), never injected by type @ fixture.flowdispatch.EnocandUser#go(Ljava/lang/String;)V:34@5
+    because Spring injects nothing into EnocandUser.p: no application bean of its type is a candidate; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EnocandUser#go(Ljava/lang/String;)V:34@5
+fixture.flowdispatch.EoptUser#go(java.lang.String) | []  [UNKNOWN]
+    because Spring injects nothing into EoptUser.p: no application bean is a fixture.flowdispatch.EoptPort; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EoptUser#go(Ljava/lang/String;)V:30@5
+fixture.flowdispatch.EoptionalUser#go(java.lang.String) | []  [UNKNOWN]
+    because Spring injects nothing into EoptionalUser.p: no application bean is a fixture.flowdispatch.EoptionalPort; it holds an empty Optional, so a call on what it holds runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EoptionalUser#go(Ljava/lang/String;)V:25@11
+fixture.flowdispatch.EprovUser#go(java.lang.String) | []  [UNKNOWN]
+    because Spring injects nothing into EprovUser.p: no application bean is a fixture.flowdispatch.EprovPort; it holds a provider that gives no bean (null, or a failure), so a call on what it gives runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EprovUser#go(Ljava/lang/String;)V:25@13
+fixture.flowdispatch.EqualUser#go(java.lang.String) | []  [UNKNOWN]
+    because EqualUser.p is qualified @Qualifier("nobody"): no bean matches @ fixture.flowdispatch.EqualUser#go(Ljava/lang/String;)V:27@5
+    because Spring injects nothing into EqualUser.p: it is qualified @Qualifier("nobody"): no bean matches; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EqualUser#go(Ljava/lang/String;)V:27@5
+fixture.flowdispatch.EreqUser#go(java.lang.String) | [fixture.flowdispatch.EreqReal#go(java.lang.String)]
+fixture.flowdispatch.EreqqUser#go(java.lang.String) | []  [UNKNOWN]
+    because EreqqUser.p is qualified @Qualifier("nobody"): no bean matches @ fixture.flowdispatch.EreqqUser#go(Ljava/lang/String;)V:27@5
+    because Spring injects nothing into EreqqUser.p: it is qualified @Qualifier("nobody"): no bean matches; Spring fails to start, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EreqqUser#go(Ljava/lang/String;)V:27@5
+fixture.flowdispatch.EresUser#go(java.lang.String) | []  [UNKNOWN]
+    because EresUser.p is qualified @Qualifier("eresOther"): no bean matches @ fixture.flowdispatch.EresUser#go(Ljava/lang/String;)V:31@5
+    because Spring injects nothing into EresUser.p: it is qualified @Qualifier("eresOther"): no bean matches; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EresUser#go(Ljava/lang/String;)V:31@5
+fixture.flowdispatch.EsetqUser#go(java.lang.String) | []  [UNKNOWN]
+    because parameter 0 of fixture.flowdispatch.EsetqUser#setP(fixture.flowdispatch.EsetqPort) is qualified @Qualifier("nobody"): no bean matches @ fixture.flowdispatch.EsetqUser#go(Ljava/lang/String;)V:30@5
+    because Spring injects nothing into parameter 0 of fixture.flowdispatch.EsetqUser#setP(fixture.flowdispatch.EsetqPort): it is qualified @Qualifier("nobody"): no bean matches; it is optional, so Spring doesn't call fixture.flowdispatch.EsetqUser#setP(fixture.flowdispatch.EsetqPort), and what it would set keeps the value construction gave it, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EsetqUser#go(Ljava/lang/String;)V:30@5
+fixture.flowdispatch.EsetterUser#go(java.lang.String) | []  [UNKNOWN]
+    because Spring injects nothing into parameter 0 of fixture.flowdispatch.EsetterUser#setP(fixture.flowdispatch.EsetterPort): no application bean is a fixture.flowdispatch.EsetterPort; it is optional, so Spring doesn't call fixture.flowdispatch.EsetterUser#setP(fixture.flowdispatch.EsetterPort), and what it would set keeps the value construction gave it, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EsetterUser#go(Ljava/lang/String;)V:28@5
+fixture.flowdispatch.EwildUser#go(java.lang.String) | []  [UNKNOWN]
+    because bean ewildReal isn't a fixture.flowdispatch.EwildPort<? extends fixture.flowdispatch.EwildPear>: its type arguments differ @ fixture.flowdispatch.EwildUser#go(Ljava/lang/String;)V:31@5
+    because Spring injects nothing into EwildUser.p: no application bean of its type matches its type arguments; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EwildUser#go(Ljava/lang/String;)V:31@5
+fixture.flowdispatch.NcUser#go(java.lang.String) | [fixture.flowdispatch.NcPort#go(java.lang.String)]  [UNKNOWN]
+    because bean ncPort's class NcPort has no code for go the scan can read @ fixture.flowdispatch.NcConfig#ncPort(Ljava/util/function/Supplier;)Lfixture/flowdispatch/NcPort;
+
+flow String
+source fixture.flowdispatch.GuCircle#name(..)
+sink java.io.PrintStream#println(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16: flow
+fixture.flowdispatch.GuCircle#name() -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from GuShape#name()@GuPainter#paint@L66 in GuPainter#paint @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@9
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#name(), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p)
+sink fixture.flowdispatch.GuStar#draw(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> fixture.flowdispatch.GuStar#draw(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p)
+sink fixture.flowdispatch.GuShape#draw(..)
+-- 6 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> fixture.flowdispatch.GuCircle#draw(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> fixture.flowdispatch.GuHexagon#draw(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> fixture.flowdispatch.GuShape#draw(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> fixture.flowdispatch.GuSquare#draw(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> fixture.flowdispatch.GuStar#draw(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> fixture.flowdispatch.GuTriangle#draw(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p)
+sink java.io.PrintStream#println(..)
+-- 5 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuCircle#draw(Ljava/lang/String;)V:19@4
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuHexagon#draw(Ljava/lang/String;)V:49@4
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuSquare#draw(Ljava/lang/String;)V:29@4
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuStar#draw(Ljava/lang/String;)V:59@4
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+fixture.flowdispatch.GuPainter#trace(fixture.flowdispatch.GuShape, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p1(s) in GuPainter#trace @ fixture.flowdispatch.GuTriangle#draw(Ljava/lang/String;)V:39@4
+    because the class hierarchy gave up: GuShape has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.flowdispatch.GuShape#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.GuPainter#trace(Lfixture/flowdispatch/GuShape;Ljava/lang/String;)V:70@2
+
+flow String
+source (from method m where m == fixture.flowdispatch.TwA#get(..) or m == fixture.flowdispatch.TwB#get(..) select m)
+sink fixture.flowdispatch.TwOut#take(..)
+-- 4 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.TwA#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from TwA#get()@TwMixer#either@L44 in TwMixer#either @ fixture.flowdispatch.TwMixer#either(Z)V:44@25
+fixture.flowdispatch.TwA#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DERIVED
+    because the value read from TwA#get()@TwMixer#mix@L40 in TwMixer#mix @ fixture.flowdispatch.TwMixer#mix()V:40@23
+fixture.flowdispatch.TwB#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from TwB#get()@TwMixer#either@L44 in TwMixer#either @ fixture.flowdispatch.TwMixer#either(Z)V:44@25
+fixture.flowdispatch.TwB#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DERIVED
+    because the value read from TwB#get()@TwMixer#mix@L40 in TwMixer#mix @ fixture.flowdispatch.TwMixer#mix()V:40@23
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.NcUser#go(..) select p)
+sink fixture.flowdispatch.NcImpl#go(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.NcUser#go(java.lang.String) -> fixture.flowdispatch.NcImpl#go(java.lang.String) param 0 at arg0 DIRECT  [UNKNOWN]
+    because the value read from p0(s) in NcUser#go @ fixture.flowdispatch.NcUser#go(Ljava/lang/String;)V:40@5
+    because bean ncPort's class NcPort has no code for go the scan can read @ fixture.flowdispatch.NcUser#go(Ljava/lang/String;)V:40@5
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.NbUser#go(..) select p)
+sink java.io.PrintStream#println(..)
+-- 1 row, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.NbUser#go(java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED
+    because the value read from p0(s) in NbUser#go @ fixture.flowdispatch.NbBase#draw(Ljava/lang/String;)V:12@9
+
+flow String
+source (from method m, m.parameters p where m == fixture.flowdispatch.NbUser#any(..) select p)
+sink java.io.PrintStream#println(..)
+-- 5 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+fixture.flowdispatch.NbUser#any(fixture.flowdispatch.NbBase, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [UNKNOWN]
+    because the value read from p1(s) in NbUser#any @ fixture.flowdispatch.NbBase#draw(Ljava/lang/String;)V:12@9
+    because the class hierarchy gave up: NbBase has 5 implementations, and the call resolution lists at most 4 implementations of fixture.flowdispatch.NbBase#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.NbUser#any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V:50@2
+fixture.flowdispatch.NbUser#any(fixture.flowdispatch.NbBase, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [UNKNOWN]
+    because the value read from p1(s) in NbUser#any @ fixture.flowdispatch.NbFour#draw(Ljava/lang/String;)V:36@9
+    because the class hierarchy gave up: NbBase has 5 implementations, and the call resolution lists at most 4 implementations of fixture.flowdispatch.NbBase#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.NbUser#any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V:50@2
+fixture.flowdispatch.NbUser#any(fixture.flowdispatch.NbBase, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [UNKNOWN]
+    because the value read from p1(s) in NbUser#any @ fixture.flowdispatch.NbOne#draw(Ljava/lang/String;)V:18@9
+    because the class hierarchy gave up: NbBase has 5 implementations, and the call resolution lists at most 4 implementations of fixture.flowdispatch.NbBase#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.NbUser#any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V:50@2
+fixture.flowdispatch.NbUser#any(fixture.flowdispatch.NbBase, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [UNKNOWN]
+    because the value read from p1(s) in NbUser#any @ fixture.flowdispatch.NbThree#draw(Ljava/lang/String;)V:30@9
+    because the class hierarchy gave up: NbBase has 5 implementations, and the call resolution lists at most 4 implementations of fixture.flowdispatch.NbBase#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.NbUser#any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V:50@2
+fixture.flowdispatch.NbUser#any(fixture.flowdispatch.NbBase, java.lang.String) -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [UNKNOWN]
+    because the value read from p1(s) in NbUser#any @ fixture.flowdispatch.NbTwo#draw(Ljava/lang/String;)V:24@9
+    because the class hierarchy gave up: NbBase has 5 implementations, and the call resolution lists at most 4 implementations of fixture.flowdispatch.NbBase#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.NbUser#any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V:50@2
+
+from method m, m.calls c
+where m.owner.package == "fixture.flowdispatch" and m.owner.simpleName == "NbUser" and c.target.name == "draw"
+select m, targets(c)
+-- 2 rows, complete, under callDepth 8, scope App: m | targets(c)
+fixture.flowdispatch.NbUser#go(java.lang.String) | [fixture.flowdispatch.NbBase#draw(java.lang.String)]
+fixture.flowdispatch.NbUser#any(fixture.flowdispatch.NbBase, java.lang.String) | [fixture.flowdispatch.NbBase#draw(java.lang.String)]  [UNKNOWN]
+    because the class hierarchy gave up: NbBase has 5 implementations, and the call resolution lists at most 4 implementations of fixture.flowdispatch.NbBase#draw(java.lang.String), so the call may run one this list doesn't name @ fixture.flowdispatch.NbUser#any(Lfixture/flowdispatch/NbBase;Ljava/lang/String;)V:50@2
+
+flow String
+source fixture.flowdispatch.EfPort#get(..)
+sink java.io.PrintStream#println(..)
+-- 2 rows, complete, under callDepth 8, flowDepth 16: flow
+fixture.flowdispatch.EfA#get() -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED
+    because the value read from EfPort#get()@EfUser#emptyFirst@L30 in EfUser#emptyFirst @ fixture.flowdispatch.EfUser#emptyFirst()V:30@26
+fixture.flowdispatch.EfPort#get() -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED
+    because the value read from EfPort#get()@EfUser#emptyFirst@L30 in EfUser#emptyFirst @ fixture.flowdispatch.EfUser#emptyFirst()V:30@26

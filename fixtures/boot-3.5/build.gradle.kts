@@ -1,0 +1,62 @@
+// Spring Boot 3.5: Framework 6.2, Security 6.5, Jackson 2, jakarta.*
+plugins {
+    id("bjteprobe.fixture")
+}
+
+fixture {
+    boot(libs.versions.boot35.get())
+    sourceSet("main", release = 17)
+    // A WebFlux-only application of its own: Boot deduces REACTIVE from its classpath. Its own scan and goldens.
+    sourceSet("reactive", release = 17, standalone = true)
+    // A servlet application of its own holding the chain configurations Security refuses or that leave chains dead
+    // (fixture.findings), so the main application is one Spring starts. Its own scan and goldens.
+    sourceSet("findings", release = 17, standalone = true)
+    // Chains handed to code the tracer doesn't follow, and kept lambdas (fixture.handoff). Its own scan, read by
+    // HandoffTest only, so the authorization server it uses stays off the main application's classpath.
+    sourceSet("handoff", release = 17, standalone = true)
+    // WebSecurity customizers whose code no bean, or an unread bean, may run (fixture.ignores). Its own scan, read by
+    // IgnoresDeadCodeTest only: an unread customizer bean would change the findings application's answers.
+    sourceSet("ignores", release = 17, standalone = true)
+    // A role hierarchy and a router whose chains are handed on (fixture.grammarreads). Its own scan, read by
+    // GrammarReadsTest only, so the main application's answers don't move.
+    sourceSet("grammarreads", release = 17, standalone = true)
+    // Spring's choice of injected bean (fixture.beanparity): its own scan, read by BeanParityTest.
+    sourceSet("beanparity", release = 17, standalone = true)
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    // JdbcTemplate (a flow sink) and spring-tx (@Transactional), for fixture.proxies.
+    implementation("org.springframework:spring-jdbc")
+
+    "reactiveImplementation"("org.springframework.boot:spring-boot-starter-webflux")
+    // WebFlux security for the reactive application's endpoints (fixture.webflux.security).
+    "reactiveImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The findings application (fixture.findings): MVC and Security only.
+    "findingsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "findingsImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The handoff application (fixture.handoff), with the authorization server whose defaults set a chain's matcher.
+    "handoffImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "handoffImplementation"("org.springframework.boot:spring-boot-starter-security")
+    "handoffImplementation"("org.springframework.security:spring-security-oauth2-authorization-server")
+
+    // The ignores application (fixture.ignores), MVC and Security only.
+    "ignoresImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "ignoresImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The grammar reads application (fixture.grammarreads), MVC and Security only.
+    "grammarreadsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "grammarreadsImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The bean parity application (fixture.beanparity): Spring's choice of injected bean in shapes easy to get wrong.
+    // Its own scan, read by BeanParityTest only. The javax @Resource and @Inject beside jakarta (6.2 processes both).
+    "beanparityImplementation"("org.springframework.boot:spring-boot-starter")
+    "beanparityImplementation"("javax.annotation:javax.annotation-api:1.3.2")
+    "beanparityImplementation"("javax.inject:javax.inject:1")
+}

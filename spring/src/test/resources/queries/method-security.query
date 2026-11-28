@@ -1,0 +1,45 @@
+with domain spring { // every relation and function below is the spring domain's
+// Method security as attributes (spring.annotations' typed attributes, and the code built-in's navigations). Which
+// annotation applies to a call is the scanned version's lookup, not computed here: these are its ingredients.
+
+// Each family's annotations on methods, written there or through a composed annotation.
+from method m, m.annotation a
+where m.owner.package == "fixture.methodsecurity.families" or m.owner.package == "fixture.methodsecurity.templates"
+select m, a.annotation, a.direct, a.root
+
+// The typed attributes: authorities and roles (String[], as lists), the filters' SpEL and the filter target.
+from method m, m.annotation a where a == @Secured select m, a.value, a.value[0]
+// A spread is a row per element: each role @Secured names, with its method.
+from method m, m.annotation a where a == @Secured select m, a.value*
+// Bound in from, the roles are a variable: the where clause's narrowing of a counts for a.value*, read on @Secured's rows.
+from method m, m.annotation a, a.value* role where a == @Secured select m, role
+from method m, m.annotation a where a == @RolesAllowed select m, a.value
+from method m, m.annotation a where a == @PreFilter select m, a.value.text, a.filterTarget
+from method m, m.annotation a where a == @PostFilter select m, a.text, a.value.malformed
+// An or narrows to the union: both filters have a value, so it can be read; filterTarget is @PreFilter's alone.
+from method m, m.annotation a where a == @PreFilter or a == @PostFilter select m, a.annotation, a.value.text, a.@PreFilter.filterTarget
+// On the @PostFilter row the qualified attribute doesn't exist, nothing in doubt, so it equals nothing.
+from method m, m.annotation a where a == @PreFilter or a == @PostFilter
+select m, a.@PreFilter.filterTarget == "users", a.@PreFilter.filterTarget != "users"
+from method m, m.annotation a where a == @PermitAll or a == @DenyAll select m, a.annotation
+
+// Class level: the annotations on the class that declares the method.
+from method m, m.owner.annotation a
+where m.name != "new" and m.owner.package == "fixture.methodsecurity.families" and (a == @Secured or a == @PreAuthorize)
+select m, a.annotation, a.direct
+
+// Interface level: the annotations on the methods a method overrides or implements, and on its class's supertypes.
+from method m, m.overridden o, o.annotation a where a == @PreAuthorize select m, o, a.value.text
+from method m, m.owner.supertype s, s.annotation a
+where m.name != "new" and m.owner.package == "fixture.methodsecurity.families" and a == @PreAuthorize
+select m, s, a.value.text
+
+// Templated meta-annotations: the expression as written on the meta-annotation; methodSecurityTemplates says whether
+// {placeholders} are replaced by the composed annotation's attributes.
+from method m, m.annotation a where a == @PreAuthorize and a !== @PreAuthorize select m, a.root, a.value.text
+from methodSecurityTemplates t select t.expanded, t.basis, t.bean, t.type
+
+// The enabling annotations' switches, merged with their defaults (methodSecurityDefault lists the defaults).
+from type t, t.annotation a where a == @EnableMethodSecurity select t, a.prePostEnabled, a.securedEnabled, a.jsr250Enabled
+from type t, t.annotation a where a == @EnableGlobalMethodSecurity select t, a.prePostEnabled, a.securedEnabled, a.jsr250Enabled
+}

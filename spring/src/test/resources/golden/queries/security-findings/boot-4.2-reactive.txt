@@ -1,0 +1,94 @@
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Ignore"
+select s.location, s.matcherKind, s.httpMethod, s.patterns
+-- 0 rows, complete: s.location | s.matcherKind | s.httpMethod | s.patterns
+
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest" and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access" and r.matcher == m.index and (r.rule == "permitAll" or r.rule == "denyAll") and not matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), r.rule, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 0 rows, complete: c.grammar | b.name | enabled(b) | r.rule | hasSecurityMatcher(c.root)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest" and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access" and r.matcher == m.index and r.rule == "permitAll" and matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), m.index, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 0 rows, complete: c.grammar | b.name | enabled(b) | m.index | hasSecurityMatcher(c.root)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | a.annotation | a.root | d.attribute
+
+from method m, m.owner.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | a.annotation | a.root | d.attribute
+
+from method m, m.overridden o, o.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, o, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | o | a.annotation | a.root | d.attribute
+
+from method m, m.owner.supertype s, s.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, s, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | s | a.annotation | a.root | d.attribute
+
+from method m, m.annotation a
+where m.returnType == org.reactivestreams.Publisher and (a == @PreAuthorize or a == @PostAuthorize or a == @PreFilter or a == @PostFilter) and not reactiveSwitchedOn()
+select m, m.returns, a.annotation
+-- 0 rows, complete, under scope App: m | m.returns | a.annotation
+
+from chainRoots() c, chainOf(c.method) b, trace a, trace m
+where a.root == c.root and (a.grammar == "httpSecurity" or a.grammar == "serverHttpSecurity") and a.kind == "AnyRequest" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == a.root and m.kind == "Match" and a.index < m.index
+select c.grammar, b.name, enabled(b), m.matcherKind, m.httpMethod, m.patterns, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index
+-- 0 rows, complete: c.grammar | b.name | enabled(b) | m.matcherKind | m.httpMethod | m.patterns | m.request
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace e, trace m
+where e.root == c.root and (e.grammar == "httpSecurity" or e.grammar == "serverHttpSecurity") and e.kind == "Match" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == e.root and m.kind == "Match" and e.index < m.index and covers(e.request, m.request)
+select c.grammar, b.name, enabled(b), e.request, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index, e.index
+-- 1 row, complete: c.grammar | b.name | enabled(b) | e.request | m.request
+"serverHttpSecurity" | "applicationChain" | TRUE | /rx-api/** (PATH_PATTERN) | GET /rx-api/stock (PATH_PATTERN)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and overlaps(s.request, t.request) and chainBefore(b, e)
+select c.grammar, b.name, enabled(b), s.request, e.name, enabled(e), t.request, covers(s.request, t.request)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: c.grammar | b.name | enabled(b) | s.request | e.name | enabled(e) | t.request | covers(s.request, t.request)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainValidation v, chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where v.check == "ANY_REQUEST_LAST" and v.stack == "SERVLET" and c.grammar == "httpSecurity" and d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and enabled(b) and enabled(e) and chainBefore(b, e)
+select "refused at startup", c.grammar, b.name, e.name, hasSecurityMatcher(d.root), v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | hasSecurityMatcher(d.root) | v.exception | v.source
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and chainBefore(b, e) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("ANY_REQUEST_LAST"))
+select "builds, later chains dead", c.grammar, b.name, enabled(b), e.name, enabled(e), hasSecurityMatcher(d.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "builds, later chains dead" | c.grammar | b.name | enabled(b) | e.name | enabled(e) | hasSecurityMatcher(d.root)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainValidation v, chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where v.check == "DUPLICATE_MATCHERS" and v.stack == "SERVLET" and v.compares == "NEXT" and c.grammar == "httpSecurity" and s.root == c.root and s.grammar == "httpSecurity" and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and t.grammar == "httpSecurity" and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and enabled(b) and enabled(e) and chainBefore(b, e) and covers(s.request, t.request) and covers(t.request, s.request) and not chainBetween(c.grammar, b, e)
+select "refused at startup", c.grammar, b.name, e.name, s.request, v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | s.request | v.exception | v.source
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and chainBefore(b, e) and covers(s.request, t.request) and covers(t.request, s.request) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("DUPLICATE_MATCHERS") and not chainBetween(c.grammar, b, e))
+select "builds, later chain dead", c.grammar, b.name, enabled(b), e.name, enabled(e), s.request, chainBetween(c.grammar, b, e)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "builds, later chain dead" | c.grammar | b.name | enabled(b) | e.name | enabled(e) | s.request | chainBetween(c.grammar, b, e)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -

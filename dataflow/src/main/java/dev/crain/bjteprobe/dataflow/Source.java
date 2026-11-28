@@ -1,0 +1,87 @@
+package dev.crain.bjteprobe.dataflow;
+
+import dev.crain.bjteprobe.code.MethodRef;
+import dev.crain.bjteprobe.code.TypeName;
+import dev.crain.bjteprobe.code.ir.FieldRef;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * Where part of a value came from: a parameter, a field path, a call's result, an allocation. A value's sources
+ * survive every approximation (widening, too many alternatives, depth limits), so even an {@link Val.Opaque} value
+ * still says which inputs fed it. That is what field lineage is built on.
+ */
+public sealed interface Source extends Comparable<Source> {
+    /** Field paths longer than this are cut, so the set of sources a method can produce stays finite. */
+    int MAX_PATH = 4;
+
+    String render();
+
+    @Override
+    default int compareTo(Source other) {
+        int byText = render().compareTo(other.render());
+        return byText != 0 ? byText : toString().compareTo(other.toString());
+    }
+
+    record Param(int index, Optional<String> name) implements Source {
+        @Override
+        public String render() {
+            return "p" + index + name.map(text -> "(" + text + ")").orElse("");
+        }
+    }
+
+    record This() implements Source {
+        @Override
+        public String render() {
+            return "this";
+        }
+    }
+
+    record Static(FieldRef field) implements Source {
+        @Override
+        public String render() {
+            return field.owner().simpleName() + "." + field.name();
+        }
+    }
+
+    record Result(MethodRef method, Site site) implements Source {
+        @Override
+        public String render() {
+            return method.owner().simpleName() + "#" + method.name() + "()@" + site.render();
+        }
+    }
+
+    record Alloc(TypeName type, Site site) implements Source {
+        @Override
+        public String render() {
+            return "new " + type.simpleName() + "@" + site.render();
+        }
+    }
+
+    record Caught(Site site) implements Source {
+        @Override
+        public String render() {
+            return "caught@" + site.render();
+        }
+    }
+
+    /**
+     * {@code root.f.g}: a field read through a chain of fields, rooted at a source that isn't itself a path. A path
+     * longer than {@link #MAX_PATH} is kept to that length and marked {@code cut}, so it never passes for a root. The
+     * fields keep their owners, so a flow can tell {@code PayEntry.salary} from {@code LedgerRecord.salary}.
+     */
+    record Path(Source root, List<FieldRef> fields, boolean cut) implements Source {
+        public Path {
+            if (root instanceof Path) {
+                throw new IllegalArgumentException("Path roots are never paths: " + root);
+            }
+            fields = List.copyOf(fields);
+        }
+
+        @Override
+        public String render() {
+            return root.render() + "." + fields.stream().map(FieldRef::name).collect(Collectors.joining(".")) + (cut ? ".(cut)" : "");
+        }
+    }
+}

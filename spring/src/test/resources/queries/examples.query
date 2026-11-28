@@ -1,0 +1,45 @@
+with domain spring { // every relation and function below is the spring domain's
+// Beans, their annotations and their conditions, against each fixture generation.
+
+// The design doc's examples. Is there a bean named userService? Named greetingController?
+exists bean b where b.name == "userService"
+exists bean b where b.name == "greetingController"
+
+// Beans whose class carries @Controller, written or through @RestController.
+from bean b
+where b.class has @Controller
+select b.name, b.source
+
+def annotatedWith(a: Annotation) = from bean b where b.class has a select b
+
+from annotatedWith(@RestController) c
+where enabled(c)
+select c.name
+assuming profiles("prod"), config closed
+
+// Conditional beans. With no assumptions, only what the files determine is known: fixture.feature=off switches
+// featureGreeting off (except in Boot 2.7, where the legacy profile's document could switch it on), and no file sets
+// fixture.audit.enabled or the active profiles.
+def configBeans() = from bean b where b.declaredBy.package == "fixture.config" select b
+
+from configBeans() b where enabled(b) select b.name
+
+// The files are the whole configuration: the default profile is active and fixture.audit.enabled is unset.
+from configBeans() b where enabled(b) select b.name assuming config closed
+
+// The staging profile is active; fixture.audit.enabled could still be set at runtime.
+from configBeans() b where enabled(b) select b.name assuming profiles("staging")
+
+// The legacy profile's document sets fixture.feature=on, but only Boot 2.7 still reads 'spring.profiles: legacy'.
+from configBeans() b where enabled(b) select b.name assuming profiles("legacy"), config closed
+
+// A bean's conditions, known or not, with what determined them.
+from bean b where b.name == "featureGreeting" or b.name == "stagingBanner" or b.name == "auditTrail" or b.name == "fixtureClock"
+select b.name, enabled(b)
+
+// Properties as each document writes them.
+from property p where p.key == "fixture.feature" or p.key == "spring.profiles" select p.value, p.document.file, p.document.onProfile, p.document.rejected, p.source
+
+// A binary name that is no symbol id is matched as written, with no version awareness.
+from bean b where b.class has @org.springframework.context.annotation.Configuration and b.kind == "COMPONENT" select b.name
+}

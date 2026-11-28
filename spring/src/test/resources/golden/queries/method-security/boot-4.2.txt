@@ -1,0 +1,125 @@
+from method m, m.annotation a
+where m.owner.package == "fixture.methodsecurity.families" or m.owner.package == "fixture.methodsecurity.templates"
+select m, a.annotation, a.direct, a.root
+-- 12 rows, complete, under scope App: m | a.annotation | a.direct | a.root
+fixture.methodsecurity.families.AccountApi#account(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | TRUE | org.springframework.security.access.prepost.PreAuthorize
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | org.springframework.security.access.annotation.Secured | TRUE | org.springframework.security.access.annotation.Secured
+fixture.methodsecurity.families.FamiliesService#auditLog() | jakarta.annotation.security.RolesAllowed | TRUE | jakarta.annotation.security.RolesAllowed
+fixture.methodsecurity.families.FamiliesService#status() | jakarta.annotation.security.PermitAll | TRUE | jakarta.annotation.security.PermitAll
+fixture.methodsecurity.families.FamiliesService#decommission() | jakarta.annotation.security.DenyAll | TRUE | jakarta.annotation.security.DenyAll
+fixture.methodsecurity.families.FamiliesService#summary() | org.springframework.security.access.prepost.PostAuthorize | TRUE | org.springframework.security.access.prepost.PostAuthorize
+fixture.methodsecurity.families.FamiliesService#notify(java.util.List, java.lang.String) | org.springframework.security.access.prepost.PreFilter | TRUE | org.springframework.security.access.prepost.PreFilter
+fixture.methodsecurity.families.FamiliesService#documents() | org.springframework.security.access.prepost.PostFilter | TRUE | org.springframework.security.access.prepost.PostFilter
+fixture.methodsecurity.families.LedgerService#close() | org.springframework.security.access.prepost.PreAuthorize | TRUE | org.springframework.security.access.prepost.PreAuthorize
+fixture.methodsecurity.templates.ReportingService#quarterly() | fixture.methodsecurity.templates.HasRole | TRUE | fixture.methodsecurity.templates.HasRole
+fixture.methodsecurity.templates.ReportingService#quarterly() | org.springframework.security.access.prepost.PreAuthorize | FALSE | fixture.methodsecurity.templates.HasRole
+fixture.methodsecurity.templates.TemplateConfig#templateDefaults() | org.springframework.context.annotation.Bean | TRUE | org.springframework.context.annotation.Bean
+
+from method m, m.annotation a
+where a == @Secured
+select m, a.value, a.value[0]
+-- 1 row, complete, under scope App: m | a.value | a.value[0]
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | ["ROLE_ADMIN", "ROLE_OPS"] | "ROLE_ADMIN"
+
+from method m, m.annotation a
+where a == @Secured
+select m, a.value*
+-- 2 rows, complete, under scope App: m | a.value*
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | "ROLE_ADMIN"
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | "ROLE_OPS"
+
+from method m, m.annotation a, a.value* role
+where a == @Secured
+select m, role
+-- 2 rows, complete, under scope App: m | role
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | "ROLE_ADMIN"
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | "ROLE_OPS"
+
+from method m, m.annotation a
+where a == @RolesAllowed
+select m, a.value
+-- 2 rows, complete, under scope App: m | a.value
+fixture.methodsecurity.families.FamiliesService#auditLog() | ["AUDITOR"]
+fixture.methodsecurity.findings.ArchiveApi#purge(java.lang.String) | ["ADMIN"]
+
+from method m, m.annotation a
+where a == @PreFilter
+select m, a.value.text, a.filterTarget
+-- 1 row, complete, under scope App: m | a.value.text | a.filterTarget
+fixture.methodsecurity.families.FamiliesService#notify(java.util.List, java.lang.String) | "filterObject != authentication.name" | "users"
+
+from method m, m.annotation a
+where a == @PostFilter
+select m, a.text, a.value.malformed
+-- 1 row, complete, under scope App: m | a.text | a.value.malformed
+fixture.methodsecurity.families.FamiliesService#documents() | "filterObject.startsWith('public-')" | FALSE
+
+from method m, m.annotation a
+where a == @PreFilter or a == @PostFilter
+select m, a.annotation, a.value.text, a.@PreFilter.filterTarget
+-- 2 rows, complete, under scope App: m | a.annotation | a.value.text | a.@PreFilter.filterTarget
+fixture.methodsecurity.families.FamiliesService#notify(java.util.List, java.lang.String) | org.springframework.security.access.prepost.PreFilter | "filterObject != authentication.name" | "users"
+fixture.methodsecurity.families.FamiliesService#documents() | org.springframework.security.access.prepost.PostFilter | "filterObject.startsWith('public-')" | UNKNOWN
+
+from method m, m.annotation a
+where a == @PreFilter or a == @PostFilter
+select m, a.@PreFilter.filterTarget == "users", a.@PreFilter.filterTarget != "users"
+-- 2 rows, complete, under scope App: m | a.@PreFilter.filterTarget == "users" | a.@PreFilter.filterTarget != "users"
+fixture.methodsecurity.families.FamiliesService#notify(java.util.List, java.lang.String) | TRUE | FALSE
+fixture.methodsecurity.families.FamiliesService#documents() | FALSE | TRUE
+
+from method m, m.annotation a
+where a == @PermitAll or a == @DenyAll
+select m, a.annotation
+-- 2 rows, complete, under scope App: m | a.annotation
+fixture.methodsecurity.families.FamiliesService#status() | jakarta.annotation.security.PermitAll
+fixture.methodsecurity.families.FamiliesService#decommission() | jakarta.annotation.security.DenyAll
+
+from method m, m.owner.annotation a
+where m.name != "new" and m.owner.package == "fixture.methodsecurity.families" and (a == @Secured or a == @PreAuthorize)
+select m, a.annotation, a.direct
+-- 4 rows, complete, under scope App: m | a.annotation | a.direct
+fixture.methodsecurity.families.AccountApi#account(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | TRUE
+fixture.methodsecurity.families.AccountApi#owner(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | TRUE
+fixture.methodsecurity.families.LedgerService#balance() | org.springframework.security.access.annotation.Secured | TRUE
+fixture.methodsecurity.families.LedgerService#close() | org.springframework.security.access.annotation.Secured | TRUE
+
+from method m, m.overridden o, o.annotation a
+where a == @PreAuthorize
+select m, o, a.value.text
+-- 1 row, complete, under scope App: m | o | a.value.text
+fixture.methodsecurity.families.AccountService#account(java.lang.String) | fixture.methodsecurity.families.AccountApi#account(java.lang.String) | "hasRole('ACCOUNTS') or #id == authentication.name"
+
+from method m, m.owner.supertype s, s.annotation a
+where m.name != "new" and m.owner.package == "fixture.methodsecurity.families" and a == @PreAuthorize
+select m, s, a.value.text
+-- 2 rows, complete, under scope App: m | s | a.value.text
+fixture.methodsecurity.families.AccountService#account(java.lang.String) | fixture.methodsecurity.families.AccountApi | "isAuthenticated()"
+fixture.methodsecurity.families.AccountService#owner(java.lang.String) | fixture.methodsecurity.families.AccountApi | "isAuthenticated()"
+
+from method m, m.annotation a
+where a == @PreAuthorize and a !== @PreAuthorize
+select m, a.root, a.value.text
+-- 3 rows, complete, under scope App: m | a.root | a.value.text
+fixture.methodsecurity.ReportService#audit(java.lang.String) | fixture.methodsecurity.IsAuditor | "hasRole('AUDITOR') and"
+fixture.methodsecurity.TenantService#purge(java.lang.String) | fixture.methodsecurity.IsTenantAdmin | "hasRole('ADMIN') and #tenant == authentication.name"
+fixture.methodsecurity.templates.ReportingService#quarterly() | fixture.methodsecurity.templates.HasRole | "hasRole('{role}')"
+
+from methodSecurityTemplates t
+select t.expanded, t.basis, t.bean, t.type
+-- 2 rows, complete: t.expanded | t.basis | t.bean | t.type
+FALSE | DEFAULT | "" | UNKNOWN
+    because without a template defaults bean, placeholders in meta-annotations are left as written @ org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration
+TRUE | DECLARED | "templateDefaults" | org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults
+    because the bean templateDefaults turns template expansion on @ fixture.methodsecurity.templates.TemplateConfig#templateDefaults()Lorg/springframework/security/core/annotation/AnnotationTemplateExpressionDefaults;
+
+from type t, t.annotation a
+where a == @EnableMethodSecurity
+select t, a.prePostEnabled, a.securedEnabled, a.jsr250Enabled
+-- 1 row, complete, under scope App: t | a.prePostEnabled | a.securedEnabled | a.jsr250Enabled
+fixture.methodsecurity.MethodSecurityConfig | TRUE | FALSE | FALSE
+
+from type t, t.annotation a
+where a == @EnableGlobalMethodSecurity
+select t, a.prePostEnabled, a.securedEnabled, a.jsr250Enabled
+-- 0 rows, complete, under scope App: t | a.prePostEnabled | a.securedEnabled | a.jsr250Enabled

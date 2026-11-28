@@ -1,0 +1,246 @@
+with domain spring { // every relation and function below is the spring domain's
+// Where fields flow, through the dataflow behind 'flow'. The fixture's classes (helpers, nested static factories,
+// mapping targets, a deep call chain) are boot-4.2's only; other generations warn that each is absent and find nothing.
+
+// Through a helper: a helper reads the accessors of an object its caller built. At the call, the argument is the
+// event's salary; one caller up, Salaries#raise, it is the employee's.
+flow fixture.lineage.Employee#salary sink fixture.lineage.SalaryMessage#new(..)
+
+// Nested static factories: PayEntry.salary reaches LedgerDto's constructor through a LedgerRecord, called directly,
+// through a local, and as method references a stream and a Mono apply.
+flow fixture.lineage.PayEntry#salary sink fixture.lineage.LedgerDto#new(..)
+
+// Both ends: only what came out of LedgerRecord#of counts.
+flow fixture.lineage.LedgerRecord#salary source fixture.lineage.LedgerRecord#of(..) sink fixture.lineage.LedgerDto#new(..)
+
+// A source alone: where LedgerDto#of's result goes, up to where it leaves analysed code (here, the entry methods'
+// returns: as the value, as a list's elements, as a Mono's).
+flow fixture.lineage.LedgerDto#salary source fixture.lineage.LedgerDto#of(..)
+
+// Every field of a class, and a pinned parameter.
+flow fixture.lineage.PayEntry sink fixture.lineage.LedgerRecord#new(..)
+flow fixture.lineage.PayEntry sink fixture.lineage.LedgerRecord#new(..) param 0
+
+// Mapping targets: a callee fills an object its caller built, directly and through a mapper interface's implementation.
+flow fixture.lineage.EmployeeDto#salary sink fixture.lineage.ProfileView#setSalary(..)
+flow fixture.lineage.EmployeeDto sink fixture.lineage.ProfileMapper#update(..)
+
+// A call chain deeper than callDepth. Into Leaf's constructor, the salary is read where it is called. Out of hop12, the
+// value reaches start's return through 12 nested summaries: at callDepth 8 it is cut on the way, so no row and a
+// partial result (not an empty one); at 13 it goes through.
+flow fixture.lineage.PayEntry#salary sink fixture.lineage.Leaf#new(..)
+flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
+with callDepth 13 {
+    flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
+}
+
+// A flow is a relation: bound, filtered and selected from like one. Its endpoints can be a definition's or a
+// subquery's methods.
+def ledgerConstructors() = from method m where m.owner == fixture.lineage.LedgerDto and m.name == "new" select m
+from (flow fixture.lineage.PayEntry#salary sink ledgerConstructors()) f where f.kind == "DIRECT" select f.via, f.at, f.origin
+flow fixture.lineage.PayEntry#name sink (from method m where m == fixture.lineage.LedgerRecord#new(..) select m) param 0
+
+// In every generation: the greeting a handler builds holds a concatenation, not a field; the one it returns has
+// no caller here (Spring writes it to the response, a framework boundary flow doesn't model yet).
+flow fixture.web.Greeting#message sink fixture.web.Greeting#new(..)
+flow fixture.web.Greeting#message source fixture.web.GreetingController#greet(..)
+
+// Through Spring, in every generation (fixture.proxies). A source may be parameters, values entering a method, and a
+// sink a method's return. Request data enters by the handler parameters binding(p) says Spring fills from the request;
+// a String the application doesn't declare is followed as a value. OrderRepository#search concatenates the name into
+// the SQL; #searchBound passes it as an argument, so only param 0 of the first call is reached.
+flow String
+  source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
+  sink JdbcTemplate#queryForList(..) param 0
+// What a handler writes as the body: Order#total, out of the repository's List<Order>, reaches OrderController#list's
+// return as the list's elements.
+flow fixture.proxies.Order#total
+  source fixture.proxies.OrderRepository#findAll(..)
+  sink (from handler h where writesBody(h) select h.method) return
+// A source of parameters alone: where a request body's fields go. Its rows have no field for a whole value.
+flow fixture.proxies.Order source (from handler h, h.method.parameters p where binding(p) == "REQUEST_BODY" select p)
+from (flow String source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)) f
+select f.start, f.end, f.at, f.kind, f.origin
+
+// Reflected input: request data a handler writes back into its response body. The source is every parameter Spring
+// binds from the request's query or form parameters, its path or its headers; the sink is the return of every handler
+// that writes a body. A router function's handler reads its request data from the ServerRequest by calls, which no
+// source form models yet, so the source is annotated handlers'.
+flow String
+  source (from handler h, h.method.parameters p where h.kind == "ANNOTATED" and (binding(p) == "REQUEST_PARAM" or binding(p) == "PATH_VARIABLE" or binding(p) == "REQUEST_HEADER") select p)
+  sink (from handler h where writesBody(h) select h.method) return
+}
+
+// Flow follows targets(c). A JDK proxy's InvocationHandler#invoke is reached by every call on the proxy, whose
+// arguments it receives in its Object[] parameter (param 2, at arg2[]): RoutedOrderHandler#create records the request's
+// id through AuditPort. A call several beans could serve reaches each one's method: it is read as an if, so each flow
+// may happen, TRUE, labelled [AMBIGUOUS] with the note naming the beans (mailChannel, smsChannel).
+with domain spring {
+flow String sink fixture.proxies.AuditHandler#invoke(..)
+flow String
+  source (from method m, m.parameters p where m == fixture.proxies.OrderService#announce(..) select p)
+  sink fixture.proxies.MailChannel#send(..)
+flow String
+  source (from method m, m.parameters p where m == fixture.proxies.OrderService#announce(..) select p)
+  sink fixture.proxies.SmsChannel#send(..)
+// A sink may be parameters, values reaching them as calls' arguments: which of the repository's parameters request data
+// is used in.
+flow String
+  source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
+  sink (from method m, m.parameters p where m.owner == fixture.proxies.OrderRepository select p)
+// The same shape over handlers' parameters: Spring calls handlers, so only the application's own calls of one reach it,
+// such as, on 2.7, the bridge methods javac writes for WarehouseController's generic handler methods.
+flow String sink (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
+}
+
+// Flow follows targets(c) through a bean's fields as they are set (fixture.beanfields), one statement per
+// implementation's deliver. The injected Courier reaches ExpressCourier#deliver only (the @Bean method's object class,
+// not every implementation), a field assigned with new reaches that class's deliver only, and a field whose value isn't
+// known reaches every implementation's, UNKNOWN, with the reason.
+with domain spring {
+flow String
+  source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
+  sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "ExpressCourier" and m.name == "deliver" select m)
+flow String
+  source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
+  sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "LocalCourier" and m.name == "deliver" select m)
+flow String
+  source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
+  sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "SpareCourier" and m.name == "deliver" select m)
+}
+
+// Flow follows targets(c) through the objects of a bean class the application makes itself (fixture.handmade).
+// ParcelDispatch#send reaches TruckCarrier#carry (the bean) and BikeCarrier#carry (ParcelDesk#byBike's
+// ParcelDispatch); ParcelRelay#pass reaches each implementation, UNKNOWN, with the reason; ParcelEscort#guard reaches
+// the bean's only.
+with domain spring {
+flow String
+  source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
+  sink (from method m where m.owner.package == "fixture.handmade" and m.owner.simpleName == "TruckCarrier" and m.name == "carry" select m)
+flow String
+  source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
+  sink (from method m where m.owner.package == "fixture.handmade" and m.owner.simpleName == "BikeCarrier" and m.name == "carry" select m)
+}
+
+// A sink set holding several of one call's targets gets a row for each, labelled as it would be alone: where every
+// candidate of an ambiguous call is a sink, each row keeps its AMBIGUOUS note. The statements, in order:
+// - the two channels announce may send to (an ambiguous call: each [AMBIGUOUS]);
+// - every carry but Carrier's (a union: ParcelDispatch#send reaches two, ParcelRelay#pass three, each UNKNOWN,
+//   ParcelEscort#guard one);
+// - Channel#send, the method the call names, which a reference matches with its overriders: the call's one row;
+// - a target mixed with another call's method.
+with domain spring {
+flow String
+  source (from method m, m.parameters p where m.name == "announce" select p)
+  sink (from method m, m.parameters p where m.name == "send" and m.owner.simpleName != "Channel" select p)
+flow String
+  source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
+  sink (from method m where m.owner.package == "fixture.handmade" and m.name == "carry" and m.owner.simpleName != "Carrier" select m)
+flow String
+  source (from method m, m.parameters p where m.name == "announce" select p)
+  sink fixture.proxies.Channel#send(..)
+flow String
+  source (from method m, m.parameters p where m.name == "announce" or m.name == "guard" select p)
+  sink (from method m where m == fixture.proxies.SmsChannel#send(..) or m == fixture.handmade.TruckCarrier#carry(..) select m)
+}
+
+// A call on a concrete class names a method that is one of its targets (fixture.sinkset: Lamp#shine, and
+// BrightLamp#shine, each bean under a profile). A sink holding both gives each its row, as it would be alone:
+// Lamp#shine's TRUE with no note, BrightLamp#shine's [AMBIGUOUS].
+with domain spring {
+flow String
+  source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
+  sink (from method m where m.owner.package == "fixture.sinkset" and m.name == "shine" select m)
+flow String
+  source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
+  sink fixture.sinkset.BrightLamp#shine(..)
+flow String
+  source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
+  sink (from method m where m.owner.package == "fixture.sinkset" and m.owner.simpleName == "Lamp" and m.name == "shine" select m)
+}
+
+// Flow follows Spring's choice of injected bean (fixture.qualified), one sink per statement. HaulEscort#guard reaches
+// the truck (its own injection, @Qualifier("truck")) and the drone (NightDesk's HaulEscort, @Qualifier("drone")), and
+// never BikeHauler; Auditor#audit doesn't reach BackupLedger, which the @Primary MainLedger outranks; Dial#show reaches
+// the Gauge its version chooses: LowGauge on 5.3 (@Priority first), HighGauge from 6.2 (its parameter's name first).
+with domain spring {
+flow String source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p) sink fixture.qualified.TruckHauler#carry(..)
+flow String source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p) sink fixture.qualified.DroneHauler#carry(..)
+flow String source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p) sink fixture.qualified.BikeHauler#carry(..)
+flow String source (from method m, m.parameters p where m == fixture.qualified.Auditor#audit(..) select p) sink fixture.qualified.BackupLedger#record(..)
+flow String source (from method m, m.parameters p where m == fixture.qualified.Dial#show(..) select p) sink fixture.qualified.LowGauge#read(..)
+flow String source (from method m, m.parameters p where m == fixture.qualified.Dial#show(..) select p) sink fixture.qualified.HighGauge#read(..)
+}
+
+// A source matches a call when it is one of the call's targets, with the labels it has alone (fixture.feed:
+// Reader#pass calls feed.read(), which names Feed#read and may run FeedA#read or FeedB#read, each a bean under its own
+// profile, a branch). Each target is a row of its own, [AMBIGUOUS]:
+// - FeedA#read, FeedB#read, and both together, as sources: each statement has rows;
+// - Feed#read, the interface's method: its own row, and a row for each target it holds;
+// - FeedA#read alone, with no sink: where its value leaves analysed code.
+with domain spring {
+flow String source fixture.feed.FeedA#read(..) sink fixture.feed.Gate#open(..)
+flow String source fixture.feed.FeedB#read(..) sink fixture.feed.Gate#open(..)
+flow String
+  source (from method m where m.owner.package == "fixture.feed" and m.name == "read" and m.owner.simpleName != "Feed" select m)
+  sink fixture.feed.Gate#open(..)
+flow String source fixture.feed.Feed#read(..) sink fixture.feed.Gate#open(..)
+flow String source fixture.feed.FeedA#read(..)
+}
+
+// Flow's dispatch is targets(c)'s answer (fixture.flowdispatch). Where Spring injects nothing into the field a call is
+// made on (targets(c) is [], UNKNOWN: a library's bean may fit), the call reaches none of the application's methods: no
+// row reaches XReal#go, and the method the call names is a row only UNKNOWN, with targets(c)'s reason; flow doesn't
+// fall back to the class hierarchy there, which would give XReal#go's row, TRUE, complete. Eoptional, Elist, Eprov and
+// Esetter follow targets(c) as Spring's injection rules make it; Ereq is the class hierarchy's list, as targets(c) is.
+// Edefc is Framework 6.2's (boot-3.5 on).
+with domain spring {
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#go(..) select p) sink fixture.flowdispatch.EoptReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#go(..) select p) sink fixture.flowdispatch.EoptPort#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#echo(..) select p) sink java.io.PrintStream#println(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EqualUser#go(..) select p) sink fixture.flowdispatch.EqualReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EreqqUser#go(..) select p) sink fixture.flowdispatch.EreqqReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EreqUser#go(..) select p) sink fixture.flowdispatch.EreqReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EgenUser#go(..) select p) sink fixture.flowdispatch.EgenReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EwildUser#go(..) select p) sink fixture.flowdispatch.EwildReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EnocandUser#go(..) select p) sink fixture.flowdispatch.EnocandReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EdefcUser#go(..) select p) sink fixture.flowdispatch.EdefcReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EresUser#go(..) select p) sink fixture.flowdispatch.EresReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EsetterUser#go(..) select p) sink fixture.flowdispatch.EsetterReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EsetqUser#go(..) select p) sink fixture.flowdispatch.EsetqReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EoptionalUser#go(..) select p) sink fixture.flowdispatch.EoptionalReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.ElistUser#go(..) select p) sink fixture.flowdispatch.ElistReal#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.EprovUser#go(..) select p) sink fixture.flowdispatch.EprovReal#go(..)
+from method m, m.calls c where m.owner.package == "fixture.flowdispatch" and m.name == "go" and m.owner.simpleName != "EoptReal" and c.target.name == "go" select m, targets(c)
+}
+
+// Where the class hierarchy gives up (five GuShape implementations, past maxTargets 4), each implementation the call
+// may run is reached UNKNOWN, with the reason, as a source and as a sink, and not only GuShape#name.
+// A value entering an implementation by its parameters is followed up through such a call, UNKNOWN.
+// Neither answer is an empty, complete one.
+with domain spring {
+flow String source fixture.flowdispatch.GuCircle#name(..) sink java.io.PrintStream#println(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p) sink fixture.flowdispatch.GuStar#draw(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p) sink fixture.flowdispatch.GuShape#draw(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p) sink java.io.PrintStream#println(..)
+}
+
+// Two named sources in one value give both rows.
+// A source found only among a call's targets adds its surest row.
+with domain spring {
+flow String
+  source (from method m where m == fixture.flowdispatch.TwA#get(..) or m == fixture.flowdispatch.TwB#get(..) select m)
+  sink fixture.flowdispatch.TwOut#take(..)
+}
+
+// A @Bean whose object's class isn't known reaches whatever implements the method, UNKNOWN, rather than nothing;
+// Spring's choice of the named class itself is no give-up: NbUser#go reaches NbBase#draw only, TRUE, while
+// NbUser#any (a parameter) is a give-up, each implementation UNKNOWN; a sure named source beside an empty point's
+// stays TRUE.
+with domain spring {
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.NcUser#go(..) select p) sink fixture.flowdispatch.NcImpl#go(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.NbUser#go(..) select p) sink java.io.PrintStream#println(..)
+flow String source (from method m, m.parameters p where m == fixture.flowdispatch.NbUser#any(..) select p) sink java.io.PrintStream#println(..)
+from method m, m.calls c where m.owner.package == "fixture.flowdispatch" and m.owner.simpleName == "NbUser" and c.target.name == "draw" select m, targets(c)
+flow String source fixture.flowdispatch.EfPort#get(..) sink java.io.PrintStream#println(..)
+}

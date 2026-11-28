@@ -1,0 +1,135 @@
+// Code as queries see it. A bare type name is a type symbol: a vocabulary symbol by simple name, or a dotted
+// binary name. Against one, == matches the type and its subtypes, and === only the type itself. Beans are the spring
+// domain's, so these first queries bring it in.
+with domain spring {
+from bean b where b.class == OncePerRequestFilter select b.name, b.class
+from bean b where b.class === OncePerRequestFilter select b.name
+from bean b where b.class == fixture.web.GreetingApi select b.name, b.class
+from bean b where b.class === fixture.web.GreetingApi select b.name
+from bean b where b.class === fixture.web.GreetingApiController select b.name
+from bean b where b.class == fixture.generics.Repository and b.class !== fixture.generics.BaseRepository select b.name, b.class
+}
+
+// The code relations are built in: every query has them, with no domain. They list the classes in scope: the
+// application's own, unless a with block says otherwise.
+from type t where t.package == "fixture.web" select t, t.kind, t.origin, t.module
+from type t where t == fixture.generics.Repository select t, t.kind
+
+// A#x(..) is every overload, == also matches overrides and implementations in subtypes, and === only the type's own.
+from method m where m == fixture.generics.Repository#findById(..) select m, m.static, m.returns
+from method m where m === fixture.generics.Repository#findById(..) select m
+from method m where m == fixture.generics.Repository#count() select m, m.source
+from method m where m == fixture.web.Greeting#new(String) or m == fixture.web.Greeting#new(java.lang.String) select m, m.params
+from method m where m.owner == fixture.web.GreetingApi select m, m.descriptor
+
+// B#foo is the field, apart from any accessor.
+from field f where f == fixture.web.Greeting#message select f, f.type, f.static
+from field f where f.owner == fixture.generics.BaseRepository select f.name, f.type
+
+// scope All lists the whole classpath (not the JDK); a list names packages ("com.acme.*") and modules (jars).
+with scope All {
+    from type t where t === OncePerRequestFilter select t, t.kind, t.origin
+    from method m where m === OncePerRequestFilter#doFilterInternal(..) or m == OncePerRequestFilter#doFilterInternal(..) and m.owner.origin == "APPLICATION"
+    select m, m.owner.origin
+    exists type t where t.name == "java.lang.String"
+}
+with scope ["spring-web"] {
+    from method m where m === RestTemplate#getForObject(String, Class, Object[]) select m
+    exists type t where t.package == "fixture.web"
+}
+with scope [App, "org.springframework.web.filter.*", "fixture.nope.*"] {
+    from type t where t == OncePerRequestFilter and (t.package == "fixture.web" or t.simpleName == "CorsFilter") select t, t.origin
+}
+
+// A scope is a condition over the classes: and, or (a list is a union), parentheses, and the predefined Beans, the
+// classes Spring makes beans of: each bean row's class, whatever its conditions. Beans is the spring domain's word, so
+// a block that writes it brings the domain in. A @Bean method contributes its declared return type, which may be a
+// library's (SecurityFilterChain) or a record (Greeting); its configuration class is a bean of its own.
+with domain spring, scope Beans {
+    from type t where t.origin != "APPLICATION" select t, t.module
+}
+with domain spring, scope Beans and ["fixture.config.*"] {
+    from method m where m.owner.simpleName == "FeatureConfig" select m
+}
+with domain spring, scope Beans {
+    exists type t where t === fixture.web.Greeting
+    exists type t where t === fixture.generics.Repository
+}
+with domain spring, scope Beans or "fixture.generics.*" {
+    exists type t where t === fixture.generics.Repository
+}
+
+// ---- Parameters, return types and modifiers ----
+
+// m.parameters p: a method's parameters, in declaration order. p.name is the name the class file records, and
+// p.nameSource where from: METHOD_PARAMETERS (javac -parameters, as the fixtures are compiled), LOCAL_VARIABLE_TABLE
+// (javac -g only) or NONE. p.type is the erased type, a Type.
+from method m, m.parameters p where m.owner == fixture.web.GreetingController or m.owner == fixture.client.Clients
+select m, p.index, p.name, p.type, p.nameSource, p.method
+// A Type compares as any type does: == is the type or a subtype. A primitive (int, void) or an array is a type that is no
+// class: its kind says which, it is no class's subtype, and an array is a subtype of Object, Cloneable and Serializable.
+from method m, m.parameters p where p.type == fixture.web.Greeting select m, p.index, p.type
+from method m, m.parameters p where m.owner == fixture.client.Clients and p.type.kind != "CLASS"
+select m, p.name, p.type, p.type.kind, p.type.origin, p.type == java.lang.Object
+// m.returnType is the erased return type, a Type (m.returns its name): "returns a Publisher" is a subtype test.
+from method m where m.owner == fixture.web.GreetingController or m.owner == fixture.generics.Repository
+select m, m.returns, m.returnType, m.returnType.kind
+from method m where m.returnType == org.reactivestreams.Publisher select m, m.returnType
+// Modifiers, each UNKNOWN where the class can't be read. The method relation lists no compiler-made method (a bridge,
+// a lambda's body), so m.synthetic and m.bridge show on methods reached otherwise (below).
+from method m where m.owner.package == "fixture.generics" select m, m.public, m.private, m.static, m.abstract, m.synthetic, m.bridge
+
+// ---- Calls ----
+
+// m.calls c: the calls a method's code makes, in bytecode order, each to the method its instruction names, not the
+// one that runs. c.kind is how it calls (VIRTUAL, INTERFACE, SPECIAL, STATIC, NEW for new T(..), and LAMBDA and
+// REFERENCE for the invokedynamic that makes a function); c.receiver what it calls on (THIS, FIELD, PARAM, NEW,
+// RESULT, LOCAL, or STATIC for none).
+from method m, m.calls c where m.owner == fixture.client.Clients or m.owner == fixture.generics.Repository
+select m, c.kind, c.target, c.receiver, c.location
+// A lambda is a call site making a function of its body, a synthetic method of the class; the body's own calls are its
+// target's. m.enclosing is, for a lambda's body, the method whose code makes it (one row; none for other methods).
+from method m, m.calls c, c.target.enclosing e where m.owner == fixture.security.ignoring.IgnoringConfig
+select m, c.kind, c.target, c.target.synthetic, e
+from method m, m.calls c, c.target.calls d where m.owner == fixture.security.ignoring.IgnoringConfig and c.kind == "LAMBDA"
+select c.target, d.kind, d.target, d.receiver
+// A method reference's target is the method it names; one that binds no receiver (LedgerRecord::of) is STATIC.
+from method m, m.calls c where c.kind == "REFERENCE" select m, c.target, c.receiver
+// The method relation lists no lambda's body, so a reference written inside a lambda is reached through it:
+// Authentication::getName, which names Principal#getName(), the class javac's method handle names.
+from method m, m.calls l, l.target.calls c where l.kind == "LAMBDA" and c.kind == "REFERENCE" select m, c.target, c.receiver
+// A library's method has parameters too, named where its class file says. A method an instruction names in a class that
+// only inherits it (WebClient.RequestHeadersUriSpec#uri, declared in UriSpec) is read where the JVM resolves it.
+from method m, m.calls c, c.target.parameters p where m == fixture.client.Clients#order(..)
+select c.target, p.index, p.name, p.nameSource
+// m.callers c: the call sites in the application's code (whatever the scope, as flow reads it) whose instruction names
+// m, or names it through a subtype that inherits it. Greeting's constructor is called with new;
+// BaseRepository#findById(Long) by the bridge javac writes for Repository#findById(Object).
+from method m, m.callers c where m == fixture.web.Greeting#new(..) select c.method, c.kind, c.receiver, c.location
+from method m, m.callers c where m === fixture.generics.BaseRepository#findById(..)
+select m, c.method, c.method.synthetic, c.method.bridge, c.kind, c.receiver
+from method m, m.callers c where m == fixture.generics.Repository#findAll() select m, c.method, c.kind, c.receiver
+// The scope decides which methods the relation lists, here a library's; their callers are still the application's.
+with scope ["spring-web"] {
+    from method m, m.callers c where m === RestTemplate#getForObject(..) select m, c.method, c.receiver
+}
+
+// ---- Field accesses ----
+
+// f.reads a and f.writes a: where the application's code reads and writes the field, naming it or naming it through a
+// subtype.
+from field f, f.writes a where f.owner == fixture.client.Clients select f, a.method, a.kind, a.location
+from field f, f.reads a where f.owner == fixture.client.Clients or f.owner == fixture.generics.BaseRepository
+select f, a.method, a.field, a.location
+
+// ---- What the spring domain adds ----
+
+// p.annotation: a parameter's merged annotations, as m.annotation is a method's.
+with domain spring {
+    from method m, m.parameters p, p.annotation a where m.owner == fixture.web.GreetingController
+    select m, p.name, a.annotation, a.direct
+    // A WebSecurityCustomizer's lambda is traced as its own method; m.enclosing names the @Bean method that makes it.
+    from trace s, s.method.enclosing e, bean b, b.beanMethod bm
+    where s.grammar == "httpSecurity" and s.kind == "Ignore" and bm == e
+    select s.location, s.method, e, b.name
+}

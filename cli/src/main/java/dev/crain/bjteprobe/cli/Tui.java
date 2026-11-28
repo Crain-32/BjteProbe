@@ -1,0 +1,1250 @@
+package dev.crain.bjteprobe.cli;
+
+import com.googlecode.lanterna.SGR;
+import com.googlecode.lanterna.TerminalPosition;
+import com.googlecode.lanterna.TerminalSize;
+import com.googlecode.lanterna.TerminalTextUtils;
+import com.googlecode.lanterna.graphics.TextGraphics;
+import com.googlecode.lanterna.input.KeyStroke;
+import com.googlecode.lanterna.input.KeyType;
+import com.googlecode.lanterna.screen.Screen;
+import com.googlecode.lanterna.screen.TerminalScreen;
+import com.googlecode.lanterna.terminal.Terminal;
+import com.googlecode.lanterna.terminal.ansi.UnixLikeTerminal;
+import com.googlecode.lanterna.terminal.ansi.UnixTerminal;
+import dev.crain.bjteprobe.query.syntax.SourceText;
+import dev.crain.bjteprobe.query.text.Parsed;
+import dev.crain.bjteprobe.query.text.Parser;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Consumer;
+
+/**
+ * {@code bprobe --tui}: the full-screen front end (docs/cli.md), on Lanterna 3. An editor holding a
+ * {@code .query} file, a results pane that shows what the one-shot command prints for the buffer and scan, and a side
+ * list of the scans (each {@code loading}, {@code indexing (n/m)} or {@code ready}) and of the buffer's defs. Statements
+ * run on a thread of their own ({@link TuiRunner}); scans load and index on theirs ({@link TuiScans}); this thread
+ * reads keys and draws.
+ *
+ * <p>Keys, with a fallback for each key a terminal may not send: F5 / Ctrl-R run the buffer; Ctrl-E run the statement
+ * at the cursor; Shift-F5 / F17 / Ctrl-G run on every scan; Ctrl-S save; Ctrl-O open; F2 / Ctrl-N switch the active
+ * scan; F3 / Ctrl-T toggle text/jsonl; Tab / Shift-Tab move between panes; Ctrl-Q / Ctrl-C quit; Ctrl-L add a scan;
+ * Ctrl-D drop the active scan; F1 / Ctrl-K the keys.
+ *
+ * <p>Every run request queues, and runs in order ({@link TuiRunner}); Esc / Ctrl-X cancels the running one, whose
+ * results then say {@code cancelled after N s}, and the queue carries on.
+ */
+public final class Tui {
+    /** The panes, in Tab order. */
+    enum Pane { EDITOR, RESULTS, SCANS, DEFS }
+
+    /** What the keys do. */
+    enum Action { RUN, RUN_CURSOR, RUN_ALL, CANCEL, SAVE, OPEN, NEXT_SCAN, FORMAT, NEXT_PANE, PREVIOUS_PANE, QUIT, END_OF_INPUT, ADD_SCAN, DROP_SCAN, HELP }
+
+    static final String HELP = """
+            bprobe --tui: keys (a fallback after the slash)
+
+              F5 / Ctrl-R         run the buffer on the active scan
+              Ctrl-E              run the statement at the cursor
+              Shift-F5 / Ctrl-G   run the buffer on every scan (also F17)
+              Esc / Ctrl-X        cancel the running statement (the queue goes on)
+              Ctrl-S              save (asks for a file when there is none)
+              Ctrl-O              open a .query file
+              F2 / Ctrl-N         switch the active scan
+              F3 / Ctrl-T         toggle the format: text or jsonl
+              Tab / Shift-Tab     next or previous pane
+              Ctrl-L              add a scan (a path, as --sources takes it)
+              Ctrl-D              drop the active scan
+              F1 / Ctrl-K         these keys
+              Ctrl-Q / Ctrl-C     quit (twice with unsaved changes)
+
+            Runs queue, and run in the order asked. Results: arrows, PgUp/PgDn,
+            Home/End scroll. Scans: Enter makes one active, Delete drops it.
+            Defs: Enter goes to a def. Esc cancels a question. Press any key.
+            """;
+
+    /** The command line, checked: what the TUI starts with. */
+    record Config(Path cwd, List<Path> paths, Optional<String> with, Optional<String> assume, boolean index, Arguments.Format format,
+            List<String> sources, Optional<String> queryFile) {
+        /** Checks the flags as the one-shot command does; a mistake is a {@link UsageException} (exit 2). */
+        static Config of(Arguments arguments, Path cwd) {
+            if (arguments.outputFile().isPresent()) {
+                throw new UsageException("--output-file is not used with --tui: the results show in the TUI");
+            }
+            List<Path> paths = new ArrayList<>();
+            for (String path : arguments.paths()) {
+                Path dir = Main.resolve(cwd, path, "--path");
+                if (!Files.isDirectory(dir)) {
+                    throw new UsageException("--path: no such directory: " + path);
+                }
+                paths.add(dir);
+            }
+            // The flags' mistakes now, not at the first run.
+            QueryDocument.of(new SourceText("<flags>", ""), arguments.with(), arguments.assume());
+            Set<String> names = new HashSet<>();
+            for (String source : arguments.sources()) {
+                String name = nameOf(source, cwd);
+                if (!names.add(name)) {
+                    throw new UsageException("--sources: two paths would both be the scan '" + name + "'; each scan is named by its file's stem, so rename one");
+                }
+            }
+            return new Config(cwd, List.copyOf(paths), arguments.with(), arguments.assume(), !arguments.noIndex(), arguments.format(),
+                    arguments.sources(), arguments.queryFile());
+        }
+    }
+
+    /** The scan a source names: {@link Source#name()}, or for one that can't be read, its file's stem. */
+    static String nameOf(String argument, Path cwd) {
+        try {
+            return Source.of(argument, cwd).name();
+        } catch (UsageException e) {
+            try {
+                Path path = cwd.resolve(argument).normalize();
+                Path fileName = path.getFileName();
+                return fileName == null ? path.toString() : Source.stem(fileName.toString());
+            } catch (RuntimeException notAPath) {
+                return argument;
+            }
+        }
+    }
+
+    /** {@code bprobe --tui ...}: needs a terminal on standard input and output; returns the exit status when it quits. */
+    static int main(Arguments arguments, Main.Environment environment) {
+        Config config = Config.of(arguments, environment.workingDirectory());
+        if (!environment.stdinIsTerminal() || !environment.stdoutIsTerminal()) {
+            throw new UsageException("--tui needs a terminal: standard input and standard output must both be one");
+        }
+        Terminal terminal;
+        try {
+            terminal = terminal();
+        } catch (IOException | RuntimeException e) {
+            throw new UsageException("--tui: cannot use the terminal: " + Main.reason(e));
+        }
+        Tui tui = new Tui(config, terminal);
+        tui.run();
+        return Main.OK;
+    }
+
+    /**
+     * The process's terminal, in raw mode, with Ctrl-C a key, and with flow control off ({@code stty -ixon}) so that
+     * Ctrl-S and Ctrl-Q reach the TUI; Lanterna restores the terminal's settings on exit.
+     */
+    private static Terminal terminal() throws IOException {
+        return new UnixTerminal(System.in, System.out, StandardCharsets.UTF_8, UnixLikeTerminal.CtrlCBehaviour.TRAP) {
+            @Override
+            protected void canonicalMode(boolean enabled) throws IOException {
+                super.canonicalMode(enabled);
+                if (!enabled) {
+                    runSTTYCommand("-ixon");
+                }
+            }
+        };
+    }
+
+    /** A question on the status line: a path, or yes or no. */
+    private final class Prompt {
+        final String label;
+        final StringBuilder text = new StringBuilder();
+        int cursor;
+        final boolean yesNo;
+        final Consumer<String> answer;
+
+        Prompt(String label, boolean yesNo, Consumer<String> answer) {
+            this.label = label;
+            this.yesNo = yesNo;
+            this.answer = answer;
+        }
+
+        void key(KeyStroke key) {
+            KeyType type = key.getKeyType();
+            if (type == KeyType.Character && key.isCtrlDown() && !key.isAltDown() && lower(key) == 'x') {
+                // Ctrl-X cancels the running statement while a question is open (Esc cancels the question); the question stays.
+                perform(Action.CANCEL);
+                return;
+            }
+            if (type == KeyType.Escape || (type == KeyType.Character && key.isCtrlDown() && "cq".indexOf(lower(key)) >= 0) || type == KeyType.EOF) {
+                prompt = null;
+                message("cancelled");
+                if (type == KeyType.EOF) {
+                    quit = true;
+                }
+                return;
+            }
+            if (yesNo) {
+                // y or n (or Esc) answers; any other key is ignored, so a key typed ahead isn't taken for an answer.
+                char c = type == KeyType.Character && !key.isCtrlDown() && !key.isAltDown() ? Character.toLowerCase(key.getCharacter()) : 0;
+                if (c == 'y') {
+                    prompt = null;
+                    answer.accept("y");
+                } else if (c == 'n') {
+                    prompt = null;
+                    message("cancelled");
+                }
+                return;
+            }
+            switch (type) {
+                case Enter -> {
+                    prompt = null;
+                    String value = text.toString().strip();
+                    if (value.isEmpty()) {
+                        message("cancelled");
+                    } else {
+                        answer.accept(value);
+                    }
+                }
+                case Backspace -> {
+                    if (cursor > 0) {
+                        text.deleteCharAt(--cursor);
+                    }
+                }
+                case Delete -> {
+                    if (cursor < text.length()) {
+                        text.deleteCharAt(cursor);
+                    }
+                }
+                case ArrowLeft -> cursor = Math.max(0, cursor - 1);
+                case ArrowRight -> cursor = Math.min(text.length(), cursor + 1);
+                case Home -> cursor = 0;
+                case End -> cursor = text.length();
+                case Character -> {
+                    if (!key.isCtrlDown() && !key.isAltDown() && key.getCharacter() >= ' ') {
+                        text.insert(cursor++, key.getCharacter());
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+    }
+
+    /** What the screen shows, published after each frame: for tests, and for reading the state off the UI thread. */
+    record Snapshot(String buffer, Optional<String> file, boolean modified, int row, int column, Pane focus, Arguments.Format format,
+            List<TuiScans.Entry> scans, List<String> scanStatuses, Optional<String> active, List<String> results, String resultsHeader,
+            Optional<TuiRunner.Outcome> outcome, boolean busy, String message, Optional<String> prompt, List<TuiDefs.Def> defs, long keys,
+            long frames, boolean helpShown, boolean quit) {
+    }
+
+    private final Config config;
+    private final Screen screen;
+    private final TuiScans scans;
+    private final TuiRunner runner;
+    private final TuiBuffer buffer = new TuiBuffer();
+    private final ConcurrentLinkedQueue<Runnable> events = new ConcurrentLinkedQueue<>();
+    /** The buffer's file, and its name as given (the name problems are reported against, as {@code --query-file}'s). */
+    private Path file;
+    private String fileName;
+    /** Whether the file began with a byte order mark: the run drops it, as the one-shot command does, and a save keeps it. */
+    private boolean bom;
+    private Arguments.Format format;
+    private Pane focus = Pane.EDITOR;
+    private int editorTop;
+    private int editorLeft;
+    private int resultsTop;
+    private int resultsLeft;
+    private int scanSelected;
+    private int defSelected;
+    private int defsTop;
+    private TuiRunner.Outcome outcome;
+    private List<String> results = List.of();
+    /** The widest result line's cells, counted once per outcome. */
+    private int resultsWidth;
+    /** The buffer's text as last published, and its version. */
+    private String publishedText = "";
+    private long publishedVersion = -1;
+    private String message = "";
+    private Prompt prompt;
+    private boolean quitArmed;
+    private boolean help;
+    private volatile boolean quit;
+    private List<TuiDefs.Def> defs = List.of();
+    private int syntaxErrors;
+    private long defsVersion = -1;
+    private long lastEdit;
+    private long requests;
+    private long keys;
+    private long frames;
+    private volatile Snapshot snapshot;
+    /** The layout of the last frame. */
+    private int editorRows = 1;
+    private int resultsRows = 1;
+    private int rightWidth = 1;
+    private int sideRows = 1;
+
+    /** A TUI on {@code terminal}. {@link #run} loads the scans and shows it until it quits. */
+    Tui(Config config, Terminal terminal) {
+        this.config = config;
+        this.format = config.format();
+        try {
+            this.screen = new TerminalScreen(terminal);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        this.scans = new TuiScans(config.with(), config.assume(), config.index());
+        this.runner = new TuiRunner(config.with(), config.assume(), done -> events.add(() -> finished(done)));
+        if (config.queryFile().isPresent()) {
+            String name = config.queryFile().get();
+            Path path = Main.resolve(config.cwd(), name, "--query-file");
+            if (Files.isDirectory(path)) {
+                throw new UsageException("--query-file: " + name + " is a directory");
+            }
+            file = path;
+            fileName = name;
+            try {
+                byte[] bytes = Files.readAllBytes(path);
+                buffer.load(Main.decode(bytes, name));
+                bom = startsWithBom(bytes);
+            } catch (NoSuchFileException e) {
+                message = "new file " + name + ": Ctrl-S writes it";
+            } catch (IOException e) {
+                throw new UsageException("--query-file: cannot read " + name + ": " + Main.reason(e));
+            }
+        }
+        publish();
+    }
+
+    /** Loads the {@code --sources} scans, and shows the TUI until it quits; then frees the terminal. */
+    void run() {
+        String opened = message;
+        for (String argument : config.sources()) {
+            add(argument);
+        }
+        message = opened;
+        try {
+            screen.startScreen();
+            screen.setCursorPosition(null);
+            draw(true);
+            long lastDraw = System.nanoTime();
+            while (!quit) {
+                boolean changed = false;
+                Runnable event;
+                while ((event = events.poll()) != null) {
+                    event.run();
+                    changed = true;
+                }
+                KeyStroke key;
+                while (!quit && (key = screen.pollInput()) != null) {
+                    handle(key);
+                    keys++;
+                    changed = true;
+                }
+                boolean resized = screen.doResizeIfNecessary() != null;
+                refreshDefs();
+                long now = System.nanoTime();
+                if (changed || resized || now - lastDraw > 150_000_000L) {
+                    draw(resized);
+                    lastDraw = now;
+                } else {
+                    Thread.sleep(10);
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            quit = true;
+            runner.close();
+            scans.close();
+            try {
+                screen.stopScreen();
+            } catch (IOException e) {
+                // the terminal is gone
+            }
+            publish();
+        }
+    }
+
+    Snapshot snapshot() {
+        return snapshot;
+    }
+
+    /** Tests only: the scans' and the statements' gates ({@link TuiScans#indexGate}, {@link TuiRunner#useGate}). */
+    TuiScans scans() {
+        return scans;
+    }
+
+    TuiRunner runner() {
+        return runner;
+    }
+
+    // ---- keys ----
+
+    static Optional<Action> action(KeyStroke key) {
+        KeyType type = key.getKeyType();
+        return Optional.ofNullable(switch (type) {
+            case F5 -> key.isShiftDown() ? Action.RUN_ALL : Action.RUN;
+            case F17 -> Action.RUN_ALL;
+            case F2 -> Action.NEXT_SCAN;
+            case F3 -> Action.FORMAT;
+            case F1 -> Action.HELP;
+            case Tab -> Action.NEXT_PANE;
+            case ReverseTab -> Action.PREVIOUS_PANE;
+            case EOF -> Action.END_OF_INPUT;
+            case Escape -> Action.CANCEL;
+            case Character -> key.isCtrlDown() && !key.isAltDown() ? switch (lower(key)) {
+                case 'r' -> Action.RUN;
+                case 'e' -> Action.RUN_CURSOR;
+                case 'g' -> Action.RUN_ALL;
+                case 's' -> Action.SAVE;
+                case 'o' -> Action.OPEN;
+                case 'n' -> Action.NEXT_SCAN;
+                case 't' -> Action.FORMAT;
+                case 'q', 'c' -> Action.QUIT;
+                case 'l' -> Action.ADD_SCAN;
+                case 'd' -> Action.DROP_SCAN;
+                case 'k' -> Action.HELP;
+                case 'x' -> Action.CANCEL;
+                default -> null;
+            } : null;
+            default -> null;
+        });
+    }
+
+    private static char lower(KeyStroke key) {
+        Character c = key.getCharacter();
+        return c == null ? 0 : Character.toLowerCase(c);
+    }
+
+    /**
+     * The keys {@code key} stands for. A terminal sends Esc as a lone ESC byte, and Lanterna reads ESC followed at once by
+     * another key's bytes as that key with Alt. The TUI binds no Alt key, so an Alt key is Esc, then the key without Alt:
+     * Esc then F5 cancels the running statement, then runs the buffer, rather than being taken for Alt-F5.
+     */
+    static List<KeyStroke> keys(KeyStroke key) {
+        if (!key.isAltDown() || key.getKeyType() == KeyType.Escape) {
+            return List.of(key);
+        }
+        KeyStroke plain = key.getKeyType() == KeyType.Character
+                ? new KeyStroke(key.getCharacter(), key.isCtrlDown(), false, key.isShiftDown())
+                : new KeyStroke(key.getKeyType(), key.isCtrlDown(), false, key.isShiftDown());
+        return List.of(new KeyStroke(KeyType.Escape), plain);
+    }
+
+    private void handle(KeyStroke key) {
+        for (KeyStroke one : keys(key)) {
+            handleOne(one);
+        }
+    }
+
+    private void handleOne(KeyStroke key) {
+        if (help) {
+            help = false;
+            if (key.getKeyType() != KeyType.EOF) {
+                return;
+            }
+        }
+        if (prompt != null) {
+            prompt.key(key);
+            return;
+        }
+        Optional<Action> action = action(key);
+        if (action.isEmpty() || action.get() != Action.QUIT) {
+            quitArmed = false;
+        }
+        if (action.isPresent()) {
+            perform(action.get());
+            return;
+        }
+        switch (focus) {
+            case EDITOR -> editorKey(key);
+            case RESULTS -> resultsKey(key);
+            case SCANS -> scansKey(key);
+            case DEFS -> defsKey(key);
+        }
+    }
+
+    private void perform(Action action) {
+        switch (action) {
+            case RUN -> run(TuiRunner.Kind.BUFFER);
+            case RUN_CURSOR -> run(TuiRunner.Kind.CURSOR);
+            case RUN_ALL -> run(TuiRunner.Kind.ALL);
+            case CANCEL -> runner.cancel().ifPresentOrElse(
+                    request -> message(request.kind().key + ": cancelling" + (runner.queued().isEmpty() ? "" : "; " + queuedText(runner.queued().size()) + " then")),
+                    () -> message("nothing is running to cancel"));
+            case SAVE -> save();
+            case OPEN -> open();
+            case NEXT_SCAN -> {
+                scans.next();
+                scans.active().ifPresentOrElse(scan -> message("active scan: " + scan.name()), () -> message("no scans: add one with Ctrl-L"));
+            }
+            case FORMAT -> {
+                format = format == Arguments.Format.TEXT ? Arguments.Format.JSONL : Arguments.Format.TEXT;
+                message("format: " + formatName(format) + " (the next run prints it)");
+            }
+            case NEXT_PANE -> focus = Pane.values()[(focus.ordinal() + 1) % Pane.values().length];
+            case PREVIOUS_PANE -> focus = Pane.values()[(focus.ordinal() + Pane.values().length - 1) % Pane.values().length];
+            case QUIT -> {
+                if (buffer.modified() && !quitArmed) {
+                    quitArmed = true;
+                    message("unsaved changes to " + displayName() + ": Ctrl-Q again quits without saving them, Ctrl-S saves");
+                } else {
+                    quit = true;
+                }
+            }
+            case END_OF_INPUT -> quit = true;
+            case ADD_SCAN -> prompt = new Prompt("add scan (a path, as --sources takes it): ", false, this::add);
+            case DROP_SCAN -> scans.active().ifPresentOrElse(this::confirmDrop, () -> message("no scan to drop"));
+            case HELP -> help = true;
+        }
+    }
+
+    private void editorKey(KeyStroke key) {
+        int page = Math.max(1, editorRows - 1);
+        switch (key.getKeyType()) {
+            case Character -> {
+                char c = key.getCharacter();
+                if (!key.isCtrlDown() && !key.isAltDown() && (c >= ' ' || c == '\t') && c != 0x7f) {
+                    buffer.insert(c);
+                    edited();
+                }
+            }
+            case Enter -> {
+                buffer.newline();
+                edited();
+            }
+            case Backspace -> {
+                buffer.backspace();
+                edited();
+            }
+            case Delete -> {
+                buffer.delete();
+                edited();
+            }
+            case ArrowLeft -> buffer.left();
+            case ArrowRight -> buffer.right();
+            case ArrowUp -> buffer.up(1);
+            case ArrowDown -> buffer.down(1);
+            case PageUp -> buffer.up(page);
+            case PageDown -> buffer.down(page);
+            case Home -> {
+                if (key.isCtrlDown()) {
+                    buffer.top();
+                } else {
+                    buffer.home();
+                }
+            }
+            case End -> {
+                if (key.isCtrlDown()) {
+                    buffer.bottom();
+                } else {
+                    buffer.end();
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private void edited() {
+        lastEdit = System.nanoTime();
+    }
+
+    private void resultsKey(KeyStroke key) {
+        int page = Math.max(1, resultsRows - 1);
+        switch (key.getKeyType()) {
+            case ArrowUp -> resultsTop--;
+            case ArrowDown -> resultsTop++;
+            case PageUp -> resultsTop -= page;
+            case PageDown -> resultsTop += page;
+            case ArrowLeft -> resultsLeft -= 8;
+            case ArrowRight -> resultsLeft += 8;
+            case Home -> {
+                resultsLeft = 0;
+                if (key.isCtrlDown()) {
+                    resultsTop = 0;
+                }
+            }
+            case End -> {
+                if (key.isCtrlDown()) {
+                    resultsTop = results.size();
+                } else {
+                    resultsLeft = Math.max(0, resultsWidth - rightWidth);
+                }
+            }
+            default -> {
+            }
+        }
+        clampResults();
+    }
+
+    private void clampResults() {
+        resultsTop = Math.max(0, Math.min(resultsTop, results.size() - resultsRows));
+        resultsLeft = Math.max(0, Math.min(resultsLeft, Math.max(0, resultsWidth - rightWidth)));
+    }
+
+    private void scansKey(KeyStroke key) {
+        List<TuiScans.Entry> entries = scans.entries();
+        switch (key.getKeyType()) {
+            case ArrowUp -> scanSelected--;
+            case ArrowDown -> scanSelected++;
+            case Enter -> {
+                if (scanSelected < entries.size()) {
+                    scans.activate(scanSelected);
+                    message("active scan: " + entries.get(scanSelected).name());
+                }
+            }
+            case Delete -> {
+                if (scanSelected < entries.size()) {
+                    confirmDrop(entries.get(scanSelected));
+                }
+            }
+            case Insert -> perform(Action.ADD_SCAN);
+            case Character -> {
+                if (!key.isCtrlDown() && !key.isAltDown()) {
+                    switch (lower(key)) {
+                        case 'd' -> {
+                            if (scanSelected < entries.size()) {
+                                confirmDrop(entries.get(scanSelected));
+                            }
+                        }
+                        case 'a' -> perform(Action.ADD_SCAN);
+                        default -> {
+                        }
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+        scanSelected = Math.max(0, Math.min(scanSelected, entries.size() - 1));
+    }
+
+    private void defsKey(KeyStroke key) {
+        switch (key.getKeyType()) {
+            case ArrowUp -> defSelected--;
+            case ArrowDown -> defSelected++;
+            case Enter -> {
+                if (defSelected < defs.size()) {
+                    TuiDefs.Def def = defs.get(defSelected);
+                    if (def.from().equals(sourceName()) && def.line().isPresent()) {
+                        buffer.moveTo(def.line().get() - 1, 0);
+                        focus = Pane.EDITOR;
+                    } else {
+                        message(def.signature() + " is in " + def.from());
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+        defSelected = Math.max(0, Math.min(defSelected, defs.size() - 1));
+    }
+
+    // ---- actions ----
+
+    private void run(TuiRunner.Kind kind) {
+        List<TuiScans.Entry> targets = new ArrayList<>();
+        if (kind == TuiRunner.Kind.ALL) {
+            // Every scan, as the one-shot command runs every source: one that can't be read stops it, exit 2.
+            targets.addAll(scans.entries());
+        } else {
+            scans.active().ifPresent(targets::add);
+        }
+        if (targets.isEmpty()) {
+            message("no scans: add one with Ctrl-L");
+            return;
+        }
+        TuiRunner.Request request = new TuiRunner.Request(++requests, kind, new SourceText(sourceName(), buffer.text()), buffer.offset(), library(),
+                List.copyOf(targets), format);
+        int ahead = runner.queued().size() + (runner.current().isPresent() ? 1 : 0);
+        runner.submit(request);
+        message(kind.key + ": " + (kind == TuiRunner.Kind.CURSOR ? "the statement at the cursor" : "the buffer") + " on "
+                + (targets.size() == 1 ? targets.getFirst().name() : targets.size() + " scans")
+                + (ahead > 0 ? ", queued after " + ahead + " (Esc cancels the running one)" : ""));
+    }
+
+    private void finished(TuiRunner.Outcome done) {
+        // An older run's outcome never replaces a newer one's.
+        if (outcome != null && done.request().id() < outcome.request().id()) {
+            return;
+        }
+        outcome = done;
+        List<String> lines = new ArrayList<>(lines(done.out()));
+        if (!done.err().isEmpty()) {
+            if (!lines.isEmpty()) {
+                lines.add("── standard error ──");
+            }
+            lines.addAll(lines(done.err()));
+        }
+        results = List.copyOf(lines);
+        resultsWidth = widest(results);
+        resultsTop = 0;
+        resultsLeft = 0;
+        message(done.request().kind().key + ": " + (done.cancelled() ? "cancelled after " + TuiRunner.seconds(done.millis())
+                : "exit " + done.status() + " in " + done.millis() + " ms"));
+    }
+
+    private static String queuedText(int queued) {
+        return queued + (queued == 1 ? " run queued" : " runs queued");
+    }
+
+    private static List<String> lines(String text) {
+        if (text.isEmpty()) {
+            return List.of();
+        }
+        List<String> lines = new ArrayList<>(List.of(text.split("\n", -1)));
+        if (text.endsWith("\n")) {
+            lines.removeLast();
+        }
+        return lines;
+    }
+
+    private void save() {
+        if (file == null) {
+            prompt = new Prompt("save as: ", false, this::saveAs);
+        } else {
+            saveAs(fileName);
+        }
+    }
+
+    private void saveAs(String name) {
+        Path path;
+        try {
+            path = Main.resolve(config.cwd(), name, "save");
+        } catch (UsageException e) {
+            message("cannot save: " + e.getMessage());
+            return;
+        }
+        if (Files.isDirectory(path)) {
+            message("cannot save " + name + ": it is a directory");
+            return;
+        }
+        // Never over a file a scan reads, as --output-file may not be one.
+        for (TuiScans.Entry entry : scans.entries()) {
+            for (Path input : entry.files()) {
+                if (sameFile(path, input)) {
+                    message("cannot save " + name + ": the scan " + entry.name() + " reads it");
+                    return;
+                }
+            }
+        }
+        if (Files.exists(path) && (file == null || !sameFile(path, file))) {
+            prompt = new Prompt(name + " exists: overwrite it? (y/n) ", true, yes -> write(path, name));
+            return;
+        }
+        write(path, name);
+    }
+
+    private void write(Path path, String name) {
+        try {
+            Files.writeString(path, (bom ? "\uFEFF" : "") + buffer.text(), StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException e) {
+            message("cannot save " + name + ": " + Main.reason(e) + "; the buffer is unchanged and still unsaved");
+            return;
+        }
+        file = path;
+        fileName = name;
+        buffer.saved();
+        defsVersion = -1;
+        message("saved " + name);
+    }
+
+    private static boolean startsWithBom(byte[] bytes) {
+        return bytes.length >= 3 && (bytes[0] & 0xff) == 0xef && (bytes[1] & 0xff) == 0xbb && (bytes[2] & 0xff) == 0xbf;
+    }
+
+    private static boolean sameFile(Path a, Path b) {
+        try {
+            if (Files.exists(a) && Files.exists(b)) {
+                return Files.isSameFile(a, b);
+            }
+        } catch (IOException | RuntimeException e) {
+            // compare the paths
+        }
+        return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
+    }
+
+    private void open() {
+        if (buffer.modified()) {
+            prompt = new Prompt("unsaved changes to " + displayName() + ": open another file anyway, losing them? (y/n) ", true,
+                    yes -> prompt = new Prompt("open: ", false, this::openFile));
+        } else {
+            prompt = new Prompt("open: ", false, this::openFile);
+        }
+    }
+
+    private void openFile(String name) {
+        Path path;
+        try {
+            path = Main.resolve(config.cwd(), name, "open");
+        } catch (UsageException e) {
+            message("cannot open: " + e.getMessage());
+            return;
+        }
+        if (Files.isDirectory(path)) {
+            message("cannot open " + name + ": it is a directory");
+            return;
+        }
+        String text;
+        boolean marked;
+        try {
+            byte[] bytes = Files.readAllBytes(path);
+            text = Main.decode(bytes, name);
+            marked = startsWithBom(bytes);
+        } catch (NoSuchFileException e) {
+            message("cannot open " + name + ": no such file; the buffer is unchanged");
+            return;
+        } catch (IOException | UsageException e) {
+            message("cannot open " + name + ": " + (e instanceof UsageException ? e.getMessage() : Main.reason(e)) + "; the buffer is unchanged");
+            return;
+        } catch (OutOfMemoryError e) {
+            message("cannot open " + name + ": too large");
+            return;
+        }
+        buffer.load(text);
+        bom = marked;
+        file = path;
+        fileName = name;
+        editorTop = 0;
+        editorLeft = 0;
+        defsVersion = -1;
+        message("opened " + name);
+    }
+
+    private void add(String argument) {
+        String name = nameOf(argument, config.cwd());
+        Source source;
+        try {
+            source = Source.of(argument, config.cwd());
+            name = source.name();
+        } catch (UsageException e) {
+            if (scans.named(name).isPresent()) {
+                message("there is a scan named " + name + " already; each scan is named by its file's stem");
+                return;
+            }
+            Path path = null;
+            try {
+                path = config.cwd().resolve(argument);
+            } catch (RuntimeException ignored) {
+                // not a path: listed by name only
+            }
+            scans.addFailed(name, path, argument, e.getMessage());
+            message("cannot add " + argument + ": " + e.getMessage());
+            return;
+        }
+        if (scans.named(name).isPresent()) {
+            message("there is a scan named " + name + " already; each scan is named by its file's stem");
+            return;
+        }
+        scans.add(source, argument);
+        message("added " + name + ": loading");
+    }
+
+    private void confirmDrop(TuiScans.Entry entry) {
+        prompt = new Prompt("drop scan " + entry.name() + "? (y/n) ", true, yes -> {
+            scans.drop(entry);
+            message("dropped " + entry.name());
+        });
+    }
+
+    private void message(String text) {
+        message = text;
+    }
+
+    private QueryLibrary library() {
+        Path directory = file == null ? config.cwd() : file.toAbsolutePath().getParent();
+        return new QueryLibrary(directory == null ? config.cwd() : directory, config.paths());
+    }
+
+    /**
+     * The name the buffer's problems are reported against: the file as given, as the one-shot command's
+     * {@code --query-file}; with no file, {@code <stdin>}, as the one-shot command names a query piped to it (whose
+     * imports resolve from the working directory too).
+     */
+    private String sourceName() {
+        return fileName == null ? "<stdin>" : fileName;
+    }
+
+    private String displayName() {
+        return fileName == null ? "the buffer" : fileName;
+    }
+
+    private static String formatName(Arguments.Format format) {
+        return format.name().toLowerCase(Locale.ROOT);
+    }
+
+    private void refreshDefs() {
+        if (buffer.version() == defsVersion || System.nanoTime() - lastEdit < 200_000_000L) {
+            return;
+        }
+        defsVersion = buffer.version();
+        Parsed parsed = Parser.parse(new SourceText(sourceName(), buffer.text()));
+        syntaxErrors = (int) parsed.problems().stream().filter(problem -> problem.isError()).count();
+        try {
+            defs = TuiDefs.of(parsed, library(), config.cwd());
+        } catch (RuntimeException e) {
+            defs = List.of();
+            message("cannot list the defs: " + e);
+        }
+        defSelected = Math.max(0, Math.min(defSelected, defs.size() - 1));
+    }
+
+    // ---- drawing ----
+
+    private void draw(boolean full) throws IOException {
+        TerminalSize size = screen.getTerminalSize();
+        screen.clear();
+        TextGraphics g = screen.newTextGraphics();
+        int width = size.getColumns();
+        int height = size.getRows();
+        TerminalPosition cursor = null;
+        if (width < 40 || height < 10) {
+            String[] lines = {"bprobe: too small", "it is " + width + "x" + height + ", needs 40x10", "Ctrl-Q quits"};
+            for (int row = 0; row < Math.min(height, lines.length); row++) {
+                put(g, 0, row, width, lines[row], 0);
+            }
+        } else {
+            cursor = layout(g, width, height);
+        }
+        screen.setCursorPosition(cursor);
+        screen.refresh(full ? Screen.RefreshType.COMPLETE : Screen.RefreshType.DELTA);
+        frames++;
+        publish();
+    }
+
+    private TerminalPosition layout(TextGraphics g, int width, int height) {
+        int side = Math.max(18, Math.min(40, width / 4));
+        int x = side + 1;
+        rightWidth = width - x;
+        int body = height - 2;
+        editorRows = Math.max(1, (body - 2 + 1) / 2);
+        resultsRows = Math.max(1, body - 2 - editorRows);
+        sideRows = body;
+        TerminalPosition cursor = null;
+
+        // Title.
+        Optional<TuiScans.Entry> active = scans.active();
+        String title = " bprobe │ " + (fileName == null ? "(no file)" : fileName) + (buffer.modified() ? " *" : "") + " │ scan: "
+                + active.map(TuiScans.Entry::name).orElse("none") + " │ " + formatName(format)
+                + (syntaxErrors > 0 ? " │ " + syntaxErrors + (syntaxErrors == 1 ? " syntax error" : " syntax errors") : "") + " │ F1 keys";
+        g.enableModifiers(SGR.REVERSE);
+        put(g, 0, 0, width, pad(title, width), 0);
+        g.disableModifiers(SGR.REVERSE);
+
+        // The separator between the side list and the editor and results.
+        for (int row = 1; row < height - 1; row++) {
+            g.putString(side, row, "│");
+        }
+
+        // Editor.
+        header(g, x, 1, rightWidth, "editor: " + displayName() + " · line " + (buffer.row() + 1) + ", column " + (buffer.column() + 1), focus == Pane.EDITOR);
+        if (buffer.row() < editorTop) {
+            editorTop = buffer.row();
+        }
+        if (buffer.row() >= editorTop + editorRows) {
+            editorTop = buffer.row() - editorRows + 1;
+        }
+        String cursorLine = visible(buffer.line(buffer.row()).substring(0, buffer.column()));
+        int cursorColumn = columns(cursorLine);
+        if (cursorColumn < editorLeft) {
+            editorLeft = Math.max(0, cursorColumn - rightWidth / 2);
+        }
+        if (cursorColumn >= editorLeft + rightWidth) {
+            editorLeft = cursorColumn - rightWidth + 1;
+        }
+        for (int i = 0; i < editorRows; i++) {
+            int line = editorTop + i;
+            if (line < buffer.lineCount()) {
+                put(g, x, 2 + i, rightWidth, visible(buffer.line(line)), editorLeft);
+            }
+        }
+        if (focus == Pane.EDITOR && prompt == null && !help) {
+            cursor = new TerminalPosition(x + cursorColumn - editorLeft, 2 + buffer.row() - editorTop);
+        }
+
+        // Results.
+        int resultsHeaderRow = 2 + editorRows;
+        header(g, x, resultsHeaderRow, rightWidth, resultsHeader(), focus == Pane.RESULTS);
+        clampResults();
+        for (int i = 0; i < resultsRows; i++) {
+            int line = resultsTop + i;
+            if (line < results.size()) {
+                put(g, x, resultsHeaderRow + 1 + i, rightWidth, visible(results.get(line)), resultsLeft);
+            }
+        }
+
+        // Side: scans, then defs.
+        List<TuiScans.Entry> entries = scans.entries();
+        int row = 1;
+        header(g, 0, row++, side, "scans (" + entries.size() + ")", focus == Pane.SCANS);
+        int wanted = 0;
+        for (TuiScans.Entry entry : entries) {
+            wanted += 1 + wrap(visible(entry.status()), side - 4, 3).size();
+        }
+        int scanRows = Math.min(Math.max(2, wanted), Math.max(2, sideRows / 2 - 1));
+        int limit = 2 + scanRows;
+        int firstScan = Math.max(0, Math.min(scanSelected, entries.size() - 1) - (scanRows / 2 - 1));
+        for (int i = firstScan; i < entries.size() && row < limit; i++) {
+            TuiScans.Entry entry = entries.get(i);
+            boolean selected = focus == Pane.SCANS && i == scanSelected;
+            if (selected) {
+                g.enableModifiers(SGR.REVERSE);
+            }
+            put(g, 0, row++, side, pad((i == scans.activeIndex() ? "▶ " : "  ") + visible(entry.name()), side), 0);
+            if (selected) {
+                g.disableModifiers(SGR.REVERSE);
+            }
+            // The status, wrapped to the pane: an error takes up to three lines.
+            for (String line : wrap(visible(entry.status()), side - 4, 3)) {
+                if (row < limit) {
+                    put(g, 0, row++, side, "    " + line, 0);
+                }
+            }
+        }
+        if (entries.isEmpty()) {
+            put(g, 0, row, side, "  none: Ctrl-L adds one", 0);
+        }
+        row = limit;
+        header(g, 0, row++, side, "defs (" + defs.size() + ")", focus == Pane.DEFS);
+        int defRows = Math.max(0, (height - 1 - row) / 2);
+        if (defSelected < defsTop) {
+            defsTop = defSelected;
+        }
+        if (defRows > 0 && defSelected >= defsTop + defRows) {
+            defsTop = defSelected - defRows + 1;
+        }
+        for (int i = defsTop; i < defs.size() && row + 1 < height - 1; i++) {
+            TuiDefs.Def def = defs.get(i);
+            boolean selected = focus == Pane.DEFS && i == defSelected;
+            if (selected) {
+                g.enableModifiers(SGR.REVERSE);
+            }
+            put(g, 0, row++, side, pad("  " + visible(def.signature()), side), 0);
+            if (selected) {
+                g.disableModifiers(SGR.REVERSE);
+            }
+            put(g, 0, row++, side, "    " + visible(def.from() + def.line().map(line -> ":" + line).orElse("") + def.problem().map(p -> ": " + p).orElse("")), 0);
+        }
+
+        // The keys (F1), over the whole screen but the title and status lines.
+        if (help) {
+            List<String> lines = lines(HELP);
+            for (int row2 = 1; row2 < height - 1; row2++) {
+                put(g, 0, row2, width, " ".repeat(width), 0);
+                int line = row2 - 1;
+                if (line < lines.size()) {
+                    put(g, 0, row2, width, " " + lines.get(line), 0);
+                }
+            }
+        }
+
+        // Status line: a question, or the last message, or the keys.
+        if (prompt != null) {
+            String label = visible(prompt.label);
+            String answer = visible(prompt.text.toString());
+            int labelWidth = columns(label);
+            int answerColumn = columns(answer.substring(0, Math.min(answer.length(), prompt.cursor)));
+            int skip = Math.max(0, labelWidth + answerColumn - width + 1);
+            put(g, 0, height - 1, width, label + answer, skip);
+            cursor = new TerminalPosition(Math.min(width - 1, labelWidth + answerColumn - skip), height - 1);
+        } else {
+            String status = message.isEmpty() ? "F5 run  ^E statement  ⇧F5 all scans  Esc cancel  F2 scan  F3 format  ^S save  ^O open  ^L/^D add/drop scan  Tab pane  ^Q quit"
+                    : message;
+            put(g, 0, height - 1, width, visible(status), 0);
+        }
+        return cursor;
+    }
+
+    private String resultsHeader() {
+        if (help) {
+            return "keys";
+        }
+        StringBuilder header = new StringBuilder("results");
+        Optional<TuiRunner.Running> running = runner.running();
+        if (runner.busy()) {
+            header.append(": running");
+            running.ifPresent(now -> {
+                header.append(' ').append(now.request().kind().key).append(" on ").append(now.scan().name()).append(" · ");
+                TuiScans.Entry scan = now.scan();
+                if (scan.isLoading()) {
+                    header.append("waiting for ").append(scan.name()).append(" to load");
+                } else if (!scan.indexed() && !scan.indexComplete()) {
+                    // The statement doesn't wait for the index. It takes the scan after the index's current unit of
+                    // work and builds what it needs itself; a running index waits for it, then carries on.
+                    int[] progress = scan.progress();
+                    header.append("running; the index (").append(progress[0]).append('/').append(scan.counted() ? String.valueOf(progress[1]) : "?")
+                            .append(scan.indexStarted() ? ") waits for it" : ") hasn't started");
+                } else {
+                    header.append("running");
+                }
+                header.append(" · ").append((System.nanoTime() - now.started()) / 100_000_000L / 10.0).append(" s · Esc cancels");
+            });
+            int queued = runner.queued().size();
+            if (queued > 0) {
+                header.append(" · ").append(queuedText(queued));
+            }
+            if (outcome != null) {
+                header.append(" · showing the last results");
+            }
+            return header.toString();
+        }
+        if (outcome != null) {
+            TuiRunner.Request request = outcome.request();
+            header.append(": ").append(request.kind().key).append(" on ")
+                    .append(String.join(", ", request.scans().stream().map(TuiScans.Entry::name).toList())).append(" · ")
+                    .append(formatName(request.format())).append(" · ")
+                    .append(outcome.cancelled() ? "cancelled after " + TuiRunner.seconds(outcome.millis())
+                            : "exit " + outcome.status() + " · " + outcome.millis() + " ms");
+            if (request.scans().stream().anyMatch(TuiScans.Entry::dropped)) {
+                header.append(" · scan dropped since");
+            }
+            if (!results.isEmpty()) {
+                header.append(" · ").append(results.size()).append(results.size() == 1 ? " line" : " lines");
+            }
+        }
+        return header.toString();
+    }
+
+    private static void header(TextGraphics g, int x, int y, int width, String text, boolean focused) {
+        g.enableModifiers(focused ? SGR.REVERSE : SGR.BOLD);
+        put(g, x, y, width, pad("─ " + visible(text) + " ", width, '─'), 0);
+        g.disableModifiers(focused ? SGR.REVERSE : SGR.BOLD);
+    }
+
+    /** {@code shown} cut into lines of at most {@code width} cells, at most {@code most} of them (the last one cut short). */
+    static List<String> wrap(String shown, int width, int most) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        int used = 0;
+        for (int i = 0; i < shown.length(); i++) {
+            char c = shown.charAt(i);
+            int cells = TerminalTextUtils.isCharDoubleWidth(c) ? 2 : 1;
+            if (used + cells > Math.max(1, width)) {
+                // At the last space, if there is one.
+                int space = line.lastIndexOf(" ");
+                String carried = "";
+                if (space > 0 && c != ' ') {
+                    carried = line.substring(space + 1);
+                    line.setLength(space);
+                }
+                lines.add(line.toString());
+                line.setLength(0);
+                line.append(carried);
+                used = columns(carried);
+                if (c == ' ' && carried.isEmpty()) {
+                    if (lines.size() == most) {
+                        return lines;
+                    }
+                    continue;
+                }
+                if (lines.size() == most) {
+                    return lines;
+                }
+            }
+            line.append(c);
+            used += cells;
+        }
+        if (!line.isEmpty() || lines.isEmpty()) {
+            lines.add(line.toString());
+        }
+        return lines;
+    }
+
+    private static String pad(String text, int width) {
+        return pad(text, width, ' ');
+    }
+
+    private static String pad(String text, int width, char with) {
+        int columns = columns(text);
+        return columns >= width ? text : text + String.valueOf(with).repeat(width - columns);
+    }
+
+    /**
+     * {@code text} as one terminal cell per character, two for a wide one: a tab shows as {@code »}, another control
+     * character or a combining or format character as {@code ·}, and a surrogate pair as {@code �}.
+     */
+    static String visible(String text) {
+        StringBuilder shown = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (Character.isHighSurrogate(c) && i + 1 < text.length() && Character.isLowSurrogate(text.charAt(i + 1))) {
+                shown.append('�');
+                i++;
+            } else if (Character.isSurrogate(c)) {
+                shown.append('�');
+            } else if (c == '\t') {
+                shown.append('»');
+            } else if (c < ' ' || (c >= 0x7f && c < 0xa0)) {
+                shown.append('·');
+            } else {
+                int type = Character.getType(c);
+                if (type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK || type == Character.COMBINING_SPACING_MARK
+                        || type == Character.FORMAT || TerminalTextUtils.isCharThai(c)) {
+                    shown.append('·');
+                } else {
+                    shown.append(c);
+                }
+            }
+        }
+        return shown.toString();
+    }
+
+    /** The cells {@code shown} (a {@link #visible} text) takes. */
+    static int columns(String shown) {
+        int columns = 0;
+        for (int i = 0; i < shown.length(); i++) {
+            columns += TerminalTextUtils.isCharDoubleWidth(shown.charAt(i)) ? 2 : 1;
+        }
+        return columns;
+    }
+
+    private static int widest(List<String> lines) {
+        int widest = 0;
+        for (String line : lines) {
+            widest = Math.max(widest, columns(visible(line)));
+        }
+        return widest;
+    }
+
+    /** Puts the cells of {@code shown} from column {@code skip} on, at most {@code width} of them. */
+    private static void put(TextGraphics g, int x, int y, int width, String shown, int skip) {
+        StringBuilder out = new StringBuilder();
+        int column = 0;
+        int used = 0;
+        for (int i = 0; i < shown.length(); i++) {
+            char c = shown.charAt(i);
+            int cells = TerminalTextUtils.isCharDoubleWidth(c) ? 2 : 1;
+            if (column < skip) {
+                column += cells;
+                if (column > skip) {
+                    // A wide character cut by the left edge: its right half shows as a space.
+                    out.append(' ');
+                    used++;
+                }
+                continue;
+            }
+            if (used + cells > width) {
+                break;
+            }
+            out.append(c);
+            used += cells;
+            column += cells;
+        }
+        if (!out.isEmpty()) {
+            g.putString(x, y, out.toString());
+        }
+    }
+
+    private void publish() {
+        List<TuiScans.Entry> entries = scans.entries();
+        if (publishedVersion != buffer.version()) {
+            publishedText = buffer.text();
+            publishedVersion = buffer.version();
+        }
+        snapshot = new Snapshot(publishedText, Optional.ofNullable(fileName), buffer.modified(), buffer.row(), buffer.column(), focus, format, entries,
+                entries.stream().map(entry -> entry.name() + ": " + entry.status()).toList(), scans.active().map(TuiScans.Entry::name), results,
+                resultsHeader(), Optional.ofNullable(outcome), runner.busy(), message,
+                Optional.ofNullable(prompt).map(p -> p.label + p.text), defs, keys, frames, help, quit);
+    }
+}

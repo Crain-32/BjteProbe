@@ -1,0 +1,391 @@
+fixture.findings.CatchAllFirstConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.CatchAllFirstConfig#lambda$catchAllChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.CatchAllFirstConfig#lambda$catchAllChain$1(Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#formLogin(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.CatchAllFirstConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = "/admin/**"
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#antMatcher(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.CatchAllFirstConfig#lambda$adminChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.CatchAllFirstConfig#lambda$adminChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = "ADMIN"
+    v4 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#hasRole(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2(v3)
+    return
+
+fixture.findings.CatchAllFirstConfig#lambda$catchAllChain$1(Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;)V
+  params v0(form)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer; on v0()
+    return
+
+fixture.findings.CatchAllFirstConfig#lambda$catchAllChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.findings.DuplicateMatchersConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.DuplicateMatchersConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = "/open/**"
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#antMatcher(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.DuplicateMatchersConfig#lambda$openChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.DuplicateMatchersConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = "/open/**"
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#antMatcher(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.DuplicateMatchersConfig#lambda$closedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.DuplicateMatchersConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = "/reports/**"
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#antMatcher(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.DuplicateMatchersConfig#lambda$reportsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.DuplicateMatchersConfig#auditChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = "/audit/**"
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#antMatcher(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.DuplicateMatchersConfig#lambda$auditChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.DuplicateMatchersConfig#reportsAgainChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = "/reports/**"
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#antMatcher(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.DuplicateMatchersConfig#lambda$reportsAgainChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.DuplicateMatchersConfig#lambda$reportsAgainChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.findings.DuplicateMatchersConfig#lambda$auditChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = "AUDITOR"
+    v4 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#hasRole(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2(v3)
+    return
+
+fixture.findings.DuplicateMatchersConfig#lambda$reportsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = "ANALYST"
+    v4 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#hasRole(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2(v3)
+    return
+
+fixture.findings.DuplicateMatchersConfig#lambda$closedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#denyAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.findings.DuplicateMatchersConfig#lambda$openChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    v4 = 1
+    v5 = newarray java.lang.String(v4)
+    v6 = 0
+    v7 = "/open/admin/**"
+    v5[v6] = v7
+    v8 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v3(v5)
+    v9 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v8
+    v10 = "ADMIN"
+    v11 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#hasRole(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v9(v10)
+    return
+
+fixture.findings.FindingsApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.FindingsApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.findings.FindingsApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.findings.FindingsController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.FindingsController#users()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "users"
+    return v1
+
+fixture.findings.FindingsController#page()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "page"
+    return v1
+
+fixture.findings.FindingsController#stats()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "stats"
+    return v1
+
+fixture.findings.FindingsController#daily()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "daily"
+    return v1
+
+fixture.findings.FindingsController#log()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "log"
+    return v1
+
+fixture.findings.FindingsController#home()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "home"
+    return v1
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#ignoreMaybeGet()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer.customize -> static fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+    return v1
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#ignoreMaybeHead()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer.customize -> static fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+    return v1
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = getstatic org.springframework.http.HttpMethod#HEAD
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/maybe-ignored/status"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#mvcMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/WebSecurity$MvcMatchersIgnoredRequestConfigurer; on v1(v2, v4)
+    return
+
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = getstatic org.springframework.http.HttpMethod#GET
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/maybe-ignored/status"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#mvcMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/WebSecurity$MvcMatchersIgnoredRequestConfigurer; on v1(v2, v4)
+    return
+
+fixture.findings.ignoredmaybe.MaybeIgnoredController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.ignoredmaybe.MaybeIgnoredController#status()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#ignoreTogetherGet()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer.customize -> static fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+    return v1
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#ignoreTogetherHead()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer.customize -> static fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+    return v1
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = getstatic org.springframework.http.HttpMethod#HEAD
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/together-ignored/status"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#mvcMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/WebSecurity$MvcMatchersIgnoredRequestConfigurer; on v1(v2, v4)
+    return
+
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = getstatic org.springframework.http.HttpMethod#GET
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/together-ignored/status"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#mvcMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/WebSecurity$MvcMatchersIgnoredRequestConfigurer; on v1(v2, v4)
+    return
+
+fixture.findings.ignoredtogether.TogetherIgnoredController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.ignoredtogether.TogetherIgnoredController#status()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.findings.loneconditional.LoneConditionalConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.loneconditional.LoneConditionalConfig#loneIgnore()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer.customize -> static fixture.findings.loneconditional.LoneConditionalConfig#lambda$loneIgnore$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+    return v1
+
+fixture.findings.loneconditional.LoneConditionalConfig#loneChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = "/lone-chain/**"
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#antMatcher(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.findings.loneconditional.LoneConditionalConfig#lambda$loneChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v3(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.findings.loneconditional.LoneConditionalConfig#lambda$loneChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.findings.loneconditional.LoneConditionalConfig#lambda$loneIgnore$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/lone-ignored/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v3)
+    return
+
+fixture.findings.loneconditional.LoneConditionalController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.findings.loneconditional.LoneConditionalController#ignored()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.findings.loneconditional.LoneConditionalController#chain()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+

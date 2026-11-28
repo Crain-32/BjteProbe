@@ -1,0 +1,144 @@
+security-findings.query:74:23: warning LITERAL_CLASS_ABSENT: org.reactivestreams.Publisher is no vocabulary symbol, and the scan has no class org.reactivestreams.Publisher
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Ignore"
+select s.location, s.matcherKind, s.httpMethod, s.patterns
+-- 5 rows, complete: s.location | s.matcherKind | s.httpMethod | s.patterns
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:24@16 | MVC | "HEAD" | ["/maybe-ignored/status"]
+fixture.findings.ignoredmaybe.MaybeIgnoredConfig#lambda$ignoreMaybeGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:18@16 | MVC | "GET" | ["/maybe-ignored/status"]
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:27@16 | MVC | "HEAD" | ["/together-ignored/status"]
+fixture.findings.ignoredtogether.TogetherIgnoredConfig#lambda$ignoreTogetherGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:21@16 | MVC | "GET" | ["/together-ignored/status"]
+fixture.findings.loneconditional.LoneConditionalConfig#lambda$loneIgnore$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:22@13 | ANT | UNKNOWN | ["/lone-ignored/**"]
+
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest" and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access" and r.matcher == m.index and (r.rule == "permitAll" or r.rule == "denyAll") and not matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), r.rule, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 3 rows, complete: c.grammar | b.name | enabled(b) | r.rule | hasSecurityMatcher(c.root)
+"httpSecurity" | "openChain" | TRUE | "permitAll" | TRUE
+"httpSecurity" | "closedChain" | TRUE | "denyAll" | TRUE
+"httpSecurity" | "reportsAgainChain" | TRUE | "permitAll" | TRUE
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest" and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access" and r.matcher == m.index and r.rule == "permitAll" and matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), m.index, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 0 rows, complete: c.grammar | b.name | enabled(b) | m.index | hasSecurityMatcher(c.root)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | a.annotation | a.root | d.attribute
+
+from method m, m.owner.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | a.annotation | a.root | d.attribute
+
+from method m, m.overridden o, o.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, o, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | o | a.annotation | a.root | d.attribute
+
+from method m, m.owner.supertype s, s.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, s, a.annotation, a.root, d.attribute
+-- 0 rows, complete, under scope App: m | s | a.annotation | a.root | d.attribute
+
+from method m, m.annotation a
+where m.returnType == org.reactivestreams.Publisher and (a == @PreAuthorize or a == @PostAuthorize or a == @PreFilter or a == @PostFilter) and not reactiveSwitchedOn()
+select m, m.returns, a.annotation
+-- 0 rows, complete, under scope App: m | m.returns | a.annotation
+
+from chainRoots() c, chainOf(c.method) b, trace a, trace m
+where a.root == c.root and (a.grammar == "httpSecurity" or a.grammar == "serverHttpSecurity") and a.kind == "AnyRequest" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == a.root and m.kind == "Match" and a.index < m.index
+select c.grammar, b.name, enabled(b), m.matcherKind, m.httpMethod, m.patterns, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index
+-- 1 row, complete: c.grammar | b.name | enabled(b) | m.matcherKind | m.httpMethod | m.patterns | m.request
+"httpSecurity" | "openChain" | TRUE | ANT | UNKNOWN | ["/open/admin/**"] | /open/admin/** (ANT, legacy **)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace e, trace m
+where e.root == c.root and (e.grammar == "httpSecurity" or e.grammar == "serverHttpSecurity") and e.kind == "Match" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == e.root and m.kind == "Match" and e.index < m.index and covers(e.request, m.request)
+select c.grammar, b.name, enabled(b), e.request, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index, e.index
+-- 0 rows, complete: c.grammar | b.name | enabled(b) | e.request | m.request
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and overlaps(s.request, t.request) and chainBefore(b, e)
+select c.grammar, b.name, enabled(b), s.request, e.name, enabled(e), t.request, covers(s.request, t.request)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 2 rows, complete: c.grammar | b.name | enabled(b) | s.request | e.name | enabled(e) | t.request | covers(s.request, t.request)
+"httpSecurity" | "openChain" | TRUE | /open/** (ANT, legacy **) | "closedChain" | TRUE | /open/** (ANT, legacy **) | TRUE
+    because @Order(3) on fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(4) on fixture.findings.DuplicateMatchersConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "reportsChain" | TRUE | /reports/** (ANT, legacy **) | "reportsAgainChain" | TRUE | /reports/** (ANT, legacy **) | TRUE
+    because @Order(5) on fixture.findings.DuplicateMatchersConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(7) on fixture.findings.DuplicateMatchersConfig#reportsAgainChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#reportsAgainChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainValidation v, chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where v.check == "ANY_REQUEST_LAST" and v.stack == "SERVLET" and c.grammar == "httpSecurity" and d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and enabled(b) and enabled(e) and chainBefore(b, e)
+select "refused at startup", c.grammar, b.name, e.name, hasSecurityMatcher(d.root), v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | hasSecurityMatcher(d.root) | v.exception | v.source
+
+from chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and chainBefore(b, e) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("ANY_REQUEST_LAST"))
+select "builds, later chains dead", c.grammar, b.name, enabled(b), e.name, enabled(e), hasSecurityMatcher(d.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 7 rows, complete: "builds, later chains dead" | c.grammar | b.name | enabled(b) | e.name | enabled(e) | hasSecurityMatcher(d.root)
+"builds, later chains dead" | "httpSecurity" | "catchAllChain" | TRUE | "adminChain" | TRUE | TRUE
+    because @Order(1) on fixture.findings.CatchAllFirstConfig#catchAllChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(2) on fixture.findings.CatchAllFirstConfig#adminChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"builds, later chains dead" | "httpSecurity" | "catchAllChain" | TRUE | "openChain" | TRUE | TRUE
+    because @Order(1) on fixture.findings.CatchAllFirstConfig#catchAllChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(3) on fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"builds, later chains dead" | "httpSecurity" | "catchAllChain" | TRUE | "closedChain" | TRUE | TRUE
+    because @Order(1) on fixture.findings.CatchAllFirstConfig#catchAllChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(4) on fixture.findings.DuplicateMatchersConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"builds, later chains dead" | "httpSecurity" | "catchAllChain" | TRUE | "reportsChain" | TRUE | TRUE
+    because @Order(1) on fixture.findings.CatchAllFirstConfig#catchAllChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(5) on fixture.findings.DuplicateMatchersConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"builds, later chains dead" | "httpSecurity" | "catchAllChain" | TRUE | "auditChain" | TRUE | TRUE
+    because @Order(1) on fixture.findings.CatchAllFirstConfig#catchAllChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(6) on fixture.findings.DuplicateMatchersConfig#auditChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#auditChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"builds, later chains dead" | "httpSecurity" | "catchAllChain" | TRUE | "reportsAgainChain" | TRUE | TRUE
+    because @Order(1) on fixture.findings.CatchAllFirstConfig#catchAllChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(7) on fixture.findings.DuplicateMatchersConfig#reportsAgainChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#reportsAgainChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"builds, later chains dead" | "httpSecurity" | "catchAllChain" | TRUE | "loneChain" | UNKNOWN | TRUE
+    because @Order(1) on fixture.findings.CatchAllFirstConfig#catchAllChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.CatchAllFirstConfig#catchAllChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.findings.loneconditional.LoneConditionalConfig#loneChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.findings.loneconditional.LoneConditionalConfig#loneChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Profile("dev"): the config files activate no profiles, so the runtime decides which are active @ fixture.findings.loneconditional.LoneConditionalConfig#loneChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from chainValidation v, chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where v.check == "DUPLICATE_MATCHERS" and v.stack == "SERVLET" and v.compares == "NEXT" and c.grammar == "httpSecurity" and s.root == c.root and s.grammar == "httpSecurity" and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and t.grammar == "httpSecurity" and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and enabled(b) and enabled(e) and chainBefore(b, e) and covers(s.request, t.request) and covers(t.request, s.request) and not chainBetween(c.grammar, b, e)
+select "refused at startup", c.grammar, b.name, e.name, s.request, v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | s.request | v.exception | v.source
+
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and chainBefore(b, e) and covers(s.request, t.request) and covers(t.request, s.request) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("DUPLICATE_MATCHERS") and not chainBetween(c.grammar, b, e))
+select "builds, later chain dead", c.grammar, b.name, enabled(b), e.name, enabled(e), s.request, chainBetween(c.grammar, b, e)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 2 rows, complete: "builds, later chain dead" | c.grammar | b.name | enabled(b) | e.name | enabled(e) | s.request | chainBetween(c.grammar, b, e)
+"builds, later chain dead" | "httpSecurity" | "openChain" | TRUE | "closedChain" | TRUE | /open/** (ANT, legacy **) | FALSE
+    because @Order(3) on fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(4) on fixture.findings.DuplicateMatchersConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"builds, later chain dead" | "httpSecurity" | "reportsChain" | TRUE | "reportsAgainChain" | TRUE | /reports/** (ANT, legacy **) | TRUE
+    because @Order(5) on fixture.findings.DuplicateMatchersConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(7) on fixture.findings.DuplicateMatchersConfig#reportsAgainChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#reportsAgainChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(6) on fixture.findings.DuplicateMatchersConfig#auditChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.findings.DuplicateMatchersConfig#auditChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBetween's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -

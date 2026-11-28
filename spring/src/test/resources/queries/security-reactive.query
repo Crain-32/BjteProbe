@@ -1,0 +1,100 @@
+with domain spring { // every relation and function below is the spring domain's
+// Reactive security (WebFlux): the serverHttpSecurity grammar's steps, typed attributes on trace; the two stacks read
+// together through the attributes WebSecurityEffect declares; whether the reactive configuration applies, which
+// Boot's web application type decides; and the reactive version facts.
+
+// What Boot deduces the application is, why, and the key that overrides it, with that key's value in the config files
+// ('!' keeps the row where it isn't set, its value UNKNOWN).
+from webApplicationType w select w.type, w.reason, w.overrideKey, w.source
+from webApplicationType w select w.type, !propertyValue(w.overrideKey)
+
+// The reactive chains: @ConditionalOnWebApplication(type = REACTIVE) disables them in a servlet application, with the
+// deduction as evidence; with the key set to reactive they are enabled.
+from bean b where b.class == SecurityWebFilterChain select b.name, b.declaredBy, enabled(b), order(b)
+from condition c where c.bean.declaredBy.package == "fixture.reactive" select c.bean.name, c.text, holds(c)
+
+// Where each chain starts, and its steps in trace order: the state each call was made in, and its effect.
+from trace s
+where s.grammar == "serverHttpSecurity" and s.outcome == "ROOT"
+select s.method, s.state, s.root
+from trace s
+where s.grammar == "serverHttpSecurity" and s.outcome != "ROOT"
+select s.method, s.index, s.depth, s.outcome, s.state, s.call, s.effect
+
+// What the grammar didn't recognise: a setting that returns ServerHttpSecurity keeps it (KEPT); an unknown nested
+// spec is opaque in a scope of its own, which its and() or disable() closes (RESOLVED).
+from trace s
+where s.grammar == "serverHttpSecurity" and s.outcome != "ROOT" and s.outcome != "RECOGNISED"
+select s.method, s.state, s.call, s.outcome, s.skipped
+
+// Matchers: securityMatcher and the exchange matchers, what each was built as, and the class a custom one shows.
+from trace s
+where s.grammar == "serverHttpSecurity" and (s.kind == "SecurityMatcher" or s.kind == "Match")
+select s.method, s.kind, s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+
+// Access rules, access(ReactiveAuthorizationManager) read as a tree of Security's factories.
+from trace s
+where s.grammar == "serverHttpSecurity" and s.kind == "Access"
+select s.method, s.rule, s.ruleArgs, s.manager, s.managerOps
+
+// Each rule with its matcher, as on the servlet stack: matcher is the family's attribute, the index of the step the
+// rule's receiver leads to.
+def reactiveRules() = from trace s where s.grammar == "serverHttpSecurity" and s.kind == "Access" select s
+from reactiveRules() r, trace m
+where r.grammar == "serverHttpSecurity" and m.root == r.root and m.index == r.matcher
+select m.method, m.effect, r.effect
+
+// Specs, authentication mechanisms, bearer tokens and their settings, and what was disabled.
+from trace s
+where s.grammar == "serverHttpSecurity" and (s.kind == "Configure" or s.kind == "Authentication" or s.kind == "Disable")
+select s.method, s.kind, s.configurer, s.mechanism
+from trace s
+where s.grammar == "serverHttpSecurity" and (s.kind == "BearerToken" or s.kind == "Setting")
+select s.method, s.kind, s.tokenFormat, s.setting, s.settingArgs
+
+// Custom filters: the position, the filter's class, and the SecurityWebFiltersOrder anchor (reactive only).
+from trace s
+where s.grammar == "serverHttpSecurity" and s.kind == "AddFilter"
+select s.method, s.filterPosition, s.filterType, s.anchorOrder
+
+// Both stacks at once: the union of the grammar ids reads WebSecurityEffect's attributes bare; a stack's own attribute
+// (api, anchorType, dslType on httpSecurity; anchorOrder on serverHttpSecurity) reads through a qualifier. The servlet
+// side is a few of the servlet fixture's packages: its matcher objects, and its custom DSL with its filter.
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+    and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers"
+        or s.method.owner.package == "fixture.security.dsl")
+    and (s.kind == "Match" or s.kind == "SecurityMatcher")
+select s.grammar, s.kind, s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+    and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers"
+        or s.method.owner.package == "fixture.security.dsl")
+    and s.kind == "AddFilter"
+select s.grammar, s.filterPosition, s.filterType, s.*httpSecurity.anchorType, s.*serverHttpSecurity.anchorOrder
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+    and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers"
+        or s.method.owner.package == "fixture.security.dsl")
+    and (s.kind == "BearerToken" or s.kind == "Authentication")
+select s.grammar, s.method, s.kind, s.mechanism, s.tokenFormat
+
+// Which chains, on either stack, permit some requests outright: per chain, as far as that chain is complete (the
+// servlet DSL chain that reads past calls is UNKNOWN where it is partial).
+def permitsSome(root: Location) = exists trace s
+    where s.root == root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "Access" and s.rule == "permitAll"
+from trace c
+where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity")
+    and (c.method.owner.package == "fixture.reactive" or c.method.owner.package == "fixture.security.matchers"
+        or c.method.owner.package == "fixture.security.dsl")
+    and c.outcome == "ROOT"
+select c.grammar, c.method, permitsSome(c.root)
+
+// Reactive method security: which configuration @EnableReactiveMethodSecurity imports by default, the switch as the
+// application's annotation has it (merged with that default; UNKNOWN on 5.7, which has no such attribute, and where
+// the default row says what 5.7 does), and the guarded methods returning a Publisher.
+from reactiveMethodSecurityDefault d select d.useAuthorizationManager, d.basis, d.configuration, d.source
+from type t, t.annotation a where a == @EnableWebFluxSecurity select t, a.annotation
+from type t, t.annotation a where a == @EnableReactiveMethodSecurity select t, a.useAuthorizationManager
+from method m, m.annotation a where m.owner.package == "fixture.reactive" and a == @PreAuthorize select m, m.returns, a.value.text
+}

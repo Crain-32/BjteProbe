@@ -1,0 +1,28 @@
+with domain spring { // every relation and function below is the spring domain's
+// The application's configuration files, as this Boot reads them.
+from activationKey k select k.key, k.status
+// How this Framework reads ${...} placeholders, where versions differ.
+from placeholderSyntax s select s.unclosed, s.escape
+// How this Framework parses SpEL (in @Value and @ConditionalOnExpression), where versions differ.
+from spelSyntax s select s.names, s.dottedIndex, s.unsupportedCharacter, s.maxLength
+from configDocument d select d.file, d.index, d.onProfile, d.rejected, d.entries
+
+// The values that win, for each set of active profiles.
+from property p where effective(p) select p.key, p.value, p.source assuming config closed
+from property p where effective(p) select p.key, p.value, p.source assuming profiles("staging")
+from property p where effective(p) select p.key, p.value, p.source assuming profiles("legacy")
+
+// With no assumptions, a value a profile-specific document could change is UNKNOWN.
+from property p where effective(p) select p.key, p.value
+
+// Values, placeholders resolved: determined by the files, by assumptions, or by the runtime.
+def boot() = from component c where c.name == "spring-boot" select c
+from boot() c select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature"), propertyValue("fixture.audit.enabled")
+from boot() c select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature") assuming profiles("staging")
+from boot() c select propertyValue("fixture.audit.enabled") assuming config closed
+from boot() c select resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}"), c.version
+// A circular placeholder: Spring refuses it, so its value is the runtime's to give.
+from boot() c select propertyValue("fixture.echo") assuming config closed
+// A default decides a key no file sets, whether or not the files are the whole configuration.
+from boot() c select resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}") assuming config closed
+}

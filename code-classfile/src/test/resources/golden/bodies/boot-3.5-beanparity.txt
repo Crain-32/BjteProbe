@@ -1,0 +1,491 @@
+fixture.beanparity.BeanParityApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BeanParityApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.beanparity.BeanParityApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.beanparity.BoxUser#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BoxUser#open(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.BoxUser#box
+    v3 = interface fixture.beanparity.BpBox#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.BpApple#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BpApple#eat(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("BpApple:", v1)
+    return v2
+
+fixture.beanparity.BpBase#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BpBase#setResB(Lfixture/beanparity/BpGate;)V
+  params v0(this) v1(gate)
+  b0:
+    v0.fixture.beanparity.BpBase#viaSetter = v1
+    return
+
+fixture.beanparity.BpBase#useQualified(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.BpBase#qualified
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.BpBase#useField(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.BpBase#resB
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.BpBase#useSetter(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.BpBase#viaSetter
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.BpCitrus#compareTo(Lfixture/beanparity/BpCitrus;)I
+  params v0(this) v1(other)
+  b0:
+    v2 = interface fixture.beanparity.BpCitrus#getClass()Ljava/lang/Class; on v0()
+    v3 = virtual java.lang.Class#getName()Ljava/lang/String; on v2()
+    v4 = interface fixture.beanparity.BpCitrus#getClass()Ljava/lang/Class; on v1()
+    v5 = virtual java.lang.Class#getName()Ljava/lang/String; on v4()
+    v6 = virtual java.lang.String#compareTo(Ljava/lang/String;)I on v3(v5)
+    return v6
+
+fixture.beanparity.BpCitrus#compareTo(Ljava/lang/Object;)I
+  params v0(this) v1
+  b0:
+    v2 = (fixture.beanparity.BpCitrus) v1
+    v3 = interface fixture.beanparity.BpCitrus#compareTo(Lfixture/beanparity/BpCitrus;)I on v0(v2)
+    return v3
+
+fixture.beanparity.BpLemon#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BpLemon#peel(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("BpLemon:", v1)
+    return v2
+
+fixture.beanparity.BpLime#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BpLime#peel(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("BpLime:", v1)
+    return v2
+
+fixture.beanparity.BpPear#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BpPear#eat(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("BpPear:", v1)
+    return v2
+
+fixture.beanparity.BpPortImpl#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BpPortImpl#go(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("BpPortImpl:", v1)
+    return v2
+
+fixture.beanparity.BpSoloImpl#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.BpSoloImpl#shine(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("BpSoloImpl:", v1)
+    return v2
+
+fixture.beanparity.CtorUser#<init>(Ljava/util/List;Lorg/springframework/beans/factory/ObjectProvider;)V
+  params v0(this) v1(ghosts) v2(solo)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.beanparity.CtorUser#ghosts = v1
+    v0.fixture.beanparity.CtorUser#solo = v2
+    return
+
+fixture.beanparity.CtorUser#haunt(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.CtorUser#ghosts
+    v3 = interface java.util.List#iterator()Ljava/util/Iterator; on v2()
+    goto b1
+  b1:
+    v4 = phi(b0: v1, b2: v8)
+    v5 = interface java.util.Iterator#hasNext()Z on v3()
+    if v5 eq 0/null then b3 else b2
+  b2:
+    v6 = interface java.util.Iterator#next()Ljava/lang/Object; on v3()
+    v7 = (fixture.beanparity.BpGhost) v6    // ghost
+    v8 = interface fixture.beanparity.BpGhost#boo(Ljava/lang/String;)Ljava/lang/String; on v7(v4)    // last
+    goto b1
+  b3:
+    return v4
+
+fixture.beanparity.ListBox#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.ListBox#open(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("ListBox:", v1)
+    return v2
+
+fixture.beanparity.OptUser#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.OptUser#count()I
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.beanparity.OptUser#list
+    v2 = fn java.util.function.Function.apply -> interface java.util.List#size()I
+    v3 = virtual java.util.Optional#map(Ljava/util/function/Function;)Ljava/util/Optional; on v1(v2)
+    v4 = 0
+    v5 = static java.lang.Integer#valueOf(I)Ljava/lang/Integer;(v4)
+    v6 = virtual java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object; on v3(v5)
+    v7 = (java.lang.Integer) v6
+    v8 = virtual java.lang.Integer#intValue()I on v7()
+    v9 = getfield v0.fixture.beanparity.OptUser#set
+    v10 = fn java.util.function.Function.apply -> interface java.util.Set#size()I
+    v11 = virtual java.util.Optional#map(Ljava/util/function/Function;)Ljava/util/Optional; on v9(v10)
+    v12 = 0
+    v13 = static java.lang.Integer#valueOf(I)Ljava/lang/Integer;(v12)
+    v14 = virtual java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object; on v11(v13)
+    v15 = (java.lang.Integer) v14
+    v16 = virtual java.lang.Integer#intValue()I on v15()
+    v17 = iadd(v8, v16)
+    v18 = getfield v0.fixture.beanparity.OptUser#map
+    v19 = fn java.util.function.Function.apply -> interface java.util.Map#size()I
+    v20 = virtual java.util.Optional#map(Ljava/util/function/Function;)Ljava/util/Optional; on v18(v19)
+    v21 = 0
+    v22 = static java.lang.Integer#valueOf(I)Ljava/lang/Integer;(v21)
+    v23 = virtual java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object; on v20(v22)
+    v24 = (java.lang.Integer) v23
+    v25 = virtual java.lang.Integer#intValue()I on v24()
+    v26 = iadd(v17, v25)
+    v27 = getfield v0.fixture.beanparity.OptUser#array
+    v28 = fn java.util.function.Function.apply -> static fixture.beanparity.OptUser#lambda$count$0([Lfixture/beanparity/BpFruit;)Ljava/lang/Integer;
+    v29 = virtual java.util.Optional#map(Ljava/util/function/Function;)Ljava/util/Optional; on v27(v28)
+    v30 = 0
+    v31 = static java.lang.Integer#valueOf(I)Ljava/lang/Integer;(v30)
+    v32 = virtual java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object; on v29(v31)
+    v33 = (java.lang.Integer) v32
+    v34 = virtual java.lang.Integer#intValue()I on v33()
+    v35 = iadd(v26, v34)
+    v36 = getfield v0.fixture.beanparity.OptUser#bounded
+    v37 = interface java.util.List#size()I on v36()
+    v38 = iadd(v35, v37)
+    v39 = getfield v0.fixture.beanparity.OptUser#boundedMap
+    v40 = interface java.util.Map#size()I on v39()
+    v41 = iadd(v38, v40)
+    return v41
+
+fixture.beanparity.OptUser#lambda$count$0([Lfixture/beanparity/BpFruit;)Ljava/lang/Integer;
+  params v0(all)
+  b0:
+    v1 = arraylength(v0)
+    v2 = static java.lang.Integer#valueOf(I)Ljava/lang/Integer;(v1)
+    return v2
+
+fixture.beanparity.RawListBox#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.RawListBox#open(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("RawListBox:", v1)
+    return v2
+
+fixture.beanparity.ReqUser#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.ReqUser#count()I
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.beanparity.ReqUser#ghosts
+    v2 = interface java.util.List#size()I on v1()
+    v3 = getfield v0.fixture.beanparity.ReqUser#ghostMap
+    v4 = interface java.util.Map#size()I on v3()
+    v5 = iadd(v2, v4)
+    v6 = getfield v0.fixture.beanparity.ReqUser#ghostArray
+    v7 = arraylength(v6)
+    v8 = iadd(v5, v7)
+    return v8
+
+fixture.beanparity.ResA#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.ResA#open(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("ResA:", v1)
+    return v2
+
+fixture.beanparity.ResB#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.ResB#open(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = concat("ResB:", v1)
+    return v2
+
+fixture.beanparity.ResUser#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.ResUser#setResB(Lfixture/beanparity/BpGate;)V
+  params v0(this) v1(gate)
+  b0:
+    v0.fixture.beanparity.ResUser#viaSetter = v1
+    return
+
+fixture.beanparity.ResUser#open(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ResUser#resB
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.ResUser#openNamed(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ResUser#named
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.ResUser#openOther(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ResUser#other
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.ResUser#openInjected(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ResUser#injected
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.ResUser#openSetter(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ResUser#viaSetter
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.SetUser#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.SetUser#setPort(Lfixture/beanparity/BpPort;)V
+  params v0(this) v1(port)
+  b0:
+    v0.fixture.beanparity.SetUser#port = v1
+    return
+
+fixture.beanparity.SetUser#setBoth(Lfixture/beanparity/BpPort;Lfixture/beanparity/BpGate;)V
+  params v0(this) v1(port) v2(gate)
+  b0:
+    v0.fixture.beanparity.SetUser#gate = v2
+    return
+
+fixture.beanparity.SetUser#go(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.SetUser#port
+    v3 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.SetUser#open(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.SetUser#gate
+    v3 = interface fixture.beanparity.BpGate#open(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.SetUser#goNullable(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.SetUser#nullable
+    v3 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.beanparity.SortUser#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.SortUser#count()I
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.beanparity.SortUser#sorted
+    v2 = interface java.util.SortedSet#size()I on v1()
+    v3 = getfield v0.fixture.beanparity.SortUser#navigable
+    v4 = interface java.util.NavigableSet#size()I on v3()
+    v5 = iadd(v2, v4)
+    v6 = getfield v0.fixture.beanparity.SortUser#citrus
+    v7 = interface java.util.SortedSet#size()I on v6()
+    v8 = iadd(v5, v7)
+    return v8
+
+fixture.beanparity.SubUser#<init>()V
+  params v0(this)
+  b0:
+    special fixture.beanparity.BpBase#<init>()V on v0()
+    return
+
+fixture.beanparity.ThroughUser#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.beanparity.ThroughUser#viaOptional(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ThroughUser#optional
+    v3 = virtual java.util.Optional#get()Ljava/lang/Object; on v2()
+    v4 = (fixture.beanparity.BpPort) v3
+    v5 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v4(v1)
+    return v5
+
+fixture.beanparity.ThroughUser#viaList(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ThroughUser#list
+    v3 = 0
+    v4 = interface java.util.List#get(I)Ljava/lang/Object; on v2(v3)
+    v5 = (fixture.beanparity.BpPort) v4
+    v6 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v5(v1)
+    return v6
+
+fixture.beanparity.ThroughUser#viaEach(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ThroughUser#list
+    v3 = interface java.util.List#iterator()Ljava/util/Iterator; on v2()
+    goto b1
+  b1:
+    v4 = phi(b0: v1, b2: v8)
+    v5 = interface java.util.Iterator#hasNext()Z on v3()
+    if v5 eq 0/null then b3 else b2
+  b2:
+    v6 = interface java.util.Iterator#next()Ljava/lang/Object; on v3()
+    v7 = (fixture.beanparity.BpPort) v6    // port
+    v8 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v7(v4)    // last
+    goto b1
+  b3:
+    return v4
+
+fixture.beanparity.ThroughUser#viaProvider(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ThroughUser#provider
+    v3 = interface org.springframework.beans.factory.ObjectProvider#getIfAvailable()Ljava/lang/Object; on v2()
+    v4 = (fixture.beanparity.BpPort) v3
+    v5 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v4(v1)
+    return v5
+
+fixture.beanparity.ThroughUser#viaArray(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ThroughUser#array
+    v3 = 0
+    v4 = v2[v3]
+    v5 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v4(v1)
+    return v5
+
+fixture.beanparity.ThroughUser#viaMap(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ThroughUser#map
+    v3 = "k"
+    v4 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v2(v3)
+    v5 = (fixture.beanparity.BpPort) v4
+    v6 = interface fixture.beanparity.BpPort#go(Ljava/lang/String;)Ljava/lang/String; on v5(v1)
+    return v6
+
+fixture.beanparity.ThroughUser#viaSolo(Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(what)
+  b0:
+    v2 = getfield v0.fixture.beanparity.ThroughUser#solo
+    v3 = virtual java.util.Optional#get()Ljava/lang/Object; on v2()
+    v4 = (fixture.beanparity.BpSolo) v3
+    v5 = interface fixture.beanparity.BpSolo#shine(Ljava/lang/String;)Ljava/lang/String; on v4(v1)
+    return v5
+

@@ -1,0 +1,1511 @@
+fixture.domainsextra.ImportedSource#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.domainsextra.ImportedSource#afterPropertiesSet()V
+  params v0(this)
+  b0:
+    static fixture.ignores.domains.Makes#configImport()V()
+    return
+
+fixture.domainsextra.NestOuterConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.domainsextra.NestOuterConfig$Inner#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.domainsextra.NestOuterConfig$Inner#nest()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer.customize -> static fixture.domainsextra.NestOuterConfig$Inner#lambda$nest$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+    return v1
+
+fixture.domainsextra.NestOuterConfig$Inner#lambda$nest$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/domains-nest/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v3)
+    return
+
+fixture.domainsextra.OuterConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.domainsextra.OuterConfig$Inner#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.domainsextra.OuterConfig$Inner#afterPropertiesSet()V
+  params v0(this)
+  b0:
+    static fixture.ignores.domains.Makes#nestedConfig()V()
+    return
+
+fixture.domainsextra.props.ScannedProps#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.domainsextra.props.ScannedProps#getName()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.domainsextra.props.ScannedProps#name
+    return v1
+
+fixture.domainsextra.props.ScannedProps#setName(Ljava/lang/String;)V
+  params v0(this) v1(name)
+  b0:
+    static fixture.ignores.domains.Makes#propsScan()V()
+    v0.fixture.domainsextra.props.ScannedProps#name = v1
+    return
+
+fixture.ignores.IgnoresApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.IgnoresApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.ignores.IgnoresApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.ignores.dead.HelperController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.dead.HelperController#live()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.dead.HelperController#dead()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.dead.IgnoreHelpers#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.dead.IgnoreHelpers#live(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/live-helper/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v3)
+    return
+
+fixture.ignores.dead.IgnoreHelpers#dead(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/dead-helper/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v3)
+    return
+
+fixture.ignores.dead.LiveHelperConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.dead.LiveHelperConfig#liveHelper()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer.customize -> static fixture.ignores.dead.LiveHelperConfig#lambda$liveHelper$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+    return v1
+
+fixture.ignores.dead.LiveHelperConfig#lambda$liveHelper$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    static fixture.ignores.dead.IgnoreHelpers#live(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V(v0)
+    return
+
+fixture.ignores.domains.BeanPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.BeanPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.Codec#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.Codec$Ser#<init>()V
+  params v0(this)
+  b0:
+    special com.fasterxml.jackson.databind.JsonSerializer#<init>()V on v0()
+    return
+
+fixture.ignores.domains.Codec$Ser#serialize(Lfixture/ignores/domains/CodecBody;Lcom/fasterxml/jackson/core/JsonGenerator;Lcom/fasterxml/jackson/databind/SerializerProvider;)V
+  params v0(this) v1(value) v2(generator) v3(provider)
+  b0:
+    static fixture.ignores.domains.Makes#jsonComponent()V()
+    v4 = "x"
+    virtual com.fasterxml.jackson.core.JsonGenerator#writeString(Ljava/lang/String;)V on v2(v4)
+    return
+
+fixture.ignores.domains.Codec$Ser#serialize(Ljava/lang/Object;Lcom/fasterxml/jackson/core/JsonGenerator;Lcom/fasterxml/jackson/databind/SerializerProvider;)V
+  params v0(this) v1 v2 v3
+  b0:
+    v4 = (fixture.ignores.domains.CodecBody) v1
+    virtual fixture.ignores.domains.Codec$Ser#serialize(Lfixture/ignores/domains/CodecBody;Lcom/fasterxml/jackson/core/JsonGenerator;Lcom/fasterxml/jackson/databind/SerializerProvider;)V on v0(v4, v2, v3)
+    return
+
+fixture.ignores.domains.CodecBody#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v1 = "n"
+    v0.fixture.ignores.domains.CodecBody#name = v1
+    return
+
+fixture.ignores.domains.ConfigImportPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.ConfigImportPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.CreatorBody#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.CreatorBody#of(Ljava/lang/String;)Lfixture/ignores/domains/CreatorBody;
+  params v0(name)
+  b0:
+    static fixture.ignores.domains.Makes#jsonCreator()V()
+    v1 = new fixture.ignores.domains.CreatorBody()V()
+    return v1
+
+fixture.ignores.domains.DeadChainPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.DeadChainPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.DeadIgnores#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.DeadIgnores#dead(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/domains-dead/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v3)
+    return
+
+fixture.ignores.domains.DeadPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.DeadPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.DomainsConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.DomainsConfig#hook()Lorg/springframework/beans/factory/SmartInitializingSingleton;
+  params v0(this)
+  b0:
+    v1 = fn fixture.ignores.domains.Hook.fire -> static fixture.ignores.domains.DomainsConfig#lambda$hook$0()V    // hook
+    return v1
+
+fixture.ignores.domains.DomainsConfig#lambda$hook$0()V
+  params
+  b0:
+    return
+
+fixture.ignores.domains.DomainsController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.DomainsController#setter(Lfixture/ignores/domains/SetterBody;)I
+  params v0(this) v1(body)
+  b0:
+    v2 = 1
+    return v2
+
+fixture.ignores.domains.DomainsController#getter(Lfixture/ignores/domains/GetterBody;)Lfixture/ignores/domains/GetterBody;
+  params v0(this) v1(body)
+  b0:
+    return v1
+
+fixture.ignores.domains.DomainsController#form(Lfixture/ignores/domains/FormBody;)I
+  params v0(this) v1(form)
+  b0:
+    v2 = 1
+    return v2
+
+fixture.ignores.domains.DomainsController#list(Ljava/util/List;)I
+  params v0(this) v1(items)
+  b0:
+    v2 = interface java.util.List#size()I on v1()
+    return v2
+
+fixture.ignores.domains.DomainsController#nested(Lfixture/ignores/domains/NestedOuter;)I
+  params v0(this) v1(outer)
+  b0:
+    v2 = 1
+    return v2
+
+fixture.ignores.domains.DomainsController#codec()Lfixture/ignores/domains/CodecBody;
+  params v0(this)
+  b0:
+    v1 = new fixture.ignores.domains.CodecBody()V()
+    return v1
+
+fixture.ignores.domains.DomainsController#creator(Lfixture/ignores/domains/CreatorBody;)I
+  params v0(this) v1(body)
+  b0:
+    v2 = 1
+    return v2
+
+fixture.ignores.domains.DomainsIgnoredController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.DomainsIgnoredController#nest()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.domains.DomainsIgnoredController#dead()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.domains.DomainsNamespaceHandler#<init>()V
+  params v0(this)
+  b0:
+    special org.springframework.beans.factory.xml.NamespaceHandlerSupport#<init>()V on v0()
+    return
+
+fixture.ignores.domains.DomainsNamespaceHandler#init()V
+  params v0(this)
+  b0:
+    static fixture.ignores.domains.Makes#springHandlers()V()
+    return
+
+fixture.ignores.domains.FormBody#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.FormBody#getName()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.domains.FormBody#name
+    return v1
+
+fixture.ignores.domains.FormBody#setName(Ljava/lang/String;)V
+  params v0(this) v1(name)
+  b0:
+    static fixture.ignores.domains.Makes#formSetter()V()
+    v0.fixture.ignores.domains.FormBody#name = v1
+    return
+
+fixture.ignores.domains.FormSetterPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.FormSetterPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.GetterBody#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.GetterBody#getLabel()Ljava/lang/String;
+  params v0(this)
+  b0:
+    static fixture.ignores.domains.Makes#jsonGetter()V()
+    v1 = "l"
+    return v1
+
+fixture.ignores.domains.Hook#afterSingletonsInstantiated()V
+  params v0(this)
+  b0:
+    static fixture.ignores.domains.Makes#lambdaDefault()V()
+    return
+
+fixture.ignores.domains.JsonComponentPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.JsonComponentPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.JsonCreatorPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.JsonCreatorPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.JsonGetterPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.JsonGetterPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.JsonNestedPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.JsonNestedPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.JsonSetterPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.JsonSetterPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.LambdaDefaultPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.LambdaDefaultPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.ListBodyPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.ListBodyPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.ListItem#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    static fixture.ignores.domains.Makes#listBody()V()
+    return
+
+fixture.ignores.domains.Makes#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.Makes#jsonSetter()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.JsonSetterPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#jsonGetter()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.JsonGetterPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#formSetter()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.FormSetterPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#listBody()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.ListBodyPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#jsonNested()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.JsonNestedPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#jsonComponent()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.JsonComponentPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#jsonCreator()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.JsonCreatorPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#propsNested()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.PropsNestedPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#propsScan()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.PropsScanPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#lambdaDefault()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.LambdaDefaultPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#nestedConfig()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.NestedConfigPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#configImport()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.ConfigImportPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#springHandlers()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.SpringHandlersPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#dead()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.DeadPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#deadChain()V
+  params
+  b0:
+    v0 = new fixture.ignores.domains.DeadChainPort()V()
+    v1 = new fixture.ignores.domains.Target(Lfixture/ignores/domains/Port;)V(v0)
+    virtual fixture.ignores.domains.Target#run()V on v1()
+    return
+
+fixture.ignores.domains.Makes#deadCaller()V
+  params
+  b0:
+    static fixture.ignores.domains.Makes#deadChain()V()
+    return
+
+fixture.ignores.domains.NestedConfigPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.NestedConfigPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.NestedInner#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.NestedInner#getV()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.domains.NestedInner#v
+    return v1
+
+fixture.ignores.domains.NestedInner#setV(Ljava/lang/String;)V
+  params v0(this) v1(v)
+  b0:
+    static fixture.ignores.domains.Makes#jsonNested()V()
+    v0.fixture.ignores.domains.NestedInner#v = v1
+    return
+
+fixture.ignores.domains.NestedOuter#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.NestedProps#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.NestedProps#getInner()Lfixture/ignores/domains/NestedPropsInner;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.domains.NestedProps#inner
+    return v1
+
+fixture.ignores.domains.NestedProps#setInner(Lfixture/ignores/domains/NestedPropsInner;)V
+  params v0(this) v1(inner)
+  b0:
+    v0.fixture.ignores.domains.NestedProps#inner = v1
+    return
+
+fixture.ignores.domains.NestedPropsInner#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.NestedPropsInner#getX()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.domains.NestedPropsInner#x
+    return v1
+
+fixture.ignores.domains.NestedPropsInner#setX(Ljava/lang/String;)V
+  params v0(this) v1(x)
+  b0:
+    static fixture.ignores.domains.Makes#propsNested()V()
+    v0.fixture.ignores.domains.NestedPropsInner#x = v1
+    return
+
+fixture.ignores.domains.PropsNestedPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.PropsNestedPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.PropsScanPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.PropsScanPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.SetterBody#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.SetterBody#getName()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.domains.SetterBody#name
+    return v1
+
+fixture.ignores.domains.SetterBody#setName(Ljava/lang/String;)V
+  params v0(this) v1(name)
+  b0:
+    static fixture.ignores.domains.Makes#jsonSetter()V()
+    v0.fixture.ignores.domains.SetterBody#name = v1
+    return
+
+fixture.ignores.domains.SpringHandlersPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.domains.SpringHandlersPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.domains.Target#<init>(Lfixture/ignores/domains/Port;)V
+  params v0(this) v1(port)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.ignores.domains.Target#port = v1
+    return
+
+fixture.ignores.domains.Target#run()V
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.domains.Target#port
+    interface fixture.ignores.domains.Port#go()V on v1()
+    return
+
+fixture.ignores.live.BeanPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.BeanPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.CondPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.CondPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.ContextCustomizer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ContextCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(this) v1(web)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/live-context/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v2(v4)
+    return
+
+fixture.ignores.live.ContextPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ContextPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.ContextThing#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ContextThing#afterPropertiesSet()V
+  params v0(this)
+  b0:
+    static fixture.ignores.live.Makes#context()V()
+    return
+
+fixture.ignores.live.DeadChainPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.DeadChainPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.DeadPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.DeadPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.ExtraCustomizer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ExtraCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(this) v1(web)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/live-extra/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v2(v4)
+    return
+
+fixture.ignores.live.ExtraPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ExtraPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.ExtraSource#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ExtraSource#afterPropertiesSet()V
+  params v0(this)
+  b0:
+    static fixture.ignores.live.Makes#extra()V()
+    return
+
+fixture.ignores.live.FactoriesPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.FactoriesPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.InstantiatedPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.InstantiatedPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.InstantiatedWorker#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.InstantiatedWorker#run()V
+  params v0(this)
+  b0:
+    static fixture.ignores.live.Makes#instantiated()V()
+    return
+
+fixture.ignores.live.ListenerPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ListenerPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.LiveCondition#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveCondition#matches(Lorg/springframework/context/annotation/ConditionContext;Lorg/springframework/core/type/AnnotatedTypeMetadata;)Z
+  params v0(this) v1(context) v2(metadata)
+  b0:
+    static fixture.ignores.live.Makes#cond()V()
+    v3 = 1
+    return v3
+
+fixture.ignores.live.LiveConditionConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveCustomizerConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveCustomizerConfig#reflected()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = fixture.ignores.live.ReflectedCustomizer.class
+    v2 = 0
+    v3 = newarray java.lang.Class(v2)
+    v4 = virtual java.lang.Class#getDeclaredConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor; on v1(v3)
+    v5 = 0
+    v6 = newarray java.lang.Object(v5)
+    v7 = virtual java.lang.reflect.Constructor#newInstance([Ljava/lang/Object;)Ljava/lang/Object; on v4(v6)
+    v8 = (org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer) v7
+    return v8
+
+fixture.ignores.live.LiveEnvironmentPostProcessor#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveEnvironmentPostProcessor#postProcessEnvironment(Lorg/springframework/core/env/ConfigurableEnvironment;Lorg/springframework/boot/SpringApplication;)V
+  params v0(this) v1(environment) v2(application)
+  b0:
+    static fixture.ignores.live.Makes#factories()V()
+    return
+
+fixture.ignores.live.LiveIgnoredController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveIgnoredController#registered()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.live.LiveIgnoredController#selected()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.live.LiveIgnoredController#context()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.live.LiveIgnoredController#extra()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.live.LiveIgnoredController#reflected()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.live.LiveIgnoredController#dead()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.ignores.live.LiveIgnores#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveIgnores#dead(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(web)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v0()
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/live-dead/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v3)
+    return
+
+fixture.ignores.live.LiveImports#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveInitializer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveInitializer#initialize(Lorg/springframework/context/ConfigurableApplicationContext;)V
+  params v0(this) v1(context)
+  b0:
+    v2 = (org.springframework.context.support.GenericApplicationContext) v1
+    v3 = fixture.ignores.live.ContextThing.class
+    v4 = 0
+    v5 = newarray org.springframework.beans.factory.config.BeanDefinitionCustomizer(v4)
+    virtual org.springframework.context.support.GenericApplicationContext#registerBean(Ljava/lang/Class;[Lorg/springframework/beans/factory/config/BeanDefinitionCustomizer;)V on v2(v3, v5)
+    v6 = (org.springframework.context.support.GenericApplicationContext) v1
+    v7 = fixture.ignores.live.ContextCustomizer.class
+    v8 = 0
+    v9 = newarray org.springframework.beans.factory.config.BeanDefinitionCustomizer(v8)
+    virtual org.springframework.context.support.GenericApplicationContext#registerBean(Ljava/lang/Class;[Lorg/springframework/beans/factory/config/BeanDefinitionCustomizer;)V on v6(v7, v9)
+    return
+
+fixture.ignores.live.LiveLauncher#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveLauncher#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = 3
+    v2 = newarray java.lang.Class(v1)
+    v3 = 0
+    v4 = fixture.ignores.IgnoresApplication.class
+    v2[v3] = v4
+    v5 = 1
+    v6 = fixture.ignores.live.ExtraSource.class
+    v2[v5] = v6
+    v7 = 2
+    v8 = fixture.ignores.live.ExtraCustomizer.class
+    v2[v7] = v8
+    v9 = new org.springframework.boot.SpringApplication([Ljava/lang/Class;)V(v2)    // application
+    v10 = 1
+    v11 = newarray org.springframework.context.ApplicationContextInitializer(v10)
+    v12 = 0
+    v13 = new fixture.ignores.live.LiveInitializer()V()
+    v11[v12] = v13
+    virtual org.springframework.boot.SpringApplication#addInitializers([Lorg/springframework/context/ApplicationContextInitializer;)V on v9(v11)
+    v14 = virtual org.springframework.boot.SpringApplication#run([Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext; on v9(v0)
+    return
+
+fixture.ignores.live.LiveRegistrar#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveRegistrar#registerBeanDefinitions(Lorg/springframework/core/type/AnnotationMetadata;Lorg/springframework/beans/factory/support/BeanDefinitionRegistry;)V
+  params v0(this) v1(metadata) v2(registry)
+  b0:
+    v3 = "registeredThing"
+    v4 = fixture.ignores.live.RegisteredThing.class
+    v5 = new org.springframework.beans.factory.support.RootBeanDefinition(Ljava/lang/Class;)V(v4)
+    interface org.springframework.beans.factory.support.BeanDefinitionRegistry#registerBeanDefinition(Ljava/lang/String;Lorg/springframework/beans/factory/config/BeanDefinition;)V on v2(v3, v5)
+    v6 = "registeredCustomizer"
+    v7 = fixture.ignores.live.RegisteredCustomizer.class
+    v8 = new org.springframework.beans.factory.support.RootBeanDefinition(Ljava/lang/Class;)V(v7)
+    interface org.springframework.beans.factory.support.BeanDefinitionRegistry#registerBeanDefinition(Ljava/lang/String;Lorg/springframework/beans/factory/config/BeanDefinition;)V on v2(v6, v8)
+    return
+
+fixture.ignores.live.LiveSelector#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveSelector#selectImports(Lorg/springframework/core/type/AnnotationMetadata;)[Ljava/lang/String;
+  params v0(this) v1(metadata)
+  b0:
+    v2 = 2
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "fixture.ignores.live.SelectedThing"
+    v3[v4] = v5
+    v6 = 1
+    v7 = "fixture.ignores.live.SelectedCustomizer"
+    v3[v6] = v7
+    return v3
+
+fixture.ignores.live.LiveServletConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveWebListener#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.LiveWebListener#contextInitialized(Ljavax/servlet/ServletContextEvent;)V
+  params v0(this) v1(event)
+  b0:
+    static fixture.ignores.live.Makes#listener()V()
+    return
+
+fixture.ignores.live.Makes#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.Makes#cond()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.CondPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#selected()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.SelectedPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#registered()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.RegisteredPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#reflected()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.ReflectedPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#instantiated()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.InstantiatedPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#context()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.ContextPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#extra()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.ExtraPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#spel()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.SpelPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#listener()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.ListenerPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#factories()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.FactoriesPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#dead()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.DeadPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#deadChain()V
+  params
+  b0:
+    v0 = new fixture.ignores.live.DeadChainPort()V()
+    v1 = new fixture.ignores.live.Target(Lfixture/ignores/live/Port;)V(v0)
+    virtual fixture.ignores.live.Target#run()V on v1()
+    return
+
+fixture.ignores.live.Makes#deadCaller()V
+  params
+  b0:
+    static fixture.ignores.live.Makes#deadChain()V()
+    return
+
+fixture.ignores.live.ReflectedCustomizer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ReflectedCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(this) v1(web)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/live-reflected/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v2(v4)
+    return
+
+fixture.ignores.live.ReflectedPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ReflectedPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.ReflectedWorker#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ReflectedWorker#run()V
+  params v0(this)
+  b0:
+    static fixture.ignores.live.Makes#reflected()V()
+    return
+
+fixture.ignores.live.ReflectingDesk#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.ReflectingDesk#work()V
+  params v0(this)
+  b0:
+    v1 = fixture.ignores.live.ReflectedWorker.class
+    v2 = 0
+    v3 = newarray java.lang.Class(v2)
+    v4 = virtual java.lang.Class#getDeclaredConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor; on v1(v3)
+    v5 = 0
+    v6 = newarray java.lang.Object(v5)
+    v7 = virtual java.lang.reflect.Constructor#newInstance([Ljava/lang/Object;)Ljava/lang/Object; on v4(v6)
+    v8 = (java.lang.Runnable) v7    // reflected
+    v9 = new java.lang.Thread(Ljava/lang/Runnable;)V(v8)
+    virtual java.lang.Thread#start()V on v9()
+    v10 = fixture.ignores.live.InstantiatedWorker.class
+    v11 = static org.springframework.beans.BeanUtils#instantiateClass(Ljava/lang/Class;)Ljava/lang/Object;(v10)
+    v12 = (java.lang.Runnable) v11    // instantiated
+    v13 = new java.lang.Thread(Ljava/lang/Runnable;)V(v12)
+    virtual java.lang.Thread#start()V on v13()
+    return
+
+fixture.ignores.live.RegisteredCustomizer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.RegisteredCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(this) v1(web)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/live-registered/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v2(v4)
+    return
+
+fixture.ignores.live.RegisteredPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.RegisteredPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.RegisteredThing#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.RegisteredThing#afterPropertiesSet()V
+  params v0(this)
+  b0:
+    static fixture.ignores.live.Makes#registered()V()
+    return
+
+fixture.ignores.live.SelectedCustomizer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.SelectedCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(this) v1(web)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/live-selected/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v2(v4)
+    return
+
+fixture.ignores.live.SelectedPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.SelectedPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.SelectedThing#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.SelectedThing#afterPropertiesSet()V
+  params v0(this)
+  b0:
+    static fixture.ignores.live.Makes#selected()V()
+    return
+
+fixture.ignores.live.SpelBean#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.SpelPort#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.SpelPort#go()V
+  params v0(this)
+  b0:
+    return
+
+fixture.ignores.live.SpelUtil#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.live.SpelUtil#val()Ljava/lang/String;
+  params
+  b0:
+    static fixture.ignores.live.Makes#spel()V()
+    v0 = "x"
+    return v0
+
+fixture.ignores.live.Target#<init>(Lfixture/ignores/live/Port;)V
+  params v0(this) v1(port)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.ignores.live.Target#port = v1
+    return
+
+fixture.ignores.live.Target#run()V
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.live.Target#port
+    interface fixture.ignores.live.Port#go()V on v1()
+    return
+
+fixture.ignores.unread.IgnoreX#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.unread.IgnoreX#customize(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(this) v1(web)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/unread-ignored/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v2(v4)
+    return
+
+fixture.ignores.unread.UnreadIgnoreConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v1 = new fixture.ignores.unread.IgnoreX()V()
+    v0.fixture.ignores.unread.UnreadIgnoreConfig#held = v1
+    return
+
+fixture.ignores.unread.UnreadIgnoreConfig#a()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = new fixture.ignores.unread.IgnoreX()V()
+    return v1
+
+fixture.ignores.unread.UnreadIgnoreConfig#b()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.ignores.unread.UnreadIgnoreConfig#held
+    return v1
+
+fixture.ignores.unread.UnreadIgnoredController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.ignores.unread.UnreadIgnoredController#status()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+

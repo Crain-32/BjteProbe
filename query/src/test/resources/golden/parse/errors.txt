@@ -1,0 +1,157 @@
+== problems
+errors.query:2:1: error EXPECTED_STATEMENT: Expected a statement (def, with, from, exists, flow or assumptions), found 'select'
+  select nothing
+  ^^^^^^
+errors.query:4:19: error RESERVED_WORD: Expected an expression, found the reserved word 'select'
+  from bean b where select b.name
+                    ^^^^^^
+errors.query:6:13: error RESERVED_WORD: Expected a variable name for each row, found the reserved word 'where'
+  exists bean where b.name == "x"
+              ^^^^^
+errors.query:8:33: error COMPARISONS_DONT_CHAIN: Comparisons don't chain; use 'and' between them
+  from bean b where b.name == "a" == "b" select b
+                                  ^^
+errors.query:10:14: error EXPECTED_COLON: Expected ':' between a parameter and its type, found 'Annotation'
+  def broken(a Annotation) = from bean b select b
+               ^^^^^^^^^^
+errors.query:15:1: error EXPECTED_CLOSED: Expected 'closed' after 'config', found 'flow'
+  flow B#foo source A#x(..) param 0
+  ^^^^
+errors.query:15:27: error EXPECTED_SINK: 'param' pins a sink's parameter; write 'sink ...' before it
+  flow B#foo source A#x(..) param 0
+                            ^^^^^
+errors.query:19:1: error EXPECTED_SOURCE_OR_SINK: Expected 'source' or 'sink' after the flow's subject, found 'flow'
+  flow B#foo sink A#x
+  ^^^^
+errors.query:19:17: error EXPECTED_ENDPOINT: An endpoint is a method, not a field: write A#x(..)
+  flow B#foo sink A#x
+                  ^^^
+errors.query:21:32: error RETURN_AND_PARAM: A sink is its methods' parameters or their return, not both: drop 'return' or 'param'
+  flow B#foo sink A#x(..) return param 0
+                                 ^^^^^
+errors.query:23:33: error RETURN_AND_PARAM: A sink is its methods' parameters or their return, not both: drop 'return' or 'param'
+  flow B#foo sink A#x(..) param 0 return
+                                  ^^^^^^
+errors.query:25:27: error EXPECTED_SINK: 'return' makes a sink its methods' returns; write 'sink ...' before it
+  flow B#foo source A#x(..) return
+                            ^^^^^^
+errors.query:27:26: error EXPECTED_MEMBER: Expected a field or method name after '#', found '('
+  from bean b where b == A#(..) select b
+                           ^
+errors.query:29:23: error EXPECTED_TYPE_NAME: A member reference needs a type name before '#'
+  from bean b where f(b)#x == 1 select b
+                        ^
+errors.query:31:16: error EXPECTED_SETTING_VALUE: Expected a setting's value (a string, number, true, false, a word, or a [list]), found '='
+  with callDepth = { exists bean b where true }
+                 ^
+errors.query:33:29: error RESERVED_WORD: Expected a variable name for each row, found the reserved word 'where'
+  from (from bean b select b) where true select x
+                              ^^^^^
+errors.query:41:66: error EXPECTED_ATTRIBUTE: After the annotation, name its attribute: a.@PreAuthorize.value, found ','
+  from annotation a where a == @PreAuthorize select a.@PreAuthorize, a.element
+                                                                   ^
+errors.query:43:36: error EXPECTED_ATTRIBUTE: After the grammar, name its attribute: s.*httpSecurity.matcherKind, found ','
+  from trace s select s.*httpSecurity, s.method
+                                     ^
+errors.query:45:13: error EXPECTED_SELECT: Expected 'select', found 'groupedBy'
+  from bean b groupedBy b.class select b.class, count()
+              ^^^^^^^^^
+errors.query:47:32: error COMPARISONS_DONT_CHAIN: Comparisons don't chain; use 'and' between them
+  exists bean b where b.size < 1 < 2
+                                 ^
+errors.query:49:28: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a > b' for a <= b
+  exists bean b where b.size <= 1
+                             ^^
+errors.query:51:21: error EXPECTED_CALL: '!' marks a call whose missing value is UNKNOWN, as in !f(x); for negation write 'not'
+  exists bean b where !b.enabled
+                      ^
+errors.query:53:41: error EXPECTED_ORDER_KEY: In orderedBy, ',' or 'then' and 'and' combine keys; parenthesise a key that uses 'or': (a or b)
+  from bean b select b.name orderedBy b.x or b.y
+                                          ^^
+errors.query:55:54: error EXPECTED_SELECTOR: Expected an element [0] or a slice [0:2], found 'x'
+  from annotation a where a == @Secured select a.value[x]
+                                                       ^
+errors.query:57:55: error EXPECTED_STATEMENT: Expected a statement (def, with, from, exists, flow or assumptions), found 'groupedBy'
+  from bean b select b.class, count() orderedBy count() groupedBy b.class
+                                                        ^^^^^^^^^
+errors.query:59:54: error EXPECTED_SELECTOR: Expected an element [0] or a slice [0:2], found '*'
+  from annotation a where a == @Secured select a.value[*]
+                                                       ^
+errors.query:61:21: error EXPECTED_NAME: Expected a variable name for each row, found '.'
+  from mark m, m.tags*.length n select n
+                      ^
+errors.query:63:32: error COMPARISONS_DONT_CHAIN: Comparisons don't chain; use 'and' between them
+  exists bean b where "a" in b.x in b.y
+                                 ^^
+errors.query:65:11: error RESERVED_WORD: Expected a variable name for each row, found the reserved word 'in'
+  from bean in select in
+            ^^
+== tree
+Document imports=[]
+  statements[0]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="annotation"
+        where: Binary op=EQ
+          left: Name name="a"
+          right: AnnotationRef name="PreAuthorize"
+      columns[0]: Call function="a.value"
+        args[0]: AnnotationRef name="PreAuthorize"
+  statements[1]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="annotation"
+        where: Binary op=EQ
+          left: Name name="a"
+          right: AnnotationRef name="web.bind.annotation.RequestMapping"
+      columns[0]: Call function="a.value"
+        args[0]: AnnotationRef name="web.bind.annotation.RequestMapping"
+  statements[2]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="a"
+          source: Relation name="annotation"
+        where: Binary op=EQ
+          left: Name name="a"
+          right: AnnotationRef name="PreAuthorize"
+      columns[0]: Call function="a.value"
+        args[0]: Name name="PreAuthorize"
+  statements[3]: Run
+    query: Select groupedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+      columns[0]: Get attribute="class"
+        target: Name name="b"
+      columns[1]: Call function="count" args=[]
+      orderedBy[0]: Call function="count" args=[]
+  statements[4]: Run
+    query: Exists assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=EQ
+          left: Get attribute="name"
+            target: Name name="b"
+          right: Str value="still parsed"
+== text
+from annotation a
+where a == @PreAuthorize
+select a.value(@PreAuthorize)
+
+from annotation a
+where a == @web.bind.annotation.RequestMapping
+select a.value(@web.bind.annotation.RequestMapping)
+
+from annotation a
+where a == @PreAuthorize
+select a.value(PreAuthorize)
+
+from bean b
+select b.class, count()
+orderedBy count()
+
+exists bean b
+where b.name == "still parsed"

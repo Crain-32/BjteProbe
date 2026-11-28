@@ -1,0 +1,242 @@
+package dev.crain.bjteprobe.spring.grammar;
+
+import dev.crain.bjteprobe.code.CodeIndex;
+import dev.crain.bjteprobe.core.Applicability;
+import dev.crain.bjteprobe.core.Diagnostic;
+import dev.crain.bjteprobe.core.Evidence;
+import dev.crain.bjteprobe.core.Fact;
+import dev.crain.bjteprobe.core.Location;
+import dev.crain.bjteprobe.core.Tri;
+import dev.crain.bjteprobe.core.VersionRange;
+import dev.crain.bjteprobe.dataflow.grammar.Effect;
+import dev.crain.bjteprobe.dataflow.grammar.Grammar;
+import dev.crain.bjteprobe.dataflow.grammar.Trace;
+import dev.crain.bjteprobe.dataflow.grammar.Tracer;
+import dev.crain.bjteprobe.query.schema.Extraction;
+import dev.crain.bjteprobe.query.schema.FactStrategy;
+import dev.crain.bjteprobe.query.schema.Reads;
+import dev.crain.bjteprobe.query.schema.Family;
+import dev.crain.bjteprobe.query.schema.RelationDef;
+import dev.crain.bjteprobe.spring.platform.SpringComponents;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/** Grammar traces as facts: the {@code trace} relation, one row per step, for exploring traces in text. */
+public final class GrammarFacts {
+    /**
+     * Every step of every application method's trace, grammar by grammar, in trace order. Its completeness is kept per
+     * chain ({@code root}): a chain where a value was dropped or calls were read past may be missing steps, and only
+     * it, so an {@code exists} restricted to another chain ({@code s.root == r.root}) is still settled. A chain's steps
+     * share its {@code grammar}, and its {@code ROOT} step is there however partial the rest is, so a read narrowed to
+     * some grammars ({@code s.grammar == "httpSecurity"}) is as complete as those grammars' chains, and a read of the
+     * chains' roots ({@code c.outcome == "ROOT"}) is complete. A security chain that only read past calls that can't
+     * set its request matcher is partial in every kind of step but {@code SecurityMatcher} ({@link ReadPast}), so a
+     * read of its {@code SecurityMatcher} steps ({@code s.root == c.root and s.kind == "SecurityMatcher"}) is complete.
+     * Each diagnostic about a chain ({@code TRACE_HANDED}, {@code TRACE_UNFIXED}, ...) is about its partition, so a
+     * read narrowed to some grammars shows only those grammars' chains' problems: a statement shows only the problems
+     * of the grammars it reads.
+     */
+    public static final RelationDef<TraceStep<?>> TRACE = RelationDef.partitioned("trace", TraceStep.TYPE, TraceStep.ROOT)
+            .sharing(TraceStep.GRAMMAR).headedBy(TraceStep.OUTCOME, "ROOT").scopedBy(TraceStep.KIND);
+
+    /** The kind of step a scoped read-past leaves complete ({@link ReadPast}): the chain's own matchers. */
+    static final String SECURITY_MATCHER = SecurityEffect.SecurityMatcher.class.getSimpleName();
+
+    /**
+     * The grammars the {@code trace} relation runs, in the order its rows come. Listing one here also declares its
+     * steps' attributes before any query is checked, and registers its steps, with their attributes and types, in the
+     * {@code spring.grammar} domain.
+     */
+    public static final List<TraceGrammar<?, ?>> GRAMMARS = List.of(HttpSecurityGrammar.GRAMMAR, HttpClientGrammar.GRAMMAR,
+            ServerHttpSecurityGrammar.GRAMMAR, AuthorityGrammar.GRAMMAR, RouterGrammar.WEBMVC, RouterGrammar.WEBFLUX);
+
+    /**
+     * The families of the parent effect types whose attributes their grammars share ({@link WebSecurityEffect}),
+     * declared, with their attributes, before any query is checked, and registered in the {@code spring.grammar}
+     * domain.
+     */
+    public static final List<Family<?>> FAMILIES = List.of(WebSecurityEffect.family(), RouterEffect.family());
+
+    /**
+     * The versions the grammars were checked in, with javap of their vocabulary symbols: {@code httpSecurity} and
+     * {@code serverHttpSecurity} from Security 5.7 (5.7.11, every 5.8 to 6.4 minor, 6.5.11, 7.0.0 to 7.2.0),
+     * {@code authority} from Security 5.7 (each minor's .0 and latest patch, 5.7.11 to 7.2.0), {@code httpClient} from
+     * Framework 5.3 (the oldest fixtures'), {@code webMvcFn} and {@code webFluxFn} from Framework 5.3 (5.3.0, 5.3.31,
+     * 6.0.0, 6.1.0, 6.2.0, 6.2.19, 7.0.0, 7.1.0). A scan with either library at an older version has rows, but no body vouches
+     * for them: the relation is incomplete there, with a {@code NO_BODY} warning.
+     */
+    static final List<Applicability.InRange> COVERS = List.of(
+            new Applicability.InRange(SpringComponents.SPRING_SECURITY, VersionRange.atLeast("5.7")),
+            new Applicability.InRange(SpringComponents.SPRING_FRAMEWORK, VersionRange.atLeast("5.3")));
+
+    /**
+     * The same in every version: what differs lives in the grammars' vocabulary symbols. Where a trace stops following
+     * a value ({@code DROPPED}, {@code CUT}), what came after it may be missing; where a step reads past calls the
+     * grammar doesn't recognise, what they configured may be. Either makes that chain partial, and says where. It runs
+     * whatever the versions, and is the body of {@code trace} for {@link #COVERS}': outside them it gives rows,
+     * labelled incomplete, rather than none; one coverage holds for every grammar's steps, rather than one per grammar.
+     */
+    public static final FactStrategy TRACES = new FactStrategy() {
+        @Override
+        public String id() {
+            return "grammar.traces";
+        }
+
+        @Override
+        public Applicability applicability() {
+            return Applicability.ALWAYS;
+        }
+
+        @Override
+        public List<RelationDef<?>> produces() {
+            return List.of(TRACE);
+        }
+
+        @Override
+        public List<Applicability.InRange> covers() {
+            return COVERS;
+        }
+
+        @Override
+        public void extract(Extraction extraction) {
+            for (TraceGrammar<?, ?> grammar : GRAMMARS) {
+                emit(extraction, grammar);
+            }
+        }
+    };
+
+    private GrammarFacts() {
+    }
+
+    /**
+     * A declaration that a relation, function or attribute reads the chains of {@code grammars} besides a statement's
+     * own reads of {@code trace} ({@link Reads}):
+     * {@code security.function(Roles.ROLE).reads(grammars(AuthorityGrammar.GRAMMAR))}. A statement that uses it shows
+     * those chains' problems. A relation or function declares the grammars it reads at schema registration.
+     */
+    public static Reads grammars(TraceGrammar<?, ?>... grammars) {
+        return Reads.of(TRACE, TraceStep.GRAMMAR, java.util.Arrays.stream(grammars).map(TraceGrammar::name).toList());
+    }
+
+    /** A declaration that an attribute of a step reads only the chains of the step's own grammar ({@link Reads#receivers}). */
+    public static Reads ownGrammar() {
+        return Reads.receivers(TRACE, TraceStep.GRAMMAR);
+    }
+
+    private static <S extends Enum<S>, E extends Effect> void emit(Extraction extraction, Grammar<S, E> grammar) {
+        List<Trace<S, E>> traces = Traces.all(extraction, grammar);
+        // The security grammars' chains are partial only where an unread call could reach: read the library fact once,
+        // and only where there are chains to read it for.
+        boolean security = grammar == HttpSecurityGrammar.GRAMMAR || grammar == ServerHttpSecurityGrammar.GRAMMAR;
+        ReadPast readPast = security && !traces.isEmpty() ? new ReadPast(grammar.name(), extraction.scan().require(CodeIndex.class),
+                // A writer that may apply counts; a callback counts only where it surely applies.
+                extraction.rows(MatcherWriters.MATCHER_WRITER).stream().filter(row -> row.truth() != Tri.FALSE).map(Fact::value).toList(),
+                extraction.rows(MatcherWriters.CHAINLESS_CALLBACK).stream().filter(row -> row.truth() == Tri.TRUE).map(Fact::value).toList())
+                : null;
+        for (Trace<S, E> trace : traces) {
+            List<TraceStep<E>> rows = TraceStep.rows(extraction.scan(), grammar, trace);
+            for (int at = 0; at < rows.size(); at++) {
+                Trace.Step<S, E> step = trace.steps().get(at);
+                Fact<TraceStep<?>> row = Fact.of(rows.get(at));
+                // An argument the code doesn't fix: the step says why, and its chain is partial (below).
+                for (String why : step.unfixed()) {
+                    row = row.because(new Evidence(why, TraceStep.location(step.site())));
+                }
+                extraction.add(TRACE, row);
+            }
+            java.util.SortedMap<Integer, List<Trace.Step<S, E>>> partial = new java.util.TreeMap<>(trace.partialChains());
+            // A searched function's RETURNED that nothing uses loses nothing after it, but the calls it read past are
+            // judged as any read-past's: where one may set the matcher (an application method, an unchecked library's),
+            // the chain is partial as a read-past makes it, else it stays as it was.
+            for (Trace.Step<S, E> step : trace.unusedReturns()) {
+                if (readPast == null || readPast.unscoped(List.of(step)).isPresent()) {
+                    partial.computeIfAbsent(step.root(), root -> new ArrayList<>()).add(step);
+                }
+            }
+            // A call the grammar kept or left opaque that may set the chain's matcher: the chain's matchers aren't known.
+            java.util.SortedMap<Integer, List<Trace.Step<S, E>>> unread = new java.util.TreeMap<>();
+            if (readPast != null) {
+                for (Trace.Step<S, E> step : trace.steps()) {
+                    if (readPast.unreadWriter(step)) {
+                        unread.computeIfAbsent(step.root(), root -> new ArrayList<>()).add(step);
+                        partial.computeIfAbsent(step.root(), root -> new ArrayList<>());
+                    }
+                }
+            }
+            partial.forEach((root, why) -> {
+                Location at = TraceStep.location(trace.steps().get(root).site());
+                Optional<String> unscoped = readPast == null ? Optional.of("") : unread.containsKey(root)
+                        ? Optional.of("it calls a method that may set the chain's request matcher, which the grammar doesn't read") : readPast.unscoped(why);
+                if (unscoped.isEmpty()) {
+                    extraction.partial(TRACE, at, Set.of(SECURITY_MATCHER));
+                } else {
+                    extraction.partial(TRACE, at);
+                }
+                // Each says why this chain may be missing steps: it is about the chain, so a statement shows it only where it
+                // reads the chain's grammar.
+                for (Trace.Step<S, E> lost : why) {
+                    diagnostics(grammar, lost, readPast == null ? Optional.empty() : Optional.of(unscoped)).forEach(diagnostic -> extraction.diagnose(TRACE, at, diagnostic));
+                }
+                for (Trace.Step<S, E> writer : unread.getOrDefault(root, List.of())) {
+                    extraction.diagnose(TRACE, at, Diagnostic.warning("TRACE_UNREAD_MATCHER", grammar.name() + ": " + writer.state() + "." + writer.method()
+                            + " is not recognised, and may set the chain's request matcher (matcherWriter); the chain's matchers aren't known",
+                            TraceStep.location(writer.site())));
+                }
+            });
+        }
+    }
+
+    /**
+     * Why {@code lost}'s chain may be missing something: it was cut or dropped, it read past calls the grammar doesn't
+     * recognise, or it is given a value the code doesn't fix.
+     */
+    private static <S extends Enum<S>, E extends Effect> List<Diagnostic> diagnostics(Grammar<S, E> grammar, Trace.Step<S, E> lost,
+            Optional<Optional<String>> scope) {
+        String step = grammar.name() + ": " + lost.state() + "." + lost.method();
+        List<Diagnostic> all = new ArrayList<>();
+        if (lost.outcome() == Trace.Outcome.HANDED && lost.called().isEmpty() && lost.method().equals(Tracer.THROW)) {
+            // A value of the chain thrown (Tracer#THROW).
+            all.add(Diagnostic.warning("TRACE_HANDED", grammar.name() + ": " + lost.state() + " is thrown, in " + lost.args().getFirst().render()
+                    + "; the code that catches it isn't traced, so what it does with the chain is not", TraceStep.location(lost.site())));
+        } else if (lost.outcome() == Trace.Outcome.HANDED && lost.called().isEmpty()) {
+            // A value of the chain written into an object the method didn't allocate (Tracer#writes).
+            String into = lost.args().size() < 2 ? lost.method() : lost.method().equals("[]") ? "an element of " + lost.args().getFirst().render()
+                    : lost.method() + " of " + lost.args().getFirst().render();
+            all.add(Diagnostic.warning("TRACE_HANDED", grammar.name() + ": " + lost.state() + " is written into " + into + " ("
+                    + lost.args().getLast().render() + "), an object the method didn't allocate; the code that reads it there isn't traced, so what it"
+                    + " does with the chain is not", TraceStep.location(lost.site())));
+        } else if (lost.outcome() == Trace.Outcome.HANDED && lost.holder().isPresent()) {
+            // The chain is in the call's receiver (a map given it, whose entrySet() is called): name it.
+            all.add(Diagnostic.warning("TRACE_HANDED", grammar.name() + ": " + lost.state() + " is held by " + lost.holder().get().render() + ", and "
+                    + lost.holder().get().render() + "." + lost.method() + "(" + lost.renderArgs() + ") hands it to "
+                    + lost.called().map(called -> called.owner().binaryName() + "#" + called.name()).orElse(lost.method())
+                    + ", which the tracer doesn't follow; what it does with the chain is not traced", TraceStep.location(lost.site())));
+        } else if (lost.outcome() == Trace.Outcome.HANDED) {
+            // A value of the chain given to code the tracer doesn't follow, partial in every kind.
+            all.add(Diagnostic.warning("TRACE_HANDED", step + "(" + lost.renderArgs() + ") hands a value of the chain to "
+                    + lost.called().map(called -> called.owner().binaryName() + "#" + called.name()).orElse(lost.method())
+                    + ", which the tracer doesn't follow; what it does with the chain is not traced", TraceStep.location(lost.site())));
+        }
+        if (lost.outcome() == Trace.Outcome.CUT || lost.outcome() == Trace.Outcome.DROPPED) {
+            all.add(Diagnostic.warning("TRACE_" + lost.outcome().name(), step + " " + (lost.outcome() == Trace.Outcome.CUT
+                    ? "is nested too deeply to follow" : "is not recognised, and its result is dropped") + "; what follows it there is not traced",
+                    TraceStep.location(lost.site())));
+        }
+        if (!lost.skipped().isEmpty()) {
+            // A security chain says what the read-past leaves complete, or why it doesn't.
+            String scoped = scope.map(why -> why.isEmpty()
+                    ? ", but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete"
+                    : why.get().isEmpty() ? "" : ", and the chain's matchers aren't known either: " + why.get()).orElse("");
+            all.add(Diagnostic.info("TRACE_READ_PAST", step + " reads past " + lost.renderSkipped() + ", which the grammar doesn't recognise; "
+                    + "what they configured is not traced" + scoped, TraceStep.location(lost.site())));
+        }
+        // A warning, as TRACE_DROPPED and TRACE_CUT are: what the step configures isn't known.
+        if (!lost.unfixed().isEmpty()) {
+            all.add(Diagnostic.warning("TRACE_UNFIXED", step + " is given a value the code doesn't fix (" + String.join("; ", lost.unfixed())
+                    + "), so what it configures isn't known", TraceStep.location(lost.site())));
+        }
+        return all;
+    }
+}

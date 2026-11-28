@@ -1,0 +1,189 @@
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Ignore"
+select s.location, s.matcherKind, s.httpMethod, s.patterns
+-- 4 rows, partial: s.location | s.matcherKind | s.httpMethod | s.patterns
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:22@16 | REQUEST | "HEAD" | ["/ignored-union/status"]
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:17@16 | REQUEST | "GET" | ["/ignored-union/status"]
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:14@18 | REQUEST | UNKNOWN | ["/static/**", "/favicon.ico"]
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:15@36 | REQUEST | "GET" | ["/status"]
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest" and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access" and r.matcher == m.index and (r.rule == "permitAll" or r.rule == "denyAll") and not matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), r.rule, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 3 rows, partial: c.grammar | b.name | enabled(b) | r.rule | hasSecurityMatcher(c.root)
+"httpSecurity" | "openChain" | TRUE | "permitAll" | TRUE
+"httpSecurity" | "closedChain" | TRUE | "denyAll" | TRUE
+"serverHttpSecurity" | "reactiveOpenChain" | FALSE | "permitAll" | TRUE
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: matchesBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest" and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access" and r.matcher == m.index and r.rule == "permitAll" and matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), m.index, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 1 row, partial: c.grammar | b.name | enabled(b) | m.index | hasSecurityMatcher(c.root)
+"httpSecurity" | "fallbackChain" | TRUE | 5 | TRUE
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: matchesBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from method m, m.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+-- 5 rows, complete, under scope App: m | a.annotation | a.root | d.attribute
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | org.springframework.security.access.annotation.Secured | org.springframework.security.access.annotation.Secured | "securedEnabled"
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+fixture.methodsecurity.families.FamiliesService#auditLog() | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.families.FamiliesService#status() | jakarta.annotation.security.PermitAll | jakarta.annotation.security.PermitAll | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.families.FamiliesService#decommission() | jakarta.annotation.security.DenyAll | jakarta.annotation.security.DenyAll | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.findings.ArchiveApi#purge(java.lang.String) | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.owner.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+-- 4 rows, complete, under scope App: m | a.annotation | a.root | d.attribute
+fixture.methodsecurity.families.LedgerService#balance() | org.springframework.security.access.annotation.Secured | org.springframework.security.access.annotation.Secured | "securedEnabled"
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+fixture.methodsecurity.families.LedgerService#close() | org.springframework.security.access.annotation.Secured | org.springframework.security.access.annotation.Secured | "securedEnabled"
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+fixture.methodsecurity.findings.ArchiveApi#purge(java.lang.String) | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.findings.ArchiveApi#list() | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.overridden o, o.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, o, a.annotation, a.root, d.attribute
+-- 1 row, complete, under scope App: m | o | a.annotation | a.root | d.attribute
+fixture.methodsecurity.findings.ArchiveService#purge(java.lang.String) | fixture.methodsecurity.findings.ArchiveApi#purge(java.lang.String) | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.owner.supertype s, s.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, s, a.annotation, a.root, d.attribute
+-- 2 rows, complete, under scope App: m | s | a.annotation | a.root | d.attribute
+fixture.methodsecurity.findings.ArchiveService#purge(java.lang.String) | fixture.methodsecurity.findings.ArchiveApi | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.findings.ArchiveService#list() | fixture.methodsecurity.findings.ArchiveApi | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.annotation a
+where m.returnType == org.reactivestreams.Publisher and (a == @PreAuthorize or a == @PostAuthorize or a == @PreFilter or a == @PostFilter) and not reactiveSwitchedOn()
+select m, m.returns, a.annotation
+-- 1 row, complete, under scope App: m | m.returns | a.annotation
+fixture.reactive.ReactiveReportService#report(java.lang.String) | "reactor.core.publisher.Mono" | org.springframework.security.access.prepost.PreAuthorize
+
+from chainRoots() c, chainOf(c.method) b, trace a, trace m
+where a.root == c.root and (a.grammar == "httpSecurity" or a.grammar == "serverHttpSecurity") and a.kind == "AnyRequest" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == a.root and m.kind == "Match" and a.index < m.index
+select c.grammar, b.name, enabled(b), m.matcherKind, m.httpMethod, m.patterns, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index
+-- 1 row, partial: c.grammar | b.name | enabled(b) | m.matcherKind | m.httpMethod | m.patterns | m.request
+"serverHttpSecurity" | "reactiveOpenChain" | FALSE | PATH_PATTERN | UNKNOWN | ["/web/admin/**"] | /web/admin/** (PATH_PATTERN)
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace e, trace m
+where e.root == c.root and (e.grammar == "httpSecurity" or e.grammar == "serverHttpSecurity") and e.kind == "Match" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == e.root and m.kind == "Match" and e.index < m.index and covers(e.request, m.request)
+select c.grammar, b.name, enabled(b), e.request, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index, e.index
+-- 6 rows, partial: c.grammar | b.name | enabled(b) | e.request | m.request
+"httpSecurity" | "matcherChain" | TRUE | /legacy-api/v[0-9]+/.* (REGEX) | <?> (UNKNOWN)  [UNKNOWN]
+    because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether every request <?> (UNKNOWN) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:35@91
+"httpSecurity" | "matcherChain" | TRUE | <?> (UNKNOWN) | /legacy-api/ops/** (PATH_PATTERN) else unmapped /legacy-api/ops/** (ANT)  [UNKNOWN]
+    because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether every request /legacy-api/ops/** (PATH_PATTERN) else unmapped /legacy-api/ops/** (ANT) matches, <?> (UNKNOWN) matches too isn't known @ fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:35@91
+"httpSecurity" | "matcherChain" | TRUE | <?> (UNKNOWN) | /legacy-api/expr/** (PATH_PATTERN) else unmapped /legacy-api/expr/** (ANT)  [UNKNOWN]
+    because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether every request /legacy-api/expr/** (PATH_PATTERN) else unmapped /legacy-api/expr/** (ANT) matches, <?> (UNKNOWN) matches too isn't known @ fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:35@91
+"httpSecurity" | "accounts" | TRUE | /accounts/{username}/** (PATH_PATTERN) else unmapped /accounts/{username}/** (ANT) | /accounts/billing/** (PATH_PATTERN) else unmapped /accounts/billing/** (ANT)
+"serverHttpSecurity" | "apiChain" | FALSE | /api/admin/**, /api/ops/** (PATH_PATTERN) | <?> (UNKNOWN)  [UNKNOWN]
+    because new InternalNetworkMatcher() isn't known, so whether every request <?> (UNKNOWN) matches, /api/admin/**, /api/ops/** (PATH_PATTERN) matches too isn't known @ fixture.reactive.ReactiveSecurityConfig#lambda$apiChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V:39@96
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "apiChain" | FALSE | <?> (UNKNOWN) | /api/audit/** (PATH_PATTERN)  [UNKNOWN]
+    because new InternalNetworkMatcher() isn't known, so whether every request /api/audit/** (PATH_PATTERN) matches, <?> (UNKNOWN) matches too isn't known @ fixture.reactive.ReactiveSecurityConfig#lambda$apiChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V:39@96
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and overlaps(s.request, t.request) and chainBefore(b, e)
+select c.grammar, b.name, enabled(b), s.request, e.name, enabled(e), t.request, covers(s.request, t.request)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 1 row, complete: c.grammar | b.name | enabled(b) | s.request | e.name | enabled(e) | t.request | covers(s.request, t.request)
+"serverHttpSecurity" | "webChain" | FALSE | /web/** (PATH_PATTERN) | "reactiveOpenChain" | FALSE | /web/** (PATH_PATTERN) | TRUE
+    because @Order(2) on fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(3) on fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainValidation v, chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where v.check == "ANY_REQUEST_LAST" and v.stack == "SERVLET" and c.grammar == "httpSecurity" and d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and enabled(b) and enabled(e) and chainBefore(b, e)
+select "refused at startup", c.grammar, b.name, e.name, hasSecurityMatcher(d.root), v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | hasSecurityMatcher(d.root) | v.exception | v.source
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and chainBefore(b, e) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("ANY_REQUEST_LAST"))
+select "builds, later chains dead", c.grammar, b.name, enabled(b), e.name, enabled(e), hasSecurityMatcher(d.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "builds, later chains dead" | c.grammar | b.name | enabled(b) | e.name | enabled(e) | hasSecurityMatcher(d.root)
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainValidation v, chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where v.check == "DUPLICATE_MATCHERS" and v.stack == "SERVLET" and v.compares == "NEXT" and c.grammar == "httpSecurity" and s.root == c.root and s.grammar == "httpSecurity" and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and t.grammar == "httpSecurity" and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and enabled(b) and enabled(e) and chainBefore(b, e) and covers(s.request, t.request) and covers(t.request, s.request) and not chainBetween(c.grammar, b, e)
+select "refused at startup", c.grammar, b.name, e.name, s.request, v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+-- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | s.request | v.exception | v.source
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and chainBefore(b, e) and covers(s.request, t.request) and covers(t.request, s.request) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("DUPLICATE_MATCHERS") and not chainBetween(c.grammar, b, e))
+select "builds, later chain dead", c.grammar, b.name, enabled(b), e.name, enabled(e), s.request, chainBetween(c.grammar, b, e)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+-- 1 row, complete: "builds, later chain dead" | c.grammar | b.name | enabled(b) | e.name | enabled(e) | s.request | chainBetween(c.grammar, b, e)
+"builds, later chain dead" | "serverHttpSecurity" | "webChain" | FALSE | "reactiveOpenChain" | FALSE | /web/** (PATH_PATTERN) | FALSE
+    because @Order(2) on fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(3) on fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25

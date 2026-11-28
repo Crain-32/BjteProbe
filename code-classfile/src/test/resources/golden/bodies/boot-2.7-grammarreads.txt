@@ -1,0 +1,105 @@
+fixture.grammarreads.GrammarReadsApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.grammarreads.GrammarReadsApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.grammarreads.GrammarReadsApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.grammarreads.roles.HandedHierarchyConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.grammarreads.roles.HandedHierarchyConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;
+  params
+  b0:
+    v0 = new org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl()V()    // hierarchy
+    v1 = "ROLE_ADMIN > ROLE_USER"
+    virtual org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl#setHierarchy(Ljava/lang/String;)V on v0(v1)
+    v2 = getstatic fixture.grammarreads.roles.HandedHierarchyConfig#SINK
+    v3 = interface java.util.List#add(Ljava/lang/Object;)Z on v2(v0)
+    return v0
+
+fixture.grammarreads.roles.HandedHierarchyConfig#roles(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = fn org.springframework.security.config.Customizer.customize -> static fixture.grammarreads.roles.HandedHierarchyConfig#lambda$roles$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v5 = (org.springframework.security.web.SecurityFilterChain) v4
+    return v5
+
+fixture.grammarreads.roles.HandedHierarchyConfig#lambda$roles$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(a)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)
+    v3 = 0
+    v4 = "/admin/**"
+    v2[v3] = v4
+    v5 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v0(v2)
+    v6 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v5
+    v7 = "ADMIN"
+    v8 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#hasRole(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v6(v7)
+    v9 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v8()
+    v10 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v9
+    v11 = "USER"
+    v12 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#hasRole(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v10(v11)
+    return
+
+fixture.grammarreads.roles.HandedHierarchyConfig#<clinit>()V
+  params
+  b0:
+    v0 = new java.util.ArrayList()V()
+    fixture.grammarreads.roles.HandedHierarchyConfig#SINK = v0
+    return
+
+fixture.grammarreads.routes.HandedRouterConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.grammarreads.routes.HandedRouterConfig#routes()Lorg/springframework/web/servlet/function/RouterFunction;
+  params v0(this)
+  b0:
+    v1 = static org.springframework.web.servlet.function.RouterFunctions#route()Lorg/springframework/web/servlet/function/RouterFunctions$Builder;()    // builder
+    v2 = "/r/a"
+    v3 = fn org.springframework.web.servlet.function.HandlerFunction.handle -> static fixture.grammarreads.routes.HandedRouterConfig#lambda$routes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+    v4 = interface org.springframework.web.servlet.function.RouterFunctions$Builder#GET(Ljava/lang/String;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunctions$Builder; on v1(v2, v3)
+    v5 = getstatic fixture.grammarreads.routes.HandedRouterConfig#SINK
+    v6 = interface java.util.List#add(Ljava/lang/Object;)Z on v5(v1)
+    v7 = "/r/b"
+    v8 = fn org.springframework.web.servlet.function.HandlerFunction.handle -> static fixture.grammarreads.routes.HandedRouterConfig#lambda$routes$1(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+    v9 = interface org.springframework.web.servlet.function.RouterFunctions$Builder#GET(Ljava/lang/String;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunctions$Builder; on v1(v7, v8)
+    v10 = interface org.springframework.web.servlet.function.RouterFunctions$Builder#build()Lorg/springframework/web/servlet/function/RouterFunction; on v1()
+    return v10
+
+fixture.grammarreads.routes.HandedRouterConfig#lambda$routes$1(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  params v0(request)
+  b0:
+    v1 = static org.springframework.web.servlet.function.ServerResponse#ok()Lorg/springframework/web/servlet/function/ServerResponse$BodyBuilder;()
+    v2 = interface org.springframework.web.servlet.function.ServerResponse$BodyBuilder#build()Lorg/springframework/web/servlet/function/ServerResponse; on v1()
+    return v2
+
+fixture.grammarreads.routes.HandedRouterConfig#lambda$routes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  params v0(request)
+  b0:
+    v1 = static org.springframework.web.servlet.function.ServerResponse#ok()Lorg/springframework/web/servlet/function/ServerResponse$BodyBuilder;()
+    v2 = interface org.springframework.web.servlet.function.ServerResponse$BodyBuilder#build()Lorg/springframework/web/servlet/function/ServerResponse; on v1()
+    return v2
+
+fixture.grammarreads.routes.HandedRouterConfig#<clinit>()V
+  params
+  b0:
+    v0 = new java.util.ArrayList()V()
+    fixture.grammarreads.routes.HandedRouterConfig#SINK = v0
+    return
+

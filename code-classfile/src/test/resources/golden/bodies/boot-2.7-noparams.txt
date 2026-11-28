@@ -1,0 +1,12 @@
+fixture.noparams.NoParamsController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.noparams.NoParamsController#get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+  params v0(this) v1(id) v2(filter)
+  b0:
+    v3 = concat(v1, v2)
+    return v3
+

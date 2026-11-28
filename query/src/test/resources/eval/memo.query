@@ -1,0 +1,45 @@
+// Definition calls and subqueries are run once per statement for each set of values they read, and replay what the
+// first run added: its value, its completeness and its diagnostics. Its golden holds what running every call again
+// gives, so these must give the same.
+
+// A definition over a partial relation with a diagnostic, called with repeated arguments (groups a, a, b).
+def inGroup(g: String) = from piece p where p.group == g select p.name
+from piece a, inGroup(a.group) n select a.name, n
+
+// An exists-bodied definition with repeated arguments, in a column and under not.
+def holds(g: String, n: String) = exists piece p where p.group == g and p.name == n
+from piece a select a.name, holds(a.group, "one"), holds(a.group, "three")
+from piece a where not holds(a.group, "two") select a.name
+
+// One whose argument is undetermined: a route's text.
+with domain sample.routes {
+    def covering(p: String) = from route r where coversAll(r.text, p) select r.text
+    from route s, covering("/a/b") c select s.text, c
+    def exact(p: String) = exists route r where r.text == p
+    from route s select s.text, exact(s.text), exact("/c")
+}
+
+// A diagnostic its body adds on every call: the shorthand on an annotation with two attributes.
+def caption(k: String) = from mark m where m == @Captioned and m.klass == k select m.text
+from mark n, caption(n.klass) t select n.klass, t
+
+// Uncorrelated subqueries, and correlated ones whose outer values repeat.
+from item a, (from piece p where p.group == "b" select p.name) n select a.name, n
+from piece a, (from piece p where p.group == a.group select p.name) n select a.name, n
+from item a, (from item i where i.size > 1 select i.name) n where n != a.name select a.name, n
+
+// A subquery whose own binding has the name of an outer one: it reads no outer variable, and the outer i is unchanged.
+from item i, (from item i where i.size > 1 select i.name) n select i.name, n
+from item x, (from item i where i.name == x.name select i.size) n select x.name, n
+
+// A subquery reading a definition's parameter, inside the definition.
+def peers(g: String) = from (from piece p where p.group == g select p) q select q.name
+from piece a, peers(a.group) q select a.name, q
+
+// A count is partial once anything the statement read is: the same call before and after a partial relation is read.
+def many(n: String) = from item i where i.name == n select count()
+from item a, many("a") c, klass k select a.name, c, k.name
+from item a, (from item i where i.name == "a" select count()) c, klass k select a.name, c, k.name
+
+// A subquery whose spread reads an outer variable and nothing else of it does: each outer row's own elements.
+from item a, (from piece p where p.group == "a" select letters(a)*) l select a.name, l

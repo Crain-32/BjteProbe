@@ -1,0 +1,4 @@
+exists bean b where b.name == "tab\q" and b ! b
+exists bean b where b.name == "never closed
+exists bean b where b.size == 99999999999999999999 or b ~ 1
+exists bean b where b.name == "fine"

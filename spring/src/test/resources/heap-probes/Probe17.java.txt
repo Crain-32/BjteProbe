@@ -1,0 +1,32 @@
+package probe;
+
+import java.util.*;
+import java.util.stream.*;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+
+// Java 12+ shapes (3.5 and 4.2 only).
+public class Probe17 {
+    public static class PH { public String path; }
+    public static void pTeeingMergerWrites(HttpSecurity http) {
+        PH h = new PH(); h.path = "/a/**";
+        Stream.of(h).collect(Collectors.teeing(Collectors.toList(), Collectors.counting(), (l, n) -> { l.get(0).path = "/b/**"; return n; }));
+        http.SM(h.path);
+    }
+    public static void pTeeingDownstreamWrites(HttpSecurity http) {
+        PH h = new PH(); h.path = "/a/**";
+        Stream.of(h).collect(Collectors.teeing(Collectors.mapping(x -> { x.path = "/b/**"; return x; }, Collectors.toList()),
+                Collectors.counting(), (l, n) -> n));
+        http.SM(h.path);
+    }
+    public static void pTeeingResultWrite(HttpSecurity http) {   // the merger returns the list; written after
+        PH h = new PH(); h.path = "/a/**";
+        List<PH> l = Stream.of(h).collect(Collectors.teeing(Collectors.toList(), Collectors.counting(), (a, n) -> a));
+        l.get(0).path = "/b/**";
+        http.SM(h.path);
+    }
+    public static void kTeeingReads(HttpSecurity http) {
+        PH h = new PH(); h.path = "/a/**";
+        Stream.of(h).collect(Collectors.teeing(Collectors.toList(), Collectors.counting(), (l, n) -> n));
+        http.SM(h.path);
+    }
+}

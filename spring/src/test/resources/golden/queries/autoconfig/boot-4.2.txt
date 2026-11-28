@@ -1,0 +1,46 @@
+from registration r
+where r.origin == "APPLICATION"
+select r.className, r.mechanism, r.source
+-- 1 row, complete: r.className | r.mechanism | r.source
+"fixture.autoconfig.FixtureAutoConfiguration" | "IMPORTS_FILE" | build/resources/main!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+diagnostic WARNING IGNORED_REGISTRATION: fixture.autoconfig.LegacyAutoConfiguration is registered in spring.factories, which Spring Boot 3.0 and later don't read for auto-configuration; it loads only if component scanning finds it. List it in META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports instead @ build/resources/main!/META-INF/spring.factories
+
+exists registration r
+where r.className == "org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration"
+-- FALSE, complete
+diagnostic WARNING IGNORED_REGISTRATION: fixture.autoconfig.LegacyAutoConfiguration is registered in spring.factories, which Spring Boot 3.0 and later don't read for auto-configuration; it loads only if component scanning finds it. List it in META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports instead @ build/resources/main!/META-INF/spring.factories
+
+exists registration r
+where r.mechanism == "SPRING_FACTORIES"
+-- FALSE, complete
+diagnostic WARNING IGNORED_REGISTRATION: fixture.autoconfig.LegacyAutoConfiguration is registered in spring.factories, which Spring Boot 3.0 and later don't read for auto-configuration; it loads only if component scanning finds it. List it in META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports instead @ build/resources/main!/META-INF/spring.factories
+
+from registration r
+where r.origin == "APPLICATION"
+select r.className, r.mechanism
+assuming version("spring-boot", "3.0.0")
+-- 1 row, complete: r.className | r.mechanism
+"fixture.autoconfig.FixtureAutoConfiguration" | "IMPORTS_FILE"
+diagnostic WARNING HYPOTHETICAL_VERSION: The scan has spring-boot 4.2.0, but the statement assumes version("spring-boot", "3.0.0"): strategies are chosen for the assumed version, and the classes are still the scanned ones @ -
+diagnostic WARNING IGNORED_REGISTRATION: fixture.autoconfig.LegacyAutoConfiguration is registered in spring.factories, which Spring Boot 3.0 and later don't read for auto-configuration; it loads only if component scanning finds it. List it in META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports instead @ build/resources/main!/META-INF/spring.factories
+
+strategies [auto-config.imports-file, auto-config.spring-factories-ignored]
+library registrations
+  24 IMPORTS_FILE spring-boot-actuator-autoconfigure-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  12 IMPORTS_FILE spring-boot-autoconfigure-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  7 IMPORTS_FILE spring-boot-health-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  5 IMPORTS_FILE spring-boot-http-client-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  1 IMPORTS_FILE spring-boot-http-codec-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  1 IMPORTS_FILE spring-boot-http-converter-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  1 IMPORTS_FILE spring-boot-jackson-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  28 IMPORTS_FILE spring-boot-micrometer-metrics-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  2 IMPORTS_FILE spring-boot-micrometer-observation-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  1 IMPORTS_FILE spring-boot-reactor-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  5 IMPORTS_FILE spring-boot-restclient-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  9 IMPORTS_FILE spring-boot-security-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  4 IMPORTS_FILE spring-boot-security-oauth2-resource-server-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  5 IMPORTS_FILE spring-boot-servlet-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  5 IMPORTS_FILE spring-boot-tomcat-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  1 IMPORTS_FILE spring-boot-validation-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  3 IMPORTS_FILE spring-boot-webclient-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  6 IMPORTS_FILE spring-boot-webmvc-4.2.0.jar!/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports

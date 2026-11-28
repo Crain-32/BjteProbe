@@ -1,0 +1,67 @@
+librariesComplete false
+components
+  servlet-api [5.0,)
+    references jakarta.servlet.http.HttpServletRequest @ fixture.handlers.BindingController
+    references jakarta.servlet.http.HttpServletResponse @ fixture.handlers.BindingController
+    references jakarta.servlet.Filter @ fixture.security.auth.AuthChainsConfig
+    references jakarta.servlet.DispatcherType @ fixture.security.dispatch.DispatcherSecurityConfig
+    references jakarta.servlet.FilterChain @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletException @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletRequest @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletResponse @ fixture.web.AuditFilter
+  spring-boot [4.0,)
+    references org.springframework.boot.autoconfigure.AutoConfiguration @ fixture.autoconfig.FixtureAutoConfiguration
+    references org.springframework.boot.restclient.RestTemplateBuilder @ fixture.client.Clients
+    references jakarta.servlet.http.HttpServletRequest @ fixture.handlers.BindingController
+    references jakarta.servlet.http.HttpServletResponse @ fixture.handlers.BindingController
+    references jakarta.servlet.Filter @ fixture.security.auth.AuthChainsConfig
+    references jakarta.servlet.DispatcherType @ fixture.security.dispatch.DispatcherSecurityConfig
+    references org.springframework.boot.security.autoconfigure.web.servlet.PathRequest @ fixture.security.matchers.MatcherObjectsConfig
+    references jakarta.servlet.FilterChain @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletException @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletRequest @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletResponse @ fixture.web.AuditFilter
+  spring-framework [6.1,)
+    references org.springframework.web.client.RestClient @ fixture.client.Clients
+    references org.springframework.web.client.RestClient$Builder @ fixture.client.Clients
+    references org.springframework.web.client.RestClient$RequestHeadersSpec @ fixture.client.Clients
+    references org.springframework.web.client.RestClient$RequestHeadersUriSpec @ fixture.client.Clients
+    references org.springframework.web.client.RestClient$ResponseSpec @ fixture.client.Clients
+    references jakarta.servlet.http.HttpServletRequest @ fixture.handlers.BindingController
+    references jakarta.servlet.http.HttpServletResponse @ fixture.handlers.BindingController
+    references jakarta.servlet.Filter @ fixture.security.auth.AuthChainsConfig
+    references jakarta.servlet.DispatcherType @ fixture.security.dispatch.DispatcherSecurityConfig
+    references jakarta.servlet.FilterChain @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletException @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletRequest @ fixture.web.AuditFilter
+    references jakarta.servlet.ServletResponse @ fixture.web.AuditFilter
+    references jakarta.validation.constraints.NotBlank @ fixture.web.Greeting
+    references jakarta.validation.Valid @ fixture.web.GreetingController
+  spring-security [6.5,)
+    references org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity @ fixture.methodsecurity.MethodSecurityConfig
+    references org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults @ fixture.methodsecurity.templates.TemplateConfig
+    references org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry @ fixture.security.auth.AuthChainsConfig
+    references org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl @ fixture.security.auth.AuthChainsConfig
+    references org.springframework.security.web.SecurityFilterChain @ fixture.security.auth.AuthChainsConfig
+    references org.springframework.security.config.ObjectPostProcessor @ fixture.security.dispatch.DispatcherSecurityConfig
+    references org.springframework.security.authorization.AuthorizationManagers @ fixture.security.matchers.MatcherObjectsConfig
+    references org.springframework.security.web.access.IpAddressAuthorizationManager @ fixture.security.matchers.MatcherObjectsConfig
+    references org.springframework.security.web.access.expression.WebExpressionAuthorizationManager @ fixture.security.matchers.MatcherObjectsConfig
+    references org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher @ fixture.security.matchers.MatcherObjectsConfig
+    references org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher$Builder @ fixture.security.matchers.MatcherObjectsConfig
+    references org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl$AuthorizedUrlVariable @ fixture.security.negated.NegatedSecurityConfig
+classes
+  UNKNOWN javax.servlet.Filter
+  TRUE jakarta.servlet.Filter
+  UNKNOWN org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+  TRUE org.springframework.web.client.RestClient
+  UNKNOWN org.springframework.boot.web.client.RestTemplateBuilder
+  TRUE org.springframework.boot.restclient.RestTemplateBuilder
+  UNKNOWN com.fasterxml.jackson.databind.ObjectMapper
+  UNKNOWN tools.jackson.databind.ObjectMapper
+  TRUE java.lang.String
+diagnostics
+  INFO VERSION_INFERRED: servlet-api [5.0,), inferred from the types application code references; no servlet-api jar was given @ -
+  INFO VERSION_INFERRED: spring-boot [4.0,), inferred from the types application code references; no spring-boot jar was given @ -
+  INFO VERSION_INFERRED: spring-framework [6.1,), inferred from the types application code references; no spring-framework jar was given @ -
+  INFO VERSION_INFERRED: spring-security [6.5,), inferred from the types application code references; no spring-security jar was given @ -

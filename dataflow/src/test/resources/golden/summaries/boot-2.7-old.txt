@@ -1,0 +1,29 @@
+fixture.old.UrlBuilder#<init>(Ljava/lang/String;)V
+  call L7 this.Object#<init>()
+  write L8 this.base = p0(base)
+
+fixture.old.UrlBuilder#userUrl(Ljava/lang/String;)Ljava/lang/String;
+  returns concat(this.base, "/users/", p0(id))
+
+fixture.old.UrlBuilder#innerPath()Ljava/lang/String;
+  call L16 new Inner(this).Inner#path()
+  returns concat(this.base, "/inner")
+
+fixture.old.UrlBuilder#secret()Ljava/lang/String;
+  returns "/inner"
+
+fixture.old.UrlBuilder#access$000(Lfixture/old/UrlBuilder;)Ljava/lang/String;
+  returns p0(x0).base
+
+fixture.old.UrlBuilder#access$100(Lfixture/old/UrlBuilder;)Ljava/lang/String;
+  call L4 p0(x0).UrlBuilder#secret()
+  returns "/inner"
+
+fixture.old.UrlBuilder$Inner#<init>(Lfixture/old/UrlBuilder;)V
+  call L23 this.Object#<init>()
+  write L23 this.this$0 = p0(this$0)
+
+fixture.old.UrlBuilder$Inner#path()Ljava/lang/String;
+  call L25 this.this$0.UrlBuilder#secret()
+  returns concat(this.this$0.base, "/inner")
+

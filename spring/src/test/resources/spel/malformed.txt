@@ -1,0 +1,50 @@
+// SpEL Spring rejects: one per line, each reported as MALFORMED_SPEL with a caret.
+1 +
+(1 + 2
+a < b < c
+2 ^ 3 ^ 4
+'unterminated
+"also unterminated
+a | b
+a \ b
+3.5L
+0x
+1e
+1e+
+3000000000
+0xFFFFFFFF
+T.foo
+T(
+new Foo
+@
+#
+a.
+a.?[
+a.?[]
+{1, 2
+{1 2}
+{a: 1, b}
+f(1, 2
+f(,)
+.foo
+a = b ? c : d
+1 2
+a ~ b
+== 1
+a and
+99999999999999999999L
+1ex
+1e+x
+2^3 ++
+2^3 ++ 4 ++ 5
+2^3 -- 4
+x++--
+a++^2
+2^x++
+#lt
+a.#ne(1)
+@lt
+&div
+T(a.1.5)
+T(a.1e-5)
+T(a.'b')

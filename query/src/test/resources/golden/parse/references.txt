@@ -1,0 +1,222 @@
+== problems
+== tree
+Document imports=[]
+  statements[0]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="t"
+          source: Relation name="type"
+        where: Binary op=AND
+          left: Binary op=EQ
+            left: Name name="t"
+            right: Name name="Repository"
+          right: Binary op=NOT_IDENTICAL
+            left: Name name="t"
+            right: Get attribute="Orders$Line"
+              target: Get attribute="acme"
+                target: Name name="com"
+      columns[0]: Name name="t"
+  statements[1]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="m"
+          source: Relation name="method"
+        where: Binary op=OR
+          left: Binary op=OR
+            left: Binary op=EQ
+              left: Name name="m"
+              right: MethodRef type="RestTemplate" name="exchange"
+            right: Binary op=IDENTICAL
+              left: Name name="m"
+              right: MethodRef type="com.acme.Orders" name="total" params=[String, int[], java.util.List]
+          right: Binary op=EQ
+            left: Name name="m"
+            right: MethodRef type="com.acme.Box" name="new" params=[]
+      columns[0]: Name name="m"
+  statements[2]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="f"
+          source: Relation name="field"
+        where: Binary op=OR
+          left: Binary op=IDENTICAL
+            left: Name name="f"
+            right: FieldRef type="com.acme.Orders" name="lines"
+          right: Binary op=EQ
+            left: Name name="f"
+            right: FieldRef type="Repository" name="id"
+      columns[0]: Get attribute="name"
+        target: Name name="f"
+  statements[3]: Run
+    query: Flow param=1 returns=false assuming=[]
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      sink: MethodRef type="RestTemplate" name="exchange"
+  statements[4]: Run
+    query: Flow returns=false assuming=[]
+      subject: Get attribute="Orders"
+        target: Get attribute="acme"
+          target: Name name="com"
+      sink: Subquery
+        query: Select groupedBy=[] orderedBy=[] assuming=[]
+          from: From
+            bindings[0]: Binding name="m"
+              source: Relation name="method"
+            where: Binary op=EQ
+              left: Name name="m"
+              right: MethodRef type="RestTemplate" name="exchange"
+          columns[0]: Name name="m"
+  statements[5]: Definition name="outbound" params=[]
+    body: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="m"
+          source: Relation name="method"
+        where: Binary op=EQ
+          left: Name name="m"
+          right: MethodRef type="RestTemplate" name="exchange"
+      columns[0]: Name name="m"
+  statements[6]: Run
+    query: Flow returns=false
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      assuming[0]: AssumeCall name="profiles"
+        args[0]: Str value="prod"
+  statements[7]: Run
+    query: Flow returns=true assuming=[]
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      sink: Subquery
+        query: Select groupedBy=[] orderedBy=[] assuming=[]
+          from: From
+            bindings[0]: Binding name="m"
+              source: Relation name="method"
+            where: Binary op=EQ
+              left: Get attribute="name"
+                target: Name name="m"
+              right: Str value="get"
+          columns[0]: Name name="m"
+  statements[8]: Run
+    query: Flow param=0 returns=false assuming=[]
+      subject: Name name="String"
+      source: Subquery
+        query: Select groupedBy=[] orderedBy=[] assuming=[]
+          from: From
+            bindings[0]: Binding name="m"
+              source: Relation name="method"
+            bindings[1]: Binding name="p"
+              source: Navigate attribute="parameters"
+                target: Name name="m"
+            where: Binary op=EQ
+              left: Get attribute="index"
+                target: Name name="p"
+              right: Int value=0
+          columns[0]: Name name="p"
+      sink: MethodRef type="com.acme.Db" name="run"
+  statements[9]: Run
+    query: Flow returns=true
+      subject: Get attribute="Orders"
+        target: Get attribute="acme"
+          target: Name name="com"
+      sink: MethodRef type="com.acme.Api" name="get"
+      assuming[0]: AssumeCall name="profiles"
+        args[0]: Str value="prod"
+  statements[10]: Run
+    query: Select groupedBy=[] orderedBy=[] assuming=[]
+      from: From
+        bindings[0]: Binding name="f"
+          source: Subquery
+            query: Flow returns=false assuming=[]
+              subject: FieldRef type="com.acme.Orders" name="total"
+              sink: Invoke function="outbound" args=[]
+        where: Binary op=EQ
+          left: Get attribute="kind"
+            target: Name name="f"
+          right: Str value="DIRECT"
+      columns[0]: Get attribute="start"
+        target: Name name="f"
+      columns[1]: Get attribute="at"
+        target: Name name="f"
+  statements[11]: With
+    settings[0]: Setting name="callDepth"
+      value: Int value=12
+    body[0]: Run
+      query: Flow param=0 returns=false assuming=[]
+        subject: FieldRef type="com.acme.Orders" name="total"
+        source: MethodRef type="com.acme.Repo" name="find"
+        sink: Invoke function="outbound" args=[]
+  statements[12]: With
+    settings[0]: Setting name="scope"
+      value: Items
+        items[0]: Word word="App"
+        items[1]: Str value="com.acme.*"
+        items[2]: Str value="spring-web"
+    settings[1]: Setting name="callDepth"
+      value: Int value=4
+    settings[2]: Setting name="label"
+      value: Str value="x"
+    body[0]: With
+      settings[0]: Setting name="scope"
+        value: Word word="All"
+      body[0]: Run
+        query: Select groupedBy=[] orderedBy=[] assuming=[]
+          from: From
+            bindings[0]: Binding name="t"
+              source: Relation name="type"
+          columns[0]: Name name="t"
+== text
+from type t
+where t == Repository and t !== com.acme.Orders$Line
+select t
+
+from method m
+where m == RestTemplate#exchange(..) or m === com.acme.Orders#total(String, int[], java.util.List) or m == com.acme.Box#new()
+select m
+
+from field f
+where f === com.acme.Orders#lines or f == Repository#id
+select f.name
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+sink RestTemplate#exchange(..) param 1
+
+flow com.acme.Orders
+sink (from method m where m == RestTemplate#exchange(..) select m)
+
+def outbound() =
+    from method m
+    where m == RestTemplate#exchange(..)
+    select m
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+assuming profiles("prod")
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+sink (from method m where m.name == "get" select m) return
+
+flow String
+source (from method m, m.parameters p where p.index == 0 select p)
+sink com.acme.Db#run(..) param 0
+
+flow com.acme.Orders
+sink com.acme.Api#get(..) return
+assuming profiles("prod")
+
+from (flow com.acme.Orders#total sink outbound()) f
+where f.kind == "DIRECT"
+select f.start, f.at
+
+with callDepth 12 {
+    flow com.acme.Orders#total
+    source com.acme.Repo#find(..)
+    sink outbound() param 0
+}
+
+with scope [App, "com.acme.*", "spring-web"], callDepth 4, label "x" {
+    with scope All {
+        from type t
+        select t
+    }
+}

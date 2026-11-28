@@ -1,0 +1,74 @@
+with domain spring { // every relation and function below is the spring domain's
+// The annotation relation: one row per annotation present on a class, method, field or parameter, written there or
+// through meta-annotations, with attributes merged after @AliasFor. It searches as has does: the element itself, not
+// its supertypes. A composed annotation gives its element a row for each annotation it carries.
+from annotation a where a.class == fixture.methodsecurity.TenantService select a.element, a.kind, a.annotation, a.direct, a.root, a.source
+
+// Against an annotation symbol, == matches a row written directly or through a meta-annotation (the branch), and ===
+// only one written directly (the node). Either narrows a, so its typed attributes can be read.
+from annotation a where a == @PreAuthorize select a.element, a.direct, a.value.text
+from annotation a where a === @PreAuthorize select a.element, a.value.text
+from annotation a where a == @PreAuthorize and a !== @PreAuthorize select a.element, a.root, a.source, a.value.text
+from annotation a where a.element == "fixture.methodsecurity.TenantService#purge(java.lang.String)" and a != @PreAuthorize select a.annotation
+
+// One row per annotation type and element, the one Spring's lookup picks: the nearest, then the first declared.
+// @SpringBootApplication brings @Indexed through @SpringBootConfiguration, which carries it both itself and through
+// @Configuration > @Component; the row is the nearer.
+from annotation a where a.class == fixture.FixtureApplication and a.annotation.simpleName == "Indexed" select a.direct, a.root, a.source
+
+// An or narrows to the disjoint union @PreAuthorize | @PostAuthorize: both have a value, so it can be read.
+from annotation a where a == @PreAuthorize or a == @PostAuthorize select a.annotation, a.element, a.value.reading, a.value.malformed
+
+// A typed attribute may name its annotation, as the Java DSL's get(AttrSym) does: every single-element annotation's
+// element is value, so the name alone doesn't say whose it is. The where clause must narrow a to that annotation,
+// and in a union a row of the other annotation has no value.
+from annotation a where a == @PreAuthorize or a == @PostAuthorize select a.element, a.@PostAuthorize.value.text, a.value.text
+
+// On a row narrowed to one annotation with one attribute, a.text is short for a.value.text.
+from annotation a where a == @PreAuthorize select a.element, a.text, a.malformed
+
+// SpEL Spring rejects shows in the attribute's problems, and in a MALFORMED_SPEL diagnostic on the relation. evaluate
+// reads an attribute as its annotation does, and says why there is no value.
+from annotation a where (a == @PreAuthorize or a == @PostAuthorize) and a.value.malformed select a.element, a.value.problems
+from annotation a where a == @PreAuthorize select a.element, evaluate(a.value)
+
+// Spring resolves placeholders in @ConditionalOnExpression and @Value first, so a text holding one has no problems
+// until they are resolved; evaluate resolves them under the statement's assumptions.
+from annotation a
+where a == @ConditionalOnExpression or a == @Value
+select a.element, a.value.text, a.value.reading, a.value.problems, evaluate(a.value)
+from annotation a where a == @Value select a.element, evaluate(a.value) assuming profiles("staging")
+
+// A repeatable annotation gives one row per use, in declaration order; the container javac writes keeps a row of its
+// own, as has sees it. Every annotation's merged attributes can be read untyped, as Java writes them.
+from annotation a where a.class == fixture.config.PropertiesConfig select a.annotation, a.direct, a.root, a.attributes
+
+// Fields and parameters are elements too.
+from annotation a where a.kind == "FIELD" or a.kind == "PARAMETER" select a.element, a.annotation
+
+// The scope setting decides which classes are listed, as for the code relations.
+with scope ["org.springframework.stereotype.*"] {
+    from annotation a where a.class.simpleName == "Service" select a.element, a.kind, a.annotation, a.direct
+}
+
+// A binding may range over a multi-valued attribute of an earlier one. A method's, a field's and a class's
+// annotations are their annotation attribute: the rows the relation has for that element, narrowed as its rows are.
+from method m, m.annotation a
+where a == @PreAuthorize
+select m, a.direct, a.value.text
+from field f, f.annotation a select f, a.annotation, a.direct
+from type t, t.annotation a where t == fixture.methodsecurity.TenantService select a.annotation, a.direct, a.root
+
+// Through single-valued attributes, and whatever the scope: the scope decides which classes the relations list, not
+// what is on a class reached another way.
+from bean b, b.class.annotation a where a === @Configuration select b.name, a.source
+with scope ["org.springframework.stereotype.*"] {
+    exists method m, m.annotation a where a == @PreAuthorize
+}
+
+// groupedBy and count(): how many methods each annotation is on, fewest first.
+from method m, m.annotation a
+select a.annotation, count()
+groupedBy a.annotation
+orderedBy count(), a.annotation
+}

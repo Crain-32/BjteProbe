@@ -1,0 +1,60 @@
+with domain spring { // every relation and function below is the spring domain's
+// The bean model: where scanning starts, the beans, what they inject, their conditions, the library imports.
+from componentScan s select s.declaredOn, s.basePackage
+from bean b select b.name, b.kind, b.type, b.declaredBy, b.mode
+from injection i select i.bean.name, i.kind, i.member, i.index, i.type, i.qualifier, i.required
+from injection i where i.value != "" select i.bean.name, i.member, i.value, resolve(i.value)
+// What @Value injects: placeholders resolved, then #{...} evaluated.
+from injection i where i.value != "" select i.bean.name, i.member, evaluate(i.value)
+from libraryImport l select l.importedBy, l.imported
+
+// Conditions, and whether they hold: with no assumptions, and with the files as the whole configuration.
+from condition c select c.bean.name, c.text, holds(c)
+from condition c select c.bean.name, c.text, holds(c) assuming config closed
+
+// Bean order. The ingredients: @Order and @Priority on a bean's class and on its @Bean method, what getOrder()
+// returns for an Ordered class (through dataflow), and Spring's default for an unordered bean.
+from bean b, b.class.annotation a where a == @Order select b.name, a.value
+from bean b, b.beanMethod m, m.annotation a where a == @Order select b.name, a.value
+from bean b, b.class.annotation a where a == @Priority select b.name, a.value
+from bean b select b.name, getOrder(b.class)
+from defaultOrder d select d.value, d.constant
+// '!' keeps the rows getOrder has no value for (a class that isn't Ordered), their value UNKNOWN.
+from bean b where b.declaredBy.package == "fixture.order" select b.name, !getOrder(b.class)
+// A call with no value, nothing in doubt, equals nothing: == is FALSE and != TRUE for a class that isn't Ordered. An
+// undetermined order stays UNKNOWN, and so does '!getOrder(..)', whose no value is UNKNOWN.
+from bean b where b.declaredBy.package == "fixture.order" select b.name, getOrder(b.class) == 5, getOrder(b.class) != 5, !getOrder(b.class) == 5
+// The class of the object a @Bean method returns; b.class is its declared type.
+from bean b where b.kind == "BEAN_METHOD" select b.name, b.class, objectClass(b)
+// What Spring sorts an injected collection by: PriorityOrdered beans first, by their order, then the rest by theirs.
+// priorityOrdered(b) is the order of a PriorityOrdered bean and order(b) the order of any other, each with no value
+// where the other applies; '!' keeps those rows, their value UNKNOWN.
+from bean b where b.declaredBy.package == "fixture.order" select b.name orderedBy priorityOrdered(b) then order(b)
+from bean b where b.declaredBy.package == "fixture.order" select b.name, !priorityOrdered(b), !order(b) orderedBy priorityOrdered(b) then order(b)
+// Beans of equal order are listed by where Spring registers them: a class's own definition, then its @Bean methods in
+// declaration order. Across classes that order isn't known, so a bean tied with one of another class is UNKNOWN. The
+// comma and then are one rule: the next key breaks the ties, and orders the rows the one before has no value for.
+from bean b where b.declaredBy.package == "fixture.order" select b.name, registered(b) orderedBy priorityOrdered(b) then order(b), registered(b)
+// The order Spring Security tries its filter chains in: chains of equal order from different classes are UNKNOWN, since
+// Spring's registration order decides between them.
+from bean b where b.class == SecurityFilterChain and enabled(b) select b.name, b.class, order(b), registered(b) orderedBy priorityOrdered(b) then order(b), registered(b)
+// Security 5.x adapters, ordered among themselves: an application has adapters or chain beans, not both
+// (adapterChainConflict), so the 2.7 fixture's adapters are off unless fixture.security.adapters=true.
+from bean b where b.class == WebSecurityConfigurerAdapter select b.name, b.class, enabled(b), order(b), registered(b) orderedBy priorityOrdered(b) then order(b), registered(b)
+
+// The beans Spring injects at each injection point, candidates(i), as its version chooses them (fixture.qualified, in
+// every generation): a @Qualifier against the beans' qualifiers and names, a custom qualifier, then among several
+// @Primary, @Priority and the field's or parameter's name, in the version's order (Dial's highGauge: LowGauge on 5.3,
+// which reads @Priority first; HighGauge from 6.2, which reads the name first). A List is every bean, an Optional the
+// choice, an ObjectProvider UNKNOWN; Well's qualifier isn't read: UNKNOWN, saying why.
+from injection i where i.bean.class.package == "fixture.qualified" select i.bean.name, i.member, i.index, i.type, candidates(i)
+// The version fact behind it: the steps Spring takes, in order.
+from autowireRule r select r.position, r.step, r.reason
+// Spring's rules for five shapes (fixture.beanrules, every generation). RawUser.box: the strict generic match
+// RawAppleBox, not the @Primary raw RawRawBox (Spring's fallback pass runs only where the strict one finds nothing, as
+// for pearBox). WildUser.bin: the one WildBin of a Number. TieUser: UNKNOWN on 5.3 (it fails at the first @Priority
+// tie, TieA's and TieB's), TieC from 6.1.15. RsUser: @Resource by name first, by type where no bean has the name
+// (other: the @Primary RsAlpha). CoUser: Spring doesn't unwrap an Iterable or a Map without String keys (null); a
+// SortedMap only from 6.1. EmUser: Spring injects nothing.
+from injection i where i.bean.class.package == "fixture.beanrules" select i.bean.name, i.member, i.index, i.type, candidates(i)
+}

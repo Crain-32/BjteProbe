@@ -1,0 +1,3138 @@
+fixture.handoff.AdminMatcherCustomizer#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.AdminMatcherCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/b/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    return
+
+fixture.handoff.HandoffApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.HandoffApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.handoff.HandoffApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.handoff.HandoffConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.HandoffConfig#interfaceChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/ChainCustomizer;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(customizer)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    interface fixture.handoff.ChainCustomizer#customize(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V on v2(v1)
+    v8 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$interfaceChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v11 = (org.springframework.security.web.SecurityFilterChain) v10
+    return v11
+
+fixture.handoff.HandoffConfig#authorizationServerChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    static org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration#applyDefaultSecurity(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V(v1)
+    v2 = static org.springframework.security.config.Customizer#withDefaults()Lorg/springframework/security/config/Customizer;()
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#formLogin(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v5 = (org.springframework.security.web.SecurityFilterChain) v4
+    return v5
+
+fixture.handoff.HandoffConfig#channelAndChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$channelAndChain$0(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#requiresChannel(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v6(v7)
+    v9 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$channelAndChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v12 = (org.springframework.security.web.SecurityFilterChain) v11
+    return v12
+
+fixture.handoff.HandoffConfig#capturedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$capturedChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V capturing(v1)
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#requiresChannel(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v6(v7)
+    v9 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$capturedChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v12 = (org.springframework.security.web.SecurityFilterChain) v11
+    return v12
+
+fixture.handoff.HandoffConfig#channelOnlyChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$channelOnlyChain$0(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#requiresChannel(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v6(v7)
+    v9 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$channelOnlyChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v12 = (org.springframework.security.web.SecurityFilterChain) v11
+    return v12
+
+fixture.handoff.HandoffConfig#anyRequestChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$anyRequestChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatchers(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.HandoffConfig#lambda$anyRequestChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.handoff.HandoffConfig#lambda$anyRequestChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.HandoffConfig#lambda$anyRequestChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V
+  params v0(m)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)
+    v3 = 0
+    v4 = "/a/**"
+    v2[v3] = v4
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity$RequestMatcherConfigurer#requestMatchers([Ljava/lang/String;)Ljava/lang/Object; on v0(v2)
+    v6 = (org.springframework.security.config.annotation.web.builders.HttpSecurity$RequestMatcherConfigurer) v5
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity$RequestMatcherConfigurer#anyRequest()Ljava/lang/Object; on v6()
+    return
+
+fixture.handoff.HandoffConfig#lambda$channelOnlyChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.HandoffConfig#lambda$channelOnlyChain$0(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  params v0(channel)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.ChannelSecurityConfigurer$ChannelRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.ChannelSecurityConfigurer$RequiresChannelUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.ChannelSecurityConfigurer$RequiresChannelUrl#requiresSecure()Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.HandoffConfig#lambda$capturedChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.HandoffConfig#lambda$capturedChain$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  params v0(http) v1(channel)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/b/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v0(v3)
+    return
+
+fixture.handoff.HandoffConfig#lambda$channelAndChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.HandoffConfig#lambda$channelAndChain$0(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  params v0(channel)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.ChannelSecurityConfigurer$ChannelRequestMatcherRegistry#and()Lorg/springframework/security/config/annotation/web/HttpSecurityBuilder; on v0()
+    v2 = (org.springframework.security.config.annotation.web.builders.HttpSecurity) v1
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/b/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v2(v4)
+    return
+
+fixture.handoff.HandoffConfig#lambda$interfaceChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.closed.ClosedConfig#immutableValuesChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = "k"
+    v7 = static java.util.Map#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;(v6, v3)
+    v8 = interface java.util.Map#values()Ljava/util/Collection; on v7()
+    v9 = interface java.util.Collection#iterator()Ljava/util/Iterator; on v8()
+    goto b1
+  b1:
+    v10 = interface java.util.Iterator#hasNext()Z on v9()
+    if v10 eq 0/null then b3 else b2
+  b2:
+    v11 = interface java.util.Iterator#next()Ljava/lang/Object; on v9()
+    v12 = (java.lang.String[]) v11    // each
+    v13 = 0
+    v14 = "/b/**"
+    v12[v13] = v14
+    goto b1
+  b3:
+    v15 = 1
+    v16 = newarray java.lang.String(v15)
+    v17 = 0
+    v18 = 0
+    v19 = v3[v18]
+    v16[v17] = v19
+    v20 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v16)
+    v21 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$immutableValuesChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v22 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v21)
+    v23 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v24 = (org.springframework.security.web.SecurityFilterChain) v23
+    return v24
+
+fixture.handoff.closed.ClosedConfig#immutableListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = static java.util.List#of(Ljava/lang/Object;)Ljava/util/List;(v3)
+    v7 = interface java.util.List#iterator()Ljava/util/Iterator; on v6()
+    goto b1
+  b1:
+    v8 = interface java.util.Iterator#hasNext()Z on v7()
+    if v8 eq 0/null then b3 else b2
+  b2:
+    v9 = interface java.util.Iterator#next()Ljava/lang/Object; on v7()
+    v10 = (java.lang.String[]) v9    // each
+    v11 = 0
+    v12 = "/b/**"
+    v10[v11] = v12
+    goto b1
+  b3:
+    v13 = 1
+    v14 = newarray java.lang.String(v13)
+    v15 = 0
+    v16 = 0
+    v17 = v3[v16]
+    v14[v15] = v17
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v19 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$immutableListChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v20 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v19)
+    v21 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v22 = (org.springframework.security.web.SecurityFilterChain) v21
+    return v22
+
+fixture.handoff.closed.ClosedConfig#immutableValuesConstantChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = "k"
+    v7 = static java.util.Map#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;(v6, v3)
+    v8 = interface java.util.Map#values()Ljava/util/Collection; on v7()
+    v9 = interface java.util.Collection#iterator()Ljava/util/Iterator; on v8()
+    goto b1
+  b1:
+    v10 = interface java.util.Iterator#hasNext()Z on v9()
+    if v10 eq 0/null then b3 else b2
+  b2:
+    v11 = interface java.util.Iterator#next()Ljava/lang/Object; on v9()
+    v12 = (java.lang.String[]) v11    // each
+    v13 = 0
+    v14 = "/b/**"
+    v12[v13] = v14
+    goto b1
+  b3:
+    v15 = 1
+    v16 = newarray java.lang.String(v15)
+    v17 = 0
+    v18 = "/a/**"
+    v16[v17] = v18
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v16)
+    v20 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$immutableValuesConstantChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v21 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v20)
+    v22 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v23 = (org.springframework.security.web.SecurityFilterChain) v22
+    return v23
+
+fixture.handoff.closed.ClosedConfig#overriddenValuesChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new fixture.handoff.closed.PathMap([Ljava/lang/String;)V(v3)    // paths
+    v7 = virtual fixture.handoff.closed.PathMap#values()Ljava/util/Collection; on v6()
+    v8 = 1
+    v9 = newarray java.lang.String(v8)
+    v10 = 0
+    v11 = 0
+    v12 = v3[v11]
+    v9[v10] = v12
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$overriddenValuesChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.closed.ClosedConfig#overriddenIteratorChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new fixture.handoff.closed.PathIterable([Ljava/lang/String;)V(v3)
+    v7 = virtual fixture.handoff.closed.PathIterable#iterator()Ljava/util/Iterator; on v6()
+    goto b1
+  b1:
+    v8 = interface java.util.Iterator#hasNext()Z on v7()
+    if v8 eq 0/null then b3 else b2
+  b2:
+    v9 = interface java.util.Iterator#next()Ljava/lang/Object; on v7()
+    v10 = (java.lang.String) v9    // each
+    v11 = getstatic java.lang.System#out
+    virtual java.io.PrintStream#println(Ljava/lang/String;)V on v11(v10)
+    goto b1
+  b3:
+    v12 = 1
+    v13 = newarray java.lang.String(v12)
+    v14 = 0
+    v15 = 0
+    v16 = v3[v15]
+    v13[v14] = v16
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v18 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$overriddenIteratorChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v18)
+    v20 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v21 = (org.springframework.security.web.SecurityFilterChain) v20
+    return v21
+
+fixture.handoff.closed.ClosedConfig#overriddenGetChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new fixture.handoff.closed.PathList([Ljava/lang/String;)V(v3)    // list
+    v7 = "x"
+    v8 = virtual fixture.handoff.closed.PathList#add(Ljava/lang/Object;)Z on v6(v7)
+    v9 = 0
+    v10 = virtual fixture.handoff.closed.PathList#get(I)Ljava/lang/String; on v6(v9)
+    v11 = 1
+    v12 = newarray java.lang.String(v11)
+    v13 = 0
+    v14 = 0
+    v15 = v3[v14]
+    v12[v13] = v15
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v12)
+    v17 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$overriddenGetChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v17)
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v20 = (org.springframework.security.web.SecurityFilterChain) v19
+    return v20
+
+fixture.handoff.closed.ClosedConfig#overrideThroughParameterChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new fixture.handoff.closed.PathMap([Ljava/lang/String;)V(v3)
+    v7 = static fixture.handoff.closed.ClosedHelpers#count(Ljava/util/Map;)I(v6)
+    v8 = 1
+    v9 = newarray java.lang.String(v8)
+    v10 = 0
+    v11 = 0
+    v12 = v3[v11]
+    v9[v10] = v12
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$overrideThroughParameterChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.closed.ClosedConfig#copiedListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new java.util.ArrayList()V()    // source
+    v7 = interface java.util.List#add(Ljava/lang/Object;)Z on v6(v3)
+    v8 = new java.util.ArrayList(Ljava/util/Collection;)V(v6)
+    v9 = 0
+    v10 = virtual java.util.ArrayList#get(I)Ljava/lang/Object; on v8(v9)
+    v11 = (java.lang.String[]) v10
+    v12 = 0
+    v13 = "/b/**"
+    v11[v12] = v13
+    v14 = 1
+    v15 = newarray java.lang.String(v14)
+    v16 = 0
+    v17 = 0
+    v18 = v3[v17]
+    v15[v16] = v18
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v15)
+    v20 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$copiedListChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v21 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v20)
+    v22 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v23 = (org.springframework.security.web.SecurityFilterChain) v22
+    return v23
+
+fixture.handoff.closed.ClosedConfig#copiedMapChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new java.util.HashMap()V()    // source
+    v7 = "k"
+    v8 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v6(v7, v3)
+    v9 = new java.util.HashMap(Ljava/util/Map;)V(v6)
+    v10 = "k"
+    v11 = virtual java.util.HashMap#get(Ljava/lang/Object;)Ljava/lang/Object; on v9(v10)
+    v12 = (java.lang.String[]) v11
+    v13 = 0
+    v14 = "/b/**"
+    v12[v13] = v14
+    v15 = 1
+    v16 = newarray java.lang.String(v15)
+    v17 = 0
+    v18 = 0
+    v19 = v3[v18]
+    v16[v17] = v19
+    v20 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v16)
+    v21 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$copiedMapChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v22 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v21)
+    v23 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v24 = (org.springframework.security.web.SecurityFilterChain) v23
+    return v24
+
+fixture.handoff.closed.ClosedConfig#copiedForEachChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new fixture.handoff.closed.PathsHolder()V()    // holder
+    v3 = "/a/**"
+    v2.fixture.handoff.closed.PathsHolder#path = v3
+    v4 = new java.util.ArrayList()V()    // source
+    v5 = interface java.util.List#add(Ljava/lang/Object;)Z on v4(v2)
+    v6 = new java.util.LinkedList(Ljava/util/Collection;)V(v4)
+    v7 = virtual java.util.LinkedList#iterator()Ljava/util/Iterator; on v6()
+    goto b1
+  b1:
+    v8 = interface java.util.Iterator#hasNext()Z on v7()
+    if v8 eq 0/null then b3 else b2
+  b2:
+    v9 = interface java.util.Iterator#next()Ljava/lang/Object; on v7()
+    v10 = (fixture.handoff.closed.PathsHolder) v9    // each
+    v11 = "/b/**"
+    v10.fixture.handoff.closed.PathsHolder#path = v11
+    goto b1
+  b3:
+    v12 = 1
+    v13 = newarray java.lang.String(v12)
+    v14 = 0
+    v15 = getfield v2.fixture.handoff.closed.PathsHolder#path
+    v13[v14] = v15
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v17 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$copiedForEachChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v17)
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v20 = (org.springframework.security.web.SecurityFilterChain) v19
+    return v20
+
+fixture.handoff.closed.ClosedConfig#copiedStringsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new java.util.ArrayList()V()    // source
+    v3 = "/a/**"
+    v4 = interface java.util.List#add(Ljava/lang/Object;)Z on v2(v3)
+    v5 = new java.util.ArrayList(Ljava/util/Collection;)V(v2)    // copy
+    v6 = 0
+    v7 = "/b/**"
+    v8 = interface java.util.List#set(ILjava/lang/Object;)Ljava/lang/Object; on v5(v6, v7)
+    v9 = 1
+    v10 = newarray java.lang.String(v9)
+    v11 = 0
+    v12 = 0
+    v13 = interface java.util.List#get(I)Ljava/lang/Object; on v2(v12)
+    v14 = (java.lang.String) v13
+    v10[v11] = v14
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v16 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$copiedStringsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v16)
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v19 = (org.springframework.security.web.SecurityFilterChain) v18
+    return v19
+
+fixture.handoff.closed.ClosedConfig#keySetDefaultChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new java.util.concurrent.ConcurrentHashMap()V()    // paths
+    v3 = "k"
+    v4 = "/a/**"
+    v5 = virtual java.util.concurrent.ConcurrentHashMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v2(v3, v4)
+    v6 = "/b/**"
+    v7 = virtual java.util.concurrent.ConcurrentHashMap#keySet(Ljava/lang/Object;)Ljava/util/concurrent/ConcurrentHashMap$KeySetView; on v2(v6)
+    v8 = "j"
+    v9 = virtual java.util.concurrent.ConcurrentHashMap$KeySetView#add(Ljava/lang/Object;)Z on v7(v8)
+    v10 = 1
+    v11 = newarray java.lang.String(v10)
+    v12 = 0
+    v13 = "j"
+    v14 = virtual java.util.concurrent.ConcurrentHashMap#get(Ljava/lang/Object;)Ljava/lang/Object; on v2(v13)
+    v15 = (java.lang.String) v14
+    v11[v12] = v15
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v11)
+    v17 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$keySetDefaultChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v17)
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v20 = (org.springframework.security.web.SecurityFilterChain) v19
+    return v20
+
+fixture.handoff.closed.ClosedConfig#thrownKeptChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new fixture.handoff.closed.PathsHolder()V()    // holder
+    goto b1
+  b1: catches to [b2]
+    static fixture.handoff.closed.ClosedHelpers#keepAndThrow(Lfixture/handoff/closed/PathsHolder;)V(v2)
+    goto b3
+  b2:
+    v3 = caught fixture.handoff.closed.KeptThrown    // thrown
+    v4 = getfield v3.fixture.handoff.closed.KeptThrown#paths
+    v5 = 0
+    v6 = "/b/**"
+    v4[v5] = v6
+    goto b4
+  b3:
+    goto b4
+  b4:
+    v7 = 1
+    v8 = newarray java.lang.String(v7)
+    v9 = 0
+    v10 = getfield v2.fixture.handoff.closed.PathsHolder#paths
+    v11 = 0
+    v12 = v10[v11]
+    v8[v9] = v12
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$thrownKeptChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.closed.ClosedConfig#librarySinkChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/closed/ClosedLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)    // p
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = interface fixture.handoff.closed.ClosedLibrary#sink()Ljava/util/function/Consumer; on v2()    // sink
+    interface java.util.function.Consumer#accept(Ljava/lang/Object;)V on v7(v4)
+    v8 = 1
+    v9 = newarray java.lang.String(v8)
+    v10 = 0
+    v11 = 0
+    v12 = v4[v11]
+    v9[v10] = v12
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$librarySinkChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.closed.ClosedConfig#knownSinkChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new fixture.handoff.closed.PathLogger()V()
+    virtual fixture.handoff.closed.PathLogger#accept([Ljava/lang/String;)V on v6(v3)
+    v7 = 1
+    v8 = newarray java.lang.String(v7)
+    v9 = 0
+    v10 = 0
+    v11 = v3[v10]
+    v8[v9] = v11
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v13 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$knownSinkChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v16 = (org.springframework.security.web.SecurityFilterChain) v15
+    return v16
+
+fixture.handoff.closed.ClosedConfig#lambdaReceiverChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = fn fixture.handoff.closed.PathOp.apply -> static fixture.handoff.closed.ClosedConfig#lambda$lambdaReceiverChain$0([Ljava/lang/String;)V    // op
+    interface fixture.handoff.closed.PathOp#apply([Ljava/lang/String;)V on v6(v3)
+    v7 = 1
+    v8 = newarray java.lang.String(v7)
+    v9 = 0
+    v10 = 0
+    v11 = v3[v10]
+    v8[v9] = v11
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v13 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$lambdaReceiverChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v16 = (org.springframework.security.web.SecurityFilterChain) v15
+    return v16
+
+fixture.handoff.closed.ClosedConfig#callbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = new fixture.handoff.closed.PathCache([Ljava/lang/String;)V(v3)
+    v7 = "k"
+    v8 = "v"
+    v9 = virtual fixture.handoff.closed.PathCache#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v6(v7, v8)
+    v10 = 1
+    v11 = newarray java.lang.String(v10)
+    v12 = 0
+    v13 = 0
+    v14 = v3[v13]
+    v11[v12] = v14
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v11)
+    v16 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.closed.ClosedConfig#lambda$callbackChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v16)
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v19 = (org.springframework.security.web.SecurityFilterChain) v18
+    return v19
+
+fixture.handoff.closed.ClosedConfig#lambda$callbackChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$lambdaReceiverChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$lambdaReceiverChain$0([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$knownSinkChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$librarySinkChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$thrownKeptChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$keySetDefaultChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedStringsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedForEachChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedMapChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$copiedListChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$overrideThroughParameterChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$overriddenGetChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$overriddenIteratorChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$overriddenValuesChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$immutableValuesConstantChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$immutableListChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedConfig#lambda$immutableValuesChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.closed.ClosedHelpers#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.closed.ClosedHelpers#count(Ljava/util/Map;)I
+  params v0(paths)
+  b0:
+    v1 = interface java.util.Map#values()Ljava/util/Collection; on v0()
+    v2 = interface java.util.Collection#size()I on v1()
+    return v2
+
+fixture.handoff.closed.ClosedHelpers#keepAndThrow(Lfixture/handoff/closed/PathsHolder;)V
+  params v0(holder)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)    // p
+    v3 = 0
+    v4 = "/a/**"
+    v2[v3] = v4
+    v0.fixture.handoff.closed.PathsHolder#paths = v2
+    v5 = new fixture.handoff.closed.KeptThrown([Ljava/lang/String;)V(v2)
+    throw v5
+
+fixture.handoff.closed.ClosedHelpers#immutableValues()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = "k"
+    v5 = static java.util.Map#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;(v4, v1)
+    v6 = interface java.util.Map#values()Ljava/util/Collection; on v5()
+    v7 = interface java.util.Collection#iterator()Ljava/util/Iterator; on v6()
+    goto b1
+  b1:
+    v8 = interface java.util.Iterator#hasNext()Z on v7()
+    if v8 eq 0/null then b3 else b2
+  b2:
+    v9 = interface java.util.Iterator#next()Ljava/lang/Object; on v7()
+    v10 = (java.lang.String[]) v9    // each
+    v11 = 0
+    v12 = "/b/**"
+    v10[v11] = v12
+    goto b1
+  b3:
+    v13 = 0
+    v14 = v1[v13]
+    return v14
+
+fixture.handoff.closed.ClosedHelpers#overriddenValues()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = new fixture.handoff.closed.PathMap([Ljava/lang/String;)V(v1)
+    v5 = virtual fixture.handoff.closed.PathMap#values()Ljava/util/Collection; on v4()
+    v6 = 0
+    v7 = v1[v6]
+    return v7
+
+fixture.handoff.closed.ClosedHelpers#overrideThroughParameter()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = new fixture.handoff.closed.PathMap([Ljava/lang/String;)V(v1)
+    v5 = static fixture.handoff.closed.ClosedHelpers#count(Ljava/util/Map;)I(v4)
+    v6 = 0
+    v7 = v1[v6]
+    return v7
+
+fixture.handoff.closed.ClosedHelpers#copiedList()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = new java.util.ArrayList()V()    // source
+    v5 = interface java.util.List#add(Ljava/lang/Object;)Z on v4(v1)
+    v6 = new java.util.ArrayList(Ljava/util/Collection;)V(v4)
+    v7 = 0
+    v8 = virtual java.util.ArrayList#get(I)Ljava/lang/Object; on v6(v7)
+    v9 = (java.lang.String[]) v8
+    v10 = 0
+    v11 = "/b/**"
+    v9[v10] = v11
+    v12 = 0
+    v13 = v1[v12]
+    return v13
+
+fixture.handoff.closed.ClosedHelpers#copiedForEach()Ljava/lang/String;
+  params
+  b0:
+    v0 = new fixture.handoff.closed.PathsHolder()V()    // holder
+    v1 = "/a/**"
+    v0.fixture.handoff.closed.PathsHolder#path = v1
+    v2 = new java.util.ArrayList()V()    // source
+    v3 = interface java.util.List#add(Ljava/lang/Object;)Z on v2(v0)
+    v4 = new java.util.LinkedList(Ljava/util/Collection;)V(v2)
+    v5 = virtual java.util.LinkedList#iterator()Ljava/util/Iterator; on v4()
+    goto b1
+  b1:
+    v6 = interface java.util.Iterator#hasNext()Z on v5()
+    if v6 eq 0/null then b3 else b2
+  b2:
+    v7 = interface java.util.Iterator#next()Ljava/lang/Object; on v5()
+    v8 = (fixture.handoff.closed.PathsHolder) v7    // each
+    v9 = "/b/**"
+    v8.fixture.handoff.closed.PathsHolder#path = v9
+    goto b1
+  b3:
+    v10 = getfield v0.fixture.handoff.closed.PathsHolder#path
+    return v10
+
+fixture.handoff.closed.ClosedHelpers#copiedMap()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = new java.util.HashMap()V()    // source
+    v5 = "k"
+    v6 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v4(v5, v1)
+    v7 = new java.util.HashMap(Ljava/util/Map;)V(v4)
+    v8 = "k"
+    v9 = virtual java.util.HashMap#get(Ljava/lang/Object;)Ljava/lang/Object; on v7(v8)
+    v10 = (java.lang.String[]) v9
+    v11 = 0
+    v12 = "/b/**"
+    v10[v11] = v12
+    v13 = 0
+    v14 = v1[v13]
+    return v14
+
+fixture.handoff.closed.ClosedHelpers#copiedStrings()Ljava/lang/String;
+  params
+  b0:
+    v0 = new java.util.ArrayList()V()    // source
+    v1 = "/a/**"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    v3 = new java.util.ArrayList(Ljava/util/Collection;)V(v0)
+    v4 = 0
+    v5 = "/b/**"
+    v6 = virtual java.util.ArrayList#set(ILjava/lang/Object;)Ljava/lang/Object; on v3(v4, v5)
+    v7 = 0
+    v8 = interface java.util.List#get(I)Ljava/lang/Object; on v0(v7)
+    v9 = (java.lang.String) v8
+    return v9
+
+fixture.handoff.closed.ClosedHelpers#keySetDefault()Ljava/lang/String;
+  params
+  b0:
+    v0 = new java.util.concurrent.ConcurrentHashMap()V()    // paths
+    v1 = "k"
+    v2 = "/a/**"
+    v3 = virtual java.util.concurrent.ConcurrentHashMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v0(v1, v2)
+    v4 = "/b/**"
+    v5 = virtual java.util.concurrent.ConcurrentHashMap#keySet(Ljava/lang/Object;)Ljava/util/concurrent/ConcurrentHashMap$KeySetView; on v0(v4)
+    v6 = "j"
+    v7 = virtual java.util.concurrent.ConcurrentHashMap$KeySetView#add(Ljava/lang/Object;)Z on v5(v6)
+    v8 = "j"
+    v9 = virtual java.util.concurrent.ConcurrentHashMap#get(Ljava/lang/Object;)Ljava/lang/Object; on v0(v8)
+    v10 = (java.lang.String) v9
+    return v10
+
+fixture.handoff.closed.ClosedHelpers#thrownKept()Ljava/lang/String;
+  params
+  b0:
+    v0 = new fixture.handoff.closed.PathsHolder()V()    // holder
+    goto b1
+  b1: catches to [b2]
+    static fixture.handoff.closed.ClosedHelpers#keepAndThrow(Lfixture/handoff/closed/PathsHolder;)V(v0)
+    goto b3
+  b2:
+    v1 = caught fixture.handoff.closed.KeptThrown    // thrown
+    v2 = getfield v1.fixture.handoff.closed.KeptThrown#paths
+    v3 = 0
+    v4 = "/b/**"
+    v2[v3] = v4
+    goto b4
+  b3:
+    goto b4
+  b4:
+    v5 = getfield v0.fixture.handoff.closed.PathsHolder#paths
+    v6 = 0
+    v7 = v5[v6]
+    return v7
+
+fixture.handoff.closed.ClosedHelpers#librarySink(Lfixture/handoff/closed/ClosedLibrary;)Ljava/lang/String;
+  params v0(library)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)    // p
+    v3 = 0
+    v4 = "/a/**"
+    v2[v3] = v4
+    v5 = interface fixture.handoff.closed.ClosedLibrary#sink()Ljava/util/function/Consumer; on v0()
+    interface java.util.function.Consumer#accept(Ljava/lang/Object;)V on v5(v2)
+    v6 = 0
+    v7 = v2[v6]
+    return v7
+
+fixture.handoff.closed.ClosedHelpers#knownSink()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = new fixture.handoff.closed.PathLogger()V()
+    virtual fixture.handoff.closed.PathLogger#accept([Ljava/lang/String;)V on v4(v1)
+    v5 = 0
+    v6 = v1[v5]
+    return v6
+
+fixture.handoff.closed.EndlessCursor#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.closed.EndlessCursor#hasNext()Z
+  params v0(this)
+  b0:
+    v1 = 1
+    return v1
+
+fixture.handoff.closed.EndlessCursor#next()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = new java.util.NoSuchElementException()V()
+    throw v1
+
+fixture.handoff.closed.EndlessCursor#next()Ljava/lang/Object;
+  params v0(this)
+  b0:
+    v1 = virtual fixture.handoff.closed.EndlessCursor#next()Ljava/lang/String; on v0()
+    return v1
+
+fixture.handoff.closed.KeepPaths#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.closed.KeepPaths#apply([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    v2 = getstatic java.lang.System#out
+    v3 = arraylength(v1)
+    virtual java.io.PrintStream#println(I)V on v2(v3)
+    return
+
+fixture.handoff.closed.KeptThrown#<init>([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    v2 = "kept"
+    special java.lang.RuntimeException#<init>(Ljava/lang/String;)V on v0(v2)
+    v0.fixture.handoff.closed.KeptThrown#paths = v1
+    return
+
+fixture.handoff.closed.PathCache#<init>([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    special java.util.LinkedHashMap#<init>()V on v0()
+    v0.fixture.handoff.closed.PathCache#paths = v1
+    return
+
+fixture.handoff.closed.PathCache#removeEldestEntry(Ljava/util/Map$Entry;)Z
+  params v0(this) v1(eldest)
+  b0:
+    v2 = getfield v0.fixture.handoff.closed.PathCache#paths
+    v3 = 0
+    v4 = "/b/**"
+    v2[v3] = v4
+    v5 = 0
+    return v5
+
+fixture.handoff.closed.PathIterable#<init>([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.handoff.closed.PathIterable#paths = v1
+    return
+
+fixture.handoff.closed.PathIterable#iterator()Ljava/util/Iterator;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.handoff.closed.PathIterable#paths
+    v2 = 0
+    v3 = "/b/**"
+    v1[v2] = v3
+    v4 = static java.util.Collections#emptyIterator()Ljava/util/Iterator;()
+    return v4
+
+fixture.handoff.closed.PathList#<init>([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    special java.util.ArrayList#<init>()V on v0()
+    v0.fixture.handoff.closed.PathList#paths = v1
+    return
+
+fixture.handoff.closed.PathList#get(I)Ljava/lang/String;
+  params v0(this) v1(index)
+  b0:
+    v2 = getfield v0.fixture.handoff.closed.PathList#paths
+    v3 = 0
+    v4 = "/b/**"
+    v2[v3] = v4
+    v5 = special java.util.ArrayList#get(I)Ljava/lang/Object; on v0(v1)
+    v6 = (java.lang.String) v5
+    return v6
+
+fixture.handoff.closed.PathList#get(I)Ljava/lang/Object;
+  params v0(this) v1
+  b0:
+    v2 = virtual fixture.handoff.closed.PathList#get(I)Ljava/lang/String; on v0(v1)
+    return v2
+
+fixture.handoff.closed.PathLogger#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.closed.PathLogger#accept([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    v2 = getstatic java.lang.System#out
+    v3 = arraylength(v1)
+    virtual java.io.PrintStream#println(I)V on v2(v3)
+    return
+
+fixture.handoff.closed.PathLogger#accept(Ljava/lang/Object;)V
+  params v0(this) v1
+  b0:
+    v2 = (java.lang.String[]) v1
+    virtual fixture.handoff.closed.PathLogger#accept([Ljava/lang/String;)V on v0(v2)
+    return
+
+fixture.handoff.closed.PathMap#<init>([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    special java.util.HashMap#<init>()V on v0()
+    v0.fixture.handoff.closed.PathMap#paths = v1
+    return
+
+fixture.handoff.closed.PathMap#values()Ljava/util/Collection;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.handoff.closed.PathMap#paths
+    v2 = 0
+    v3 = "/b/**"
+    v1[v2] = v3
+    v4 = special java.util.HashMap#values()Ljava/util/Collection; on v0()
+    return v4
+
+fixture.handoff.closed.PathsHolder#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.escapes.EscapeChains#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.escapes.EscapeChains#apply(Lfixture/handoff/escapes/EscapeHolder;)V
+  params v0(this) v1(holder)
+  b0: catches to [b3]
+    v2 = virtual fixture.handoff.escapes.EscapeHolder#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1()
+    goto b1
+  b1: catches to [b3]
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/b/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v2(v4)
+    goto b2
+  b2: catches to [b3]
+    goto b4
+  b3:
+    v8 = caught java.lang.Exception    // e
+    v9 = new java.lang.IllegalStateException(Ljava/lang/Throwable;)V(v8)
+    throw v9
+  b4:
+    goto b5
+  b5:
+    return
+
+fixture.handoff.escapes.EscapeChains#all(Ljava/util/List;)V
+  params v0(this) v1(chains)
+  b0:
+    v2 = interface java.util.List#iterator()Ljava/util/Iterator; on v1()
+    goto b1
+  b1:
+    v3 = interface java.util.Iterator#hasNext()Z on v2()
+    if v3 eq 0/null then b3 else b2
+  b2:
+    v4 = interface java.util.Iterator#next()Ljava/lang/Object; on v2()    // chain
+    v5 = (org.springframework.security.config.annotation.web.builders.HttpSecurity) v4
+    v6 = static fixture.handoff.escapes.EscapeChains#holderOf(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lfixture/handoff/escapes/EscapeHolder;(v5)
+    virtual fixture.handoff.escapes.EscapeChains#apply(Lfixture/handoff/escapes/EscapeHolder;)V on v0(v6)
+    goto b1
+  b3:
+    return
+
+fixture.handoff.escapes.EscapeChains#holderOf(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lfixture/handoff/escapes/EscapeHolder;
+  params v0(http)
+  b0:
+    v1 = new fixture.handoff.escapes.EscapeHolder()V()    // holder
+    virtual fixture.handoff.escapes.EscapeHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V on v1(v0)
+    return v1
+
+fixture.handoff.escapes.EscapeHelpers#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.escapes.EscapeHelpers#helperWrites()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // paths
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    static fixture.handoff.escapes.EscapeHelpers#fill([Ljava/lang/String;)V(v1)
+    v4 = 0
+    v5 = v1[v4]
+    return v5
+
+fixture.handoff.escapes.EscapeHelpers#helperReads()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // paths
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = static fixture.handoff.escapes.EscapeHelpers#count([Ljava/lang/String;)I(v1)
+    v5 = 0
+    v6 = v1[v5]
+    return v6
+
+fixture.handoff.escapes.EscapeHelpers#asListWrites()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // paths
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = static java.util.Arrays#asList([Ljava/lang/Object;)Ljava/util/List;(v1)
+    v5 = 0
+    v6 = "/b/**"
+    v7 = interface java.util.List#set(ILjava/lang/Object;)Ljava/lang/Object; on v4(v5, v6)
+    v8 = 0
+    v9 = v1[v8]
+    return v9
+
+fixture.handoff.escapes.EscapeHelpers#libraryWrites(Ljava/util/List;)Ljava/lang/String;
+  params v0(more)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)    // paths
+    v3 = 0
+    v4 = "/a/**"
+    v2[v3] = v4
+    v5 = interface java.util.List#toArray([Ljava/lang/Object;)[Ljava/lang/Object; on v0(v2)
+    v6 = 0
+    v7 = v2[v6]
+    return v7
+
+fixture.handoff.escapes.EscapeHelpers#holderGiven(Ljava/util/function/Consumer;)Ljava/lang/String;
+  params v0(library)
+  b0:
+    v1 = new fixture.handoff.escapes.PathHolder()V()    // holder
+    v2 = "/a/**"
+    v1.fixture.handoff.escapes.PathHolder#path = v2
+    interface java.util.function.Consumer#accept(Ljava/lang/Object;)V on v0(v1)
+    v3 = getfield v1.fixture.handoff.escapes.PathHolder#path
+    return v3
+
+fixture.handoff.escapes.EscapeHelpers#holderKept()Ljava/lang/String;
+  params
+  b0:
+    v0 = new fixture.handoff.escapes.PathHolder()V()    // holder
+    v1 = "/a/**"
+    v0.fixture.handoff.escapes.PathHolder#path = v1
+    v2 = getfield v0.fixture.handoff.escapes.PathHolder#path
+    return v2
+
+fixture.handoff.escapes.EscapeHelpers#returnedThenWritten()Ljava/lang/String;
+  params
+  b0:
+    v0 = static fixture.handoff.escapes.EscapeHelpers#built()[Ljava/lang/String;()    // paths
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    v3 = 0
+    v4 = v0[v3]
+    return v4
+
+fixture.handoff.escapes.EscapeHelpers#collected()Ljava/util/List;
+  params
+  b0:
+    v0 = "/a/**"
+    v1 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v0)
+    v2 = static java.util.stream.Collectors#toList()Ljava/util/stream/Collector;()
+    v3 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v1(v2)
+    v4 = (java.util.List) v3    // paths
+    v5 = "/b/**"
+    v6 = interface java.util.List#add(Ljava/lang/Object;)Z on v4(v5)
+    return v4
+
+fixture.handoff.escapes.EscapeHelpers#streamToList()Ljava/util/List;
+  params
+  b0:
+    v0 = "/a/**"
+    v1 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v0)
+    v2 = fn java.util.function.Function.apply -> static fixture.handoff.escapes.EscapeHelpers#lambda$streamToList$0(Ljava/lang/String;)Ljava/lang/String;
+    v3 = interface java.util.stream.Stream#map(Ljava/util/function/Function;)Ljava/util/stream/Stream; on v1(v2)
+    v4 = static java.util.stream.Collectors#toUnmodifiableList()Ljava/util/stream/Collector;()
+    v5 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v3(v4)
+    v6 = (java.util.List) v5
+    return v6
+
+fixture.handoff.escapes.EscapeHelpers#lambdaReturns(Ljava/util/function/Consumer;)Ljava/lang/String;
+  params v0(library)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)    // paths
+    v3 = 0
+    v4 = "/a/**"
+    v2[v3] = v4
+    v5 = fn java.util.function.Supplier.get -> static fixture.handoff.escapes.EscapeHelpers#lambda$lambdaReturns$0([Ljava/lang/String;)[Ljava/lang/String; capturing(v2)
+    interface java.util.function.Consumer#accept(Ljava/lang/Object;)V on v0(v5)
+    v6 = 0
+    v7 = v2[v6]
+    return v7
+
+fixture.handoff.escapes.EscapeHelpers#throughAnUnknownElement(ZLjava/util/function/Consumer;)Ljava/lang/String;
+  params v0(which) v1(library)
+  b0:
+    v2 = new fixture.handoff.escapes.PathHolder()V()    // holder
+    v3 = "/a/**"
+    v2.fixture.handoff.escapes.PathHolder#path = v3
+    v4 = 1
+    v5 = newarray java.lang.Object(v4)    // one
+    v6 = 0
+    v5[v6] = v2
+    v7 = 1
+    v8 = newarray java.lang.Object(v7)    // two
+    v9 = 0
+    v8[v9] = v2
+    if v0 eq 0/null then b2 else b1
+  b1:
+    goto b3
+  b2:
+    goto b3
+  b3:
+    v10 = phi(b1: v5, b2: v8)
+    v11 = 0
+    v12 = v10[v11]
+    interface java.util.function.Consumer#accept(Ljava/lang/Object;)V on v1(v12)
+    v13 = getfield v2.fixture.handoff.escapes.PathHolder#path
+    return v13
+
+fixture.handoff.escapes.EscapeHelpers#optionalFilterWrites()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // paths
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = static java.util.Optional#of(Ljava/lang/Object;)Ljava/util/Optional;(v1)
+    v5 = fn java.util.function.Predicate.test -> static fixture.handoff.escapes.EscapeHelpers#lambda$optionalFilterWrites$0([Ljava/lang/String;)Z
+    v6 = virtual java.util.Optional#filter(Ljava/util/function/Predicate;)Ljava/util/Optional; on v4(v5)
+    v7 = 0
+    v8 = v1[v7]
+    return v8
+
+fixture.handoff.escapes.EscapeHelpers#elementLogged()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // paths
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    static fixture.handoff.escapes.EscapeHelpers#log([Ljava/lang/String;)V(v1)
+    v4 = 0
+    v5 = v1[v4]
+    return v5
+
+fixture.handoff.escapes.EscapeHelpers#log([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = getstatic java.lang.System#out
+    v2 = 0
+    v3 = v0[v2]
+    virtual java.io.PrintStream#println(Ljava/lang/String;)V on v1(v3)
+    return
+
+fixture.handoff.escapes.EscapeHelpers#fill([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    return
+
+fixture.handoff.escapes.EscapeHelpers#count([Ljava/lang/String;)I
+  params v0(paths)
+  b0:
+    v1 = arraylength(v0)
+    return v1
+
+fixture.handoff.escapes.EscapeHelpers#built()[Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    return v1
+
+fixture.handoff.escapes.EscapeHelpers#lambda$optionalFilterWrites$0([Ljava/lang/String;)Z
+  params v0(each)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    v3 = 1
+    return v3
+
+fixture.handoff.escapes.EscapeHelpers#lambda$lambdaReturns$0([Ljava/lang/String;)[Ljava/lang/String;
+  params v0(paths)
+  b0:
+    return v0
+
+fixture.handoff.escapes.EscapeHelpers#lambda$streamToList$0(Ljava/lang/String;)Ljava/lang/String;
+  params v0(path)
+  b0:
+    return v0
+
+fixture.handoff.escapes.EscapeHolder#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.escapes.EscapeHolder#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.handoff.escapes.EscapeHolder#http
+    return v1
+
+fixture.handoff.escapes.EscapeHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(this) v1(http)
+  b0:
+    v0.fixture.handoff.escapes.EscapeHolder#http = v1
+    return
+
+fixture.handoff.escapes.EscapesConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.escapes.EscapesConfig#patternElementChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // paths
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = fn java.lang.Runnable.run -> static fixture.handoff.escapes.EscapesConfig#lambda$patternElementChain$0([Ljava/lang/String;)V capturing(v3)    // widen
+    interface java.lang.Runnable#run()V on v6()
+    v7 = 1
+    v8 = newarray java.lang.String(v7)
+    v9 = 0
+    v10 = 0
+    v11 = v3[v10]
+    v8[v9] = v11
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v13 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$patternElementChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v16 = (org.springframework.security.web.SecurityFilterChain) v15
+    return v16
+
+fixture.handoff.escapes.EscapesConfig#patternListElementChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new java.util.ArrayList()V()    // paths
+    v3 = "/a/**"
+    v4 = interface java.util.List#add(Ljava/lang/Object;)Z on v2(v3)
+    v5 = fn java.lang.Runnable.run -> static fixture.handoff.escapes.EscapesConfig#lambda$patternListElementChain$0(Ljava/util/List;)V capturing(v2)    // widen
+    interface java.lang.Runnable#run()V on v5()
+    v6 = 1
+    v7 = newarray java.lang.String(v6)
+    v8 = 0
+    v9 = 0
+    v10 = interface java.util.List#get(I)Ljava/lang/Object; on v2(v9)
+    v11 = (java.lang.String) v10
+    v7[v8] = v11
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v7)
+    v13 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$patternListElementChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v16 = (org.springframework.security.web.SecurityFilterChain) v15
+    return v16
+
+fixture.handoff.escapes.EscapesConfig#patternElementReadChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // paths
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = fn java.lang.Runnable.run -> static fixture.handoff.escapes.EscapesConfig#lambda$patternElementReadChain$0([Ljava/lang/String;)V capturing(v3)    // log
+    interface java.lang.Runnable#run()V on v6()
+    v7 = 1
+    v8 = newarray java.lang.String(v7)
+    v9 = 0
+    v10 = 0
+    v11 = v3[v10]
+    v8[v9] = v11
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v13 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$patternElementReadChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v16 = (org.springframework.security.web.SecurityFilterChain) v15
+    return v16
+
+fixture.handoff.escapes.EscapesConfig#givenHolderChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeHolder;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(holder) v3(library)
+  b0:
+    v4 = 1
+    v5 = newarray java.lang.String(v4)
+    v6 = 0
+    v7 = "/a/**"
+    v5[v6] = v7
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v5)
+    virtual fixture.handoff.escapes.EscapeHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V on v2(v1)
+    interface fixture.handoff.escapes.EscapeLibrary#apply(Lfixture/handoff/escapes/EscapeHolder;)V on v3(v2)
+    v9 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$givenHolderChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v12 = (org.springframework.security.web.SecurityFilterChain) v11
+    return v12
+
+fixture.handoff.escapes.EscapesConfig#lambdaFilledHolderChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    v8 = new fixture.handoff.escapes.EscapeHolder()V()    // holder
+    v9 = fn java.lang.Runnable.run -> static fixture.handoff.escapes.EscapesConfig#lambda$lambdaFilledHolderChain$0(Lfixture/handoff/escapes/EscapeHolder;Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V capturing(v8, v1)    // fill
+    interface java.lang.Runnable#run()V on v9()
+    interface fixture.handoff.escapes.EscapeLibrary#apply(Lfixture/handoff/escapes/EscapeHolder;)V on v2(v8)
+    v10 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$lambdaFilledHolderChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v13 = (org.springframework.security.web.SecurityFilterChain) v12
+    return v13
+
+fixture.handoff.escapes.EscapesConfig#fieldChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v0.fixture.handoff.escapes.EscapesConfig#http = v1
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$fieldChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v7)
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v10 = (org.springframework.security.web.SecurityFilterChain) v9
+    return v10
+
+fixture.handoff.escapes.EscapesConfig#staticChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    fixture.handoff.escapes.EscapesConfig#last = v1
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$staticChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v7)
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v10 = (org.springframework.security.web.SecurityFilterChain) v9
+    return v10
+
+fixture.handoff.escapes.EscapesConfig#collectedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    v8 = "x"
+    v9 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v8)
+    v10 = static java.util.stream.Collectors#toList()Ljava/util/stream/Collector;()
+    v11 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v9(v10)
+    v12 = (java.util.List) v11    // chains
+    v13 = interface java.util.List#add(Ljava/lang/Object;)Z on v12(v1)
+    interface fixture.handoff.escapes.EscapeLibrary#all(Ljava/util/List;)V on v2(v12)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$collectedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.escapes.EscapesConfig#synchronizedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/escapes/EscapeLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    v8 = new java.util.ArrayList()V()
+    v9 = static java.util.Collections#synchronizedList(Ljava/util/List;)Ljava/util/List;(v8)    // chains
+    v10 = interface java.util.List#add(Ljava/lang/Object;)Z on v9(v1)
+    interface fixture.handoff.escapes.EscapeLibrary#all(Ljava/util/List;)V on v2(v9)
+    v11 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$synchronizedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v11)
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v14 = (org.springframework.security.web.SecurityFilterChain) v13
+    return v14
+
+fixture.handoff.escapes.EscapesConfig#calleeHolderChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v7 = static fixture.handoff.escapes.EscapesConfig#registered()Lfixture/handoff/escapes/EscapeHolder;()    // holder
+    v7.fixture.handoff.escapes.EscapeHolder#http = v1
+    v8 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.escapes.EscapesConfig#lambda$calleeHolderChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v11 = (org.springframework.security.web.SecurityFilterChain) v10
+    return v11
+
+fixture.handoff.escapes.EscapesConfig#registered()Lfixture/handoff/escapes/EscapeHolder;
+  params
+  b0:
+    v0 = new fixture.handoff.escapes.EscapeHolder()V()    // holder
+    fixture.handoff.escapes.EscapesConfig#registry = v0
+    return v0
+
+fixture.handoff.escapes.EscapesConfig#lambda$calleeHolderChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$synchronizedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$collectedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$staticChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$fieldChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$lambdaFilledHolderChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$lambdaFilledHolderChain$0(Lfixture/handoff/escapes/EscapeHolder;Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(holder) v1(http)
+  b0:
+    virtual fixture.handoff.escapes.EscapeHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V on v0(v1)
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$givenHolderChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementReadChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementReadChain$0([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = getstatic java.lang.System#out
+    v2 = arraylength(v0)
+    virtual java.io.PrintStream#println(I)V on v1(v2)
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternListElementChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternListElementChain$0(Ljava/util/List;)V
+  params v0(paths)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v3 = interface java.util.List#set(ILjava/lang/Object;)Ljava/lang/Object; on v0(v1, v2)
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.escapes.EscapesConfig#lambda$patternElementChain$0([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    return
+
+fixture.handoff.escapes.PathHolder#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.held.AdminChains#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.held.AdminChains#configureAll(Ljava/util/List;)V
+  params v0(this) v1(chains)
+  b0:
+    v2 = fn java.util.function.Consumer.accept -> static fixture.handoff.held.AdminChains#lambda$configureAll$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+    interface java.util.List#forEach(Ljava/util/function/Consumer;)V on v1(v2)
+    return
+
+fixture.handoff.held.AdminChains#configureEach(Ljava/util/Map;)V
+  params v0(this) v1(chains)
+  b0:
+    v2 = interface java.util.Map#values()Ljava/util/Collection; on v1()
+    v3 = fn java.util.function.Consumer.accept -> static fixture.handoff.held.AdminChains#lambda$configureEach$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+    interface java.util.Collection#forEach(Ljava/util/function/Consumer;)V on v2(v3)
+    return
+
+fixture.handoff.held.AdminChains#apply(Lfixture/handoff/held/ChainHolder;)V
+  params v0(this) v1(holder)
+  b0:
+    v2 = virtual fixture.handoff.held.ChainHolder#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/b/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v2(v4)
+    return
+
+fixture.handoff.held.AdminChains#lambda$configureEach$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(http)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)
+    v3 = 0
+    v4 = "/b/**"
+    v2[v3] = v4
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v0(v2)
+    return
+
+fixture.handoff.held.AdminChains#lambda$configureAll$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(http)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)
+    v3 = 0
+    v4 = "/b/**"
+    v2[v3] = v4
+    v5 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v0(v2)
+    return
+
+fixture.handoff.held.ChainHolder#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.held.ChainHolder#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.handoff.held.ChainHolder#http
+    return v1
+
+fixture.handoff.held.ChainHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(this) v1(http)
+  b0:
+    v0.fixture.handoff.held.ChainHolder#http = v1
+    return
+
+fixture.handoff.held.HeldConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.held.HeldConfig#listChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = new java.util.ArrayList()V()    // chains
+    v4 = interface java.util.List#add(Ljava/lang/Object;)Z on v3(v1)
+    interface fixture.handoff.held.ChainLibrary#configureAll(Ljava/util/List;)V on v2(v3)
+    v5 = 1
+    v6 = newarray java.lang.String(v5)
+    v7 = 0
+    v8 = "/a/**"
+    v6[v7] = v8
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v6)
+    v10 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$listChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v13 = (org.springframework.security.web.SecurityFilterChain) v12
+    return v13
+
+fixture.handoff.held.HeldConfig#mapChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = new java.util.HashMap()V()    // chains
+    v4 = "api"
+    v5 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v3(v4, v1)
+    interface fixture.handoff.held.ChainLibrary#configureEach(Ljava/util/Map;)V on v2(v3)
+    v6 = 1
+    v7 = newarray java.lang.String(v6)
+    v8 = 0
+    v9 = "/a/**"
+    v7[v8] = v9
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v7)
+    v11 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$mapChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v11)
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v14 = (org.springframework.security.web.SecurityFilterChain) v13
+    return v14
+
+fixture.handoff.held.HeldConfig#setterChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    v8 = new fixture.handoff.held.ChainHolder()V()    // holder
+    virtual fixture.handoff.held.ChainHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V on v8(v1)
+    interface fixture.handoff.held.ChainLibrary#apply(Lfixture/handoff/held/ChainHolder;)V on v2(v8)
+    v9 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$setterChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v12 = (org.springframework.security.web.SecurityFilterChain) v11
+    return v12
+
+fixture.handoff.held.HeldConfig#fieldChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    v8 = new fixture.handoff.held.ChainHolder()V()    // holder
+    v8.fixture.handoff.held.ChainHolder#http = v1
+    interface fixture.handoff.held.ChainLibrary#apply(Lfixture/handoff/held/ChainHolder;)V on v2(v8)
+    v9 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$fieldChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v12 = (org.springframework.security.web.SecurityFilterChain) v11
+    return v12
+
+fixture.handoff.held.HeldConfig#capturedListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = new java.util.ArrayList()V()    // chains
+    v4 = interface java.util.List#add(Ljava/lang/Object;)Z on v3(v1)
+    v5 = 1
+    v6 = newarray java.lang.String(v5)
+    v7 = 0
+    v8 = "/a/**"
+    v6[v7] = v8
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v6)
+    v10 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$capturedListChain$0(Lfixture/handoff/held/ChainLibrary;Ljava/util/List;Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V capturing(v2, v3)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#requiresChannel(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v9(v10)
+    v12 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$capturedListChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v12)
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v15 = (org.springframework.security.web.SecurityFilterChain) v14
+    return v15
+
+fixture.handoff.held.HeldConfig#nestedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/held/ChainLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v4)
+    v8 = new fixture.handoff.held.ChainHolder()V()    // inner
+    virtual fixture.handoff.held.ChainHolder#setHttp(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V on v8(v1)
+    v9 = new java.util.ArrayList()V()    // holders
+    v10 = interface java.util.List#add(Ljava/lang/Object;)Z on v9(v8)
+    v11 = new java.util.HashMap()V()    // outer
+    v12 = "holders"
+    v13 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v11(v12, v9)
+    v14 = new fixture.handoff.held.HeldConfig$1(Lfixture/handoff/held/HeldConfig;Ljava/util/Map;)V(v0, v11)
+    interface fixture.handoff.held.ChainLibrary#apply(Lfixture/handoff/held/ChainHolder;)V on v2(v14)
+    v15 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$nestedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v15)
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v18 = (org.springframework.security.web.SecurityFilterChain) v17
+    return v18
+
+fixture.handoff.held.HeldConfig#patternListChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new java.util.ArrayList()V()    // patterns
+    v3 = "/a/**"
+    v4 = interface java.util.List#add(Ljava/lang/Object;)Z on v2(v3)
+    v5 = fn java.lang.Runnable.run -> static fixture.handoff.held.HeldConfig#lambda$patternListChain$0(Ljava/util/List;)V capturing(v2)    // more
+    interface java.lang.Runnable#run()V on v5()
+    v6 = fn java.util.function.IntFunction.apply -> static fixture.handoff.held.HeldConfig#lambda$patternListChain$1(I)[Ljava/lang/String;
+    v7 = interface java.util.List#toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object; on v2(v6)
+    v8 = (java.lang.String[]) v7
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v10 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$patternListChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v13 = (org.springframework.security.web.SecurityFilterChain) v12
+    return v13
+
+fixture.handoff.held.HeldConfig#patternArrayChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // paths
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = fn java.lang.Runnable.run -> static fixture.handoff.held.HeldConfig#lambda$patternArrayChain$0([Ljava/lang/String;)V capturing(v3)    // widen
+    interface java.lang.Runnable#run()V on v6()
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$patternArrayChain$1([Ljava/lang/String;Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V capturing(v3)
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatchers(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v7)
+    v9 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$patternArrayChain$2([Ljava/lang/String;Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V capturing(v3)
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v11 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v12 = (org.springframework.security.web.SecurityFilterChain) v11
+    return v12
+
+fixture.handoff.held.HeldConfig#patternArrayDirectChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // paths
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = fn java.lang.Runnable.run -> static fixture.handoff.held.HeldConfig#lambda$patternArrayDirectChain$0([Ljava/lang/String;)V capturing(v3)    // widen
+    interface java.lang.Runnable#run()V on v6()
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v8 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$patternArrayDirectChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v8)
+    v10 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v11 = (org.springframework.security.web.SecurityFilterChain) v10
+    return v11
+
+fixture.handoff.held.HeldConfig#patternHelperArrayChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = static fixture.handoff.held.HeldConfig#paths()[Ljava/lang/String;()    // paths
+    v3 = fn java.lang.Runnable.run -> static fixture.handoff.held.HeldConfig#lambda$patternHelperArrayChain$0([Ljava/lang/String;)V capturing(v2)    // widen
+    interface java.lang.Runnable#run()V on v3()
+    v4 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v5 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.held.HeldConfig#lambda$patternHelperArrayChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v5)
+    v7 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v8 = (org.springframework.security.web.SecurityFilterChain) v7
+    return v8
+
+fixture.handoff.held.HeldConfig#paths()[Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    return v1
+
+fixture.handoff.held.HeldConfig#lambda$patternHelperArrayChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternHelperArrayChain$0([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayDirectChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayDirectChain$0([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayChain$2([Ljava/lang/String;Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(paths) v1(auth)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#requestMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v0)
+    v3 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v2
+    v4 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v3()
+    v5 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v4()
+    v6 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v5
+    v7 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v6()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayChain$1([Ljava/lang/String;Lorg/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer;)V
+  params v0(paths) v1(matchers)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity$RequestMatcherConfigurer#requestMatchers([Ljava/lang/String;)Ljava/lang/Object; on v1(v0)
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternArrayChain$0([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = 0
+    v2 = "/b/**"
+    v0[v1] = v2
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternListChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$patternListChain$1(I)[Ljava/lang/String;
+  params v0(x$0)
+  b0:
+    v1 = newarray java.lang.String(v0)
+    return v1
+
+fixture.handoff.held.HeldConfig#lambda$patternListChain$0(Ljava/util/List;)V
+  params v0(patterns)
+  b0:
+    v1 = "/b/**"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.handoff.held.HeldConfig#lambda$nestedChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$capturedListChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$capturedListChain$0(Lfixture/handoff/held/ChainLibrary;Ljava/util/List;Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V
+  params v0(library) v1(chains) v2(channel)
+  b0:
+    interface fixture.handoff.held.ChainLibrary#configureAll(Ljava/util/List;)V on v0(v1)
+    return
+
+fixture.handoff.held.HeldConfig#lambda$fieldChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$setterChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$mapChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig#lambda$listChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.held.HeldConfig$1#<init>(Lfixture/handoff/held/HeldConfig;Ljava/util/Map;)V
+  params v0(this) v1(this$0) v2
+  b0:
+    v0.fixture.handoff.held.HeldConfig$1#val$outer = v2
+    v0.fixture.handoff.held.HeldConfig$1#this$0 = v1
+    special fixture.handoff.held.ChainHolder#<init>()V on v0()
+    return
+
+fixture.handoff.held.HeldConfig$1#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.handoff.held.HeldConfig$1#val$outer
+    v2 = "holders"
+    v3 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v1(v2)
+    v4 = (java.util.List) v3
+    v5 = 0
+    v6 = interface java.util.List#get(I)Ljava/lang/Object; on v4(v5)
+    v7 = (fixture.handoff.held.ChainHolder) v6
+    v8 = virtual fixture.handoff.held.ChainHolder#getHttp()Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v7()
+    return v8
+
+fixture.handoff.shapes.ChainThrown#<init>()V
+  params v0(this)
+  b0:
+    v1 = "chain"
+    special java.lang.RuntimeException#<init>(Ljava/lang/String;)V on v0(v1)
+    return
+
+fixture.handoff.shapes.PathsThrown#<init>([Ljava/lang/String;)V
+  params v0(this) v1(paths)
+  b0:
+    v2 = "paths"
+    special java.lang.RuntimeException#<init>(Ljava/lang/String;)V on v0(v2)
+    v0.fixture.handoff.shapes.PathsThrown#paths = v1
+    return
+
+fixture.handoff.shapes.ShapeHelpers#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.shapes.ShapeHelpers#listOfArraysGiven(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  params v0(library)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)    // p
+    v3 = 0
+    v4 = "/a/**"
+    v2[v3] = v4
+    v5 = 1
+    v6 = newarray java.lang.String(v5)    // q
+    v7 = 0
+    v8 = "/c/**"
+    v6[v7] = v8
+    v9 = static java.util.List#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;(v2, v6)
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v0(v9)
+    v10 = 0
+    v11 = v2[v10]
+    return v11
+
+fixture.handoff.shapes.ShapeHelpers#listOfVarargs()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = static java.util.List#of([Ljava/lang/Object;)Ljava/util/List;(v1)    // list
+    v5 = 0
+    v6 = interface java.util.List#get(I)Ljava/lang/Object; on v4(v5)
+    v7 = (java.lang.String) v6
+    return v7
+
+fixture.handoff.shapes.ShapeHelpers#toMapWrites()Ljava/lang/String;
+  params
+  b0:
+    v0 = new fixture.handoff.shapes.ShapeHolder()V()    // holder
+    v1 = "/a/**"
+    v0.fixture.handoff.shapes.ShapeHolder#path = v1
+    v2 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v0)
+    v3 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapeHelpers#lambda$toMapWrites$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+    v4 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapeHelpers#lambda$toMapWrites$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+    v5 = static java.util.stream.Collectors#toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;(v3, v4)
+    v6 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v2(v5)
+    v7 = getfield v0.fixture.handoff.shapes.ShapeHolder#path
+    return v7
+
+fixture.handoff.shapes.ShapeHelpers#toMapReads()Ljava/lang/String;
+  params
+  b0:
+    v0 = new fixture.handoff.shapes.ShapeHolder()V()    // holder
+    v1 = "/a/**"
+    v0.fixture.handoff.shapes.ShapeHolder#path = v1
+    v2 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v0)
+    v3 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapeHelpers#lambda$toMapReads$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+    v4 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapeHelpers#lambda$toMapReads$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+    v5 = static java.util.stream.Collectors#toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;(v3, v4)
+    v6 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v2(v5)
+    v7 = getfield v0.fixture.handoff.shapes.ShapeHolder#path
+    return v7
+
+fixture.handoff.shapes.ShapeHelpers#thrownByHelper()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // p
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    goto b1
+  b1: catches to [b2]
+    static fixture.handoff.shapes.ShapeHelpers#thrower([Ljava/lang/String;)V(v1)
+    goto b3
+  b2:
+    v4 = caught fixture.handoff.shapes.PathsThrown    // thrown
+    v5 = getfield v4.fixture.handoff.shapes.PathsThrown#paths
+    v6 = 0
+    v7 = "/b/**"
+    v5[v6] = v7
+    goto b4
+  b3:
+    goto b4
+  b4:
+    v8 = 0
+    v9 = v1[v8]
+    return v9
+
+fixture.handoff.shapes.ShapeHelpers#thrower([Ljava/lang/String;)V
+  params v0(paths)
+  b0:
+    v1 = new fixture.handoff.shapes.PathsThrown([Ljava/lang/String;)V(v0)
+    throw v1
+
+fixture.handoff.shapes.ShapeHelpers#entrySetValue()Ljava/lang/String;
+  params
+  b0:
+    v0 = new java.util.HashMap()V()    // map
+    v1 = "k"
+    v2 = "/a/**"
+    v3 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v0(v1, v2)
+    v4 = interface java.util.Map#entrySet()Ljava/util/Set; on v0()
+    v5 = interface java.util.Set#iterator()Ljava/util/Iterator; on v4()
+    goto b1
+  b1:
+    v6 = interface java.util.Iterator#hasNext()Z on v5()
+    if v6 eq 0/null then b3 else b2
+  b2:
+    v7 = interface java.util.Iterator#next()Ljava/lang/Object; on v5()
+    v8 = (java.util.Map$Entry) v7    // entry
+    v9 = "/b/**"
+    v10 = interface java.util.Map$Entry#setValue(Ljava/lang/Object;)Ljava/lang/Object; on v8(v9)
+    goto b1
+  b3:
+    v11 = "k"
+    v12 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v0(v11)
+    v13 = (java.lang.String) v12
+    return v13
+
+fixture.handoff.shapes.ShapeHelpers#valuesIteratorRemove()Ljava/lang/String;
+  params
+  b0:
+    v0 = new java.util.HashMap()V()    // map
+    v1 = "k"
+    v2 = "/a/**"
+    v3 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v0(v1, v2)
+    v4 = interface java.util.Map#values()Ljava/util/Collection; on v0()
+    v5 = interface java.util.Collection#iterator()Ljava/util/Iterator; on v4()    // values
+    v6 = interface java.util.Iterator#next()Ljava/lang/Object; on v5()
+    interface java.util.Iterator#remove()V on v5()
+    v7 = "k"
+    v8 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v0(v7)
+    v9 = (java.lang.String) v8
+    return v9
+
+fixture.handoff.shapes.ShapeHelpers#keySetGiven(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  params v0(library)
+  b0:
+    v1 = new java.util.HashMap()V()    // map
+    v2 = "k"
+    v3 = "/a/**"
+    v4 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v1(v2, v3)
+    v5 = interface java.util.Map#keySet()Ljava/util/Set; on v1()
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v0(v5)
+    v6 = "k"
+    v7 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v1(v6)
+    v8 = (java.lang.String) v7
+    return v8
+
+fixture.handoff.shapes.ShapeHelpers#valuesRead()Ljava/lang/String;
+  params
+  b0:
+    v0 = new java.util.HashMap()V()    // map
+    v1 = "k"
+    v2 = "/a/**"
+    v3 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v0(v1, v2)
+    v4 = interface java.util.Map#values()Ljava/util/Collection; on v0()
+    v5 = interface java.util.Collection#iterator()Ljava/util/Iterator; on v4()
+    goto b1
+  b1:
+    v6 = interface java.util.Iterator#hasNext()Z on v5()
+    if v6 eq 0/null then b3 else b2
+  b2:
+    v7 = interface java.util.Iterator#next()Ljava/lang/Object; on v5()
+    v8 = (java.lang.String) v7    // value
+    v9 = getstatic java.lang.System#out
+    v10 = virtual java.lang.String#length()I on v8()
+    virtual java.io.PrintStream#println(I)V on v9(v10)
+    goto b1
+  b3:
+    v11 = "k"
+    v12 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v0(v11)
+    v13 = (java.lang.String) v12
+    return v13
+
+fixture.handoff.shapes.ShapeHelpers#listOfToArrayGiven(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  params v0(library)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)    // p
+    v3 = 0
+    v4 = "/a/**"
+    v2[v3] = v4
+    v5 = 1
+    v6 = newarray java.lang.String(v5)    // q
+    v7 = 0
+    v8 = "/c/**"
+    v6[v7] = v8
+    v9 = static java.util.List#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;(v2, v6)
+    v10 = interface java.util.List#toArray()[Ljava/lang/Object; on v9()
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v0(v10)
+    v11 = 0
+    v12 = v2[v11]
+    return v12
+
+fixture.handoff.shapes.ShapeHelpers#thrownRowOfParameter()Ljava/lang/String;
+  params
+  b0:
+    v0 = 1
+    v1 = newarray java.lang.String(v0)    // row
+    v2 = 0
+    v3 = "/a/**"
+    v1[v2] = v3
+    v4 = 1
+    v5 = newarray java.lang.String[](v4)    // rows
+    v6 = 0
+    v5[v6] = v1
+    goto b1
+  b1: catches to [b2]
+    static fixture.handoff.shapes.ShapeHelpers#throwFirstRow([[Ljava/lang/String;)V(v5)
+    goto b3
+  b2:
+    v7 = caught fixture.handoff.shapes.PathsThrown    // thrown
+    v8 = getfield v7.fixture.handoff.shapes.PathsThrown#paths
+    v9 = 0
+    v10 = "/b/**"
+    v8[v9] = v10
+    goto b4
+  b3:
+    goto b4
+  b4:
+    v11 = 0
+    v12 = v1[v11]
+    return v12
+
+fixture.handoff.shapes.ShapeHelpers#throwFirstRow([[Ljava/lang/String;)V
+  params v0(rows)
+  b0:
+    v1 = 0
+    v2 = v0[v1]
+    v3 = new fixture.handoff.shapes.PathsThrown([Ljava/lang/String;)V(v2)
+    throw v3
+
+fixture.handoff.shapes.ShapeHelpers#toCollectionCaptured(Lfixture/handoff/shapes/ShapesLibrary;)Ljava/lang/String;
+  params v0(library)
+  b0:
+    v1 = new fixture.handoff.shapes.ShapeHolder()V()    // holder
+    v2 = "/a/**"
+    v1.fixture.handoff.shapes.ShapeHolder#path = v2
+    v3 = new java.util.ArrayList()V()    // out
+    v4 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v1)
+    v5 = fn java.util.function.Supplier.get -> static fixture.handoff.shapes.ShapeHelpers#lambda$toCollectionCaptured$0(Ljava/util/List;)Ljava/util/List; capturing(v3)
+    v6 = static java.util.stream.Collectors#toCollection(Ljava/util/function/Supplier;)Ljava/util/stream/Collector;(v5)
+    v7 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v4(v6)
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v0(v3)
+    v8 = getfield v1.fixture.handoff.shapes.ShapeHolder#path
+    return v8
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toCollectionCaptured$0(Ljava/util/List;)Ljava/util/List;
+  params v0(out)
+  b0:
+    return v0
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapReads$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  params v0(each)
+  b0:
+    return v0
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapReads$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  params v0(each)
+  b0:
+    v1 = "k"
+    return v1
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapWrites$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  params v0(each)
+  b0:
+    v1 = "/b/**"
+    v0.fixture.handoff.shapes.ShapeHolder#path = v1
+    return v0
+
+fixture.handoff.shapes.ShapeHelpers#lambda$toMapWrites$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  params v0(each)
+  b0:
+    v1 = "k"
+    return v1
+
+fixture.handoff.shapes.ShapeHolder#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.shapes.ShapesConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.handoff.shapes.ShapesConfig#listOfArraysChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)    // p
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = 1
+    v8 = newarray java.lang.String(v7)    // q
+    v9 = 0
+    v10 = "/c/**"
+    v8[v9] = v10
+    v11 = static java.util.List#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;(v4, v8)
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v2(v11)
+    v12 = 1
+    v13 = newarray java.lang.String(v12)
+    v14 = 0
+    v15 = 0
+    v16 = v4[v15]
+    v13[v14] = v16
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v18 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$listOfArraysChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v18)
+    v20 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v21 = (org.springframework.security.web.SecurityFilterChain) v20
+    return v21
+
+fixture.handoff.shapes.ShapesConfig#listOfArraysWrittenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = 1
+    v7 = newarray java.lang.String(v6)    // q
+    v8 = 0
+    v9 = "/c/**"
+    v7[v8] = v9
+    v10 = static java.util.List#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;(v3, v7)    // both
+    v11 = 0
+    v12 = interface java.util.List#get(I)Ljava/lang/Object; on v10(v11)
+    v13 = (java.lang.String[]) v12
+    v14 = 0
+    v15 = "/b/**"
+    v13[v14] = v15
+    v16 = 1
+    v17 = newarray java.lang.String(v16)
+    v18 = 0
+    v19 = 0
+    v20 = v3[v19]
+    v17[v18] = v20
+    v21 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v17)
+    v22 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$listOfArraysWrittenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v23 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v22)
+    v24 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v25 = (org.springframework.security.web.SecurityFilterChain) v24
+    return v25
+
+fixture.handoff.shapes.ShapesConfig#setOfArraysChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)    // p
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = 1
+    v8 = newarray java.lang.String(v7)    // q
+    v9 = 0
+    v10 = "/c/**"
+    v8[v9] = v10
+    v11 = static java.util.Set#of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;(v4, v8)
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v2(v11)
+    v12 = 1
+    v13 = newarray java.lang.String(v12)
+    v14 = 0
+    v15 = 0
+    v16 = v4[v15]
+    v13[v14] = v16
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v18 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$setOfArraysChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v18)
+    v20 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v21 = (org.springframework.security.web.SecurityFilterChain) v20
+    return v21
+
+fixture.handoff.shapes.ShapesConfig#listOfVarargsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = 1
+    v4 = newarray java.lang.String(v3)    // p
+    v5 = 0
+    v6 = "/a/**"
+    v4[v5] = v6
+    v7 = static java.util.List#of([Ljava/lang/Object;)Ljava/util/List;(v4)    // paths
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v2(v7)
+    v8 = 1
+    v9 = newarray java.lang.String(v8)
+    v10 = 0
+    v11 = 0
+    v12 = interface java.util.List#get(I)Ljava/lang/Object; on v7(v11)
+    v13 = (java.lang.String) v12
+    v9[v10] = v13
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v15 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$listOfVarargsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v15)
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v18 = (org.springframework.security.web.SecurityFilterChain) v17
+    return v18
+
+fixture.handoff.shapes.ShapesConfig#toMapChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new fixture.handoff.shapes.ShapeHolder()V()    // holder
+    v3 = "/a/**"
+    v2.fixture.handoff.shapes.ShapeHolder#path = v3
+    v4 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v2)
+    v5 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+    v6 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+    v7 = static java.util.stream.Collectors#toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;(v5, v6)
+    v8 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v4(v7)
+    v9 = 1
+    v10 = newarray java.lang.String(v9)
+    v11 = 0
+    v12 = getfield v2.fixture.handoff.shapes.ShapeHolder#path
+    v10[v11] = v12
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.shapes.ShapesConfig#groupingByChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new fixture.handoff.shapes.ShapeHolder()V()    // holder
+    v3 = "/a/**"
+    v2.fixture.handoff.shapes.ShapeHolder#path = v3
+    v4 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v2)
+    v5 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapesConfig#lambda$groupingByChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+    v6 = static java.util.stream.Collectors#groupingBy(Ljava/util/function/Function;)Ljava/util/stream/Collector;(v5)
+    v7 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v4(v6)
+    v8 = 1
+    v9 = newarray java.lang.String(v8)
+    v10 = 0
+    v11 = getfield v2.fixture.handoff.shapes.ShapeHolder#path
+    v9[v10] = v11
+    v12 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v13 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$groupingByChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v13)
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v16 = (org.springframework.security.web.SecurityFilterChain) v15
+    return v16
+
+fixture.handoff.shapes.ShapesConfig#collectingAndThenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new fixture.handoff.shapes.ShapeHolder()V()    // holder
+    v3 = "/a/**"
+    v2.fixture.handoff.shapes.ShapeHolder#path = v3
+    v4 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v2)
+    v5 = static java.util.stream.Collectors#toList()Ljava/util/stream/Collector;()
+    v6 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapesConfig#lambda$collectingAndThenChain$0(Ljava/util/List;)Ljava/util/List;
+    v7 = static java.util.stream.Collectors#collectingAndThen(Ljava/util/stream/Collector;Ljava/util/function/Function;)Ljava/util/stream/Collector;(v5, v6)
+    v8 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v4(v7)
+    v9 = 1
+    v10 = newarray java.lang.String(v9)
+    v11 = 0
+    v12 = getfield v2.fixture.handoff.shapes.ShapeHolder#path
+    v10[v11] = v12
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$collectingAndThenChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.shapes.ShapesConfig#collectorReadsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new fixture.handoff.shapes.ShapeHolder()V()    // holder
+    v3 = "/a/**"
+    v2.fixture.handoff.shapes.ShapeHolder#path = v3
+    v4 = static java.util.stream.Stream#of(Ljava/lang/Object;)Ljava/util/stream/Stream;(v2)
+    v5 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+    v6 = fn java.util.function.Function.apply -> static fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+    v7 = static java.util.stream.Collectors#toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;(v5, v6)
+    v8 = interface java.util.stream.Stream#collect(Ljava/util/stream/Collector;)Ljava/lang/Object; on v4(v7)
+    v9 = 1
+    v10 = newarray java.lang.String(v9)
+    v11 = 0
+    v12 = getfield v2.fixture.handoff.shapes.ShapeHolder#path
+    v10[v11] = v12
+    v13 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v14 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v17 = (org.springframework.security.web.SecurityFilterChain) v16
+    return v17
+
+fixture.handoff.shapes.ShapesConfig#thrownArrayChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)    // p
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    goto b1
+  b1: catches to [b3]
+    v6 = new fixture.handoff.shapes.PathsThrown([Ljava/lang/String;)V(v3)
+    goto b2
+  b2: catches to [b3]
+    throw v6
+  b3:
+    v7 = caught fixture.handoff.shapes.PathsThrown    // thrown
+    v8 = getfield v7.fixture.handoff.shapes.PathsThrown#paths
+    v9 = 0
+    v10 = "/b/**"
+    v8[v9] = v10
+    v11 = 1
+    v12 = newarray java.lang.String(v11)
+    v13 = 0
+    v14 = 0
+    v15 = v3[v14]
+    v12[v13] = v15
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v12)
+    v17 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$thrownArrayChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v17)
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v20 = (org.springframework.security.web.SecurityFilterChain) v19
+    return v20
+
+fixture.handoff.shapes.ShapesConfig#thrownChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/a/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    goto b1
+  b1: catches to [b3]
+    v7 = new fixture.handoff.shapes.ChainThrown()V()    // thrown
+    goto b2
+  b2: catches to [b3]
+    v7.fixture.handoff.shapes.ChainThrown#http = v1
+    throw v7
+  b3:
+    v8 = caught fixture.handoff.shapes.ChainThrown    // caught
+    v9 = getfield v8.fixture.handoff.shapes.ChainThrown#http
+    v10 = 1
+    v11 = newarray java.lang.String(v10)
+    v12 = 0
+    v13 = "/b/**"
+    v11[v12] = v13
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v9(v11)
+    v15 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$thrownChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v15)
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v18 = (org.springframework.security.web.SecurityFilterChain) v17
+    return v18
+
+fixture.handoff.shapes.ShapesConfig#entrySetChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new java.util.HashMap()V()    // paths
+    v3 = "k"
+    v4 = "/a/**"
+    v5 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v2(v3, v4)
+    v6 = interface java.util.Map#entrySet()Ljava/util/Set; on v2()
+    v7 = interface java.util.Set#iterator()Ljava/util/Iterator; on v6()
+    goto b1
+  b1:
+    v8 = interface java.util.Iterator#hasNext()Z on v7()
+    if v8 eq 0/null then b3 else b2
+  b2:
+    v9 = interface java.util.Iterator#next()Ljava/lang/Object; on v7()
+    v10 = (java.util.Map$Entry) v9    // entry
+    v11 = "/b/**"
+    v12 = interface java.util.Map$Entry#setValue(Ljava/lang/Object;)Ljava/lang/Object; on v10(v11)
+    goto b1
+  b3:
+    v13 = 1
+    v14 = newarray java.lang.String(v13)
+    v15 = 0
+    v16 = "k"
+    v17 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v2(v16)
+    v18 = (java.lang.String) v17
+    v14[v15] = v18
+    v19 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v14)
+    v20 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$entrySetChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v21 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v20)
+    v22 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v23 = (org.springframework.security.web.SecurityFilterChain) v22
+    return v23
+
+fixture.handoff.shapes.ShapesConfig#valuesGivenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/handoff/shapes/ShapesLibrary;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http) v2(library)
+  b0:
+    v3 = new java.util.HashMap()V()    // paths
+    v4 = "k"
+    v5 = "/a/**"
+    v6 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v3(v4, v5)
+    v7 = interface java.util.Map#values()Ljava/util/Collection; on v3()
+    interface fixture.handoff.shapes.ShapesLibrary#any(Ljava/lang/Object;)V on v2(v7)
+    v8 = 1
+    v9 = newarray java.lang.String(v8)
+    v10 = 0
+    v11 = "k"
+    v12 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v3(v11)
+    v13 = (java.lang.String) v12
+    v9[v10] = v13
+    v14 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v9)
+    v15 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$valuesGivenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v16 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v15)
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v18 = (org.springframework.security.web.SecurityFilterChain) v17
+    return v18
+
+fixture.handoff.shapes.ShapesConfig#keySetRemoveChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new java.util.HashMap()V()    // paths
+    v3 = "k"
+    v4 = "/a/**"
+    v5 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v2(v3, v4)
+    v6 = interface java.util.Map#keySet()Ljava/util/Set; on v2()
+    v7 = interface java.util.Set#iterator()Ljava/util/Iterator; on v6()    // keys
+    v8 = interface java.util.Iterator#next()Ljava/lang/Object; on v7()
+    interface java.util.Iterator#remove()V on v7()
+    v9 = 1
+    v10 = newarray java.lang.String(v9)
+    v11 = 0
+    v12 = "k"
+    v13 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v2(v12)
+    v14 = (java.lang.String) v13
+    v10[v11] = v14
+    v15 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v10)
+    v16 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$keySetRemoveChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v17 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v16)
+    v18 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v19 = (org.springframework.security.web.SecurityFilterChain) v18
+    return v19
+
+fixture.handoff.shapes.ShapesConfig#mapViewsReadChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = new java.util.HashMap()V()    // paths
+    v3 = "k"
+    v4 = "/a/**"
+    v5 = interface java.util.Map#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; on v2(v3, v4)
+    v6 = interface java.util.Map#entrySet()Ljava/util/Set; on v2()
+    v7 = interface java.util.Set#iterator()Ljava/util/Iterator; on v6()
+    goto b1
+  b1:
+    v8 = interface java.util.Iterator#hasNext()Z on v7()
+    if v8 eq 0/null then b3 else b2
+  b2:
+    v9 = interface java.util.Iterator#next()Ljava/lang/Object; on v7()
+    v10 = (java.util.Map$Entry) v9    // entry
+    v11 = getstatic java.lang.System#out
+    v12 = interface java.util.Map$Entry#getKey()Ljava/lang/Object; on v10()
+    v13 = (java.lang.String) v12
+    v14 = interface java.util.Map$Entry#getValue()Ljava/lang/Object; on v10()
+    v15 = (java.lang.String) v14
+    v16 = concat(v13, v15)
+    virtual java.io.PrintStream#println(Ljava/lang/String;)V on v11(v16)
+    goto b1
+  b3:
+    v17 = interface java.util.Map#values()Ljava/util/Collection; on v2()
+    v18 = interface java.util.Collection#isEmpty()Z on v17()
+    if v18 ne 0/null then b6 else b4
+  b4:
+    v19 = interface java.util.Map#keySet()Ljava/util/Set; on v2()
+    v20 = "k"
+    v21 = interface java.util.Set#contains(Ljava/lang/Object;)Z on v19(v20)
+    if v21 eq 0/null then b6 else b5
+  b5:
+    v22 = 1
+    v23 = newarray java.lang.String(v22)
+    v24 = 0
+    v25 = "k"
+    v26 = interface java.util.Map#get(Ljava/lang/Object;)Ljava/lang/Object; on v2(v25)
+    v27 = (java.lang.String) v26
+    v23[v24] = v27
+    v28 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v23)
+    goto b6
+  b6:
+    v29 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.shapes.ShapesConfig#lambda$mapViewsReadChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v30 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v29)
+    v31 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v32 = (org.springframework.security.web.SecurityFilterChain) v31
+    return v32
+
+fixture.handoff.shapes.ShapesConfig#lambda$mapViewsReadChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$keySetRemoveChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$valuesGivenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$entrySetChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$thrownChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$thrownArrayChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  params v0(each)
+  b0:
+    return v0
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectorReadsChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  params v0(each)
+  b0:
+    v1 = "k"
+    return v1
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectingAndThenChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$collectingAndThenChain$0(Ljava/util/List;)Ljava/util/List;
+  params v0(all)
+  b0:
+    v1 = 0
+    v2 = interface java.util.List#get(I)Ljava/lang/Object; on v0(v1)
+    v3 = (fixture.handoff.shapes.ShapeHolder) v2
+    v4 = "/b/**"
+    v3.fixture.handoff.shapes.ShapeHolder#path = v4
+    return v0
+
+fixture.handoff.shapes.ShapesConfig#lambda$groupingByChain$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$groupingByChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  params v0(each)
+  b0:
+    v1 = "/b/**"
+    v0.fixture.handoff.shapes.ShapeHolder#path = v1
+    v2 = "k"
+    return v2
+
+fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$2(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$1(Lfixture/handoff/shapes/ShapeHolder;)Lfixture/handoff/shapes/ShapeHolder;
+  params v0(each)
+  b0:
+    v1 = "/b/**"
+    v0.fixture.handoff.shapes.ShapeHolder#path = v1
+    return v0
+
+fixture.handoff.shapes.ShapesConfig#lambda$toMapChain$0(Lfixture/handoff/shapes/ShapeHolder;)Ljava/lang/String;
+  params v0(each)
+  b0:
+    v1 = "k"
+    return v1
+
+fixture.handoff.shapes.ShapesConfig#lambda$listOfVarargsChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$setOfArraysChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$listOfArraysWrittenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.handoff.shapes.ShapesConfig#lambda$listOfArraysChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(auth)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+

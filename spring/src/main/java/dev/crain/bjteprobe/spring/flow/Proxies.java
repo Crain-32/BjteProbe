@@ -1,0 +1,1200 @@
+package dev.crain.bjteprobe.spring.flow;
+
+import dev.crain.bjteprobe.code.AnnotationValue;
+import dev.crain.bjteprobe.code.CodeIndex;
+import dev.crain.bjteprobe.code.JvmType;
+import dev.crain.bjteprobe.code.MethodInfo;
+import dev.crain.bjteprobe.code.MethodKey;
+import dev.crain.bjteprobe.code.MethodRef;
+import dev.crain.bjteprobe.code.TypeInfo;
+import dev.crain.bjteprobe.code.TypeName;
+import dev.crain.bjteprobe.code.annotations.Annotated;
+import dev.crain.bjteprobe.code.annotations.Merged;
+import dev.crain.bjteprobe.code.annotations.MergedAnnotations;
+import dev.crain.bjteprobe.code.ir.FieldRef;
+import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.codequery.CodeSchema;
+import dev.crain.bjteprobe.codequery.CodeTypes;
+import dev.crain.bjteprobe.codequery.CodeUses;
+import dev.crain.bjteprobe.codequery.LiveCode;
+import dev.crain.bjteprobe.core.Completeness;
+import dev.crain.bjteprobe.core.Diagnostic;
+import dev.crain.bjteprobe.core.Assumption;
+import dev.crain.bjteprobe.core.Evidence;
+import dev.crain.bjteprobe.core.Fact;
+import dev.crain.bjteprobe.core.Location;
+import dev.crain.bjteprobe.core.Symbol.TypeSym;
+import dev.crain.bjteprobe.core.Tri;
+import dev.crain.bjteprobe.dataflow.CallResolver;
+import dev.crain.bjteprobe.dataflow.ChaResolver;
+import dev.crain.bjteprobe.dataflow.FlowSearch;
+import dev.crain.bjteprobe.dataflow.Invocation;
+import dev.crain.bjteprobe.dataflow.Site;
+import dev.crain.bjteprobe.dataflow.Summary;
+import dev.crain.bjteprobe.dataflow.Val;
+import dev.crain.bjteprobe.query.schema.FactAccess;
+import dev.crain.bjteprobe.query.schema.MultiAttr;
+import dev.crain.bjteprobe.query.schema.Rows;
+import dev.crain.bjteprobe.query.schema.Fn1;
+import dev.crain.bjteprobe.query.schema.FunctionContext;
+import dev.crain.bjteprobe.query.schema.ListType;
+import dev.crain.bjteprobe.query.schema.Prim;
+import dev.crain.bjteprobe.spring.annotations.AnnotationFacts;
+import dev.crain.bjteprobe.spring.annotations.SpringAnnotations;
+import dev.crain.bjteprobe.spring.beans.Autowiring;
+import dev.crain.bjteprobe.spring.beans.Bean;
+import dev.crain.bjteprobe.spring.beans.BeanFacts;
+import dev.crain.bjteprobe.spring.beans.BeanOrder;
+import dev.crain.bjteprobe.spring.beans.Enabled;
+import dev.crain.bjteprobe.spring.environment.ConfigAssumptions;
+import dev.crain.bjteprobe.spring.environment.ConfigView;
+import dev.crain.bjteprobe.spring.flow.Advice.Family;
+import dev.crain.bjteprobe.spring.flow.ProxyDefaults.AdviceDefault;
+import dev.crain.bjteprobe.spring.flow.ProxyDefaults.ProxyingDefault;
+import dev.crain.bjteprobe.spring.vocabulary.SpringAop;
+import dev.crain.bjteprobe.spring.vocabulary.SpringSecurity;
+import java.lang.reflect.AccessFlag;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+
+/**
+ * Calls through Spring: {@code targets(c)}, {@code proxied(c)} and {@code advice(c)}, functions of spring.dataflow over
+ * the code built-in's call sites. They are the implied joins the spring domain supplies (see
+ * {@code docs/query-language.md}): without {@code with domain spring} a query sees only {@code c.target}, the method
+ * the instruction names.
+ *
+ * <ul>
+ *   <li><b>{@code targets(c)}</b>: the methods the call may run. A call on a bean's injected field runs the method of each
+ *       bean that could be injected there ({@code enabled(b)} not FALSE under the statement's assumptions); when several
+ *       could, the list has each one's and is TRUE ("may run": an ambiguous call is read as a branch), with an
+ *       {@code AMBIGUOUS} note ({@link dev.crain.bjteprobe.core.Fact#ambiguous()}). That is for a field Spring
+ *       injects; how the field is set is read too ({@link BeanFields}): one assigned with {@code new X(..)} runs
+ *       {@code X}'s method, never through a proxy, and one whose value isn't known runs what the class hierarchy lists,
+ *       UNKNOWN, with the reason. A bean a {@code @Bean} method makes with {@code Proxy.newProxyInstance} runs its
+ *       {@code InvocationHandler}'s {@code invoke}, read from the dataflow of that method; a proxy made in the calling
+ *       method likewise. Anything else is what
+ *       {@link FlowSearch}'s call-site index resolved through the class hierarchy and the beans; a static, special or
+ *       constructor call, the method itself. Where the class hierarchy gave up (more application implementations than
+ *       its bound), the method the call names, UNKNOWN: the list is incomplete.</li>
+ *   <li><b>{@code proxied(c)}</b>: whether a proxy stands between caller and target: a JDK proxy, or Spring's, which
+ *       exists when an advisor applies to some method of the bean's class. FALSE for a self-call (the receiver is
+ *       {@code this}), a static, constructor or {@code super} call, a call on an object made with {@code new}, a call
+ *       whose targets no advisor could apply to, and a method the proxy can't advise (static, private or, under CGLIB,
+ *       final; under a JDK proxy, one no proxied interface declares). UNKNOWN where the receiver may or may not be a
+ *       proxied bean, where an enabling configuration's conditions are undecided, or where an {@code @Aspect} bean or
+ *       another post-processor ({@code @Validated}, {@code @Repository}) may proxy it, which isn't read. Where
+ *       several beans could serve the call, settled when every candidate agrees, else UNKNOWN with the
+ *       {@code AMBIGUOUS} note.</li>
+ *   <li><b>{@code advice(c)}</b>: what the proxy runs around the call, outermost first: {@link Advice} entries, typed, with
+ *       their attributes. Empty unless {@code proxied(c)} may hold. As {@code proxied(c)} where several beans could
+ *       serve the call.</li>
+ * </ul>
+ *
+ * <p>The version facts are the {@link ProxyDefaults} relations: Boot's class proxying by default, each advisor's order
+ * and visibility, {@code @Async}'s place and proxy, and method security's interceptor orders. The call-site index and
+ * the bean model are built once per scan, version context and {@code callDepth}, on the first call of one of these
+ * functions (or a sink-only flow, which shares the index); what depends on assumptions (enabled beans, properties) is
+ * kept per assumptions.
+ */
+public final class Proxies {
+    /** {@code targets(c)}: the methods a call may run, through the class hierarchy, the beans and JDK proxies. */
+    public static final Fn1<CallSite, List<MethodRef>> TARGETS = Fn1.of("targets", ListType.of(CodeTypes.METHOD), "call", CodeTypes.CALL_SITE,
+            (call, context) -> resolve(call, context).targets());
+
+    /** {@code proxied(c)}: whether a proxy (Spring's or a JDK one) stands between the caller and the target. */
+    public static final Fn1<CallSite, Tri> PROXIED = Fn1.of("proxied", Prim.BOOL, "call", CodeTypes.CALL_SITE,
+            (call, context) -> resolve(call, context).proxied());
+
+    /** {@code advice(c)}: what Spring's proxy runs around the call, outermost first. */
+    public static final Fn1<CallSite, List<Advice>> ADVICE = Fn1.of("advice", ListType.of(Advice.TYPE), "call", CodeTypes.CALL_SITE,
+            (call, context) -> resolve(call, context).advice());
+
+    /**
+     * {@code m.callers} where the spring domain is in scope: the call sites in the application's code whose
+     * {@code targets(c)} reach {@code m}, each as sure as {@code targets(c)} is (TRUE, "may run", with its
+     * {@code AMBIGUOUS} note, where several beans could serve the call). So a JDK proxy's
+     * {@code InvocationHandler#invoke} has the callers of the proxy's methods, and a bean's implementation the calls on
+     * the interface it is injected as. Outside the domain {@code m.callers} is the code built-in's: the sites whose
+     * instruction names {@code m}. Registered with {@code Schema.Area#implies}.
+     */
+    public static final MultiAttr<MethodRef, CallSite> CALLERS = CodeTypes.CALLERS.readBy(Proxies::callers);
+
+    private static final Object MODEL = new Object();
+    private static final Object CALLERS_INDEX = new Object();
+
+    private Proxies() {
+    }
+
+    /** What the three functions say of one call. */
+    record Resolution(Fact<List<MethodRef>> targets, Fact<Tri> proxied, Fact<List<Advice>> advice) {
+        static Resolution direct(List<MethodRef> targets, Tri truth, String why, Location at) {
+            Evidence because = new Evidence(why, at);
+            return new Resolution(Fact.of(targets).withTruth(truth).because(because), Fact.of(Tri.FALSE, because), Fact.of(List.of(), because));
+        }
+    }
+
+    static Resolution resolve(CallSite call, FunctionContext context) {
+        return model(context).setup(context).resolve(call);
+    }
+
+    /**
+     * {@code targets(c)} for the call an invocation makes: {@code flow}'s dispatch ({@link TargetsResolver}) is this
+     * answer, so {@code flow} has no call resolution of its own. Read from the invocation itself, not the call-site
+     * index, which this answer builds.
+     */
+    static Fact<List<MethodRef>> targets(Invocation invocation, FunctionContext context) {
+        return model(context).setup(context).resolve(invocation).targets();
+    }
+
+    private static Model model(FunctionContext context) {
+        // The call-site index is the one a sink-only flow uses at this callDepth: read here, so every result says it.
+        long callDepth = context.setting(CodeSchema.CALL_DEPTH);
+        // Under ignoreDeadCode a hand-made site counts only in code an entry point reaches (BeanFields); which code
+        // that is depends on the domains in scope (LiveCode's contributors), so the memo is keyed by it.
+        LiveCode live = LiveCode.of(context);
+        return context.memo(List.of(MODEL, callDepth, List.copyOf(context.assumptions()), live), () -> new Model(context, live));
+    }
+
+    /** The call sites that reach each method, by {@code targets(c)}, and why some may be missing. */
+    private record Reaching(Map<MethodRef, List<Fact<CallSite>>> callers, Completeness completeness, List<Diagnostic> problems) {
+    }
+
+    private static Rows<CallSite> callers(MethodRef method, FactAccess facts) {
+        if (!(facts instanceof FunctionContext context)) {
+            throw new IllegalStateException("m.callers under the spring domain is read by a statement");
+        }
+        Reaching reaching = memoisedReaching(context);
+        return new Rows<>(reaching.callers().getOrDefault(method, List.of()), reaching.completeness(), reaching.problems(), List.of());
+    }
+
+    /** {@code m.callers}' index under the spring domain, as a statement in {@code context} reads it: built on first use. */
+    private static Reaching memoisedReaching(FunctionContext context) {
+        long callDepth = context.setting(CodeSchema.CALL_DEPTH);
+        LiveCode live = LiveCode.of(context);
+        return context.memo(List.of(CALLERS_INDEX, callDepth, List.copyOf(context.assumptions()), live), () -> reaching(context));
+    }
+
+    /**
+     * For {@link CallSiteIndex}: what a statement in {@code context} that reads {@code targets(c)} builds first (the
+     * model, with the call-site index's search, and the setup for its assumptions), as it builds them; the search's index
+     * is left for the prime to build in steps.
+     */
+    static FlowSearch prepare(FunctionContext context) {
+        Model model = model(context);
+        model.setup(context);
+        return model.search;
+    }
+
+    /** For {@link CallSiteIndex}: builds {@code m.callers}' index as a statement in {@code context} would. */
+    static void primeCallers(FunctionContext context) {
+        memoisedReaching(context);
+    }
+
+    /** Every application call site's {@code targets(c)}, reversed: built once per scan, version context, callDepth and assumptions. */
+    private static Reaching reaching(FunctionContext context) {
+        Rows<CallSite> sites = CodeUses.applicationCalls(context);
+        Model model = model(context);
+        Map<MethodRef, List<Fact<CallSite>>> callers = new HashMap<>();
+        List<CallSite> unresolved = new ArrayList<>();
+        for (Fact<CallSite> site : sites.facts()) {
+            if (model.unresolved(site.value())) {
+                unresolved.add(site.value());
+            }
+            Fact<List<MethodRef>> targets = resolve(site.value(), context).targets();
+            // TRUE targets add only their AMBIGUOUS note (an ambiguous call is a branch, so each candidate's method has
+            // the site as a caller that may run it); others their reasons too.
+            Fact<CallSite> row = site;
+            if (targets.truth() != Tri.TRUE) {
+                row = targets.withValue(site.value()).and(site);
+            } else {
+                for (Evidence note : targets.ambiguities()) {
+                    row = row.because(note);
+                }
+            }
+            for (MethodRef target : new LinkedHashSet<>(targets.value())) {
+                callers.computeIfAbsent(target, key -> new ArrayList<>()).add(row);
+            }
+        }
+        callers.replaceAll((target, list) -> List.copyOf(list));
+        List<Diagnostic> problems = new ArrayList<>(sites.diagnostics());
+        Completeness completeness = sites.completeness();
+        if (!unresolved.isEmpty()) {
+            // The class hierarchy lists no targets past its bound: such a call may run an override it didn't list.
+            completeness = Completeness.PARTIAL;
+            problems.add(Diagnostic.warning("UNRESOLVED_CALLS", unresolved.size() + " of the application's calls name a method with more "
+                    + "application overrides than the call resolution lists, so the overrides' callers may be missing; the first is "
+                    + unresolved.getFirst().render(), unresolved.getFirst().location()));
+        }
+        return new Reaching(callers, completeness, problems);
+    }
+
+    // ---- The per-scan model ----
+
+    /** Built once per scan and version context: the call-site index, the beans, and what proxies them by version. */
+    private static final class Model {
+        private final FlowSearch search;
+        private final CodeIndex index;
+        private final MergedAnnotations annotations;
+        private final List<Bean> beans;
+        private final List<ProxyingDefault> booting;
+        private final List<AdviceDefault> families;
+        private final JdkProxies jdk;
+        private final Set<String> transactionAutoConfiguration;
+        private final Set<String> transactionAutoConfigurationNames;
+        private final Set<String> callbackInterfaces = new TreeSet<>();
+        private final Set<String> otherProxying = new TreeSet<>();
+        private final Set<String> aspects;
+        private final Map<List<Assumption>, Setup> setups = new HashMap<>();
+        private final Map<MethodRef, Map<Integer, FlowSearch.CallSite>> sites = new ConcurrentHashMap<>();
+        /** How each bean field is set. */
+        private final BeanFields fields;
+        /** The class hierarchy's answer for a call, read from the invocation, which {@code targets(c)} narrows. */
+        private final ChaResolver hierarchy;
+
+        Model(FunctionContext context, LiveCode live) {
+            this.search = Flows.search(context);
+            this.index = context.scan().require(CodeIndex.class);
+            this.annotations = SpringAnnotations.of(context);
+            this.beans = context.rows(BeanFacts.BEAN).stream().filter(fact -> fact.truth() != Tri.FALSE).map(Fact::value).toList();
+            this.booting = context.rows(ProxyDefaults.PROXYING_DEFAULT).stream().filter(fact -> fact.truth() != Tri.FALSE).map(Fact::value).toList();
+            List<AdviceDefault> rows = new ArrayList<>();
+            context.rows(ProxyDefaults.ADVICE_DEFAULT).stream().filter(fact -> fact.truth() != Tri.FALSE).forEach(fact -> rows.add(fact.value()));
+            context.rows(ProxyDefaults.METHOD_SECURITY_ADVICE).stream().filter(fact -> fact.truth() != Tri.FALSE).forEach(fact -> rows.add(fact.value()));
+            this.families = List.copyOf(rows);
+            this.jdk = new JdkProxies(index, context.scan());
+            this.transactionAutoConfiguration = context.scan().vocabulary().resolve(SpringAop.TRANSACTION_AUTO_CONFIGURATION).names();
+            // Every version's names, which an assumption may name whatever the scan has.
+            this.transactionAutoConfigurationNames = new java.util.HashSet<>();
+            SpringAop.TRANSACTION_AUTO_CONFIGURATION.candidates().forEach(candidate -> transactionAutoConfigurationNames.add(candidate.name()));
+            this.transactionAutoConfigurationNames.addAll(transactionAutoConfiguration);
+            for (TypeSym callback : List.of(SpringAop.AWARE, SpringAop.INITIALIZING_BEAN, SpringAop.DISPOSABLE_BEAN, SpringAop.CLOSEABLE,
+                    SpringAop.AUTO_CLOSEABLE)) {
+                callbackInterfaces.addAll(AnnotationFacts.names(callback, context.scan()));
+            }
+            otherProxying.addAll(context.scan().vocabulary().resolve(SpringAop.VALIDATED).names());
+            // Boot's PersistenceExceptionTranslationAutoConfiguration proxies @Repository classes when spring-tx is there.
+            if (!context.scan().vocabulary().resolve(SpringAop.TRANSACTIONAL).names().isEmpty()) {
+                otherProxying.addAll(context.scan().vocabulary().resolve(dev.crain.bjteprobe.spring.vocabulary.SpringFramework.REPOSITORY).names());
+            }
+            this.aspects = context.scan().vocabulary().resolve(SpringAop.ASPECT).names();
+            this.fields = BeanFields.of(context, live);
+            this.hierarchy = new ChaResolver(index, search.summaries().options().maxTargets());
+        }
+
+        synchronized Setup setup(FunctionContext context) {
+            List<Assumption> key = List.copyOf(context.assumptions());
+            Setup known = setups.get(key);
+            if (known == null) {
+                known = new Setup(this, context);
+                setups.put(key, known);
+            }
+            return known;
+        }
+
+        /** The call-site index's entry for a call instruction: by its method and bytecode offset. */
+        Optional<FlowSearch.CallSite> site(CallSite call) {
+            if (!(call.location() instanceof Location.InCode code)) {
+                return Optional.empty();
+            }
+            Map<Integer, FlowSearch.CallSite> byOffset = sites.computeIfAbsent(call.method(), method -> {
+                Map<Integer, FlowSearch.CallSite> map = new HashMap<>();
+                for (FlowSearch.CallSite site : search.calls(method)) {
+                    if (site.invocation().site().method().equals(method)) {
+                        map.putIfAbsent(site.invocation().site().bci(), site);
+                    }
+                }
+                return map;
+            });
+            return Optional.ofNullable(byOffset.get(code.offset()));
+        }
+
+        /**
+         * Whether a virtual or interface call was left unresolved by the class hierarchy (no targets, past its bound)
+         * while the method it names has application overrides it may run.
+         */
+        boolean unresolved(CallSite call) {
+            if (call.kind() != CallSite.CallKind.VIRTUAL && call.kind() != CallSite.CallKind.INTERFACE) {
+                return false;
+            }
+            Optional<FlowSearch.CallSite> found = site(call);
+            // A call Spring injects nothing for (its empty mark) runs nothing: it isn't unresolved.
+            return found.isPresent() && found.get().targets().isEmpty() && found.get().handlers().isEmpty() && found.get().empty().isEmpty()
+                    && !index.hierarchy().applicationSubtypes(call.target().owner()).isEmpty();
+        }
+
+        boolean isProxyCreation(Val value) {
+            return jdk.isCreation(value);
+        }
+
+        /** What a JDK proxy runs: {@code InvocationHandler#invoke} of its handler ({@link JdkProxies#handlers}). */
+        List<MethodRef> handlerTargets(Val.Call creation) {
+            return jdk.handlers(creation);
+        }
+
+        /** The {@code Proxy.newProxyInstance} a {@code @Bean} method returns, read from its summary. */
+        Optional<Val.Call> proxyBean(Bean bean) {
+            if (bean.factoryMethod().isEmpty()) {
+                return Optional.empty();
+            }
+            Optional<Val> returned = search.summaries().summary(bean.factoryMethod().get()).flatMap(Summary::returned);
+            return returned.filter(this::isProxyCreation).map(Val.Call.class::cast);
+        }
+
+        Optional<MethodInfo> info(MethodRef method) {
+            return index.type(method.owner()).flatMap(type -> type.methods().stream().filter(info -> info.ref().equals(method)).findFirst());
+        }
+
+        /** The interfaces a JDK proxy of {@code type} implements: every one, not Spring's or the JDK's callbacks, that declares a method. */
+        Set<TypeName> proxiedInterfaces(TypeName type) {
+            Set<TypeName> all = new LinkedHashSet<>();
+            collectInterfaces(type, all, 0);
+            Set<TypeName> reasonable = new LinkedHashSet<>();
+            for (TypeName candidate : all) {
+                boolean callback = callbackInterfaces.stream().anyMatch(name -> candidate.binaryName().equals(name)
+                        || index.hierarchy().isSubtype(candidate, TypeName.of(name)) == Tri.TRUE);
+                boolean declares = index.type(candidate).map(info -> !info.methods().isEmpty()).orElse(true);
+                if (!callback && declares) {
+                    reasonable.add(candidate);
+                }
+            }
+            return reasonable;
+        }
+
+        private void collectInterfaces(TypeName type, Set<TypeName> into, int depth) {
+            Optional<TypeInfo> info = index.type(type);
+            if (info.isEmpty() || depth > 32) {
+                return;
+            }
+            for (TypeName iface : info.get().interfaces()) {
+                if (into.add(iface)) {
+                    collectInterfaces(iface, into, depth + 1);
+                }
+            }
+            info.get().superclass().ifPresent(superclass -> collectInterfaces(superclass, into, depth + 1));
+        }
+    }
+
+    /** What one set of assumptions decides: which families are on, their orders, and whether classes are proxied. */
+    private static final class Setup {
+        private final Model model;
+        private final FactAccess facts;
+        private final List<Assumption> assumptions;
+        /** Each family's state: whether its enabler is on, and its order and switches. */
+        private final Map<AdviceDefault, Fact<Long>> enabled = new LinkedHashMap<>();
+        private final Fact<Tri> classProxying;
+        private final Fact<Tri> asyncClassProxying;
+        private final Map<Bean, Fact<Tri>> beanEnabled = new ConcurrentHashMap<>();
+        private final Map<TypeName, List<Fact<Advice>>> classAdvised = new ConcurrentHashMap<>();
+        private final Map<List<Object>, List<Fact<Advice>>> advised = new ConcurrentHashMap<>();
+        private final Map<CallSite, Resolution> resolved = new ConcurrentHashMap<>();
+        /** Flow's calls, by invocation (not computeIfAbsent: resolving one may resolve another). */
+        private final Map<Invocation, Resolution> invoked = new HashMap<>();
+
+        Setup(Model model, FunctionContext context) {
+            this.model = model;
+            this.facts = context;
+            this.assumptions = List.copyOf(context.assumptions());
+            Fact<Tri> forced = Fact.of(Tri.FALSE);
+            Fact<Tri> asyncForced = Fact.of(Tri.FALSE);
+            for (AdviceDefault family : model.families) {
+                enabled.put(family, enablement(family));
+            }
+            // Boot's AopAutoConfiguration forces class proxying unless a property says no.
+            if (!model.booting.isEmpty()) {
+                ProxyingDefault boot = model.booting.getFirst();
+                ConfigView view = ConfigView.of(context, assumptions);
+                Fact<Optional<String>> auto = view.valueOrDefault(boot.autoKey());
+                Fact<Optional<String>> classes = view.valueOrDefault(boot.classKey());
+                Tri on = notFalse(auto).and(notFalse(classes)).and(boot.classProxying());
+                forced = Fact.of(on).because(new Evidence(boot.reason() + (on == Tri.TRUE ? "" : on == Tri.FALSE ? ", but " + boot.autoKey() + " or "
+                        + boot.classKey() + " is false" : "; " + boot.autoKey() + " or " + boot.classKey() + " is undecided"), boot.source()))
+                        .and(auto).and(classes).withValue(on);
+            }
+            // An @Enable... annotation with proxyTargetClass = true forces it for the auto-proxy creator they share.
+            for (TypeSym enabler : List.of(SpringAop.ENABLE_TRANSACTION_MANAGEMENT, SpringAop.ENABLE_CACHING, SpringSecurity.ENABLE_METHOD_SECURITY,
+                    SpringSecurity.ENABLE_GLOBAL_METHOD_SECURITY, SpringAop.ENABLE_ASPECTJ_AUTO_PROXY)) {
+                Fact<Tri> asks = asksForClasses(enabler);
+                if (asks.value() != Tri.FALSE && forced.value() != Tri.TRUE) {
+                    forced = asks.value() == Tri.TRUE || forced.value() == Tri.FALSE ? asks : forced.withValue(Tri.UNKNOWN).and(asks);
+                }
+            }
+            this.classProxying = forced;
+            asyncForced = asksForClasses(SpringAop.ENABLE_ASYNC);
+            this.asyncClassProxying = asyncForced;
+        }
+
+        /** TRUE over UNKNOWN over FALSE: the strongest enabler wins. */
+        private static int rank(Tri truth) {
+            return truth == Tri.TRUE ? 2 : truth == Tri.UNKNOWN ? 1 : 0;
+        }
+
+        private static Tri notFalse(Fact<Optional<String>> value) {
+            if (value.value() == null) {
+                return Tri.UNKNOWN;
+            }
+            // @ConditionalOnProperty(havingValue = "true", matchIfMissing = true): missing or "true" (any case) matches.
+            Tri decided = value.value().map(text -> Tri.of(text.trim().equalsIgnoreCase("true"))).orElse(Tri.TRUE);
+            return value.truth() == Tri.TRUE ? decided : decided == Tri.TRUE ? Tri.TRUE.and(value.truth()) : Tri.UNKNOWN;
+        }
+
+        /** Whether some enabled configuration's {@code enabler} asks for class proxying ({@code proxyTargetClass = true}). */
+        private Fact<Tri> asksForClasses(TypeSym enabler) {
+            Fact<Tri> result = Fact.of(Tri.FALSE);
+            for (Map.Entry<Bean, Merged> on : enablers(enabler).entrySet()) {
+                if (on.getValue().bool("proxyTargetClass").orElse(false)) {
+                    Fact<Tri> bean = beanEnabled(on.getKey());
+                    Fact<Tri> asks = bean.withValue(bean.value()).because(new Evidence("@" + on.getValue().type().simpleName()
+                            + "(proxyTargetClass = true) forces the auto-proxy creator to proxy classes", on.getKey().source()));
+                    result = result.value() == Tri.TRUE ? result : asks.value() == Tri.TRUE || result.value() == Tri.FALSE ? asks : result;
+                }
+            }
+            return result;
+        }
+
+        /** The beans whose class carries {@code enabler}, each with the merged annotation. */
+        private Map<Bean, Merged> enablers(TypeSym enabler) {
+            return enablers(AnnotationFacts.names(enabler, facts.scan()));
+        }
+
+        private Map<Bean, Merged> enablers(TypeName enabler) {
+            return enablers(Set.of(enabler.binaryName()));
+        }
+
+        private Map<Bean, Merged> enablers(Set<String> names) {
+            Map<Bean, Merged> found = new LinkedHashMap<>();
+            for (Bean bean : model.beans) {
+                if (bean.kind() == Bean.Kind.BEAN_METHOD) {
+                    continue;
+                }
+                model.annotations.findAny(new Annotated.OnType(bean.beanClass()), names, MergedAnnotations.Search.DIRECT)
+                        .ifPresent(merged -> found.put(bean, merged));
+            }
+            return found;
+        }
+
+        private Tri beanEnabledTruth(Bean bean) {
+            return beanEnabled(bean).value();
+        }
+
+        Fact<Tri> beanEnabled(Bean bean) {
+            return beanEnabled.computeIfAbsent(bean, key -> Enabled.of(key, facts, assumptions));
+        }
+
+        /**
+         * Whether a family's advisor is registered, as its order: TRUE with the order when an enabled configuration
+         * carries its enabler (and the switch it needs is on, and mode is PROXY), FALSE when none does, UNKNOWN between.
+         */
+        private Fact<Long> enablement(AdviceDefault family) {
+            Map<Bean, Merged> on = enablers(family.enabler());
+            Fact<Long> result = null;
+            for (Map.Entry<Bean, Merged> entry : on.entrySet()) {
+                Merged merged = entry.getValue();
+                if (!family.switchAttribute().isEmpty() && !merged.bool(family.switchAttribute()).orElse(false)) {
+                    continue;
+                }
+                long order = family.order();
+                if (family.orderAttribute().equals("order")) {
+                    order = integer(merged, "order").orElse(family.order());
+                } else if (family.orderAttribute().equals("offset")) {
+                    order = family.order() + integer(merged, "offset").orElse(0L);
+                }
+                Fact<Tri> bean = beanEnabled(entry.getKey());
+                String mode = merged.enumNames("mode").stream().findFirst().orElse("PROXY");
+                Tri truth = mode.equals("PROXY") ? bean.value() : Tri.UNKNOWN;
+                Fact<Long> fact = bean.withValue(order).withTruth(truth).because(new Evidence("@" + merged.type().simpleName() + " on "
+                        + entry.getKey().beanClass().simpleName() + (mode.equals("PROXY") ? "" : ", mode " + mode + ": woven, not proxied, which "
+                                + "isn't read") + ": " + family.reason(), family.source()));
+                if (result == null || rank(fact.truth()) > rank(result.truth())) {
+                    result = fact;
+                }
+            }
+            if (result != null) {
+                return result;
+            }
+            if (family.family() == Family.TRANSACTION) {
+                // An autoconfigured(..) or notAutoconfigured(..) assumption decides what the auto-configuration does.
+                Optional<ConfigAssumptions.Autoconfigured> assumed = ConfigAssumptions.autoconfiguration(assumptions, model.transactionAutoConfigurationNames);
+                if (assumed.isPresent()) {
+                    return Fact.of((Long) family.order()).withTruth(Tri.of(assumed.get().applied())).because(new Evidence("no "
+                            + "@EnableTransactionManagement; Boot's TransactionAutoConfiguration " + (assumed.get().applied()
+                                    ? "is applied, as assumed, its nested configuration's TransactionManager condition included, and enables it"
+                                    : "isn't applied, as assumed"), family.source()))
+                            .assuming(List.of(assumed.get()));
+                }
+                if (!model.transactionAutoConfiguration.isEmpty()) {
+                    return Fact.of((Long) family.order()).withTruth(Tri.UNKNOWN).because(new Evidence("no @EnableTransactionManagement, but Boot's "
+                            + "TransactionAutoConfiguration enables it when there is a TransactionManager bean, which isn't read", family.source()));
+                }
+            }
+            return Fact.of((Long) family.order()).withTruth(Tri.FALSE).because(new Evidence("no enabled configuration has @"
+                    + family.enabler().simpleName() + (family.switchAttribute().isEmpty() ? "" : " with " + family.switchAttribute()), family.source()));
+        }
+
+        private static Optional<Long> integer(Merged merged, String attribute) {
+            return merged.value(attribute).filter(AnnotationValue.Prim.class::isInstance)
+                    .map(value -> ((AnnotationValue.Prim) value).value())
+                    .filter(Integer.class::isInstance).map(value -> ((Integer) value).longValue());
+        }
+
+        // ---- One call ----
+
+        Resolution resolve(CallSite call) {
+            Resolution known = resolved.get(call);
+            if (known == null) {
+                known = compute(call);
+                resolved.put(call, known);
+            }
+            return known;
+        }
+
+        /** {@code targets(c)} for the call an invocation makes, as {@code flow} asks it ({@link Proxies#targets}). */
+        synchronized Resolution resolve(Invocation invocation) {
+            Resolution known = invoked.get(invocation);
+            if (known == null) {
+                known = compute(call(invocation), Optional.of(invocation));
+                invoked.put(invocation, known);
+            }
+            return known;
+        }
+
+        /** The call site an invocation is, as the code built-in would list it (its place among the calls aside). */
+        private static CallSite call(Invocation invocation) {
+            Site site = invocation.site();
+            CallSite.CallKind kind = switch (invocation.kind()) {
+                case VIRTUAL -> CallSite.CallKind.VIRTUAL;
+                case INTERFACE -> CallSite.CallKind.INTERFACE;
+                case SPECIAL -> CallSite.CallKind.SPECIAL;
+                case STATIC -> CallSite.CallKind.STATIC;
+            };
+            Val receiver = invocation.receiver().orElse(null);
+            CallSite.Receiver on = switch (receiver) {
+                case null -> CallSite.Receiver.STATIC;
+                case Val.This ignored -> CallSite.Receiver.THIS;
+                case Val.Field ignored -> CallSite.Receiver.FIELD;
+                case Val.Static ignored -> CallSite.Receiver.FIELD;
+                case Val.Param ignored -> CallSite.Receiver.PARAM;
+                case Val.Obj ignored -> CallSite.Receiver.NEW;
+                case Val.Call ignored -> CallSite.Receiver.RESULT;
+                default -> CallSite.Receiver.LOCAL;
+            };
+            Optional<FieldRef> field = receiver instanceof Val.Field read ? Optional.of(read.field())
+                    : receiver instanceof Val.Static read ? Optional.of(read.field()) : Optional.empty();
+            int param = receiver instanceof Val.Param read ? read.index() : -1;
+            return new CallSite(site.method(), site.bci(), kind, invocation.method(), on, field, param,
+                    Location.code(site.method().owner().binaryName(), site.method().key().render(), site.line(), site.bci()));
+        }
+
+        private Resolution compute(CallSite call) {
+            return compute(call, model.site(call).map(FlowSearch.CallSite::invocation));
+        }
+
+        /**
+         * {@code targets(c)}, {@code proxied(c)} and {@code advice(c)} of a call, from the invocation the dataflow reads
+         * there (its receiver), where there is one. The class hierarchy's list is read from the invocation
+         * ({@link Model#hierarchy}), not from the call-site index, which {@code flow}'s dispatch builds from this answer.
+         */
+        private Resolution compute(CallSite call, Optional<Invocation> invocation) {
+            Location at = call.location();
+            Optional<CallResolver.Dispatch> hierarchy = invocation.map(model.hierarchy::dispatch);
+            List<MethodRef> resolved = hierarchy.map(CallResolver.Dispatch::targets).filter(targets -> !targets.isEmpty()).orElse(List.of(call.target()));
+            // The class hierarchy lists no targets (past its bound, or no implementation with code) where the method has
+            // application overrides: what gaveUp reads.
+            boolean unresolved = (call.kind() == CallSite.CallKind.VIRTUAL || call.kind() == CallSite.CallKind.INTERFACE)
+                    && hierarchy.isPresent() && hierarchy.get().targets().isEmpty()
+                    && !model.index.hierarchy().applicationSubtypes(call.target().owner()).isEmpty();
+            // The hierarchy's own mark, where it counted more implementations than its bound (a concrete class and four
+            // overriding subclasses: five implementations, four subtypes).
+            Optional<CallResolver.GaveUp> hierarchyGaveUp = hierarchy.flatMap(CallResolver.Dispatch::gaveUp);
+            switch (call.kind()) {
+                case LAMBDA, REFERENCE -> {
+                    return Resolution.direct(List.of(call.target()), Tri.TRUE, "a lambda or method reference: the function object is made here, and "
+                            + "its body runs where it is called", at);
+                }
+                case NEW -> {
+                    return Resolution.direct(List.of(call.target()), Tri.TRUE, "a constructor: never through a proxy", at);
+                }
+                case STATIC -> {
+                    return Resolution.direct(resolved, Tri.TRUE, "a static call: never through a proxy", at);
+                }
+                case SPECIAL -> {
+                    return Resolution.direct(resolved, Tri.TRUE, "invokespecial (super, or a private method in old class files) runs the method "
+                            + "itself, never through a proxy", at);
+                }
+                default -> {
+                }
+            }
+            Optional<Val> receiver = invocation.flatMap(Invocation::receiver);
+            if (receiver.isEmpty() && call.receiver() == CallSite.Receiver.THIS || receiver.orElse(null) instanceof Val.This) {
+                return gaveUp(call, Resolution.direct(resolved, Tri.TRUE, "a self-call: the receiver is this, the target object itself, not its proxy", at), false,
+                        unresolved, hierarchyGaveUp, at);
+            }
+            if (receiver.orElse(null) instanceof Val.Obj object && object.view()) {
+                // A view a JDK model made (map.values(), list.iterator()) isn't made with new.
+                return Resolution.direct(resolved, Tri.TRUE, "a call on " + object.render() + ", a view the JDK makes of what it is called on: "
+                        + "not a bean", at);
+            }
+            if (receiver.orElse(null) instanceof Val.Obj object) {
+                return Resolution.direct(resolved, Tri.TRUE, "a call on a " + object.type().simpleName() + " made here with new: not a bean", at);
+            }
+            if (receiver.isPresent() && model.isProxyCreation(receiver.get())) {
+                List<MethodRef> handlers = model.handlerTargets((Val.Call) receiver.get());
+                Evidence why = new Evidence("a JDK proxy made here with Proxy.newProxyInstance: every call runs its InvocationHandler's invoke", at);
+                return new Resolution(Fact.of(handlers.isEmpty() ? resolved : handlers).withTruth(handlers.isEmpty() ? Tri.UNKNOWN : Tri.TRUE)
+                        .because(why), Fact.of(Tri.TRUE, why), Fact.of(List.<Advice>of(), why));
+            }
+            Optional<BeanFields.Chosen> through = receiver.flatMap(value -> model.fields.through(value, bean -> beanEnabled(bean).value() != Tri.FALSE,
+                    this::beanEnabledTruth));
+            if (through.isPresent()) {
+                // A call through the value of a field Spring injects no bean into (an empty Optional's get(), an
+                // element of a null list or array, a provider's getIfAvailable()): no target, UNKNOWN, as on the field.
+                return injectsNothing(through.get(), at);
+            }
+            if (receiver.orElse(null) instanceof Val.Field field && field.field().type() instanceof JvmType.Reference declared
+                    && model.fields.holds(field.field().owner())) {
+                // The field as it is set. Injected: the beans that fit the injection point; assigned with new: exactly
+                // that class; anything else, or written again outside the constructor: UNKNOWN.
+                Optional<BeanFields.Setting> setting = model.fields.setting(field.field().owner(), field.field(),
+                        bean -> beanEnabled(bean).value() != Tri.FALSE);
+                if (setting.orElse(null) instanceof BeanFields.Unknown unknown) {
+                    // A final class's field holds that class or null, whatever sets it: the hierarchy's answer.
+                    boolean exact = model.index.type(declared.name()).filter(type -> type.is(AccessFlag.FINAL)).isPresent();
+                    return exact ? gaveUp(call, unknownReceiver(call, resolved, at), true, unresolved, hierarchyGaveUp, at) : notKnown(call, resolved, unknown.why(), at);
+                }
+                Optional<BeanFields.Known> known = setting.map(BeanFields.Known.class::cast);
+                // Spring's choice at each injection point the field is given from (Autowiring).
+                Set<Autowiring.Point> injected = known.map(BeanFields.Known::injected)
+                        .orElse(Set.of(model.fields.typeOnly(field.field().owner(), field.field(), declared.name())));
+                BeanFields.Chosen chosen = model.fields.chosen(injected, this::beanEnabledTruth);
+                List<Resolution> parts = new ArrayList<>();
+                if (!chosen.beans().isEmpty()) {
+                    parts.add(throughBeans(call, chosen, field, at));
+                }
+                for (TypeName type : known.map(BeanFields.Known::made).orElse(Set.of()).stream().sorted(Comparator.comparing(TypeName::binaryName)).toList()) {
+                    parts.add(made(call, type, known.get(), at));
+                }
+                if (!parts.isEmpty()) {
+                    return merge(parts);
+                }
+                if (chosen.none().isPresent()) {
+                    // Spring's choice is empty, so the field is null (or Spring fails to start) and the call reaches
+                    // nothing: no target, UNKNOWN, saying so, not the class hierarchy's list.
+                    return injectsNothing(chosen, at);
+                }
+                if (chosen.undecided().isPresent()) {
+                    // Spring's choice isn't known and names no bean: the class hierarchy's list, UNKNOWN, with its
+                    // reason.
+                    return notKnown(call, resolved, chosen.undecided().get(), at);
+                }
+            }
+            return gaveUp(call, unknownReceiver(call, resolved, at), true, unresolved, hierarchyGaveUp, at);
+        }
+
+        /** A call on a field Spring injects nothing into: no target, UNKNOWN, with the reason and what settled it. */
+        private Resolution injectsNothing(BeanFields.Chosen chosen, Location at) {
+            List<Evidence> because = new ArrayList<>();
+            chosen.how().forEach(line -> because.add(new Evidence(line, at)));
+            because.add(new Evidence(chosen.none().get(), at));
+            Fact<List<MethodRef>> targets = Fact.<List<MethodRef>>of(List.of()).withTruth(Tri.UNKNOWN);
+            Fact<Tri> proxied = Fact.of(Tri.UNKNOWN);
+            Fact<List<Advice>> advice = Fact.<List<Advice>>of(List.of()).withTruth(Tri.UNKNOWN);
+            for (Evidence why : because) {
+                targets = targets.because(why);
+                proxied = proxied.because(why);
+                advice = advice.because(why);
+            }
+            return new Resolution(targets, proxied, advice);
+        }
+
+        /**
+         * A call on a bean's field whose value isn't known (assigned from a call or a static, written again outside the
+         * constructor, ...): what the class hierarchy lists, UNKNOWN, with the reason, as the field may hold any object
+         * of its type, a proxied bean among them.
+         */
+        private Resolution notKnown(CallSite call, List<MethodRef> resolved, String why, Location at) {
+            Resolution base = unknownReceiver(call, resolved, at);
+            Evidence because = new Evidence(why, at);
+            Fact<Tri> proxied = base.proxied();
+            Fact<List<Advice>> advice = base.advice();
+            if (proxied.value() == Tri.FALSE) {
+                proxied = proxied.withValue(Tri.UNKNOWN).because(because);
+                advice = advice.withTruth(Tri.UNKNOWN).because(because);
+            }
+            return new Resolution(base.targets().withTruth(Tri.UNKNOWN).because(because), proxied, advice);
+        }
+
+        /** A call on a bean's field assigned a new {@code type}: that class's method, never proxied. */
+        private Resolution made(CallSite call, TypeName type, BeanFields.Known how, Location at) {
+            Optional<MethodInfo> target = model.index.hierarchy().dispatch(type, call.target().key());
+            String set = how.how().stream().filter(line -> line.contains(" a new " + type.simpleName() + " ")).findFirst()
+                    .orElse("it is assigned a new " + type.simpleName());
+            if (target.isEmpty() || !target.get().hasCode()) {
+                Evidence why = new Evidence(set + ", whose class has no code for " + call.target().name() + " the scan can read", at);
+                return new Resolution(Fact.of(List.of(call.target())).withTruth(Tri.UNKNOWN).because(why), Fact.of(Tri.UNKNOWN, why),
+                        Fact.of(List.<Advice>of()).withTruth(Tri.UNKNOWN).because(why));
+            }
+            return Resolution.direct(List.of(target.get().ref()), Tri.TRUE, set + ": an object made with new, not a bean, so never proxied", at);
+        }
+
+        /**
+         * The union of a field's parts (beans that may be injected, classes made with new): each is an object a call may
+         * run on, so the targets are each part's; a single value ({@code proxied(c)}, {@code advice(c)}) is settled where
+         * every part agrees, else UNKNOWN.
+         */
+        private static Resolution merge(List<Resolution> parts) {
+            if (parts.size() == 1) {
+                return parts.getFirst();
+            }
+            TreeSet<MethodRef> targets = new TreeSet<>();
+            parts.forEach(part -> targets.addAll(part.targets().value()));
+            Fact<List<MethodRef>> listed = Fact.<List<MethodRef>>of(List.copyOf(targets));
+            Set<Tri> proxied = new java.util.HashSet<>();
+            Set<List<Advice>> advice = new java.util.HashSet<>();
+            for (Resolution part : parts) {
+                listed = listed.and(part.targets().withValue(listed.value()));
+                proxied.add(part.proxied().value());
+                advice.add(part.advice().value());
+            }
+            Tri value = proxied.size() == 1 ? proxied.iterator().next() : Tri.UNKNOWN;
+            Fact<Tri> proxy = Fact.of(value);
+            for (Resolution part : parts) {
+                proxy = proxy.and(part.proxied().withValue(value));
+            }
+            Fact<List<Advice>> runs = advice.size() == 1 ? Fact.of(advice.iterator().next()) : Fact.of(parts.getFirst().advice().value()).withTruth(Tri.UNKNOWN);
+            for (Resolution part : parts) {
+                runs = runs.and(part.advice().withValue(runs.value()));
+            }
+            return new Resolution(listed, proxy, runs);
+        }
+
+        /**
+         * Where the class hierarchy gave up (the method the call names has more application overrides than the call
+         * resolution lists), {@code targets(c)} is UNKNOWN, with the reason: the list, the named method alone,
+         * is incomplete, unlike an ambiguous call's, whose candidates are known. On a receiver that isn't a known bean
+         * ({@code proxiedToo}), what {@code proxied(c)} and {@code advice(c)} read of the named method doesn't cover the
+         * implementations it didn't list, so a FALSE becomes UNKNOWN too; a self-call is never through a proxy.
+         */
+        private Resolution gaveUp(CallSite call, Resolution resolution, boolean proxiedToo, boolean unresolved,
+                Optional<CallResolver.GaveUp> hierarchyGaveUp, Location at) {
+            int overrides = model.index.hierarchy().applicationSubtypes(call.target().owner()).size();
+            int bound = model.search.summaries().options().maxTargets();
+            if (!unresolved || overrides <= bound && hierarchyGaveUp.isEmpty()) {
+                return resolution;
+            }
+            Evidence why = new Evidence("the class hierarchy gave up: " + call.target().owner().simpleName() + " has " + (overrides > bound
+                    ? overrides + " application subtypes" : hierarchyGaveUp.get().unlisted().size() + " implementations")
+                    + ", and the call resolution lists at most " + bound
+                    + " implementations of " + CodeTypes.render(call.target()) + ", so the call may run one this list doesn't name", at);
+            Fact<Tri> proxied = resolution.proxied();
+            Fact<List<Advice>> advice = resolution.advice();
+            if (proxiedToo && proxied.value() == Tri.FALSE) {
+                proxied = proxied.withValue(Tri.UNKNOWN).because(why);
+                advice = advice.withTruth(Tri.UNKNOWN).because(why);
+            }
+            return new Resolution(resolution.targets().withTruth(Tri.UNKNOWN).because(why), proxied, advice);
+        }
+
+        /**
+         * A call on an injected field: each bean Spring may inject there ({@link Autowiring}), what it runs and what
+         * proxies it.
+         */
+        private Resolution throughBeans(CallSite call, BeanFields.Chosen chosen, Val.Field field, Location at) {
+            List<Bean> candidates = chosen.beans();
+            List<Resolution> each = new ArrayList<>();
+            for (Bean bean : candidates) {
+                each.add(throughBean(call, bean, at));
+            }
+            List<Evidence> how = chosen.how().stream().map(line -> new Evidence(line, at)).toList();
+            if (each.size() == 1) {
+                Fact<Tri> enabled = beanEnabled(candidates.getFirst());
+                Resolution one = each.getFirst();
+                if (chosen.undecided().isPresent()) {
+                    Evidence why = new Evidence(chosen.undecided().get(), at);
+                    one = new Resolution(one.targets().withTruth(Tri.UNKNOWN).because(why), one.proxied().withTruth(Tri.UNKNOWN).because(why),
+                            one.advice().withTruth(Tri.UNKNOWN).because(why));
+                }
+                one = new Resolution(with(one.targets(), how), with(one.proxied(), how), with(one.advice(), how));
+                return enabled.value() == Tri.TRUE ? one : new Resolution(one.targets().and(enabled), one.proxied().and(enabled), one.advice().and(enabled));
+            }
+            if (chosen.undecided().isEmpty() && !chosen.branch()) {
+                // Several points (several beans of the owner's class), each settled: both objects exist.
+                Resolution merged = merge(each);
+                return new Resolution(with(merged.targets(), how), with(merged.proxied(), how), with(merged.advice(), how));
+            }
+            // An ambiguous call is a branch, and Spring's choice is read (Autowiring). Where each candidate is the one
+            // injected in some configuration, targets(c) lists what each runs, TRUE ("may run"), with the AMBIGUOUS
+            // note. A candidate's unreadable code still makes it UNKNOWN. Where Spring's choice isn't known
+            // (it fails to start where a candidate always registered meets another, or something isn't read), it stays
+            // UNKNOWN, with the note saying why.
+            TreeSet<MethodRef> targets = new TreeSet<>();
+            each.forEach(resolution -> targets.addAll(resolution.targets().value()));
+            Optional<String> undecided = chosen.undecided();
+            Evidence ambiguous = new Evidence(Autowiring.ambiguous(candidates, field.field().owner().simpleName() + "." + field.field().name(),
+                    undecided.map(why -> "what isn't read: " + why)), at);
+            Fact<List<MethodRef>> listed = with(Fact.<List<MethodRef>>of(List.copyOf(targets)), how);
+            if (undecided.isPresent()) {
+                listed = listed.withTruth(Tri.UNKNOWN).because(ambiguous);
+            } else if (targets.size() > 1) {
+                // Candidates that all run one method leave no doubt about what runs, as for flow (BeanAwareResolver).
+                listed = listed.because(ambiguous);
+            }
+            for (Resolution resolution : each) {
+                listed = listed.and(resolution.targets().withValue(listed.value()));
+            }
+            // proxied(c) and advice(c) are single values: settled where every candidate agrees (with each one's
+            // evidence, and no note: the value doesn't depend on the branch), UNKNOWN with the note where they differ.
+            Set<Tri> proxied = each.stream().map(resolution -> resolution.proxied().value()).collect(Collectors.toSet());
+            Fact<Tri> proxy;
+            if (proxied.size() == 1) {
+                proxy = Fact.of(proxied.iterator().next());
+                for (Resolution resolution : each) {
+                    proxy = proxy.and(resolution.proxied().withValue(proxy.value()));
+                }
+            } else {
+                proxy = Fact.of(Tri.UNKNOWN).because(ambiguous);
+                for (Resolution resolution : each) {
+                    proxy = proxy.and(resolution.proxied().withValue(Tri.UNKNOWN));
+                }
+            }
+            Set<List<Advice>> advice = each.stream().map(resolution -> resolution.advice().value()).collect(Collectors.toSet());
+            Fact<List<Advice>> runs;
+            if (advice.size() == 1) {
+                runs = Fact.of(advice.iterator().next());
+                for (Resolution resolution : each) {
+                    runs = runs.and(resolution.advice().withValue(runs.value()));
+                }
+            } else {
+                runs = Fact.of(each.getFirst().advice().value()).withTruth(Tri.UNKNOWN).because(ambiguous);
+            }
+            return new Resolution(listed, proxy, runs);
+        }
+
+        private static <T> Fact<T> with(Fact<T> fact, List<Evidence> how) {
+            for (Evidence line : how) {
+                fact = fact.because(line);
+            }
+            return fact;
+        }
+
+        private Resolution throughBean(CallSite call, Bean bean, Location at) {
+            Optional<Val.Call> jdk = model.proxyBean(bean);
+            if (jdk.isPresent()) {
+                List<MethodRef> handlers = model.handlerTargets(jdk.get());
+                Evidence why = new Evidence("bean " + bean.name() + " is a JDK proxy: " + CodeTypes.render(bean.factoryMethod().orElseThrow())
+                        + " returns Proxy.newProxyInstance, so every call runs its InvocationHandler's invoke", bean.source());
+                return new Resolution(Fact.of(handlers.isEmpty() ? List.of(call.target()) : handlers).withTruth(handlers.isEmpty() ? Tri.UNKNOWN : Tri.TRUE)
+                        .because(why), Fact.of(Tri.TRUE, why), Fact.of(List.<Advice>of(), why));
+            }
+            // A @Bean method declared as an interface: the class of the object it returns, where its dataflow says.
+            Fact<TypeName> made = bean.kind() == Bean.Kind.BEAN_METHOD ? BeanOrder.objectClass(bean, facts) : Fact.of(bean.beanClass());
+            TypeName type = made.value() != null && made.truth() == Tri.TRUE ? made.value() : bean.beanClass();
+            Optional<MethodInfo> target = model.index.hierarchy().dispatch(type, call.target().key());
+            if (target.isEmpty() || !target.get().hasCode()) {
+                Evidence why = new Evidence("bean " + bean.name() + "'s class " + type.simpleName() + " has no code for " + call.target().name()
+                        + " the scan can read", bean.source());
+                return new Resolution(Fact.of(List.of(call.target())).withTruth(Tri.UNKNOWN).because(why), Fact.of(Tri.UNKNOWN, why),
+                        Fact.of(List.<Advice>of()).withTruth(Tri.UNKNOWN).because(why));
+            }
+            MethodInfo method = target.get();
+            Fact<List<MethodRef>> targets = Fact.of(List.of(method.ref()));
+            return proxiedBean(type, method, bean.name(), targets, at);
+        }
+
+        /**
+         * A call that reaches {@code method} on an object of {@code type} the container made (bean {@code name}, or null
+         * when it may or may not be a bean): whether Spring proxies it, whether the proxy can advise the method, and
+         * the advice.
+         */
+        private Resolution proxiedBean(TypeName type, MethodInfo method, String name, Fact<List<MethodRef>> targets, Location at) {
+            String what = name == null ? type.simpleName() : "bean " + name + " (" + type.simpleName() + ")";
+            // Does any advisor apply to some method of the class? Then Spring proxies it.
+            List<Fact<Advice>> onClass = classAdvice(type);
+            Tri anyAdvisor = onClass.stream().map(Fact::truth).reduce(Tri.FALSE, Tri::or);
+            Optional<String> other = otherProxying(type);
+            if (anyAdvisor == Tri.FALSE) {
+                if (other.isPresent()) {
+                    Evidence why = new Evidence(what + " may be proxied by " + other.get() + ", which the scan doesn't read", at);
+                    return new Resolution(targets, Fact.of(Tri.UNKNOWN, why), Fact.of(List.<Advice>of()).withTruth(Tri.UNKNOWN).because(why));
+                }
+                Evidence why = new Evidence("no advisor applies to any method of " + type.simpleName() + ", so Spring doesn't proxy "
+                        + (name == null ? "it" : what), at);
+                return new Resolution(targets, Fact.of(Tri.FALSE, why), Fact.of(List.<Advice>of(), why));
+            }
+            // Which proxy: the auto-proxy creator's, or (for @Async alone) the async post-processor's own.
+            boolean apc = onClass.stream().anyMatch(fact -> fact.truth() != Tri.FALSE && fact.value().family() != Family.ASYNC);
+            Fact<Tri> classes = apc ? classProxying : asyncClasses();
+            Set<TypeName> interfaces = model.proxiedInterfaces(type);
+            Tri cglib = interfaces.isEmpty() ? Tri.TRUE : classes.value();
+            String kind = cglib == Tri.TRUE ? "a CGLIB proxy" : cglib == Tri.FALSE ? "a JDK proxy of " + interfaces.stream().map(TypeName::simpleName)
+                    .collect(Collectors.joining(", ")) : "a CGLIB or JDK proxy";
+            Optional<String> unadvisable = unadvisable(method, cglib, interfaces);
+            Evidence proxy = new Evidence(what + " is proxied (" + onClass.stream().filter(fact -> fact.truth() != Tri.FALSE).map(fact -> fact.value()
+                    .render()).distinct().collect(Collectors.joining(", ")) + " on its methods), " + kind, at);
+            if (unadvisable.isPresent()) {
+                Evidence why = new Evidence(CodeTypes.render(method.ref()) + " " + unadvisable.get() + ": the call doesn't go through the proxy's "
+                        + "advice", at);
+                return new Resolution(targets, Fact.of(Tri.FALSE, why).because(proxy), Fact.of(List.<Advice>of(), why));
+            }
+            Tri sure = anyAdvisor;
+            if (cglib == Tri.UNKNOWN && (method.is(AccessFlag.FINAL) || !declaredByInterface(method, interfaces))) {
+                sure = Tri.UNKNOWN;
+            }
+            Fact<Tri> proxied = Fact.of(sure).because(proxy).and(classes.withValue(sure)).withValue(sure);
+            List<Fact<Advice>> runs = methodAdvice(type, method, apc);
+            Fact<List<Advice>> advice = ordered(runs, at);
+            advice = advice.and(proxied.withValue(null)).withValue(advice.value());
+            for (AdviceDefault family : enabled.keySet()) {
+                if (family.publicOnly() == Tri.TRUE && !method.is(AccessFlag.PUBLIC) && model.annotations.findAny(new Annotated.OnMethod(method.ref()),
+                        Set.of(family.annotation().binaryName()), MergedAnnotations.Search.TYPE_HIERARCHY).isPresent()) {
+                    advice = advice.because(new Evidence("@" + family.annotation().simpleName() + " on " + CodeTypes.render(method.ref())
+                            + " isn't read: it isn't public, and " + family.reason(), family.source()));
+                }
+            }
+            return new Resolution(targets, proxied.withTruth(sure), advice);
+        }
+
+        private Fact<Tri> asyncClasses() {
+            Optional<AdviceDefault> async = model.families.stream().filter(row -> row.family() == Family.ASYNC).findFirst();
+            if (asyncClassProxying.value() == Tri.TRUE || async.isEmpty()) {
+                return asyncClassProxying;
+            }
+            if (async.get().classProxying() == Tri.TRUE) {
+                return asyncClassProxying.value() == Tri.FALSE ? classProxying : classProxying.withValue(classProxying.value().or(asyncClassProxying.value()));
+            }
+            return asyncClassProxying;
+        }
+
+        /** Why a proxy can't advise {@code method}, if it can't. */
+        private Optional<String> unadvisable(MethodInfo method, Tri cglib, Set<TypeName> interfaces) {
+            if (method.isStatic()) {
+                return Optional.of("is static");
+            }
+            if (method.is(AccessFlag.PRIVATE)) {
+                return Optional.of("is private: no proxy can override it");
+            }
+            if (cglib == Tri.TRUE && method.is(AccessFlag.FINAL)) {
+                return Optional.of("is final: the CGLIB proxy can't override it, so the call runs on the proxy instance itself");
+            }
+            if (cglib == Tri.FALSE && !declaredByInterface(method, interfaces)) {
+                return Optional.of("is declared by no interface the JDK proxy implements");
+            }
+            return Optional.empty();
+        }
+
+        private boolean declaredByInterface(MethodInfo method, Set<TypeName> interfaces) {
+            for (TypeName iface : interfaces) {
+                Optional<MethodInfo> declared = model.index.hierarchy().resolve(iface, method.ref().key());
+                if (declared.isPresent()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private Optional<String> otherProxying(TypeName type) {
+            if (model.families.isEmpty()) {
+                return Optional.of("advisors of a version no adviceDefault or methodSecurityAdvice row covers");
+            }
+            if (!model.aspects.isEmpty() && model.beans.stream().anyMatch(bean -> model.annotations.findAny(new Annotated.OnType(bean.beanClass()),
+                    model.aspects, MergedAnnotations.Search.DIRECT).isPresent())) {
+                return Optional.of("an @Aspect bean's pointcuts");
+            }
+            if (!model.otherProxying.isEmpty() && model.annotations.findAny(new Annotated.OnType(type), model.otherProxying,
+                    MergedAnnotations.Search.TYPE_HIERARCHY).isPresent()) {
+                return Optional.of("MethodValidationPostProcessor (@Validated) or PersistenceExceptionTranslationPostProcessor (@Repository)");
+            }
+            return Optional.empty();
+        }
+
+        /** A call whose receiver isn't a known bean: FALSE where no advisor applies to any class its targets are in. */
+        private Resolution unknownReceiver(CallSite call, List<MethodRef> resolved, Location at) {
+            Fact<List<MethodRef>> targets = Fact.of(resolved);
+            Tri proxied = Tri.FALSE;
+            List<Evidence> because = new ArrayList<>();
+            List<Fact<Advice>> runs = new ArrayList<>();
+            for (MethodRef target : resolved) {
+                Optional<MethodInfo> info = model.info(target);
+                TypeName owner = target.owner();
+                boolean readable = info.isPresent() && info.get().hasCode() && model.index.origin(owner) == dev.crain.bjteprobe.code.input.Origin.APPLICATION;
+                if (!readable) {
+                    proxied = proxied == Tri.TRUE ? Tri.TRUE : Tri.UNKNOWN;
+                    because.add(new Evidence(CodeTypes.render(target) + " has no application code the scan reads (an interface, a library's or "
+                            + "a generated implementation, such as a Spring Data repository's): what proxies it isn't known", at));
+                    continue;
+                }
+                List<Fact<Advice>> onClass = classAdvice(owner);
+                Tri any = onClass.stream().map(Fact::truth).reduce(Tri.FALSE, Tri::or);
+                if (any == Tri.FALSE && otherProxying(owner).isEmpty()) {
+                    because.add(new Evidence("no advisor applies to " + owner.simpleName() + ", so no Spring proxy is in the way", at));
+                    continue;
+                }
+                proxied = Tri.UNKNOWN;
+                because.add(new Evidence("the receiver may be a proxied " + owner.simpleName() + " bean, or not a bean at all", at));
+                info.ifPresent(method -> runs.addAll(methodAdvice(owner, method, true)));
+            }
+            Fact<Tri> proxy = Fact.of(proxied);
+            for (Evidence item : because) {
+                proxy = proxy.because(item);
+            }
+            Fact<List<Advice>> advice = proxied == Tri.FALSE ? Fact.of(List.<Advice>of()) : ordered(runs, at).withTruth(Tri.UNKNOWN);
+            return new Resolution(targets, proxy, advice);
+        }
+
+        // ---- Which advice applies ----
+
+        /** Every advice any method of {@code type} (its own and inherited) or the class itself carries: does an advisor apply? */
+        private List<Fact<Advice>> classAdvice(TypeName type) {
+            List<Fact<Advice>> known = classAdvised.get(type);
+            if (known != null) {
+                return known;
+            }
+            List<Fact<Advice>> computed = computeClassAdvice(type);
+            classAdvised.put(type, computed);
+            return computed;
+        }
+
+        private List<Fact<Advice>> computeClassAdvice(TypeName type) {
+            {
+                List<Fact<Advice>> all = new ArrayList<>();
+                Set<MethodKey> seen = new java.util.HashSet<>();
+                Optional<TypeName> current = Optional.of(type);
+                int guard = 0;
+                while (current.isPresent() && guard++ < 32) {
+                    Optional<TypeInfo> info = model.index.type(current.get());
+                    if (info.isEmpty() || current.get().equals(TypeName.OBJECT)) {
+                        break;
+                    }
+                    for (MethodInfo method : info.get().methods()) {
+                        if (method.isStatic() || method.ref().name().equals("<init>") || method.ref().name().equals("<clinit>") || !seen.add(method.ref().key())) {
+                            continue;
+                        }
+                        all.addAll(methodAdvice(type, method, true));
+                    }
+                    current = info.get().superclass();
+                }
+                return all;
+            }
+        }
+
+        /**
+         * The advice each enabled family reads on {@code method} of an object of {@code type}: the method's annotation (on
+         * it or a method it overrides), else its class's, as the attribute sources look them up; each entry's truth is
+         * its family's enablement. {@code apc}: whether the auto-proxy creator's proxy is there, so {@code @Async} goes
+         * first.
+         */
+        private List<Fact<Advice>> methodAdvice(TypeName type, MethodInfo method, boolean apc) {
+            List<Object> memo = List.of(type, method.ref());
+            List<Fact<Advice>> known = advised.get(memo);
+            if (known != null) {
+                return known;
+            }
+            List<Fact<Advice>> computed = computeMethodAdvice(type, method);
+            advised.put(memo, computed);
+            return computed;
+        }
+
+        private List<Fact<Advice>> computeMethodAdvice(TypeName type, MethodInfo method) {
+            {
+                List<Fact<Advice>> all = new ArrayList<>();
+                Set<Family> onMethod = new java.util.HashSet<>();
+                List<AdviceDefault> classLevel = new ArrayList<>();
+                for (Map.Entry<AdviceDefault, Fact<Long>> entry : enabled.entrySet()) {
+                    AdviceDefault family = entry.getKey();
+                    if (entry.getValue().truth() == Tri.FALSE || family.publicOnly() == Tri.TRUE && !method.is(AccessFlag.PUBLIC)) {
+                        continue;
+                    }
+                    Optional<Merged> merged = model.annotations.findAny(new Annotated.OnMethod(method.ref()), Set.of(family.annotation().binaryName()),
+                            MergedAnnotations.Search.TYPE_HIERARCHY);
+                    if (merged.isPresent()) {
+                        onMethod.add(family.family());
+                        all.add(entry(family, entry.getValue(), merged.get(), method));
+                    } else {
+                        classLevel.add(family);
+                    }
+                }
+                // A family found on the method isn't read again on the class: the method's annotation decides (the attribute
+                // sources' fallback order). Transactions and caching read the method's declaring class; the pointcuts of
+                // @Async and method security the object's class.
+                for (AdviceDefault family : classLevel) {
+                    if (onMethod.contains(family.family())) {
+                        continue;
+                    }
+                    TypeName on = family.family() == Family.TRANSACTION || family.family() == Family.CACHE ? method.ref().owner() : type;
+                    model.annotations.findAny(new Annotated.OnType(on), Set.of(family.annotation().binaryName()), MergedAnnotations.Search.TYPE_HIERARCHY)
+                            .ifPresent(merged -> all.add(entry(family, enabled.get(family), merged, method)));
+                }
+                return all;
+            }
+        }
+
+        private static Fact<Advice> entry(AdviceDefault family, Fact<Long> on, Merged merged, MethodInfo method) {
+            Advice advice = new Advice(family.family(), merged.type(), attributes(family.family(), merged), on.value(), method.ref());
+            return on.withValue(advice);
+        }
+
+        /** The attributes that say what an advice does, as text. */
+        private static String attributes(Family family, Merged merged) {
+            return switch (family) {
+                case TRANSACTION -> {
+                    List<String> parts = new ArrayList<>();
+                    List<String> propagation = merged.enumNames("propagation");
+                    List<String> value = merged.enumNames("value");
+                    parts.add(!propagation.isEmpty() ? propagation.getFirst() : !value.isEmpty() ? value.getFirst() : "REQUIRED");
+                    if (merged.bool("readOnly").orElse(false)) {
+                        parts.add("readOnly");
+                    }
+                    merged.enumNames("isolation").stream().filter(isolation -> !isolation.equals("DEFAULT")).findFirst()
+                            .ifPresent(isolation -> parts.add("isolation " + isolation));
+                    yield String.join(" ", parts);
+                }
+                case CACHE -> {
+                    List<String> names = merged.strings("cacheNames");
+                    yield String.join(",", names) + (merged.bool("allEntries").orElse(false) ? " allEntries" : "");
+                }
+                case ASYNC -> merged.string("value").orElse("");
+                case SECURED, JSR250 -> merged.strings("value").isEmpty() ? "" : "[" + String.join(", ", merged.strings("value")) + "]";
+                case GLOBAL_METHOD_SECURITY -> merged.strings("value").isEmpty() ? "" : merged.value("value").map(v -> v instanceof
+                        AnnotationValue.Arr ? "[" + String.join(", ", merged.strings("value")) + "]"
+                        : merged.string("value").orElse("")).orElse("");
+                default -> merged.string("value").orElse("");
+            };
+        }
+
+        /**
+         * The entries in the order the proxy runs them: {@code @Async} first (it goes before the advisors already there),
+         * then by order. Entries of different families at the same order are in an order Spring takes from the advisors'
+         * registration, which isn't read: the list is then UNKNOWN, and says so.
+         */
+        private Fact<List<Advice>> ordered(List<Fact<Advice>> entries, Location at) {
+            List<Fact<Advice>> sorted = new ArrayList<>(entries);
+            sorted.sort(Comparator.comparing((Fact<Advice> fact) -> fact.value().family() == Family.ASYNC ? 0 : 1)
+                    .thenComparingLong(fact -> fact.value().order()).thenComparing(fact -> fact.value().family()));
+            Fact<List<Advice>> result = Fact.of(sorted.stream().map(Fact::value).toList());
+            Tri truth = Tri.TRUE;
+            for (Fact<Advice> entry : sorted) {
+                result = result.and(entry.withValue(null));
+                truth = truth.and(entry.truth() == Tri.FALSE ? Tri.UNKNOWN : entry.truth());
+            }
+            Map<Long, Set<Family>> byOrder = new HashMap<>();
+            sorted.stream().filter(fact -> fact.value().family() != Family.ASYNC)
+                    .forEach(fact -> byOrder.computeIfAbsent(fact.value().order(), order -> new TreeSet<>()).add(fact.value().family()));
+            for (Map.Entry<Long, Set<Family>> tie : byOrder.entrySet()) {
+                if (tie.getValue().size() > 1) {
+                    truth = truth.and(Tri.UNKNOWN);
+                    result = result.because(new Evidence(tie.getValue() + " share order " + tie.getKey() + ": Spring keeps their advisors' "
+                            + "registration order, which isn't read", at));
+                }
+            }
+            return result.withTruth(truth);
+        }
+    }
+}

@@ -1,0 +1,360 @@
+from chainRoots() c, chainOf(c.method) b
+select c.grammar, b.name, b.declaredBy, enabled(b), order(b), hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 17 rows, complete: c.grammar | b.name | b.declaredBy | enabled(b) | order(b) | hasSecurityMatcher(c.root)
+"httpSecurity" | "api" | fixture.security.chain.FilterChainSecurityConfig | TRUE | 0 | TRUE
+    because @Order(0) on fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "adminChain" | fixture.security.ordered.OrderedChainsConfig | TRUE | 1 | TRUE
+    because @Order(1) on fixture.security.ordered.OrderedChainsConfig#adminChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "reportsChain" | fixture.security.ordered.OrderedChainsConfig | TRUE | 2 | TRUE
+    because @Order(2) on fixture.security.ordered.OrderedChainsConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "apiChain" | fixture.security.auth.AuthChainsConfig | TRUE | 3 | TRUE
+    because @Order(3) on fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) @ fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "matcherChain" | fixture.security.matchers.MatcherObjectsConfig | TRUE | 4 | TRUE
+    because @Order(4) on fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "webChain" | fixture.security.auth.AuthChainsConfig | TRUE | 5 | TRUE
+    because @Order(5) on fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "dslChain" | fixture.security.dsl.DslChainsConfig | TRUE | 6 | TRUE
+    because @Order(6) on fixture.security.dsl.DslChainsConfig#dslChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "channelChain" | fixture.security.dsl.DslChainsConfig | TRUE | 7 | TRUE
+    because @Order(7) on fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "openChain" | fixture.security.findings.OpenChainsConfig | TRUE | 8 | TRUE
+    because @Order(8) on fixture.security.findings.OpenChainsConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "closedChain" | fixture.security.findings.OpenChainsConfig | TRUE | 9 | TRUE
+    because @Order(9) on fixture.security.findings.OpenChainsConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "fallbackChain" | fixture.security.findings.OpenChainsConfig | TRUE | 10 | TRUE
+    because @Order(10) on fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+"httpSecurity" | "legacy" | fixture.security.chained.ChainedSecurityConfig | TRUE | 2147483647 | TRUE  [UNKNOWN]
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "dispatch" | fixture.security.dispatch.DispatcherSecurityConfig | TRUE | 2147483647 | TRUE  [UNKNOWN]
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "accounts" | fixture.security.negated.NegatedSecurityConfig | TRUE | 2147483647 | TRUE  [UNKNOWN]
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"serverHttpSecurity" | "apiChain" | fixture.reactive.ReactiveSecurityConfig | FALSE | 1 | TRUE
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(1) on fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "webChain" | fixture.reactive.ReactiveSecurityConfig | FALSE | 2 | TRUE
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(2) on fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "reactiveOpenChain" | fixture.reactive.findings.ReactiveOpenChainConfig | FALSE | 3 | TRUE
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because @Order(3) on fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace s
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher"
+select s.grammar, b.name, enabled(b), s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+orderedBy s.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), s.index
+-- 18 rows, complete: s.grammar | b.name | enabled(b) | s.matcherKind | s.httpMethod | s.patterns | s.matcherType
+"httpSecurity" | "api" | TRUE | REQUEST | UNKNOWN | ["/public/**"] | UNKNOWN
+"httpSecurity" | "adminChain" | TRUE | REQUEST | UNKNOWN | ["/admin/**"] | UNKNOWN
+"httpSecurity" | "reportsChain" | TRUE | REQUEST | UNKNOWN | ["/reports/**"] | UNKNOWN
+"httpSecurity" | "apiChain" | TRUE | REQUEST | UNKNOWN | ["/api/**"] | UNKNOWN
+"httpSecurity" | "apiChain" | TRUE | REQUEST | "GET" | ["/v2/**"] | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | ANT | UNKNOWN | ["/legacy-api/**"] | UNKNOWN
+"httpSecurity" | "webChain" | TRUE | REQUEST | UNKNOWN | ["/web/**"] | UNKNOWN
+"httpSecurity" | "dslChain" | TRUE | REQUEST | UNKNOWN | ["/dsl/**"] | UNKNOWN
+"httpSecurity" | "channelChain" | TRUE | REQUEST | UNKNOWN | ["/secure/**"] | UNKNOWN
+"httpSecurity" | "openChain" | TRUE | REQUEST | UNKNOWN | ["/open/**"] | UNKNOWN
+"httpSecurity" | "closedChain" | TRUE | REQUEST | UNKNOWN | ["/closed/**"] | UNKNOWN
+"httpSecurity" | "fallbackChain" | TRUE | REQUEST | UNKNOWN | ["/kiosk/**"] | UNKNOWN
+"httpSecurity" | "legacy" | TRUE | REQUEST | UNKNOWN | ["/legacy/**"] | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "dispatch" | TRUE | REQUEST | UNKNOWN | ["/dispatch/**"] | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "accounts" | TRUE | REQUEST | UNKNOWN | ["/accounts/**"] | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"serverHttpSecurity" | "apiChain" | FALSE | PATH_PATTERN | UNKNOWN | ["/api/**"] | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "webChain" | FALSE | PATH_PATTERN | UNKNOWN | ["/web/**"] | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "reactiveOpenChain" | FALSE | PATH_PATTERN | UNKNOWN | ["/web/**"] | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace r, trace m
+where r.root == c.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and (r.kind == "Access" or r.kind == "Not") and m.root == r.root and m.index == r.matcher and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity")
+select r.grammar, b.name, enabled(b), m.kind, m.matcherKind, m.httpMethod, m.patterns, r.kind, r.rule, r.ruleArgs, r.manager, r.negatedRule, r.negatedArgs
+orderedBy r.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index
+-- 39 rows, partial: r.grammar | b.name | enabled(b) | m.kind | m.matcherKind | m.httpMethod | m.patterns | r.kind | r.rule | r.ruleArgs | r.manager | r.negatedRule | r.negatedArgs
+"httpSecurity" | "api" | TRUE | "Match" | REQUEST | UNKNOWN | ["/public/**"] | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "api" | TRUE | "Match" | REQUEST | "POST" | ["/admin/**"] | "Access" | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "api" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "adminChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "reportsChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "apiChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | "Match" | PATH_PATTERN | "DELETE" | ["/legacy-api/items/**"] | "Access" | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | "Match" | REGEX | UNKNOWN | ["/legacy-api/v[0-9]+/.*"] | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | "Match" | ANT | "GET" | ["/legacy-api/health"] | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | "Match" | CUSTOM | UNKNOWN | UNKNOWN | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | "Match" | REQUEST | UNKNOWN | ["/legacy-api/ops/**"] | "Access" | "access" | UNKNOWN | "allOf(hasRole(\"OPS\"), not(hasIpAddress(\"10.0.0.0/8\")))" | UNKNOWN | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | "Match" | REQUEST | UNKNOWN | ["/legacy-api/expr/**"] | "Access" | "access" | UNKNOWN | "WebExpressionAuthorizationManager(\"hasRole('ADMIN')\")" | UNKNOWN | UNKNOWN
+"httpSecurity" | "matcherChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "denyAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "webChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "dslChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "openChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "closedChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "denyAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "fallbackChain" | TRUE | "Match" | REQUEST | UNKNOWN | ["/kiosk/admin/**"] | "Access" | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "fallbackChain" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+"httpSecurity" | "legacy" | TRUE | "Match" | REQUEST | UNKNOWN | ["/legacy/public/**"] | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "legacy" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "dispatch" | TRUE | "Match" | DISPATCHER_TYPE | UNKNOWN | ["FORWARD", "ERROR"] | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "dispatch" | TRUE | "Match" | REQUEST | UNKNOWN | ["/dispatch/admin/**"] | "Access" | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "dispatch" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.dispatch.DispatcherSecurityConfig#dispatch are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "accounts" | TRUE | "Match" | REQUEST | UNKNOWN | ["/accounts/signup/**"] | "Not" | UNKNOWN | UNKNOWN | UNKNOWN | "authenticated" | []  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "accounts" | TRUE | "Match" | REQUEST | UNKNOWN | ["/accounts/{username}/admin/**"] | "Not" | UNKNOWN | UNKNOWN | UNKNOWN | "hasVariable" | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "accounts" | TRUE | "Match" | REQUEST | UNKNOWN | ["/accounts/{username}/**"] | "Access" | "hasVariable" | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "accounts" | TRUE | "Match" | REQUEST | UNKNOWN | ["/accounts/billing/**"] | "Not" | UNKNOWN | UNKNOWN | UNKNOWN | "hasRole" | ["TRIAL"]  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"httpSecurity" | "accounts" | TRUE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+    because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
+"serverHttpSecurity" | "apiChain" | FALSE | "Match" | PATH_PATTERN | "GET" | ["/api/public/**"] | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "apiChain" | FALSE | "Match" | PATH_PATTERN | UNKNOWN | ["/api/admin/**", "/api/ops/**"] | "Access" | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "apiChain" | FALSE | "Match" | PATH_PATTERN | "DELETE" | ["/api/**"] | "Access" | "hasAnyAuthority" | ["SCOPE_delete", "SCOPE_admin"] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "apiChain" | FALSE | "Match" | CUSTOM | UNKNOWN | UNKNOWN | "Access" | "hasIpAddress" | ["10.0.0.0/8"] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "apiChain" | FALSE | "Match" | PATH_PATTERN | UNKNOWN | ["/api/audit/**"] | "Access" | "access" | UNKNOWN | "hasRole(\"AUDITOR\")" | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "apiChain" | FALSE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "webChain" | FALSE | "Match" | PATH_PATTERN | UNKNOWN | ["/web/login", "/web/public/**"] | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "webChain" | FALSE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "authenticated" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "reactiveOpenChain" | FALSE | "AnyRequest" | UNKNOWN | UNKNOWN | UNKNOWN | "Access" | "permitAll" | [] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+"serverHttpSecurity" | "reactiveOpenChain" | FALSE | "Match" | PATH_PATTERN | UNKNOWN | ["/web/admin/**"] | "Access" | "hasRole" | ["ADMIN"] | UNKNOWN | UNKNOWN | UNKNOWN
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from bootDefaultChain d
+where d.applies and (d.kind == "AnyRequest" or d.kind == "Access")
+select d.configuration, d.index, d.kind, d.effect
+orderedBy d.index
+-- 0 rows, complete: d.configuration | d.index | d.kind | d.effect
+
+from chainRoots() c, chainOf(c.method) b, trace f
+where f.root == c.root and (f.grammar == "httpSecurity" or f.grammar == "serverHttpSecurity") and f.kind == "AddFilter"
+select f.grammar, b.name, enabled(b), f.index, f.filterPosition, f.filterType, f.*httpSecurity.anchorType, f.*serverHttpSecurity.anchorOrder
+orderedBy f.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), f.index
+-- 3 rows, partial: f.grammar | b.name | enabled(b) | f.index | f.filterPosition | f.filterType | f.*httpSecurity.anchorType | f.*serverHttpSecurity.anchorOrder
+"httpSecurity" | "apiChain" | TRUE | 12 | BEFORE | org.springframework.web.filter.ForwardedHeaderFilter | org.springframework.security.web.authentication.www.BasicAuthenticationFilter | UNKNOWN
+"httpSecurity" | "apiChain" | TRUE | 13 | AFTER | fixture.web.AuditFilter | org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter | UNKNOWN
+"serverHttpSecurity" | "apiChain" | FALSE | 20 | AT | fixture.reactive.AuditWebFilter | UNKNOWN | "AUTHENTICATION"
+    because Boot deduces SERVLET from the classpath (DispatcherHandler present, DispatcherServlet present, ServletContainer absent, Servlet present, ConfigurableWebApplicationContext present) @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from chainRoots() c, chainOf(c.method) b, trace d, trace f
+where d.root == c.root and d.grammar == "httpSecurity" and d.kind == "CustomDsl" and f.grammar == "httpSecurity" and f.kind == "AddFilter" and f.method.owner == d.dslType
+select b.name, enabled(b), d.index, d.dslType, f.index, f.filterPosition, f.filterType, f.anchorType
+orderedBy not enabled(b), priorityOrdered(b), order(b), registered(b), d.index, f.index
+-- 1 row, partial: b.name | enabled(b) | d.index | d.dslType | f.index | f.filterPosition | f.filterType | f.anchorType
+"dslChain" | TRUE | 2 | fixture.security.dsl.AuditDsl | 1 | AFTER | org.springframework.web.filter.ShallowEtagHeaderFilter | org.springframework.security.web.authentication.AnonymousAuthenticationFilter
+diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from bean b
+where b.class == Filter or b.class == org.springframework.web.server.WebFilter
+select b.name, b.class, enabled(b), order(b)
+orderedBy not enabled(b), priorityOrdered(b), order(b), registered(b)
+-- 1 row, complete: b.name | b.class | enabled(b) | order(b)
+"auditFilter" | fixture.web.AuditFilter | TRUE | 2147483647
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.web.AuditFilter
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+
+from method m, m.annotation a
+where governed(a.annotation)
+select m, a.annotation, a.root, switchedOn(a.annotation)
+-- 17 rows, complete, under scope App: m | a.annotation | a.root | switchedOn(a.annotation)
+fixture.methodsecurity.AdminService#resetAll() | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.ReportService#export() | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.ReportService#audit(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | fixture.methodsecurity.IsAuditor | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.ReportService#owner() | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.access.prepost.PostAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.TenantService#purge(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | fixture.methodsecurity.IsTenantAdmin | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.AccountApi#account(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.FamiliesService#rotateKeys() | org.springframework.security.access.annotation.Secured | org.springframework.security.access.annotation.Secured | FALSE
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+fixture.methodsecurity.families.FamiliesService#auditLog() | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.families.FamiliesService#status() | jakarta.annotation.security.PermitAll | jakarta.annotation.security.PermitAll | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.families.FamiliesService#decommission() | jakarta.annotation.security.DenyAll | jakarta.annotation.security.DenyAll | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.families.FamiliesService#summary() | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.access.prepost.PostAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.FamiliesService#notify(java.util.List, java.lang.String) | org.springframework.security.access.prepost.PreFilter | org.springframework.security.access.prepost.PreFilter | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.FamiliesService#documents() | org.springframework.security.access.prepost.PostFilter | org.springframework.security.access.prepost.PostFilter | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.LedgerService#close() | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.findings.ArchiveApi#purge(java.lang.String) | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.templates.ReportingService#quarterly() | org.springframework.security.access.prepost.PreAuthorize | fixture.methodsecurity.templates.HasRole | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.reactive.ReactiveReportService#report(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+diagnostic INFO STOPPED_AT_MATCH: governed's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.owner.annotation a
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and governed(a.annotation)
+select m, a.annotation, a.root, switchedOn(a.annotation)
+-- 6 rows, complete, under scope App: m | a.annotation | a.root | switchedOn(a.annotation)
+fixture.methodsecurity.families.AccountApi#account(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.AccountApi#owner(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.LedgerService#balance() | org.springframework.security.access.annotation.Secured | org.springframework.security.access.annotation.Secured | FALSE
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+fixture.methodsecurity.families.LedgerService#close() | org.springframework.security.access.annotation.Secured | org.springframework.security.access.annotation.Secured | FALSE
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+fixture.methodsecurity.findings.ArchiveApi#purge(java.lang.String) | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.findings.ArchiveApi#list() | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+diagnostic INFO STOPPED_AT_MATCH: governed's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.overridden o, o.annotation a
+where governed(a.annotation)
+select m, o, a.annotation, a.root, switchedOn(a.annotation)
+-- 2 rows, complete, under scope App: m | o | a.annotation | a.root | switchedOn(a.annotation)
+fixture.methodsecurity.families.AccountService#account(java.lang.String) | fixture.methodsecurity.families.AccountApi#account(java.lang.String) | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.findings.ArchiveService#purge(java.lang.String) | fixture.methodsecurity.findings.ArchiveApi#purge(java.lang.String) | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+diagnostic INFO STOPPED_AT_MATCH: governed's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.owner.supertype s, s.annotation a
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic and governed(a.annotation)
+select m, s, a.annotation, a.root, switchedOn(a.annotation)
+-- 4 rows, complete, under scope App: m | s | a.annotation | a.root | switchedOn(a.annotation)
+fixture.methodsecurity.families.AccountService#account(java.lang.String) | fixture.methodsecurity.families.AccountApi | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.families.AccountService#owner(java.lang.String) | fixture.methodsecurity.families.AccountApi | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.access.prepost.PreAuthorize | TRUE
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+fixture.methodsecurity.findings.ArchiveService#purge(java.lang.String) | fixture.methodsecurity.findings.ArchiveApi | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+fixture.methodsecurity.findings.ArchiveService#list() | fixture.methodsecurity.findings.ArchiveApi | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | FALSE
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+diagnostic INFO STOPPED_AT_MATCH: governed's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: switchedOn's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from method m, m.annotation a
+where m.returnType == org.reactivestreams.Publisher and (a == @PreAuthorize or a == @PostAuthorize or a == @PreFilter or a == @PostFilter)
+select m, m.returns, a.annotation, reactiveSwitchedOn()
+-- 1 row, complete, under scope App: m | m.returns | a.annotation | reactiveSwitchedOn()
+fixture.reactive.ReactiveReportService#report(java.lang.String) | "reactor.core.publisher.Mono" | org.springframework.security.access.prepost.PreAuthorize | FALSE

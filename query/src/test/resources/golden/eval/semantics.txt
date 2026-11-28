@@ -1,0 +1,730 @@
+from item i
+select i.name, i.size, i.at
+-- 3 rows, complete: i.name | i.size | i.at
+"a" | 1 | data!/items:1
+"b" | 2 | data!/items:2
+"c" | 30 | data!/items:3  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item i
+where big(i)
+select i.name
+-- 2 rows, complete: i.name
+"b"  [UNKNOWN]
+    because size 2 could still grow @ data!/items:2
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item i
+where big(i)
+select i.name
+assuming closed()
+-- 1 row, complete: i.name
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item i
+where not big(i)
+select i.name
+assuming closed()
+-- 2 rows, complete: i.name
+"a"
+"b"  assuming closed
+
+from item i
+where i.name == "b" and big(i)
+select i.name
+-- 1 row, complete: i.name
+"b"  [UNKNOWN]
+    because size 2 could still grow @ data!/items:2
+
+from item i
+where i.name == "b" or big(i)
+select i.name
+-- 2 rows, complete: i.name
+"b"
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item i
+where i.name == "a" or big(i)
+select i.name
+-- 3 rows, complete: i.name
+"a"
+"b"  [UNKNOWN]
+    because size 2 could still grow @ data!/items:2
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+exists item i
+where i.size == 1
+-- TRUE, complete
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+exists item i
+where i.name == "c"
+-- UNKNOWN, complete
+    because c may be generated @ data!/items:3
+
+exists item i
+where i.name == "zzz"
+-- FALSE, complete
+
+exists klass k
+where k.name == "zzz"
+-- UNKNOWN, partial
+
+exists klass k
+where k has @Marker
+-- TRUE, partial
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from klass k
+where k has @Dup
+select k.name
+-- 1 row, partial: k.name
+"B"
+
+from klass k
+where k has @b.Dup
+select k.name
+-- 0 rows, partial: k.name
+
+from klass k
+where k has @com.example.Other
+select k.name
+-- 1 row, partial: k.name
+"B"
+
+from sized(2) s, klass k
+where k has @Other
+select s.name, k.name
+-- 1 row, partial: s.name | k.name
+"b" | "B"
+
+from (from item i where i.size != 1 select i.name) n
+select n
+-- 2 rows, complete: n
+"b"
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+exists klass k
+where bigOne()
+-- UNKNOWN, partial
+    because size 2 could still grow @ data!/items:2
+    because c may be generated @ data!/items:3
+
+from item i
+where i == i and i.at.text == "data!/items:1"
+select i
+-- 1 row, complete: i
+a
+
+from item i
+where i.size == 1
+select i.name
+-- 1 row, complete: i.name
+"a"
+
+from scoped s
+select s.name
+-- 2 rows, complete, under scope Some: s.name
+"a"
+"b"
+
+from scoped s
+select s.name
+-- 3 rows, complete, under scope All: s.name
+"a"
+"b"
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from scoped s
+where within(s)
+select s.name
+-- 0 rows, complete, under callDepth 1, scope ["b", "c"]: s.name
+
+from item i
+where within(i)
+select i.name
+-- 2 rows, complete, under callDepth 8: i.name
+"a"
+"b"
+
+from klass k
+where k == Base
+select k.name
+-- 3 rows, partial: k.name
+"A"
+"B"  [UNKNOWN]
+    because B's supertypes are incomplete @ com.example.B
+"Base"
+
+from klass k
+where k === Base
+select k.name
+-- 1 row, partial: k.name
+"Base"
+
+from klass k
+where k !== com.example.A
+select k.name
+-- 2 rows, partial: k.name
+"B"
+"Base"
+
+from klass k
+where k == k and k === k
+select k.name
+-- 3 rows, partial: k.name
+"A"
+"B"
+"Base"
+
+flow Base#name
+source Base#load(..)
+sink Base#save(String) param 0
+-- 1 row, complete, under callDepth 8: flow
+test.Base#name from test.Base#load(..) to test.Base#save(String) param 0 depth 8
+
+flow Base
+sink (from klass k where k == Base select k)
+-- 1 row, partial, under callDepth 3: flow
+test.Base to [A, B, Base] depth 3
+
+flow Base#name
+sink (from klass k where k.name == "none" select k)
+-- 1 row, partial, under callDepth 8: flow
+test.Base#name to [] depth 8
+
+from (flow Base#name sink Base#save(..)) f
+select f.text
+-- 1 row, complete, under callDepth 8: f.text
+"test.Base#name to test.Base#save(..) depth 8"
+
+flow Base#name
+sink Base#load(..) return
+-- 1 row, complete, under callDepth 8: flow
+test.Base#name to test.Base#load(..) return depth 8
+
+flow Base#name
+source (from klass k select k.name)
+sink Base#load(..) return
+-- 1 row, partial, under callDepth 8: flow
+test.Base#name from params [A, B, Base] to test.Base#load(..) return depth 8
+
+flow Base#name
+source Base#load(..)
+sink (from klass k select k.name)
+-- 1 row, partial, under callDepth 8: flow
+test.Base#name from test.Base#load(..) to params [A, B, Base] depth 8
+
+from mark m
+select m.klass, m.direct
+-- 5 rows, complete: m.klass | m.direct
+"com.example.A" | TRUE
+"com.example.B" | TRUE
+"com.example.B" | FALSE
+"com.example.C" | TRUE
+"com.example.C" | TRUE
+
+from mark m
+where m == @Marker
+select m.klass, m.direct, m.level, m.note
+-- 2 rows, complete: m.klass | m.direct | m.level | m.note
+"com.example.A" | TRUE | 1 | "first"
+"com.example.B" | FALSE | 2 | "via @Other"
+
+from mark m
+where m === @Marker
+select m.klass, m.level
+-- 1 row, complete: m.klass | m.level
+"com.example.A" | 1
+
+from mark m
+where m == @Marker and m.level == 2
+select m.klass, m.note
+-- 1 row, complete: m.klass | m.note
+"com.example.B" | "via @Other"
+
+from mark m
+where m == @Marker or m == @Other
+select m, type(m.level), str(m.level)
+-- 3 rows, complete: m | type(m.level) | str(m.level)
+@com.example.Marker on com.example.A | "Int" | "1"
+@com.example.Other on com.example.B | "String" | "high"
+@com.example.Marker on com.example.B | "Int" | "2"
+
+from mark m
+where (m === @Marker or m == @Other) and str(m.level) == "high"
+select m.klass, str(m.level)
+-- 1 row, complete: m.klass | str(m.level)
+"com.example.B" | "high"
+
+from mark m
+where (m == @Marker or m == @Other) and m == @Marker
+select m.klass, m.level
+-- 2 rows, complete: m.klass | m.level
+"com.example.A" | 1
+"com.example.B" | 2
+
+from klass k, k.marks m
+select k.name, m.direct
+-- 3 rows, partial: k.name | m.direct
+"A" | TRUE
+"B" | TRUE
+"B" | FALSE
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+
+from klass k, k.marks m
+where m == @Marker
+select k.name, m.level
+-- 2 rows, partial: k.name | m.level
+"A" | 1
+"B" | 2
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+
+exists klass k, k.marks m
+where m === @Other
+-- TRUE, partial
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+exists klass k, k.marks m
+where m === @Marker
+-- TRUE, partial
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from mark m
+where m == @Marker or m == @Other
+select m, m.@Other.level, str(m.level)
+-- 3 rows, complete: m | m.@Other.level | str(m.level)
+@com.example.Marker on com.example.A | UNKNOWN | "1"
+@com.example.Other on com.example.B | "high" | "high"
+@com.example.Marker on com.example.B | UNKNOWN | "2"
+
+from mark m
+where m == @Marker and m.@Marker.level == 2
+select m.klass, m.@Marker.note, m.note
+-- 1 row, complete: m.klass | m.@Marker.note | m.note
+"com.example.B" | "via @Other" | "via @Other"
+
+from mark m
+where m == @Marker
+select m.@Marker.level, m.@test.Marker:level, m.@test.Marker.level
+-- 2 rows, complete: m.@Marker.level | m.@test.Marker:level | m.@test.Marker.level
+1 | 1 | 1
+2 | 2 | 2
+
+from item i
+select i.name, half(i)
+-- 2 rows, complete: i.name | half(i)
+"b" | 1
+"c" | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from item i
+select i.name, !half(i)
+-- 3 rows, complete: i.name | !half(i)
+"a" | UNKNOWN  [UNKNOWN]
+    because 1 is odd @ data!/items:1
+"b" | 1
+"c" | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from item i
+where i.size > 1
+select i.name, i.size
+-- 2 rows, complete: i.name | i.size
+"b" | 2
+"c" | 30  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item i
+where i.size < 2 or i.size > 20
+select i.name
+-- 2 rows, complete: i.name
+"a"
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from mark m
+where m == @Marker or m == @Other
+select m.klass, m.@Marker.level > 1
+-- 3 rows, complete: m.klass | m.@Marker.level > 1
+"com.example.A" | FALSE
+"com.example.B" | FALSE
+"com.example.B" | TRUE
+
+from item i
+select str(i.size), type(i.size), str(i.name), type(i.name), str(i), type(i), str(big(i)), type(big(i))
+-- 3 rows, complete: str(i.size) | type(i.size) | str(i.name) | type(i.name) | str(i) | type(i) | str(big(i)) | type(big(i))
+"1" | "Int" | "a" | "String" | "a" | "Item" | "FALSE" | "Bool"
+"2" | "Int" | "b" | "String" | "b" | "Item" | UNKNOWN | "Bool"  [UNKNOWN]
+    because size 2 could still grow @ data!/items:2
+"30" | "Int" | "c" | "String" | "c" | "Item" | "TRUE" | "Bool"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from mark m
+where m == @Marker
+select m.klass, startsWith(m.klass, "com."), endsWith(m.klass, ".B"), contains(m.klass, "example"), matches(m.klass, "e\\.[AB]$"), matches(m.klass, "^example")
+-- 2 rows, complete: m.klass | startsWith(m.klass, "com.") | endsWith(m.klass, ".B") | contains(m.klass, "example") | matches(m.klass, "e\\.[AB]$") | matches(m.klass, "^example")
+"com.example.A" | TRUE | FALSE | TRUE | TRUE | FALSE
+"com.example.B" | TRUE | TRUE | TRUE | TRUE | FALSE
+
+from item i
+select i.name, contains("abc", letters(i)[0]), startsWith(letters(i)[1], "")
+-- 3 rows, complete: i.name | contains("abc", letters(i)[0]) | startsWith(letters(i)[1], "")
+"a" | TRUE | FALSE
+    because the list has 1 element, so no element 1 @ -
+"b" | TRUE | FALSE
+    because the list has 1 element, so no element 1 @ -
+"c" | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from mark m
+where m == @Labelled
+select m.klass, m.text, m.length, m.value.text
+-- 1 row, complete: m.klass | m.text | m.length | m.value.text
+"com.example.C" | "hello" | 5 | "hello"
+
+from mark m
+where m == @Captioned
+select m.klass, m.color, m.text
+-- 1 row, complete: m.klass | m.color | m.text
+"com.example.C" | "red" | UNKNOWN  [UNKNOWN]
+    because m.text is short for m.value.text on an annotation with one attribute, and @Captioned has 2 (color, value); write m.value.text @ -
+diagnostic ERROR AMBIGUOUS_SHORTHAND: m.text is short for m.value.text on an annotation with one attribute, and @Captioned has 2 (color, value); write m.value.text @ -
+
+from mark m
+where m == @Marker
+select m.klass, m.tags, m.tags[0], m.tags[0:1], m.tags[1:], m.tags[:5], type(m.tags), str(m.tags)
+-- 2 rows, complete: m.klass | m.tags | m.tags[0] | m.tags[0:1] | m.tags[1:] | m.tags[:5] | type(m.tags) | str(m.tags)
+"com.example.A" | ["x", "y"] | "x" | ["x"] | ["y"] | ["x", "y"] | "List<String>" | "[\"x\", \"y\"]"
+"com.example.B" | ["z"] | "z" | ["z"] | [] | ["z"] | "List<String>" | "[\"z\"]"
+
+from mark m
+where m == @Marker
+select m.klass, m.tags[1]
+-- 1 row, complete: m.klass | m.tags[1]
+"com.example.A" | "y"
+
+from mark m
+where m == @Marker
+select m.klass, m.tags[1] == "y", m.tags[1] != "y"
+-- 2 rows, complete: m.klass | m.tags[1] == "y" | m.tags[1] != "y"
+"com.example.A" | TRUE | FALSE
+"com.example.B" | FALSE | TRUE
+    because the list has 1 element, so no element 1 @ -
+
+from item i
+select i.name, letters(i)[1] == "x", divisors(i)[1] > 1
+-- 3 rows, complete: i.name | letters(i)[1] == "x" | divisors(i)[1] > 1
+"a" | FALSE | FALSE
+    because the list has 1 element, so no element 1 @ -
+"b" | FALSE | TRUE
+    because the list has 1 element, so no element 1 @ -
+"c" | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from mark m
+where m == @Marker and ("y" in m.tags or "z" in m.tags)
+select m.klass, "x" in m.tags, "q" in m.tags, m.tags[1] in m.tags
+-- 2 rows, complete: m.klass | "x" in m.tags | "q" in m.tags | m.tags[1] in m.tags
+"com.example.A" | TRUE | FALSE | TRUE
+"com.example.B" | FALSE | FALSE | FALSE
+    because the list has 1 element, so no element 1 @ -
+
+from item i
+select i.name, "b" in letters(i), !half(i) in divisors(i), !half(i) in divisors(i)[1:1]
+-- 3 rows, complete: i.name | "b" in letters(i) | !half(i) in divisors(i) | !half(i) in divisors(i)[1:1]
+"a" | FALSE | UNKNOWN | FALSE  [UNKNOWN]
+    because 1 is odd @ data!/items:1
+"b" | TRUE | TRUE | FALSE
+"c" | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from mark m
+where m == @Marker
+select m.klass, m.tags*, str(m.tags*)
+-- 3 rows, complete: m.klass | m.tags* | str(m.tags*)
+"com.example.A" | "x" | "x"
+"com.example.A" | "y" | "y"
+"com.example.B" | "z" | "z"
+
+from mark m
+where m == @Marker
+select m.klass, m.tags*, m.tags[1:]*
+-- 2 rows, complete: m.klass | m.tags* | m.tags[1:]*
+"com.example.A" | "x" | "y"
+"com.example.A" | "y" | "y"
+
+from mark m
+where m == @Marker or m == @Other
+select m.klass, m.@Marker.tags*
+-- 3 rows, complete: m.klass | m.@Marker.tags*
+"com.example.A" | "x"
+"com.example.A" | "y"
+"com.example.B" | "z"
+
+from item i
+select i.name, letters(i)*
+-- 3 rows, complete: i.name | letters(i)*
+"a" | "a"
+"b" | "b"
+"c" | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from item i
+select letters(i)*, count()
+groupedBy letters(i)*
+orderedBy count(), letters(i)*
+-- 3 rows, complete: letters(i)* | count()
+UNKNOWN | 0  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+    because may also count: i = c, letters(i)* = UNKNOWN @ -
+    because its groupedBy key is undetermined, so its rows may belong to other groups @ -
+"a" | 1
+"b" | 1
+
+from (from mark m where m == @Marker select m.tags) l, l* t
+where t != "y"
+select l, t
+-- 2 rows, complete: l | t
+["x", "y"] | "x"
+["z"] | "z"
+
+from mark m, m.tags* t
+where m == @Marker and t != "y"
+select m.klass, t
+-- 2 rows, complete: m.klass | t
+"com.example.A" | "x"
+"com.example.B" | "z"
+
+from item i
+select i.name, i.size
+orderedBy i.size
+-- 3 rows, complete: i.name | i.size
+"a" | 1
+"b" | 2
+"c" | 30  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item i
+select i.name
+orderedBy big(i), i.name
+-- 3 rows, complete: i.name
+"a"
+"c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+"b"
+
+from mark m
+where m == @Marker or m == @Other
+select m.klass, m.@Marker.level
+orderedBy m.@Marker.level
+-- 3 rows, complete: m.klass | m.@Marker.level
+"com.example.A" | 1
+"com.example.B" | 2
+"com.example.B" | UNKNOWN
+
+from item i
+select i.name, !half(i), i.size
+orderedBy half(i), i.size
+-- 3 rows, complete: i.name | !half(i) | i.size
+"b" | 1 | 2
+"c" | UNKNOWN | 30  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+"a" | UNKNOWN | 1  [UNKNOWN]
+    because 1 is odd @ data!/items:1
+
+from item i
+select i.name, !half(i), i.size
+orderedBy half(i), i.size
+-- 3 rows, complete: i.name | !half(i) | i.size
+"b" | 1 | 2
+"c" | UNKNOWN | 30  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+"a" | UNKNOWN | 1  [UNKNOWN]
+    because 1 is odd @ data!/items:1
+
+from item i
+select i.name, !half(i), i.size
+orderedBy !half(i), i.size
+-- 3 rows, complete: i.name | !half(i) | i.size
+"b" | 1 | 2
+"a" | UNKNOWN | 1  [UNKNOWN]
+    because 1 is odd @ data!/items:1
+"c" | UNKNOWN | 30  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from task t
+select t.name, t.slot
+orderedBy t.rank, t.slot
+-- 6 rows, complete: t.name | t.slot
+"a" | x#2
+"c" | x#1  [UNKNOWN]
+    because x#1 and y#1 are in different groups, whose order isn't known @ -
+"d" | x#3  [UNKNOWN]
+    because x#3 and y#1 are in different groups, whose order isn't known @ -
+"b" | y#1  [UNKNOWN]
+    because x#1 and y#1 are in different groups, whose order isn't known @ -
+    because x#3 and y#1 are in different groups, whose order isn't known @ -
+"f" | z#1
+"e" | z#2
+
+from item i
+select i.name, !half(i), i.size
+orderedBy half(i) and i.size
+-- 3 rows, complete: i.name | !half(i) | i.size
+"a" | UNKNOWN | 1  [UNKNOWN]
+    because 1 is odd @ data!/items:1
+"b" | 1 | 2
+"c" | UNKNOWN | 30  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+
+from mark m
+where m == @Marker or m == @Other
+select m.klass, str(m.level)
+orderedBy m.@Other.level, m.@Marker.level
+-- 3 rows, complete: m.klass | str(m.level)
+"com.example.B" | "high"
+"com.example.A" | "1"
+"com.example.B" | "2"
+
+from mark m
+select m.klass, count()
+groupedBy m.klass
+orderedBy count(), m.klass
+-- 3 rows, complete: m.klass | count()
+"com.example.A" | 1
+"com.example.B" | 2
+"com.example.C" | 2
+
+from item i
+select count()
+-- 1 row, complete: count()
+2  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because may also count: i = c @ -
+
+from item i
+where i.name == "zzz"
+select count()
+-- 1 row, complete: count()
+0
+
+from item i
+select big(i), count()
+groupedBy big(i)
+-- 3 rows, complete: big(i) | count()
+FALSE | 1
+UNKNOWN | 1  [UNKNOWN]
+    because size 2 could still grow @ data!/items:2
+    because its groupedBy key is undetermined, so its rows may belong to other groups @ -
+TRUE | 0  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because may also count: i = c @ -
+
+from klass k
+select count()
+-- 1 row, partial: count()
+3  [partial]
+
+from mark m
+select m.klass
+groupedBy m.klass
+-- 3 rows, complete: m.klass
+"com.example.A"
+"com.example.B"
+"com.example.C"
+
+from figure f
+where f.kind == "circle"
+select f.size, f.diameter, f.radius, f.label
+-- 2 rows, complete: f.size | f.diameter | f.radius | f.label
+3 | 6 | 3 | "r3"
+5 | 10 | 5 | "r5"
+
+from figure f
+where f.kind == "circle" or f.kind == "ring"
+select f.kind, f.radius
+-- 3 rows, complete: f.kind | f.radius
+"circle" | 3
+"ring" | 4
+"circle" | 5
+
+from figure f
+where f.kind == "ring" or f.kind == "square"
+select f.kind, f.width
+-- 2 rows, complete: f.kind | f.width
+"ring" | 3
+"square" | 2
+
+from figure f
+select f.kind, f.*circle.diameter, f.*ring.radius
+-- 4 rows, complete: f.kind | f.*circle.diameter | f.*ring.radius
+"circle" | 6 | UNKNOWN
+"ring" | UNKNOWN | 4
+"square" | UNKNOWN | UNKNOWN
+"circle" | 10 | UNKNOWN
+
+from figure f
+where f.kind == "circle" or f.kind == "square"
+select f.kind, type(f.label), str(f.label)
+-- 3 rows, complete: f.kind | type(f.label) | str(f.label)
+"circle" | "String" | "r3"
+"square" | "Int" | "2"
+"circle" | "String" | "r5"
+
+from figure f
+where f.kind != "square" and f.*ring.inner == 1
+select f
+-- 1 row, complete: f
+ring 4
+
+from figure f
+where f.fill == "HOLLOW" or f.fill != "SOLID"
+select f, f.fill, type(f.fill), str(f.fill)
+-- 1 row, complete: f | f.fill | type(f.fill) | str(f.fill)
+ring 4 | HOLLOW | "Fill" | "HOLLOW"
+
+from figure f
+select f.kind, f.fill
+orderedBy f.fill, f.size
+-- 4 rows, complete: f.kind | f.fill
+"square" | SOLID
+"circle" | SOLID
+"circle" | SOLID
+"ring" | HOLLOW
+
+from tuned("STEREO") s
+select s, s.*fm.channels
+-- 1 row, complete: s | s.*fm.channels
+fm 100000 | STEREO
+
+from tuned("MONO") s
+select s
+-- 0 rows, complete: s
+
+from piece q
+select q, holds(q.group, "four"), holds(q.group, "one")
+-- 3 rows, partial: q | holds(q.group, "four") | holds(q.group, "one")
+a/one | FALSE | TRUE
+a/two | FALSE | TRUE
+b/three | UNKNOWN | UNKNOWN  [partial]
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -
+diagnostic INFO STOPPED_AT_MATCH: holds's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -

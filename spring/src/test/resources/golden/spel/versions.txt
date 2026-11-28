@@ -1,0 +1,42 @@
+== list.[0]
+NO_LENGTH_LIMIT (5.3.0-5.3.26, 6.0.0-6.0.7): Unexpected '[' after '.': indexing after a dot needs Framework 6.2
+LENGTH_LIMIT (5.3.27-5.3.x, 6.0.8-6.0.x): Unexpected '[' after '.': indexing after a dot needs Framework 6.2
+UNICODE_NAMES (6.1.0-6.1.14): Unexpected '[' after '.': indexing after a dot needs Framework 6.2
+PARSE_EXCEPTIONS (6.1.15-6.1.x): Unexpected '[' after '.': indexing after a dot needs Framework 6.2
+DOTTED_INDEX (6.2.0-): accepted
+
+== list?.[0]
+NO_LENGTH_LIMIT (5.3.0-5.3.26, 6.0.0-6.0.7): Unexpected '[' after '?.': indexing after a dot needs Framework 6.2
+LENGTH_LIMIT (5.3.27-5.3.x, 6.0.8-6.0.x): Unexpected '[' after '?.': indexing after a dot needs Framework 6.2
+UNICODE_NAMES (6.1.0-6.1.14): Unexpected '[' after '?.': indexing after a dot needs Framework 6.2
+PARSE_EXCEPTIONS (6.1.15-6.1.x): Unexpected '[' after '?.': indexing after a dot needs Framework 6.2
+DOTTED_INDEX (6.2.0-): accepted
+
+== größe > 1
+NO_LENGTH_LIMIT (5.3.0-5.3.26, 6.0.0-6.0.7): Unsupported character 'ö' (names take ASCII letters only before Framework 6.1), which Framework before 6.1.15 throws as an IllegalStateException rather than a parse error
+LENGTH_LIMIT (5.3.27-5.3.x, 6.0.8-6.0.x): Unsupported character 'ö' (names take ASCII letters only before Framework 6.1), which Framework before 6.1.15 throws as an IllegalStateException rather than a parse error
+UNICODE_NAMES (6.1.0-6.1.14): accepted
+PARSE_EXCEPTIONS (6.1.15-6.1.x): accepted
+DOTTED_INDEX (6.2.0-): accepted
+
+== naïve
+NO_LENGTH_LIMIT (5.3.0-5.3.26, 6.0.0-6.0.7): Unsupported character 'ï' (names take ASCII letters only before Framework 6.1), which Framework before 6.1.15 throws as an IllegalStateException rather than a parse error
+LENGTH_LIMIT (5.3.27-5.3.x, 6.0.8-6.0.x): Unsupported character 'ï' (names take ASCII letters only before Framework 6.1), which Framework before 6.1.15 throws as an IllegalStateException rather than a parse error
+UNICODE_NAMES (6.1.0-6.1.14): accepted
+PARSE_EXCEPTIONS (6.1.15-6.1.x): accepted
+DOTTED_INDEX (6.2.0-): accepted
+
+== a ~ b
+NO_LENGTH_LIMIT (5.3.0-5.3.26, 6.0.0-6.0.7): Unsupported character '~', which Framework before 6.1.15 throws as an IllegalStateException rather than a parse error
+LENGTH_LIMIT (5.3.27-5.3.x, 6.0.8-6.0.x): Unsupported character '~', which Framework before 6.1.15 throws as an IllegalStateException rather than a parse error
+UNICODE_NAMES (6.1.0-6.1.14): Unsupported character '~', which Framework before 6.1.15 throws as an IllegalStateException rather than a parse error
+PARSE_EXCEPTIONS (6.1.15-6.1.x): Unsupported character '~'
+DOTTED_INDEX (6.2.0-): Unsupported character '~'
+
+== 1+1+1+1+1+1+1+1+1+1+... (10001 characters)
+NO_LENGTH_LIMIT (5.3.0-5.3.26, 6.0.0-6.0.7): accepted
+LENGTH_LIMIT (5.3.27-5.3.x, 6.0.8-6.0.x): The expression is 10001 characters long, and Spring parses at most 10000
+UNICODE_NAMES (6.1.0-6.1.14): The expression is 10001 characters long, and Spring parses at most 10000
+PARSE_EXCEPTIONS (6.1.15-6.1.x): The expression is 10001 characters long, and Spring parses at most 10000
+DOTTED_INDEX (6.2.0-): The expression is 10001 characters long, and Spring parses at most 10000
+

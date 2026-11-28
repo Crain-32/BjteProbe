@@ -1,0 +1,108 @@
+// Each statement has one problem; checking carries on past each.
+from nothing n select n
+from item i where i.name == 1 select i
+from item i where i.nme == "a" select i
+from item i select i.name.length
+from item i where i select i
+from item i where big(i, i) select i
+from item i where big("x") select i
+from item i where nope(i) select i
+from item i, item i select i
+from item i where j.name == "a" select i
+from item i where item.name == "a" select i
+from klass k where k has @Dup select k
+from klass k where k has @Nope select k
+from klass k where k has @com.acme.Missing select k
+from item i where big(i) select i assuming closed(), closed()
+from item i select i assuming nope()
+from item i select i assuming tags()
+from item i select i assuming tags(1)
+from item i select i assuming closed(1)
+from (from item j select j assuming closed()) i select i
+def twice(i: Item) = from item j where j == i select j, j
+def loop(i: Item) = from loop(i) j select j
+def bad(x: Nope) = from item j select j
+from twice x select x
+def truth(i: Item) = exists item j where j == i
+from truth(i) x select x
+from item i where twice(i) select i
+with callDepth "deep" { exists item i }
+with depth 3 { exists item i }
+def item() = from item j select j
+from klass k where k == Nope select k
+from klass k where k == Dup select k
+from item i where i === Base select i
+from klass k where k === @Other select k
+from klass k where k == Base#name select k
+with scope Many { exists item i }
+with callDepth All { exists item i }
+with callDepth 3, callDepth 4 { exists item i }
+flow 1 sink Base#run(..)
+flow Base#name sink (from item i select i)
+flow Base#name sink (from klass k select k.name) param 1
+flow Base#name source (from item i select i) sink Base#load(..) return
+flow Base#name source Base#load(..) sink Base#save(..) param 3000000000
+from mark m select m.level
+from mark m where m == @Marker or m.level == 1 select m
+from mark m where m == @Marker or m == @Other select m.note
+from mark m where m == @Marker and m == @Other select m.level
+from mark m where m == Marker select m
+from klass k, k.name n select n
+from klass k, k.nope m select m
+from item i, i.marks m select m
+from klass k where k.marks == "x" select k
+from klass k, x.marks m select m
+from mark m where m == @Other select m.@Marker.level
+from mark m where m == @Marker select m.@Marker.nope
+from item i select i.@Marker.size
+from mark m select m.@Marker.level
+from mark m where m == @Marker select m.@Nope.level
+from mark m where m == @Marker select m.@test.Nope.level
+from item i select i.*httpSecurity.matcherKind
+from mark m where m == @Marker or m == @Other select m.level
+from mark m where m == @Marker or m == @Other select big(m.level)
+def str(i: Item) = from item j select j
+from item i select type(i, i)
+from item i where i.name < "b" select i
+from item i select i.name orderedBy i.size and i.name
+from item i select i.name[0]
+from mark m where m == @Labelled or m == @Captioned select m.text
+from item i select i.name groupedBy i.size
+from item i select i.name, count() groupedBy i.name orderedBy i.size
+from item i where count() == 1 select i
+from item i select count(i)
+def count() = from item i select i
+with callDepth 1 and 2 { exists item i }
+from mark m where m == @Marker select m.level(@Marker)
+from mark m where m == @Marker select m.level(Marker)
+from shape s select s
+with domain test { from item i where covers(i, i) select i }
+with domain test.beta { from item i where alpha.covers(i, i) select i }
+with domain nope { exists item i }
+with precision 2 { exists item i }
+exists item i assuming tidy()
+def shapely(s: Shape) = from item i select i
+from item i, i.shapes s select s
+from figure f select f.radius
+from figure f where f.kind == "circle" or f.kind == "square" select f.radius
+from figure f where f.kind == "square" select f.radius
+from figure f where f.kind == "circle" or f.kind == "square" select f.label
+from figure f where f.kind == "circel" select f
+from figure f select f.*circel.radius
+from figure f select f.*square.radius
+from figure f where f.kind == "ring" select f.*circle.diameter
+from figure f where f.kind == "circle" and f.kind == "ring" select f.radius
+from figure f select f.nope
+from figure f where f.fill == "FILLED" select f
+from task t where t.slot < t.rank select t.name
+from mark m where m == @Marker and m.tags* == "x" select m
+from item i select i.name*
+from mark m, m.tags* t where m == @Marker or t == "x" select t
+from mark m where m == @Marker and "x" in m.level select m
+from mark m where m == @Marker and 1 in m.tags select m
+from mark m where m == @Marker and m.tags *= m.level select m
+from mark m where m == @Marker and contains(m.tags, "x") select m
+from item i where startsWith(i.size, "1") select i
+from item i where endsWith(i.name) select i
+from item i where matches(i.name, "[a-") select i
+with callDepth { exists item i }

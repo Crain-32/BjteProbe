@@ -1,0 +1,59 @@
+== problems
+lexical.query:1:35: error BAD_ESCAPE: Unknown escape '\q'; use \", \\, \n, \t or \r
+  exists bean b where b.name == "tab\q" and b ! b
+                                    ^^
+lexical.query:1:45: error EXPECTED_CALL: '!' isn't an operator: write 'not' to negate, or '!=' for inequality; '!' only marks a call (!f(x))
+  exists bean b where b.name == "tab\q" and b ! b
+                                              ^
+lexical.query:2:31: error UNTERMINATED_STRING: This string has no closing quote
+  exists bean b where b.name == "never closed
+                                ^^^^^^^^^^^^^
+lexical.query:3:31: error NUMBER_TOO_LARGE: The number 99999999999999999999 is too large
+  exists bean b where b.size == 99999999999999999999 or b ~ 1
+                                ^^^^^^^^^^^^^^^^^^^^
+lexical.query:3:57: error UNEXPECTED_CHARACTER: Unexpected character '~'
+  exists bean b where b.size == 99999999999999999999 or b ~ 1
+                                                          ^
+lexical.query:3:59: error EXPECTED_STATEMENT: Expected a statement (def, with, from, exists, flow or assumptions), found '1'
+  exists bean b where b.size == 99999999999999999999 or b ~ 1
+                                                            ^
+== tree
+Document imports=[]
+  statements[0]: Run
+    query: Exists assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=EQ
+          left: Get attribute="name"
+            target: Name name="b"
+          right: Str value="never closed"
+  statements[1]: Run
+    query: Exists assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=OR
+          left: Binary op=EQ
+            left: Get attribute="size"
+              target: Name name="b"
+            right: Int value=0
+          right: Name name="b"
+  statements[2]: Run
+    query: Exists assuming=[]
+      from: From
+        bindings[0]: Binding name="b"
+          source: Relation name="bean"
+        where: Binary op=EQ
+          left: Get attribute="name"
+            target: Name name="b"
+          right: Str value="fine"
+== text
+exists bean b
+where b.name == "never closed"
+
+exists bean b
+where b.size == 0 or b
+
+exists bean b
+where b.name == "fine"

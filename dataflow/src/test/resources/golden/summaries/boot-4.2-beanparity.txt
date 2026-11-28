@@ -1,0 +1,251 @@
+fixture.beanparity.BeanParityApplication#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.beanparity.BeanParityApplication#main([Ljava/lang/String;)V
+  call L15 SpringApplication#run(BeanParityApplication.class, p0(args))
+
+fixture.beanparity.BoxUser#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.beanparity.BoxUser#open(Ljava/lang/String;)Ljava/lang/String;
+  call L19 this.box.BpBox#open(p0(what))
+  returns oneof(concat("ListBox:", p0(what)) | concat("RawListBox:", p0(what)))
+
+fixture.beanparity.BpApple#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.beanparity.BpApple#eat(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("BpApple:", p0(what))
+
+fixture.beanparity.BpBase#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.beanparity.BpBase#setResB(Lfixture/beanparity/BpGate;)V
+  write L20 this.viaSetter = p0(gate)
+
+fixture.beanparity.BpBase#useQualified(Ljava/lang/String;)Ljava/lang/String;
+  call L24 this.qualified.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.BpBase#useField(Ljava/lang/String;)Ljava/lang/String;
+  call L28 this.resB.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.BpBase#useSetter(Ljava/lang/String;)Ljava/lang/String;
+  call L32 this.viaSetter.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.BpCitrus#compareTo(Lfixture/beanparity/BpCitrus;)I
+  call L8 this.BpCitrus#getClass()
+  call L8 this.BpCitrus#getClass().Class#getName()
+  call L8 p0(other).BpCitrus#getClass()
+  call L8 p0(other).BpCitrus#getClass().Class#getName()
+  call L8 this.BpCitrus#getClass().Class#getName().String#compareTo(p0(other).BpCitrus#getClass().Class#getName())
+  returns this.BpCitrus#getClass().Class#getName().String#compareTo(p0(other).BpCitrus#getClass().Class#getName())
+
+fixture.beanparity.BpCitrus#compareTo(Ljava/lang/Object;)I
+  call L3 this.BpCitrus#compareTo(p0)
+  returns oneof(this.BpCitrus#compareTo(p0) | this.BpCitrus#getClass().Class#getName().String#compareTo(p0.BpCitrus#getClass().Class#getName()))
+
+fixture.beanparity.BpLemon#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanparity.BpLemon#peel(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("BpLemon:", p0(what))
+
+fixture.beanparity.BpLime#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanparity.BpLime#peel(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("BpLime:", p0(what))
+
+fixture.beanparity.BpPear#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.beanparity.BpPear#eat(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("BpPear:", p0(what))
+
+fixture.beanparity.BpPortImpl#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.beanparity.BpPortImpl#go(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("BpPortImpl:", p0(what))
+
+fixture.beanparity.BpSoloImpl#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanparity.BpSoloImpl#shine(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("BpSoloImpl:", p0(what))
+
+fixture.beanparity.CtorUser#<init>(Ljava/util/List;Lorg/springframework/beans/factory/ObjectProvider;)V
+  call L18 this.Object#<init>()
+  write L19 this.ghosts = p0(ghosts)
+  write L20 this.solo = p1(solo)
+
+fixture.beanparity.CtorUser#haunt(Ljava/lang/String;)Ljava/lang/String;
+  call L25 this.ghosts.List#iterator()
+  call L25 this.ghosts.iterator().Iterator#hasNext()
+  call L25 this.ghosts.iterator().Iterator#next()
+  call L26 this.ghosts.[].BpGhost#boo(opaque(widened){BpGhost#boo()@CtorUser#haunt@L26, new Iterator@CtorUser#haunt@L25.[], p0(what), this.ghosts.[]})
+  write L25 this.ghosts.iterator().[] = this.ghosts.[]
+  returns opaque(widened){BpGhost#boo()@CtorUser#haunt@L26, new Iterator@CtorUser#haunt@L25.[], p0(what), this.ghosts.[]}
+
+fixture.beanparity.ListBox#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.beanparity.ListBox#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("ListBox:", p0(what))
+
+fixture.beanparity.OptUser#<init>()V
+  call L16 this.Object#<init>()
+
+fixture.beanparity.OptUser#count()I
+  call L31 this.list.Optional#map(fn List#size)
+  call L31 Integer#valueOf(0)
+  call L31 Optional{this.list.[].List#size()}.Optional#orElse(Integer#valueOf(0))
+  call L31 oneof(Integer#valueOf(0) | this.list.[].List#size()).Integer#intValue()
+  call L31 this.set.Optional#map(fn Set#size)
+  call L31 Integer#valueOf(0)
+  call L31 Optional{this.set.[].Set#size()}.Optional#orElse(Integer#valueOf(0))
+  call L31 oneof(Integer#valueOf(0) | this.set.[].Set#size()).Integer#intValue()
+  call L31 this.map.Optional#map(fn Map#size)
+  call L31 Integer#valueOf(0)
+  call L31 Optional{this.map.[].Map#size()}.Optional#orElse(Integer#valueOf(0))
+  call L31 oneof(Integer#valueOf(0) | this.map.[].Map#size()).Integer#intValue()
+  call L31 this.array.Optional#map(fn OptUser#lambda$count$0)
+  call L31 Integer#valueOf(0)
+  call L31 Optional{Integer#valueOf(opaque(arraylength){this.array.[]})}.Optional#orElse(Integer#valueOf(0))
+  call L31 oneof(Integer#valueOf(0) | Integer#valueOf(opaque(arraylength){this.array.[]})).Integer#intValue()
+  call L32 this.bounded.List#size()
+  call L32 this.boundedMap.Map#size()
+  returns opaque(iadd){Integer#intValue()@OptUser#count@L31, Integer#intValue()@OptUser#count@L31, Integer#intValue()@OptUser#count@L31, Integer#intValue()@OptUser#count@L31, Integer#valueOf()@OptUser#count@L31, Integer#valueOf()@OptUser#count@L31, Integer#valueOf()@OptUser#count@L31, Integer#valueOf()@OptUser#count@L31, Integer#valueOf()@OptUser#lambda$count$0@L31, List#size()@OptUser#count@L31, List#size()@OptUser#count@L32, Map#size()@OptUser#count@L31, Map#size()@OptUser#count@L32, Set#size()@OptUser#count@L31, this.array.[], this.bounded, this.boundedMap, this.list.[], this.map.[], this.set.[]}
+
+fixture.beanparity.OptUser#lambda$count$0([Lfixture/beanparity/BpFruit;)Ljava/lang/Integer;
+  call L31 Integer#valueOf(opaque(arraylength){p0(all)})
+  returns Integer#valueOf(opaque(arraylength){p0(all)})
+
+fixture.beanparity.RawListBox#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.beanparity.RawListBox#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("RawListBox:", p0(what))
+
+fixture.beanparity.ReqUser#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.beanparity.ReqUser#count()I
+  call L22 this.ghosts.List#size()
+  call L22 this.ghostMap.Map#size()
+  returns opaque(iadd){List#size()@ReqUser#count@L22, Map#size()@ReqUser#count@L22, this.ghostArray, this.ghostMap, this.ghosts}
+
+fixture.beanparity.ResA#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.beanparity.ResA#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("ResA:", p0(what))
+
+fixture.beanparity.ResB#<init>()V
+  call L6 this.Object#<init>()
+
+fixture.beanparity.ResB#open(Ljava/lang/String;)Ljava/lang/String;
+  returns concat("ResB:", p0(what))
+
+fixture.beanparity.ResUser#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.beanparity.ResUser#setResB(Lfixture/beanparity/BpGate;)V
+  write L23 this.viaSetter = p0(gate)
+
+fixture.beanparity.ResUser#open(Ljava/lang/String;)Ljava/lang/String;
+  call L27 this.resB.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.ResUser#openNamed(Ljava/lang/String;)Ljava/lang/String;
+  call L31 this.named.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.ResUser#openOther(Ljava/lang/String;)Ljava/lang/String;
+  call L35 this.other.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.ResUser#openInjected(Ljava/lang/String;)Ljava/lang/String;
+  call L39 this.injected.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.ResUser#openSetter(Ljava/lang/String;)Ljava/lang/String;
+  call L43 this.viaSetter.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.SetUser#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.beanparity.SetUser#setPort(Lfixture/beanparity/BpPort;)V
+  write L22 this.port = p0(port)
+
+fixture.beanparity.SetUser#setBoth(Lfixture/beanparity/BpPort;Lfixture/beanparity/BpGate;)V
+  write L27 this.gate = p1(gate)
+
+fixture.beanparity.SetUser#go(Ljava/lang/String;)Ljava/lang/String;
+  call L31 this.port.BpPort#go(p0(what))
+  returns concat("BpPortImpl:", p0(what))
+
+fixture.beanparity.SetUser#open(Ljava/lang/String;)Ljava/lang/String;
+  call L35 this.gate.BpGate#open(p0(what))
+  returns oneof(concat("ResA:", p0(what)) | concat("ResB:", p0(what)))
+
+fixture.beanparity.SetUser#goNullable(Ljava/lang/String;)Ljava/lang/String;
+  call L39 this.nullable.BpPort#go(p0(what))
+  returns concat("BpPortImpl:", p0(what))
+
+fixture.beanparity.SortUser#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.beanparity.SortUser#count()I
+  call L23 this.sorted.SortedSet#size()
+  call L23 this.navigable.NavigableSet#size()
+  call L23 this.citrus.SortedSet#size()
+  returns opaque(iadd){NavigableSet#size()@SortUser#count@L23, SortedSet#size()@SortUser#count@L23, SortedSet#size()@SortUser#count@L23, this.citrus, this.navigable, this.sorted}
+
+fixture.beanparity.SubUser#<init>()V
+  call L6 this.BpBase#<init>()
+
+fixture.beanparity.ThroughUser#<init>()V
+  call L16 this.Object#<init>()
+
+fixture.beanparity.ThroughUser#viaOptional(Ljava/lang/String;)Ljava/lang/String;
+  call L31 this.optional.Optional#get()
+  call L31 this.optional.[].BpPort#go(p0(what))
+  returns oneof(concat("BpPortImpl:", p0(what)) | this.optional.[].BpPort#go(p0(what)))
+
+fixture.beanparity.ThroughUser#viaList(Ljava/lang/String;)Ljava/lang/String;
+  call L35 this.list.List#get(0)
+  call L35 this.list.[].BpPort#go(p0(what))
+  returns oneof(concat("BpPortImpl:", p0(what)) | this.list.[].BpPort#go(p0(what)))
+
+fixture.beanparity.ThroughUser#viaEach(Ljava/lang/String;)Ljava/lang/String;
+  call L40 this.list.List#iterator()
+  call L40 this.list.iterator().Iterator#hasNext()
+  call L40 this.list.iterator().Iterator#next()
+  call L41 this.list.[].BpPort#go(opaque(widened){BpPort#go()@ThroughUser#viaEach@L41, new Iterator@ThroughUser#viaEach@L40.[], p0(what), this.list.[]})
+  write L40 this.list.iterator().[] = this.list.[]
+  returns opaque(widened){BpPort#go()@ThroughUser#viaEach@L41, new Iterator@ThroughUser#viaEach@L40.[], p0(what), this.list.[]}
+
+fixture.beanparity.ThroughUser#viaProvider(Ljava/lang/String;)Ljava/lang/String;
+  call L47 this.provider.ObjectProvider#getIfAvailable()
+  call L47 this.provider.ObjectProvider#getIfAvailable().BpPort#go(p0(what))
+  returns oneof(concat("BpPortImpl:", p0(what)) | this.provider.ObjectProvider#getIfAvailable().BpPort#go(p0(what)))
+
+fixture.beanparity.ThroughUser#viaArray(Ljava/lang/String;)Ljava/lang/String;
+  call L51 opaque(array element){this.array}.BpPort#go(p0(what))
+  returns oneof(concat("BpPortImpl:", p0(what)) | opaque(array element){this.array}.BpPort#go(p0(what)))
+
+fixture.beanparity.ThroughUser#viaMap(Ljava/lang/String;)Ljava/lang/String;
+  call L55 this.map.Map#get("k")
+  call L55 this.map.[].BpPort#go(p0(what))
+  returns oneof(concat("BpPortImpl:", p0(what)) | this.map.[].BpPort#go(p0(what)))
+
+fixture.beanparity.ThroughUser#viaSolo(Ljava/lang/String;)Ljava/lang/String;
+  call L59 this.solo.Optional#get()
+  call L59 this.solo.[].BpSolo#shine(p0(what))
+  returns oneof(concat("BpSoloImpl:", p0(what)) | this.solo.[].BpSolo#shine(p0(what)))
+

@@ -1,0 +1,157 @@
+package dev.crain.bjteprobe.query.tree;
+
+import java.util.List;
+import java.util.Optional;
+
+/** A query: {@code from ... select ...}, {@code exists ...} or {@code flow ...}, with what it assumes. */
+public sealed interface QueryNode extends Node permits QueryNode.Comprehension, QueryNode.Flow {
+    List<Assume> assuming();
+
+    /** The same query, assuming {@code assumptions} instead. */
+    QueryNode assuming(List<Assume> assumptions);
+
+    /** {@code from} and {@code exists}: bindings and a filter. */
+    sealed interface Comprehension extends QueryNode permits Select, Exists {
+        From from();
+    }
+
+    /**
+     * {@code from ... [where ...] select c, ... [groupedBy k, ...] [orderedBy o, ...]}. With {@code groupedBy}, or a
+     * {@code count()} column, a row is a group: each column is a {@code groupedBy} key or {@code count()}.
+     *
+     * @param groupedBy the keys rows are grouped by; empty when not grouped by anything
+     * @param orderedBy the keys rows are ordered by, ascending, first one first; empty to keep the rows' order
+     */
+    record Select(From from, List<Expr> columns, List<Expr> groupedBy, List<Expr> orderedBy, List<Assume> assuming) implements Comprehension {
+        public Select {
+            columns = List.copyOf(columns);
+            groupedBy = List.copyOf(groupedBy);
+            orderedBy = List.copyOf(orderedBy);
+            assuming = List.copyOf(assuming);
+        }
+
+        /** Neither grouped nor ordered. */
+        public Select(From from, List<Expr> columns, List<Assume> assuming) {
+            this(from, columns, List.of(), List.of(), assuming);
+        }
+
+        @Override
+        public Select assuming(List<Assume> assumptions) {
+            return new Select(from, columns, groupedBy, orderedBy, assumptions);
+        }
+
+        /** The same query, grouped by these keys after any it has. */
+        public Select groupedBy(List<Expr> more) {
+            List<Expr> keys = new java.util.ArrayList<>(groupedBy);
+            keys.addAll(more);
+            return new Select(from, columns, keys, orderedBy, assuming);
+        }
+
+        /** The same query, ordered by these keys after any it has. */
+        public Select orderedBy(List<Expr> more) {
+            List<Expr> keys = new java.util.ArrayList<>(orderedBy);
+            keys.addAll(more);
+            return new Select(from, columns, groupedBy, keys, assuming);
+        }
+    }
+
+    record Exists(From from, List<Assume> assuming) implements Comprehension {
+        public Exists {
+            assuming = List.copyOf(assuming);
+        }
+
+        @Override
+        public Exists assuming(List<Assume> assumptions) {
+            return new Exists(from, assumptions);
+        }
+    }
+
+    /**
+     * {@code flow subject source endpoint [sink endpoint [param n | return]]} or
+     * {@code flow subject sink endpoint [param n | return]}. The subject is a field ({@link Expr.FieldRef}) or a type
+     * name, meaning every field of that class (or its values, for a class whose fields the scan can't read); a source
+     * is where a value comes out of a method (its return), or, when it lists parameters, where one enters a method; a
+     * sink is where a value goes into one (its parameters), or with {@code return}, where it leaves one.
+     *
+     * @param param   the sink's parameter, when pinned
+     * @param returns whether the sink is its methods' returns ({@code sink ... return}); never with {@code param}
+     */
+    record Flow(Expr subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Long> param, boolean returns, List<Assume> assuming)
+            implements QueryNode {
+        public Flow {
+            assuming = List.copyOf(assuming);
+            if (returns && (param.isPresent() || sink.isEmpty())) {
+                throw new IllegalArgumentException("'return' is a sink's, and never with 'param'");
+            }
+        }
+
+        /** A flow whose sink, if any, is its methods' parameters. */
+        public Flow(Expr subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Long> param, List<Assume> assuming) {
+            this(subject, source, sink, param, false, assuming);
+        }
+
+        @Override
+        public Flow assuming(List<Assume> assumptions) {
+            return new Flow(subject, source, sink, param, returns, assumptions);
+        }
+    }
+
+    /** The bindings and the filter shared by {@code from} and {@code exists}. */
+    record From(List<Binding> bindings, Optional<Expr> where) implements Node {
+        public From {
+            bindings = List.copyOf(bindings);
+        }
+    }
+
+    /**
+     * {@code source name}: {@code bean b}, {@code annotatedWith(@RestController) c}, {@code (from ...) f},
+     * {@code m.annotation a}, {@code m.tags* t}.
+     */
+    record Binding(String name, Source source) implements Node {
+    }
+
+    sealed interface Source extends Node permits Relation, Invoke, Subquery, Navigate, Expr.Spread {
+    }
+
+    /**
+     * {@code m.annotation}: the rows of a multi-valued attribute of an earlier variable's value ({@code target},
+     * a variable and any single-valued attributes read from it: {@code b.class.annotation}).
+     */
+    record Navigate(Expr target, String attribute) implements Source {
+    }
+
+    /**
+     * The methods a flow starts or ends at: a method reference ({@code A#x(..)}), a definition call returning
+     * methods, or a subquery selecting them.
+     */
+    sealed interface Endpoint extends Node permits Expr.MethodRef, Invoke, Subquery {
+    }
+
+    /** A fact relation, by name: {@code bean}. */
+    record Relation(String name) implements Source {
+    }
+
+    /** A definition or function that returns rows: {@code annotatedWith(@RestController)}. */
+    record Invoke(String function, List<Expr> args) implements Source, Endpoint {
+        public Invoke {
+            args = List.copyOf(args);
+        }
+    }
+
+    record Subquery(QueryNode query) implements Source, Endpoint {
+    }
+
+    /** An assumption as written: {@code profiles("prod")} or {@code config closed}. */
+    sealed interface Assume extends Node permits AssumeCall, ConfigClosed {
+    }
+
+    record AssumeCall(String name, List<Expr> args) implements Assume {
+        public AssumeCall {
+            args = List.copyOf(args);
+        }
+    }
+
+    /** {@code config closed}: nothing outside the scanned configuration files sets or overrides a property. */
+    record ConfigClosed() implements Assume {
+    }
+}

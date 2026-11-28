@@ -1,0 +1,444 @@
+from annotation a
+where a.class == fixture.methodsecurity.TenantService
+select a.element, a.kind, a.annotation, a.direct, a.root, a.source
+-- 5 rows, complete, under scope App: a.element | a.kind | a.annotation | a.direct | a.root | a.source
+"fixture.methodsecurity.TenantService" | "TYPE" | org.springframework.stereotype.Service | TRUE | org.springframework.stereotype.Service | fixture.methodsecurity.TenantService
+"fixture.methodsecurity.TenantService" | "TYPE" | org.springframework.stereotype.Component | FALSE | org.springframework.stereotype.Service | org.springframework.stereotype.Service
+"fixture.methodsecurity.TenantService" | "TYPE" | org.springframework.stereotype.Indexed | FALSE | org.springframework.stereotype.Service | org.springframework.stereotype.Component
+"fixture.methodsecurity.TenantService#purge(java.lang.String)" | "METHOD" | fixture.methodsecurity.IsTenantAdmin | TRUE | fixture.methodsecurity.IsTenantAdmin | fixture.methodsecurity.TenantService#purge(Ljava/lang/String;)Ljava/lang/String;
+"fixture.methodsecurity.TenantService#purge(java.lang.String)" | "METHOD" | org.springframework.security.access.prepost.PreAuthorize | FALSE | fixture.methodsecurity.IsTenantAdmin | fixture.methodsecurity.IsTenantAdmin
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @PreAuthorize
+select a.element, a.direct, a.value.text
+-- 10 rows, complete, under scope App: a.element | a.direct | a.value.text
+"fixture.methodsecurity.AdminService#resetAll()" | TRUE | "hasRole('ADMIN')"
+"fixture.methodsecurity.IsAuditor" | TRUE | "hasRole('AUDITOR') and"
+"fixture.methodsecurity.IsTenantAdmin" | TRUE | "hasRole('ADMIN') and #tenant == authentication.name"
+"fixture.methodsecurity.ReportService#export()" | TRUE | "hasRole('ADMIN'"
+"fixture.methodsecurity.ReportService#audit(java.lang.String)" | FALSE | "hasRole('AUDITOR') and"
+"fixture.methodsecurity.TenantService#purge(java.lang.String)" | FALSE | "hasRole('ADMIN') and #tenant == authentication.name"
+"fixture.methodsecurity.families.AccountApi" | TRUE | "isAuthenticated()"
+"fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | TRUE | "hasRole('ACCOUNTS') or #id == authentication.name"
+"fixture.methodsecurity.families.LedgerService#close()" | TRUE | "hasRole('ADMIN')"
+"fixture.reactive.ReactiveReportService#report(java.lang.String)" | TRUE | "hasRole('ADMIN')"
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a === @PreAuthorize
+select a.element, a.value.text
+-- 8 rows, complete, under scope App: a.element | a.value.text
+"fixture.methodsecurity.AdminService#resetAll()" | "hasRole('ADMIN')"
+"fixture.methodsecurity.IsAuditor" | "hasRole('AUDITOR') and"
+"fixture.methodsecurity.IsTenantAdmin" | "hasRole('ADMIN') and #tenant == authentication.name"
+"fixture.methodsecurity.ReportService#export()" | "hasRole('ADMIN'"
+"fixture.methodsecurity.families.AccountApi" | "isAuthenticated()"
+"fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | "hasRole('ACCOUNTS') or #id == authentication.name"
+"fixture.methodsecurity.families.LedgerService#close()" | "hasRole('ADMIN')"
+"fixture.reactive.ReactiveReportService#report(java.lang.String)" | "hasRole('ADMIN')"
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @PreAuthorize and a !== @PreAuthorize
+select a.element, a.root, a.source, a.value.text
+-- 2 rows, complete, under scope App: a.element | a.root | a.source | a.value.text
+"fixture.methodsecurity.ReportService#audit(java.lang.String)" | fixture.methodsecurity.IsAuditor | fixture.methodsecurity.IsAuditor | "hasRole('AUDITOR') and"
+"fixture.methodsecurity.TenantService#purge(java.lang.String)" | fixture.methodsecurity.IsTenantAdmin | fixture.methodsecurity.IsTenantAdmin | "hasRole('ADMIN') and #tenant == authentication.name"
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a.element == "fixture.methodsecurity.TenantService#purge(java.lang.String)" and a != @PreAuthorize
+select a.annotation
+-- 1 row, complete, under scope App: a.annotation
+fixture.methodsecurity.IsTenantAdmin
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a.class == fixture.FixtureApplication and a.annotation.simpleName == "Indexed"
+select a.direct, a.root, a.source
+-- 1 row, complete, under scope App: a.direct | a.root | a.source
+FALSE | org.springframework.boot.autoconfigure.SpringBootApplication | org.springframework.boot.SpringBootConfiguration
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @PreAuthorize or a == @PostAuthorize
+select a.annotation, a.element, a.value.reading, a.value.malformed
+-- 12 rows, complete, under scope App: a.annotation | a.element | a.value.reading | a.value.malformed
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.AdminService#resetAll()" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.IsAuditor" | "EXPRESSION" | TRUE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.IsTenantAdmin" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.ReportService#export()" | "EXPRESSION" | TRUE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.ReportService#audit(java.lang.String)" | "EXPRESSION" | TRUE
+org.springframework.security.access.prepost.PostAuthorize | "fixture.methodsecurity.ReportService#owner()" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.TenantService#purge(java.lang.String)" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.families.AccountApi" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PostAuthorize | "fixture.methodsecurity.families.FamiliesService#summary()" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.families.LedgerService#close()" | "EXPRESSION" | FALSE
+org.springframework.security.access.prepost.PreAuthorize | "fixture.reactive.ReactiveReportService#report(java.lang.String)" | "EXPRESSION" | FALSE
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @PreAuthorize or a == @PostAuthorize
+select a.element, a.@PostAuthorize.value.text, a.value.text
+-- 12 rows, complete, under scope App: a.element | a.@PostAuthorize.value.text | a.value.text
+"fixture.methodsecurity.AdminService#resetAll()" | UNKNOWN | "hasRole('ADMIN')"
+"fixture.methodsecurity.IsAuditor" | UNKNOWN | "hasRole('AUDITOR') and"
+"fixture.methodsecurity.IsTenantAdmin" | UNKNOWN | "hasRole('ADMIN') and #tenant == authentication.name"
+"fixture.methodsecurity.ReportService#export()" | UNKNOWN | "hasRole('ADMIN'"
+"fixture.methodsecurity.ReportService#audit(java.lang.String)" | UNKNOWN | "hasRole('AUDITOR') and"
+"fixture.methodsecurity.ReportService#owner()" | "returnObject == authentication.name" | "returnObject == authentication.name"
+"fixture.methodsecurity.TenantService#purge(java.lang.String)" | UNKNOWN | "hasRole('ADMIN') and #tenant == authentication.name"
+"fixture.methodsecurity.families.AccountApi" | UNKNOWN | "isAuthenticated()"
+"fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | UNKNOWN | "hasRole('ACCOUNTS') or #id == authentication.name"
+"fixture.methodsecurity.families.FamiliesService#summary()" | "returnObject.length() < 100" | "returnObject.length() < 100"
+"fixture.methodsecurity.families.LedgerService#close()" | UNKNOWN | "hasRole('ADMIN')"
+"fixture.reactive.ReactiveReportService#report(java.lang.String)" | UNKNOWN | "hasRole('ADMIN')"
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @PreAuthorize
+select a.element, a.text, a.malformed
+-- 10 rows, complete, under scope App: a.element | a.text | a.malformed
+"fixture.methodsecurity.AdminService#resetAll()" | "hasRole('ADMIN')" | FALSE
+"fixture.methodsecurity.IsAuditor" | "hasRole('AUDITOR') and" | TRUE
+"fixture.methodsecurity.IsTenantAdmin" | "hasRole('ADMIN') and #tenant == authentication.name" | FALSE
+"fixture.methodsecurity.ReportService#export()" | "hasRole('ADMIN'" | TRUE
+"fixture.methodsecurity.ReportService#audit(java.lang.String)" | "hasRole('AUDITOR') and" | TRUE
+"fixture.methodsecurity.TenantService#purge(java.lang.String)" | "hasRole('ADMIN') and #tenant == authentication.name" | FALSE
+"fixture.methodsecurity.families.AccountApi" | "isAuthenticated()" | FALSE
+"fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | "hasRole('ACCOUNTS') or #id == authentication.name" | FALSE
+"fixture.methodsecurity.families.LedgerService#close()" | "hasRole('ADMIN')" | FALSE
+"fixture.reactive.ReactiveReportService#report(java.lang.String)" | "hasRole('ADMIN')" | FALSE
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where (a == @PreAuthorize or a == @PostAuthorize) and a.value.malformed
+select a.element, a.value.problems
+-- 3 rows, complete, under scope App: a.element | a.value.problems
+"fixture.methodsecurity.IsAuditor" | "error MALFORMED_SPEL at 20: 'and' has no right operand"
+"fixture.methodsecurity.ReportService#export()" | "error MALFORMED_SPEL at 16: The expression ends without ')' to close the arguments"
+"fixture.methodsecurity.ReportService#audit(java.lang.String)" | "error MALFORMED_SPEL at 20: 'and' has no right operand"
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @PreAuthorize
+select a.element, evaluate(a.value)
+-- 10 rows, complete, under scope App: a.element | evaluate(a.value)
+"fixture.methodsecurity.AdminService#resetAll()" | UNKNOWN  [UNKNOWN]
+    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.AdminService#resetAll()Ljava/lang/String;
+"fixture.methodsecurity.IsAuditor" | UNKNOWN  [UNKNOWN]
+    because hasRole('AUDITOR') and is malformed SpEL, so Spring rejects it: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+"fixture.methodsecurity.IsTenantAdmin" | UNKNOWN  [UNKNOWN]
+    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.IsTenantAdmin
+"fixture.methodsecurity.ReportService#export()" | UNKNOWN  [UNKNOWN]
+    because hasRole('ADMIN' is malformed SpEL, so Spring rejects it: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+"fixture.methodsecurity.ReportService#audit(java.lang.String)" | UNKNOWN  [UNKNOWN]
+    because hasRole('AUDITOR') and is malformed SpEL, so Spring rejects it: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+"fixture.methodsecurity.TenantService#purge(java.lang.String)" | UNKNOWN  [UNKNOWN]
+    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.IsTenantAdmin
+"fixture.methodsecurity.families.AccountApi" | UNKNOWN  [UNKNOWN]
+    because isAuthenticated(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.families.AccountApi
+"fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | UNKNOWN  [UNKNOWN]
+    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.families.AccountApi#account(Ljava/lang/String;)Ljava/lang/String;
+"fixture.methodsecurity.families.LedgerService#close()" | UNKNOWN  [UNKNOWN]
+    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.families.LedgerService#close()Ljava/lang/String;
+"fixture.reactive.ReactiveReportService#report(java.lang.String)" | UNKNOWN  [UNKNOWN]
+    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.reactive.ReactiveReportService#report(Ljava/lang/String;)Lreactor/core/publisher/Mono;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @ConditionalOnExpression or a == @Value
+select a.element, a.value.text, a.value.reading, a.value.problems, evaluate(a.value)
+-- 7 rows, complete, under scope App: a.element | a.value.text | a.value.reading | a.value.problems | evaluate(a.value)
+"fixture.config.ExpressionConfig#retryingClient()" | "${fixture.retry.max-attempts} > 3" | "CONDITION" | UNKNOWN | "true"
+"fixture.config.ExpressionConfig#pdfReports()" | "${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'" | "CONDITION" | UNKNOWN | "false"
+    because #{${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'} uses the default for fixture.reports.enabled, fixture.reports.format, which the config files don't set @ fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
+"fixture.config.LimitsSettings#maxRequests" | "#{${fixture.retry.max-attempts:1} * 2}" | "TEMPLATE" | UNKNOWN | "10"
+"fixture.config.LimitsSettings#region" | "#{systemProperties['fixture.region'] ?: '${fixture.region:eu}'}" | "TEMPLATE" | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
+    because systemProperties is a bean or a property of the evaluation context, which the running application has @ fixture.config.LimitsSettings#region
+"fixture.config.UsersSettings#endpoint" | "${fixture.users-endpoint}" | "TEMPLATE" | UNKNOWN | "http://users-service/users"  [UNKNOWN]
+    because ${fixture.users-endpoint} reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ fixture.config.UsersSettings#endpoint
+"fixture.config.UsersSettings#maxAttempts" | "${fixture.retry.max-attempts:1}" | "TEMPLATE" | UNKNOWN | "5"
+"fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 2" | "${fixture.feature}" | "TEMPLATE" | UNKNOWN | "off"  [UNKNOWN]
+    because ${fixture.feature} is set by a profile-specific document, and the runtime decides which profiles are active @ fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a == @Value
+select a.element, evaluate(a.value)
+assuming profiles("staging")
+-- 5 rows, complete, under scope App: a.element | evaluate(a.value)
+"fixture.config.LimitsSettings#maxRequests" | "10"
+"fixture.config.LimitsSettings#region" | UNKNOWN  [UNKNOWN]
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
+    because systemProperties is a bean or a property of the evaluation context, which the running application has @ fixture.config.LimitsSettings#region
+"fixture.config.UsersSettings#endpoint" | "http://users-service.staging/users"  assuming profiles("staging")
+"fixture.config.UsersSettings#maxAttempts" | "5"
+"fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 2" | "off"  assuming profiles("staging")
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a.class == fixture.config.PropertiesConfig
+select a.annotation, a.direct, a.root, a.attributes
+-- 6 rows, complete, under scope App: a.annotation | a.direct | a.root | a.attributes
+org.springframework.context.annotation.Configuration | TRUE | org.springframework.context.annotation.Configuration | "proxyBeanMethods=true, value=\"\""
+org.springframework.context.annotation.PropertySources | TRUE | org.springframework.context.annotation.PropertySources | "value={@org.springframework.context.annotation.PropertySource(value={\"classpath:a.properties\"}), @org.springframework.context.annotation.PropertySource(value={\"classpath:b.properties\"})}"
+org.springframework.context.annotation.PropertySource | TRUE | org.springframework.context.annotation.PropertySource | "encoding=\"\", factory=org.springframework.core.io.support.PropertySourceFactory.class, ignoreResourceNotFound=false, name=\"\", value={\"classpath:a.properties\"}"
+org.springframework.context.annotation.PropertySource | TRUE | org.springframework.context.annotation.PropertySource | "encoding=\"\", factory=org.springframework.core.io.support.PropertySourceFactory.class, ignoreResourceNotFound=false, name=\"\", value={\"classpath:b.properties\"}"
+org.springframework.stereotype.Component | FALSE | org.springframework.context.annotation.Configuration | "value=\"\""
+org.springframework.stereotype.Indexed | FALSE | org.springframework.context.annotation.Configuration | ""
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a.kind == "FIELD" or a.kind == "PARAMETER"
+select a.element, a.annotation
+-- 75 rows, complete, under scope App: a.element | a.annotation
+"fixture.beanfields.Shipments#wired" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.CoUser#list" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.CoUser#iterable" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.CoUser#byNumber" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.CoUser#sorted" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.EmUser#port" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.EmUser#port" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.beanrules.EmUser#ghost" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.RawUser#box" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.RawUser#pearBox" | org.springframework.beans.factory.annotation.Autowired
+"fixture.beanrules.RsUser#rsBeta" | javax.annotation.Resource
+"fixture.beanrules.RsUser#named" | javax.annotation.Resource
+"fixture.beanrules.RsUser#other" | javax.annotation.Resource
+"fixture.beanrules.WildUser#bin" | org.springframework.beans.factory.annotation.Autowired
+"fixture.config.LimitsSettings#maxRequests" | org.springframework.beans.factory.annotation.Value
+"fixture.config.LimitsSettings#region" | org.springframework.beans.factory.annotation.Value
+"fixture.config.UsersSettings#endpoint" | org.springframework.beans.factory.annotation.Value
+"fixture.config.UsersSettings#maxAttempts" | org.springframework.beans.factory.annotation.Value
+"fixture.flowdispatch.EfUser#empty" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EfUser#empty" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.flowdispatch.EfUser#q" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EgenUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.ElistUser#ps" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EnocandUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EoptUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EoptionalUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EprovUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EqualUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EqualUser#p" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.flowdispatch.EreqUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EreqqUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EreqqUser#p" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.flowdispatch.EresUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.EresUser#p" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.flowdispatch.EsetqUser#setP(fixture.flowdispatch.EsetqPort) param 0" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.flowdispatch.EwildUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.NbUser#b" | org.springframework.beans.factory.annotation.Autowired
+"fixture.flowdispatch.NcUser#p" | org.springframework.beans.factory.annotation.Autowired
+"fixture.handlers.AbstractListController#one(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.AbstractListController#save(java.lang.Object) param 0" | org.springframework.web.bind.annotation.RequestBody
+"fixture.handlers.AbstractListController#remove(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.AbstractListController#replace(java.lang.String, java.lang.Object) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.AbstractListController#replace(java.lang.String, java.lang.Object) param 1" | org.springframework.web.bind.annotation.RequestBody
+"fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 1" | org.springframework.web.bind.annotation.RequestParam
+"fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 2" | org.springframework.web.bind.annotation.RequestHeader
+"fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 3" | org.springframework.web.bind.annotation.CookieValue
+"fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse) param 4" | org.springframework.web.bind.annotation.MatrixVariable
+"fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) param 0" | org.springframework.web.bind.annotation.RequestBody
+"fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) param 1" | org.springframework.web.bind.annotation.ModelAttribute
+"fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) param 0" | org.springframework.web.bind.annotation.RequestPart
+"fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 0" | org.springframework.web.bind.annotation.RequestAttribute
+"fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 1" | org.springframework.web.bind.annotation.SessionAttribute
+"fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 2" | org.springframework.beans.factory.annotation.Value
+"fixture.handlers.CatalogApi#item(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.CatalogApi#add(fixture.handlers.Item) param 0" | org.springframework.web.bind.annotation.RequestBody
+"fixture.handlers.VariableRoutesController#byId(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.VariableRoutesController#detail(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.VariableRoutesController#rest(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.proxies.OrderController#search(java.lang.String) param 0" | org.springframework.web.bind.annotation.RequestParam
+"fixture.proxies.OrderController#place(fixture.proxies.Order) param 0" | org.springframework.web.bind.annotation.RequestBody
+"fixture.proxies.OrderController#quote(java.lang.String) param 0" | org.springframework.web.bind.annotation.RequestParam
+"fixture.qualified.DockMaker#new(fixture.qualified.Dock) param 0" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.qualified.HaulEscort#new(fixture.qualified.Hauler) param 0" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.qualified.Junction#new(fixture.qualified.Lane) param 0" | fixture.qualified.Express
+"fixture.qualified.Junction#new(fixture.qualified.Lane) param 0" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.qualified.NightDesk#new(fixture.qualified.Hauler) param 0" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.qualified.Well#pump" | org.springframework.beans.factory.annotation.Autowired
+"fixture.qualified.Well#pump" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.web.Greeting#message" | javax.validation.constraints.NotBlank
+"fixture.web.Greeting#message" | javax.validation.Constraint
+"fixture.web.GreetingApi#hello(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.web.GreetingController#greet(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.web.GreetingController#create(fixture.web.Greeting) param 0" | javax.validation.Valid
+"fixture.web.GreetingController#create(fixture.web.Greeting) param 0" | org.springframework.web.bind.annotation.RequestBody
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+
+from annotation a
+where a.class.simpleName == "Service"
+select a.element, a.kind, a.annotation, a.direct
+-- 3 rows, complete, under scope ["org.springframework.stereotype.*"]: a.element | a.kind | a.annotation | a.direct
+"org.springframework.stereotype.Service" | "TYPE" | org.springframework.stereotype.Component | TRUE
+"org.springframework.stereotype.Service" | "TYPE" | org.springframework.stereotype.Indexed | FALSE
+"org.springframework.stereotype.Service#value()" | "METHOD" | org.springframework.core.annotation.AliasFor | TRUE
+
+from method m, m.annotation a
+where a == @PreAuthorize
+select m, a.direct, a.value.text
+-- 7 rows, complete, under scope App: m | a.direct | a.value.text
+fixture.methodsecurity.AdminService#resetAll() | TRUE | "hasRole('ADMIN')"
+fixture.methodsecurity.ReportService#export() | TRUE | "hasRole('ADMIN'"
+fixture.methodsecurity.ReportService#audit(java.lang.String) | FALSE | "hasRole('AUDITOR') and"
+fixture.methodsecurity.TenantService#purge(java.lang.String) | FALSE | "hasRole('ADMIN') and #tenant == authentication.name"
+fixture.methodsecurity.families.AccountApi#account(java.lang.String) | TRUE | "hasRole('ACCOUNTS') or #id == authentication.name"
+fixture.methodsecurity.families.LedgerService#close() | TRUE | "hasRole('ADMIN')"
+fixture.reactive.ReactiveReportService#report(java.lang.String) | TRUE | "hasRole('ADMIN')"
+
+from field f, f.annotation a
+select f, a.annotation, a.direct
+-- 41 rows, complete, under scope App: f | a.annotation | a.direct
+fixture.beanfields.Shipments#wired | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.CoUser#list | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.CoUser#iterable | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.CoUser#byNumber | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.CoUser#sorted | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.EmUser#port | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.EmUser#port | org.springframework.beans.factory.annotation.Qualifier | TRUE
+fixture.beanrules.EmUser#ghost | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.RawUser#box | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.RawUser#pearBox | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.beanrules.RsUser#rsBeta | javax.annotation.Resource | TRUE
+fixture.beanrules.RsUser#named | javax.annotation.Resource | TRUE
+fixture.beanrules.RsUser#other | javax.annotation.Resource | TRUE
+fixture.beanrules.WildUser#bin | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.config.LimitsSettings#maxRequests | org.springframework.beans.factory.annotation.Value | TRUE
+fixture.config.LimitsSettings#region | org.springframework.beans.factory.annotation.Value | TRUE
+fixture.config.UsersSettings#endpoint | org.springframework.beans.factory.annotation.Value | TRUE
+fixture.config.UsersSettings#maxAttempts | org.springframework.beans.factory.annotation.Value | TRUE
+fixture.flowdispatch.EfUser#empty | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EfUser#empty | org.springframework.beans.factory.annotation.Qualifier | TRUE
+fixture.flowdispatch.EfUser#q | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EgenUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.ElistUser#ps | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EnocandUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EoptUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EoptionalUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EprovUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EqualUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EqualUser#p | org.springframework.beans.factory.annotation.Qualifier | TRUE
+fixture.flowdispatch.EreqUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EreqqUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EreqqUser#p | org.springframework.beans.factory.annotation.Qualifier | TRUE
+fixture.flowdispatch.EresUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.EresUser#p | org.springframework.beans.factory.annotation.Qualifier | TRUE
+fixture.flowdispatch.EwildUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.NbUser#b | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.flowdispatch.NcUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.qualified.Well#pump | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.qualified.Well#pump | org.springframework.beans.factory.annotation.Qualifier | TRUE
+fixture.web.Greeting#message | javax.validation.constraints.NotBlank | TRUE
+fixture.web.Greeting#message | javax.validation.Constraint | FALSE
+
+from type t, t.annotation a
+where t == fixture.methodsecurity.TenantService
+select a.annotation, a.direct, a.root
+-- 3 rows, complete, under scope App: a.annotation | a.direct | a.root
+org.springframework.stereotype.Service | TRUE | org.springframework.stereotype.Service
+org.springframework.stereotype.Component | FALSE | org.springframework.stereotype.Service
+org.springframework.stereotype.Indexed | FALSE | org.springframework.stereotype.Service
+
+from bean b, b.class.annotation a
+where a === @Configuration
+select b.name, a.source
+-- 34 rows, complete: b.name | a.source
+"adapterSecurityConfig" | fixture.security.adapter.AdapterSecurityConfig
+"adminAdapterConfig" | fixture.security.ordered.AdminAdapterConfig
+"auditConfig" | fixture.config.AuditConfig
+"authChainsConfig" | fixture.security.auth.AuthChainsConfig
+"courierConfig" | fixture.beanfields.CourierConfig
+"dispatcherSecurityConfig" | fixture.security.dispatch.DispatcherSecurityConfig
+"dslChainsConfig" | fixture.security.dsl.DslChainsConfig
+"enocandConfig" | fixture.flowdispatch.EnocandConfig
+"expressionConfig" | fixture.config.ExpressionConfig
+"featureConfig" | fixture.config.FeatureConfig
+"filterChainSecurityConfig" | fixture.security.chain.FilterChainSecurityConfig
+"fixture.autoconfig.LegacyAutoConfiguration" | fixture.autoconfig.LegacyAutoConfiguration
+"globalMethodSecurityConfig" | fixture.methodsecurity.global.GlobalMethodSecurityConfig
+"handlerPathConfig" | fixture.handlers.HandlerPathConfig
+"ignoredUnionConfig" | fixture.security.ignoredunion.IgnoredUnionConfig
+"ignoringConfig" | fixture.security.ignoring.IgnoringConfig
+"matcherObjectsConfig" | fixture.security.matchers.MatcherObjectsConfig
+"methodSecurityConfig" | fixture.methodsecurity.MethodSecurityConfig
+"ncConfig" | fixture.flowdispatch.NcConfig
+"negatedSecurityConfig" | fixture.security.negated.NegatedSecurityConfig
+"openChainsConfig" | fixture.security.findings.OpenChainsConfig
+"orderConfig" | fixture.order.OrderConfig
+"orderedChainsConfig" | fixture.security.ordered.OrderedChainsConfig
+"propertiesConfig" | fixture.config.PropertiesConfig
+"proxyConfig" | fixture.proxies.ProxyConfig
+"pumpConfig" | fixture.qualified.PumpConfig
+"reactiveMethodSecurityConfig" | fixture.reactive.ReactiveMethodSecurityConfig
+"reactiveOpenChainConfig" | fixture.reactive.findings.ReactiveOpenChainConfig
+"reactiveSecurityConfig" | fixture.reactive.ReactiveSecurityConfig
+"routedOrderRoutes" | fixture.routedcalls.RoutedOrderRoutes
+"routerConfig" | fixture.routers.RouterConfig
+"stagingOnlyConfig" | fixture.config.StagingOnlyConfig
+"tieConfig" | fixture.beanrules.TieConfig
+"usersConfig" | fixture.security.users.UsersConfig
+
+exists method m, m.annotation a
+where a == @PreAuthorize
+-- FALSE, complete, under scope ["org.springframework.stereotype.*"]
+
+from method m, m.annotation a
+select a.annotation, count()
+groupedBy a.annotation
+orderedBy count(), a.annotation
+-- 33 rows, complete, under scope App: a.annotation | count()
+com.fasterxml.jackson.annotation.JacksonAnnotation | 1
+com.fasterxml.jackson.annotation.JsonProperty | 1
+fixture.handlers.JsonGet | 1
+fixture.methodsecurity.IsAuditor | 1
+fixture.methodsecurity.IsTenantAdmin | 1
+javax.annotation.Resource | 1
+javax.annotation.security.DenyAll | 1
+javax.annotation.security.PermitAll | 1
+org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean | 1
+org.springframework.cache.annotation.CacheEvict | 1
+org.springframework.core.annotation.AliasFor | 1
+org.springframework.security.access.annotation.Secured | 1
+org.springframework.security.access.prepost.PostFilter | 1
+org.springframework.security.access.prepost.PreFilter | 1
+org.springframework.web.bind.annotation.PutMapping | 1
+javax.annotation.security.RolesAllowed | 2
+org.springframework.boot.autoconfigure.condition.ConditionalOnExpression | 2
+org.springframework.boot.autoconfigure.condition.ConditionalOnProperty | 2
+org.springframework.cache.annotation.Cacheable | 2
+org.springframework.scheduling.annotation.Async | 2
+org.springframework.security.access.prepost.PostAuthorize | 2
+org.springframework.web.bind.annotation.DeleteMapping | 2
+org.springframework.beans.factory.annotation.Autowired | 3
+org.springframework.context.annotation.Conditional | 5
+org.springframework.security.access.prepost.PreAuthorize | 7
+org.springframework.web.bind.annotation.ResponseBody | 7
+org.springframework.transaction.annotation.Transactional | 8
+org.springframework.web.bind.annotation.PostMapping | 11
+org.springframework.core.annotation.Order | 15
+org.springframework.context.annotation.Bean | 45
+org.springframework.web.bind.annotation.GetMapping | 45
+org.springframework.web.bind.annotation.Mapping | 66
+org.springframework.web.bind.annotation.RequestMapping | 66

@@ -1,0 +1,318 @@
+errors.query:2:6: error UNKNOWN_RELATION: There is no relation named nothing
+  from nothing n select n
+       ^^^^^^^
+errors.query:3:19: error TYPE_MISMATCH: Can't compare a String with an Int
+  from item i where i.name == 1 select i
+                    ^^^^^^^^^^^
+errors.query:4:19: error NO_SUCH_ATTRIBUTE: Item has no attribute nme; it has name, size, at
+  from item i where i.nme == "a" select i
+                    ^^^^^
+errors.query:5:20: error NO_SUCH_ATTRIBUTE: String values have no attributes
+  from item i select i.name.length
+                     ^^^^^^^^^^^^^
+errors.query:6:19: error TYPE_MISMATCH: A where clause must be a Bool, not an Item
+  from item i where i select i
+                    ^
+errors.query:7:19: error ARGUMENT_COUNT: big takes 1 argument (item: Item), not 2
+  from item i where big(i, i) select i
+                    ^^^^^^^^^
+errors.query:8:23: error TYPE_MISMATCH: Argument item of big must be an Item, not a String
+  from item i where big("x") select i
+                        ^^^
+errors.query:9:19: error UNKNOWN_FUNCTION: There is no function or definition named nope
+  from item i where nope(i) select i
+                    ^^^^^^^
+errors.query:10:14: error DUPLICATE_VARIABLE: i is already a variable of this query
+  from item i, item i select i
+               ^^^^^^
+errors.query:11:19: error UNKNOWN_NAME: There is no variable named j; the variables here are i
+  from item i where j.name == "a" select i
+                    ^
+errors.query:12:19: error UNKNOWN_NAME: There is no variable named item; item is a relation, so bind it in a from clause: from item x
+  from item i where item.name == "a" select i
+                    ^^^^
+errors.query:13:26: error AMBIGUOUS_NAME: @Dup could be any of a.Dup, b.Dup; import one, or write its id
+  from klass k where k has @Dup select k
+                           ^^^^
+errors.query:14:26: error UNKNOWN_ANNOTATION: No vocabulary symbol is named Nope; for one of the application's own annotations, write its binary name (@com.acme.Nope)
+  from klass k where k has @Nope select k
+                           ^^^^^
+errors.query:15:26: warning LITERAL_CLASS_ABSENT: @com.acme.Missing is no vocabulary symbol, and the scan has no class com.acme.Missing
+  from klass k where k has @com.acme.Missing select k
+                           ^^^^^^^^^^^^^^^^^
+errors.query:16:54: error DUPLICATE_ASSUMPTION: closed is assumed twice
+  from item i where big(i) select i assuming closed(), closed()
+                                                       ^^^^^^^^
+errors.query:17:31: error UNKNOWN_ASSUMPTION: There is no assumption named nope
+  from item i select i assuming nope()
+                                ^^^^^^
+errors.query:18:31: error ASSUMPTION_ARGUMENTS: tags needs at least one String
+  from item i select i assuming tags()
+                                ^^^^^^
+errors.query:19:36: error TYPE_MISMATCH: tags takes String arguments, not Int
+  from item i select i assuming tags(1)
+                                     ^
+errors.query:20:31: error ASSUMPTION_ARGUMENTS: closed takes no arguments
+  from item i select i assuming closed(1)
+                                ^^^^^^^^^
+errors.query:21:37: error ASSUMING_NOT_TOP_LEVEL: 'assuming' applies to a whole statement; move it to the end of the outer query
+  from (from item j select j assuming closed()) i select i
+                                      ^^^^^^^^
+errors.query:22:22: error DEFINITION_COLUMNS: A definition selects one column, so its rows can be bound to a variable; this one selects 2
+  def twice(i: Item) = from item j where j == i select j, j
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:23:26: error RECURSION_NOT_SUPPORTED: loop calls itself; recursive definitions are not supported yet
+  def loop(i: Item) = from loop(i) j select j
+                           ^^^^^^^
+errors.query:24:9: error UNKNOWN_TYPE: There is no type named Nope
+  def bad(x: Nope) = from item j select j
+          ^^^^^^^
+errors.query:25:6: error NOT_A_RELATION: twice is a definition; call it: twice(...)
+  from twice x select x
+       ^^^^^
+errors.query:27:6: error NOT_ROWS: truth doesn't return rows; its answer is a truth value, so use it in a where clause
+  from truth(i) x select x
+       ^^^^^^^^
+errors.query:28:19: error NOT_A_VALUE: twice returns rows; bind them in a from clause: from twice(...) x
+  from item i where twice(i) select i
+                    ^^^^^^^^
+errors.query:29:16: error TYPE_MISMATCH: callDepth is an Int, not a String
+  with callDepth "deep" { exists item i }
+                 ^^^^^^
+errors.query:30:6: error UNKNOWN_SETTING: There is no setting named depth
+  with depth 3 { exists item i }
+       ^^^^^^^
+errors.query:31:1: error NAME_TAKEN: item is already a relation
+  def item() = from item j select j
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:32:25: error UNKNOWN_NAME: There is no variable or vocabulary type named Nope; the variables here are k
+  from klass k where k == Nope select k
+                          ^^^^
+errors.query:33:25: error AMBIGUOUS_NAME: Dup could be any of a.Dup, b.Dup; import one, or write its id
+  from klass k where k == Dup select k
+                          ^^^
+errors.query:34:19: error TYPE_MISMATCH: Can't compare an Item with a TypeRef
+  from item i where i === Base select i
+                    ^^^^^^^^^^
+errors.query:35:20: error TYPE_MISMATCH: Can't compare a Klass with an Annotation; to ask whether a type carries an annotation, write 'has'
+  from klass k where k === @Other select k
+                     ^^^^^^^^^^^^
+errors.query:36:20: error TYPE_MISMATCH: Can't compare a Klass with a FieldRef
+  from klass k where k == Base#name select k
+                     ^^^^^^^^^^^^^^
+errors.query:37:12: error SETTING_VALUE: scope is Some, All, or a list of item names
+  with scope Many { exists item i }
+             ^^^^
+errors.query:38:16: error TYPE_MISMATCH: callDepth is an Int, not a word
+  with callDepth All { exists item i }
+                 ^^^
+errors.query:39:19: error DUPLICATE_SETTING: callDepth is set twice in one 'with'
+  with callDepth 3, callDepth 4 { exists item i }
+                    ^^^^^^^^^^^
+errors.query:40:6: error FLOW_SUBJECT: A flow follows a field (B#foo) or every field of a class (B), not an Int
+  flow 1 sink Base#run(..)
+       ^
+errors.query:41:21: error TYPE_MISMATCH: A flow's sink is Klass or String values, not Item values
+  flow Base#name sink (from item i select i)
+                      ^^^^^^^^^^^^^^^^^^^^^^
+errors.query:42:1: error FLOW_PARAM: A sink of parameters says which parameters the values reach; it takes no param
+  flow Base#name sink (from klass k select k.name) param 1
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:43:23: error TYPE_MISMATCH: A flow's source is Klass or String values, not Item values
+  flow Base#name source (from item i select i) sink Base#load(..) return
+                        ^^^^^^^^^^^^^^^^^^^^^^
+errors.query:44:1: error FLOW_PARAM: A method has fewer than 3000000000 parameters
+  flow Base#name source Base#load(..) sink Base#save(..) param 3000000000
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:45:20: error NEEDS_NARROWING: m.level needs to know which annotation m is: narrow m first, with 'm == @Marker and ...' in the where clause (level is an attribute of @Marker, @Other; for several, write 'm == @Marker or m == @Other')
+  from mark m select m.level
+                     ^^^^^^^
+errors.query:46:35: error NEEDS_NARROWING: m.level needs to know which annotation m is: narrow m first, with 'm == @Marker and ...' in the where clause (level is an attribute of @Marker, @Other; for several, write 'm == @Marker or m == @Other')
+  from mark m where m == @Marker or m.level == 1 select m
+                                    ^^^^^^^
+errors.query:47:54: error NEEDS_NARROWING: m.note needs m narrowed further: @Other has no attribute note, and m may be @Marker or @Other here (@Other has level); add 'and m == @Marker' to the where clause, or read it on @Marker's rows only, with no value on the others: m.@Marker.note
+  from mark m where m == @Marker or m == @Other select m.note
+                                                       ^^^^^^
+errors.query:48:55: error NO_SUCH_ATTRIBUTE: No row can be every annotation m is compared with here, so m has no attribute level
+  from mark m where m == @Marker and m == @Other select m.level
+                                                        ^^^^^^^
+errors.query:49:19: error TYPE_MISMATCH: Can't compare a Mark with a TypeRef; an annotation is written with @, as in @Marker
+  from mark m where m == Marker select m
+                    ^^^^^^^^^^^
+errors.query:50:15: error NOT_ROWS: k.name is one value, not rows; read it in where or select, or bind a multi-valued attribute; Klass has marks
+  from klass k, k.name n select n
+                ^^^^^^
+errors.query:51:15: error NO_SUCH_ATTRIBUTE: Klass has no multi-valued attribute nope; Klass has marks
+  from klass k, k.nope m select m
+                ^^^^^^
+errors.query:52:14: error NO_SUCH_ATTRIBUTE: Item has no multi-valued attribute marks; Item has none
+  from item i, i.marks m select m
+               ^^^^^^^
+errors.query:53:20: error NOT_A_VALUE: k.marks is rows, not one value; bind them in the from clause: from ..., k.marks x
+  from klass k where k.marks == "x" select k
+                     ^^^^^^^
+errors.query:54:15: error UNKNOWN_NAME: There is no variable named x; the variables here are k
+  from klass k, x.marks m select m
+                ^
+errors.query:55:38: error NEEDS_NARROWING: m.@Marker.level reads @Marker's level, so the where clause must narrow m to @Marker: write 'm == @Marker and ...'; here m is @Other
+  from mark m where m == @Other select m.@Marker.level
+                                       ^^^^^^^^^^^^^^^
+errors.query:56:39: error NO_SUCH_ATTRIBUTE: @Marker has no attribute nope (it has level, note, tags)
+  from mark m where m == @Marker select m.@Marker.nope
+                                        ^^^^^^^^^^^^^^
+errors.query:57:20: error NO_SUCH_ATTRIBUTE: i.@Marker.size reads an annotation's attribute, which only a variable over annotation rows has; i is an Item
+  from item i select i.@Marker.size
+                     ^^^^^^^^^^^^^^
+errors.query:58:20: error NEEDS_NARROWING: m.@Marker.level reads @Marker's level, so the where clause must narrow m to @Marker: write 'm == @Marker and ...'
+  from mark m select m.@Marker.level
+                     ^^^^^^^^^^^^^^^
+errors.query:59:39: error UNKNOWN_ANNOTATION: No vocabulary symbol is named Nope; for one of the application's own annotations, write its binary name, then ':' and the attribute (m.@com.acme.Nope:level)
+  from mark m where m == @Marker select m.@Nope.level
+                                        ^^^^^^^^^^^^^
+errors.query:60:39: error UNKNOWN_ANNOTATION: No vocabulary symbol is named test, and no symbol id starts with the names after it; after a fully qualified id or a binary name, ':' marks where the attribute starts (m.@com.acme.Audited:value)
+  from mark m where m == @Marker select m.@test.Nope.level
+                                        ^^^^^^^^^^^^
+errors.query:61:20: error NO_SUCH_ATTRIBUTE: i.*httpSecurity.matcherKind reads an attribute of a variant named httpSecurity, and only a variable over an entity type with variants has those; i is an Item
+  from item i select i.*httpSecurity.matcherKind
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:62:54: error MIXED_TYPES: m.level is an Int on @Marker and a String on @Other, so its values would mix types: read one annotation's (m.@Marker.level), narrow m further, or convert it: str(m.level), type(m.level)
+  from mark m where m == @Marker or m == @Other select m.level
+                                                       ^^^^^^^
+errors.query:63:58: error MIXED_TYPES: m.level is an Int on @Marker and a String on @Other, so its values would mix types: read one annotation's (m.@Marker.level), narrow m further, or convert it: str(m.level), type(m.level)
+  from mark m where m == @Marker or m == @Other select big(m.level)
+                                                           ^^^^^^^
+errors.query:64:1: error NAME_TAKEN: str is a built-in function
+  def str(i: Item) = from item j select j
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:65:20: error ARGUMENT_COUNT: type takes 1 argument (value: any type), not 2
+  from item i select type(i, i)
+                     ^^^^^^^^^^
+errors.query:66:19: error TYPE_MISMATCH: '<' compares two Ints, or two values of a type with an order, not a String
+  from item i where i.name < "b" select i
+                    ^^^^^^
+errors.query:67:37: error TYPE_MISMATCH: 'and' merges two keys into one order, so they have one type; i.size is an Int and i.name a String
+  from item i select i.name orderedBy i.size and i.name
+                                      ^^^^^^^^^^^^^^^^^
+errors.query:68:20: error TYPE_MISMATCH: i.name[0] selects from a list, and i.name is a String
+  from item i select i.name[0]
+                     ^^^^^^^^^
+errors.query:69:60: error NO_SUCH_ATTRIBUTE: @Labelled and @Captioned have no attribute text, and m may be @Labelled or @Captioned here (@Labelled has value; @Captioned has value, color); m.text is short for m.value.text only where m is narrowed to one annotation
+  from mark m where m == @Labelled or m == @Captioned select m.text
+                                                             ^^^^^^
+errors.query:70:20: error NOT_GROUPED: In a grouped select, each column is a groupedBy key, written as it is there, or count(); i.name is neither
+  from item i select i.name groupedBy i.size
+                     ^^^^^^
+errors.query:71:63: error NOT_GROUPED: In a grouped select, each orderedBy key is a groupedBy key, written as it is there, or count(); i.size is neither
+  from item i select i.name, count() groupedBy i.name orderedBy i.size
+                                                                ^^^^^^
+errors.query:72:19: error MISPLACED_COUNT: count() is a column of a select, or an orderedBy key of a grouped one; it counts a group's TRUE rows
+  from item i where count() == 1 select i
+                    ^^^^^^^
+errors.query:73:20: error ARGUMENT_COUNT: count takes no arguments: it counts a group's TRUE rows; to count distinct values, group by them
+  from item i select count(i)
+                     ^^^^^^^^
+errors.query:74:1: error NAME_TAKEN: count is the built-in aggregate
+  def count() = from item i select i
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:75:16: error TYPE_MISMATCH: callDepth is an Int, not a combination
+  with callDepth 1 and 2 { exists item i }
+                 ^^^^^^^
+errors.query:76:39: error EXPECTED_ATTRIBUTE: An attribute takes no arguments; level(...) after m, a variable, is neither an attribute nor a function call (write f(x) for one, or web.f(x) for one of domain web)
+  from mark m where m == @Marker select m.level(@Marker)
+                                        ^^^^^^^^^^^^^^^^
+errors.query:77:39: error EXPECTED_ATTRIBUTE: An attribute takes no arguments; level(...) after m, a variable, is neither an attribute nor a function call (write f(x) for one, or web.f(x) for one of domain web)
+  from mark m where m == @Marker select m.level(Marker)
+                                        ^^^^^^^^^^^^^^^
+errors.query:78:6: error UNKNOWN_RELATION: There is no relation named shape here: shape is in domain test (test.alpha): add 'with domain test'
+  from shape s select s
+       ^^^^^
+errors.query:79:38: error AMBIGUOUS_NAME: covers is in domains test.alpha and test.beta, both in scope: qualify it, alpha.covers or beta.covers
+  with domain test { from item i where covers(i, i) select i }
+                                       ^^^^^^^^^^^^
+errors.query:80:43: error UNKNOWN_FUNCTION: There is no function or definition named alpha.covers here: covers is in domain test (test.alpha): add 'with domain test'
+  with domain test.beta { from item i where alpha.covers(i, i) select i }
+                                            ^^^^^^^^^^^^^^^^^^
+errors.query:81:13: error SETTING_VALUE: There is no domain nope; the domains are other, other.gamma, sample, sample.gadgets, sample.routes, test, test.alpha, test.beta
+  with domain nope { exists item i }
+              ^^^^
+errors.query:82:6: error UNKNOWN_SETTING: There is no setting named precision here: precision is in domain test (test.alpha): add 'with domain test'
+  with precision 2 { exists item i }
+       ^^^^^^^^^^^
+errors.query:83:24: error UNKNOWN_ASSUMPTION: There is no assumption named tidy here: tidy is in domain test (test.alpha): add 'with domain test'
+  exists item i assuming tidy()
+                         ^^^^^^
+errors.query:84:13: error UNKNOWN_TYPE: There is no type named Shape here: Shape is in domain test (test.alpha): add 'with domain test'
+  def shapely(s: Shape) = from item i select i
+              ^^^^^^^^
+errors.query:85:14: error NO_SUCH_ATTRIBUTE: Item's shapes is in domain test (test.alpha): add 'with domain test'
+  from item i, i.shapes s select s
+               ^^^^^^^^
+errors.query:86:22: error NEEDS_NARROWING: f.radius needs to know which kind f is: narrow f first, with 'f.kind == "circle" and ...' in the where clause, or read it on circle's rows only, with no value on the others: f.*circle.radius (radius is an attribute of circle, ring; for several, write 'f.kind == "circle" or f.kind == "ring"')
+  from figure f select f.radius
+                       ^^^^^^^^
+errors.query:87:69: error NEEDS_NARROWING: f.radius needs f narrowed further: square has no attribute radius, and f may be circle or square here (square has side, width, label); add 'and f.kind == "circle"' to the where clause, or read it on circle's rows only, with no value on the others: f.*circle.radius
+  from figure f where f.kind == "circle" or f.kind == "square" select f.radius
+                                                                      ^^^^^^^^
+errors.query:88:47: error NO_SUCH_ATTRIBUTE: square has no attribute radius, and f is square here (square has side, width, label)
+  from figure f where f.kind == "square" select f.radius
+                                                ^^^^^^^^
+errors.query:89:69: error MIXED_TYPES: f.label is a String on circle and an Int on square, so its values would mix types: read one kind's (f.*circle.label), narrow f further, or convert it: str(f.label), type(f.label)
+  from figure f where f.kind == "circle" or f.kind == "square" select f.label
+                                                                      ^^^^^^^
+errors.query:90:21: error UNKNOWN_VARIANT: No kind is named "circel", so no row has it; the kinds are "circle", "ring", "square"
+  from figure f where f.kind == "circel" select f
+                      ^^^^^^^^^^^^^^^^^^
+errors.query:91:22: error UNKNOWN_VARIANT: No kind is named circel; the kinds are "circle", "ring", "square"
+  from figure f select f.*circel.radius
+                       ^^^^^^^^^^^^^^^^
+errors.query:92:22: error NO_SUCH_ATTRIBUTE: square has no attribute radius (it has side, width, label)
+  from figure f select f.*square.radius
+                       ^^^^^^^^^^^^^^^^
+errors.query:93:45: error NO_SUCH_ATTRIBUTE: f.*circle.diameter has no value on any row: here f is ring, not circle
+  from figure f where f.kind == "ring" select f.*circle.diameter
+                                              ^^^^^^^^^^^^^^^^^^
+errors.query:94:68: error NO_SUCH_ATTRIBUTE: No row can be every kind f is compared with here, so f has no attribute radius
+  from figure f where f.kind == "circle" and f.kind == "ring" select f.radius
+                                                                     ^^^^^^^^
+errors.query:95:22: error NO_SUCH_ATTRIBUTE: Figure has no attribute nope; it has kind, size, fill
+  from figure f select f.nope
+                       ^^^^^^
+errors.query:96:31: error UNKNOWN_CONSTANT: "FILLED" is no Fill; a Fill is one of "SOLID", "HOLLOW"
+  from figure f where f.fill == "FILLED" select f
+                                ^^^^^^^^
+errors.query:97:19: error TYPE_MISMATCH: '<' compares two values of one type, not a Slot and an Int
+  from task t where t.slot < t.rank select t.name
+                    ^^^^^^^^^^^^^^^
+errors.query:98:36: error MISPLACED_SPREAD: m.tags* is a row per element of m.tags: a spread is a column or a groupedBy or orderedBy key of a select, or a binding's source; to filter the elements, bind them: from ..., m.tags* x
+  from mark m where m == @Marker and m.tags* == "x" select m
+                                     ^^^^^^^
+errors.query:99:20: error TYPE_MISMATCH: i.name* is a row per element of a list, and i.name is a String
+  from item i select i.name*
+                     ^^^^^^^
+errors.query:100:14: error NEEDS_NARROWING: m.tags needs to know which annotation m is: narrow m first, with 'm == @Marker and ...' in the where clause (tags is an attribute of @Marker)
+  from mark m, m.tags* t where m == @Marker or t == "x" select t
+               ^^^^^^
+errors.query:101:43: error TYPE_MISMATCH: 'in' (or '*=') asks whether a list holds a value, and m.level is an Int, not a list
+  from mark m where m == @Marker and "x" in m.level select m
+                                            ^^^^^^^
+errors.query:102:36: error TYPE_MISMATCH: 'in' (or '*=') compares a value with a list's elements, of one type; 1 is an Int and m.tags a List<String>
+  from mark m where m == @Marker and 1 in m.tags select m
+                                     ^^^^^^^^^^^
+errors.query:103:36: error TYPE_MISMATCH: 'in' (or '*=') compares a value with a list's elements, of one type; m.level is an Int and m.tags a List<String>
+  from mark m where m == @Marker and m.tags *= m.level select m
+                                     ^^^^^^^^^^^^^^^^^
+errors.query:104:45: error TYPE_MISMATCH: Argument s of contains must be a String, not a List<String>; to ask whether a list holds a value, write '"x" in m.tags'
+  from mark m where m == @Marker and contains(m.tags, "x") select m
+                                              ^^^^^^
+errors.query:105:30: error TYPE_MISMATCH: Argument s of startsWith must be a String, not an Int
+  from item i where startsWith(i.size, "1") select i
+                               ^^^^^^
+errors.query:106:19: error ARGUMENT_COUNT: endsWith takes 2 arguments (s: String, suffix: String), not 1
+  from item i where endsWith(i.name) select i
+                    ^^^^^^^^^^^^^^^^
+errors.query:107:35: error INVALID_REGEX: "[a-" isn't a Java regular expression: Illegal character range near index 3
+  from item i where matches(i.name, "[a-") select i
+                                    ^^^^^
+errors.query:108:6: error SETTING_VALUE: callDepth needs a value, an Int: with callDepth 8 { ... }. Only a Bool setting, such as ignoreDeadCode, is written bare, which switches it on
+  with callDepth { exists item i }
+       ^^^^^^^^^

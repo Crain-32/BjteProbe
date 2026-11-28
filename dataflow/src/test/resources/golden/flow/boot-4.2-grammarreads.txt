@@ -1,0 +1,52 @@
+fixture.grammarreads.GrammarReadsApplication#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.grammarreads.GrammarReadsApplication#main([Ljava/lang/String;)V
+  call L15 SpringApplication#run(GrammarReadsApplication.class, p0(args))
+
+fixture.grammarreads.roles.HandedHierarchyConfig#<init>()V
+  call L19 this.Object#<init>()
+
+fixture.grammarreads.roles.HandedHierarchyConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;
+  call L24 RoleHierarchyImpl#fromHierarchy("ROLE_ADMIN > ROLE_USER")
+  call L25 HandedHierarchyConfig.SINK.List#add(RoleHierarchyImpl#fromHierarchy("ROLE_ADMIN > ROLE_USER"))
+  returns RoleHierarchyImpl#fromHierarchy("ROLE_ADMIN > ROLE_USER")
+
+fixture.grammarreads.roles.HandedHierarchyConfig#roles(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L31 p0(http).HttpSecurity#authorizeHttpRequests(fn HandedHierarchyConfig#lambda$roles$0)
+  call L32 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.grammarreads.roles.HandedHierarchyConfig#lambda$roles$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L31 p0(a).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/admin/**"})
+  call L31 p0(a).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN")
+  call L31 p0(a).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L31 p0(a).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/admin/**"}).AuthorizedUrl#hasRole("ADMIN").AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#hasRole("USER")
+
+fixture.grammarreads.roles.HandedHierarchyConfig#<clinit>()V
+  write L20 HandedHierarchyConfig.SINK = new ArrayList()
+
+fixture.grammarreads.routes.HandedRouterConfig#<init>()V
+  call L17 this.Object#<init>()
+
+fixture.grammarreads.routes.HandedRouterConfig#routes()Lorg/springframework/web/servlet/function/RouterFunction;
+  call L22 RouterFunctions#route()
+  call L23 RouterFunctions#route().Builder#GET("/r/a", fn HandedRouterConfig#lambda$routes$0)
+  call L24 HandedRouterConfig.SINK.List#add(RouterFunctions#route())
+  call L25 RouterFunctions#route().Builder#GET("/r/b", fn HandedRouterConfig#lambda$routes$1)
+  call L26 RouterFunctions#route().Builder#build()
+  returns RouterFunctions#route().Builder#build()
+
+fixture.grammarreads.routes.HandedRouterConfig#lambda$routes$1(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L25 ServerResponse#ok()
+  call L25 ServerResponse#ok().BodyBuilder#build()
+  returns ServerResponse#ok().BodyBuilder#build()
+
+fixture.grammarreads.routes.HandedRouterConfig#lambda$routes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+  call L23 ServerResponse#ok()
+  call L23 ServerResponse#ok().BodyBuilder#build()
+  returns ServerResponse#ok().BodyBuilder#build()
+
+fixture.grammarreads.routes.HandedRouterConfig#<clinit>()V
+  write L18 HandedRouterConfig.SINK = new ArrayList()
+

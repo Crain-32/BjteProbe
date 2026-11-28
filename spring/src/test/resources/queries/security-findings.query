@@ -1,0 +1,170 @@
+import def chainRoots, chainOf, hasSecurityMatcher, switchedOn, reactiveSwitchedOn from "security-rules.query"
+import def chainBefore from "security-endpoints.query"
+
+with domain spring { // every relation and function below is the spring domain's
+// Findings that need no endpoints: each statement is one, and its rows are the cases found. They are queries over the
+// definitions of security-rules.query (imported above) and the primitives. Findings about endpoints (an unprotected
+// handler, a rule no handler matches) are security-endpoints.query's, over the indirect join.
+//
+// An absence ('not' of an exists) holds only where what the exists read is complete: the per-chain ones read their
+// chain alone (its root), so a partial trace elsewhere doesn't make them UNKNOWN.
+
+// ---- ignoring(): requests no chain sees ----
+
+// WebSecurity.ignoring() (a WebSecurityCustomizer, or a 5.x adapter's configure(WebSecurity)): these requests skip
+// every security filter, so no rule, authentication, CSRF protection or header applies. Security logs a warning for
+// each and recommends permitAll in a chain instead. Where the code ignores them, and the matcher.
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Ignore"
+select s.location, s.matcherKind, s.httpMethod, s.patterns
+
+// ---- permitAll / denyAll everywhere ----
+
+// Whether a chain has a matcher before the step at index: a request it matches never reaches that step's rule.
+def matchesBefore(root: Location, index: Int) = exists trace x
+    where x.root == root and (x.grammar == "httpSecurity" or x.grammar == "serverHttpSecurity") and x.kind == "Match"
+        and x.index < index
+
+// A chain whose first rule is anyRequest() (anyExchange()) with permitAll or denyAll: it permits, or denies, every
+// request it handles, which is every request (of its stack) when it has no securityMatcher. Chains Spring doesn't build
+// (enabled(b) not TRUE) are listed too, as in security-rules.query.
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest"
+    and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access"
+    and r.matcher == m.index and (r.rule == "permitAll" or r.rule == "denyAll") and not matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), r.rule, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b) then order(b), registered(b)
+
+// A permitAll fallback: anyRequest().permitAll() after other rules, so whatever they don't match is let through.
+from chainRoots() c, chainOf(c.method) b, trace m, trace r
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest"
+    and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access"
+    and r.matcher == m.index and r.rule == "permitAll" and matchesBefore(m.root, m.index)
+select c.grammar, b.name, enabled(b), m.index, hasSecurityMatcher(c.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b) then order(b), registered(b)
+
+// ---- Method security no enabling annotation turns on ----
+
+// A method-security annotation whose switch no enabling annotation turns on (@Secured without securedEnabled,
+// @RolesAllowed, @PermitAll or @DenyAll without jsr250Enabled, the pre/post annotations without prePostEnabled):
+// Spring ignores it, so it guards nothing. With the attribute of @EnableMethodSecurity that would turn it on, at each
+// level Spring's lookup reads. At the method:
+from method m, m.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+// At the class that declares it:
+from method m, m.owner.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic
+    and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, a.annotation, a.root, d.attribute
+// At the methods it overrides or implements:
+from method m, m.overridden o, o.annotation a, methodSecurityDefault d
+where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, o, a.annotation, a.root, d.attribute
+// At its class's supertypes:
+from method m, m.owner.supertype s, s.annotation a, methodSecurityDefault d
+where m.owner.kind != "ANNOTATION" and m.name != "new" and not m.static and not m.synthetic
+    and d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
+select m, s, a.annotation, a.root, d.attribute
+
+// Pre/post annotations on a reactive method (one returning a Publisher) where no configuration Spring builds carries
+// @EnableReactiveMethodSecurity, the switch reactive method security needs. In the fixtures' servlet application the
+// reactive configuration is off, so its method is found.
+from method m, m.annotation a
+where m.returnType == org.reactivestreams.Publisher
+    and (a == @PreAuthorize or a == @PostAuthorize or a == @PreFilter or a == @PostFilter) and not reactiveSwitchedOn()
+select m, m.returns, a.annotation
+
+// ---- Matchers against matchers ----
+// Written over the matcher link: the matcher steps' request (security-requests.query) and spring.web's covers and
+// overlaps, with < for the order inside a chain and chainBefore (security-endpoints.query) for the order of chains.
+// Each pair is the earlier first.
+
+// Rules after anyRequest() (anyExchange()): it matches every request, so no matcher after it in the chain is ever the
+// first to match, and its rule never decides. Every version refuses such a chain as the bean method configures it
+// (AbstractRequestMatcherRegistry, "Can't configure .. after anyRequest"; AuthorizeExchangeSpec for WebFlux).
+from chainRoots() c, chainOf(c.method) b, trace a, trace m
+where a.root == c.root and (a.grammar == "httpSecurity" or a.grammar == "serverHttpSecurity") and a.kind == "AnyRequest"
+    and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == a.root and m.kind == "Match"
+    and a.index < m.index
+select c.grammar, b.name, enabled(b), m.matcherKind, m.httpMethod, m.patterns, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index
+
+// Rules an earlier rule covers: the earlier matcher matches every request the later one does, so the later rule never
+// decides (covers TRUE), whatever its comment says. anyRequest() covers every rule, above; this is the matchers before
+// it. UNKNOWN where the denotations can't tell (a regex, a matcher no one can read), never a guessed FALSE.
+from chainRoots() c, chainOf(c.method) b, trace e, trace m
+where e.root == c.root and (e.grammar == "httpSecurity" or e.grammar == "serverHttpSecurity") and e.kind == "Match"
+    and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == e.root and m.kind == "Match"
+    and e.index < m.index and covers(e.request, m.request)
+select c.grammar, b.name, enabled(b), e.request, m.request
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index, e.index
+
+// Chains whose matchers overlap: of two chains Spring builds for the same stack, the later never sees a request both
+// match; covers TRUE when it sees none of the earlier's securityMatcher's requests at all. A pair whose order is
+// undecided (equal orders in different classes) is listed both ways, UNKNOWN. Equal securityMatchers, which Security
+// 6.5 on refuses, have statements of their own below.
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher"
+    and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity")
+    and t.kind == "SecurityMatcher" and overlaps(s.request, t.request) and chainBefore(b, e)
+select c.grammar, b.name, enabled(b), s.request, e.name, enabled(e), t.request, covers(s.request, t.request)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+// ---- What Security refuses at startup ----
+// The chain checks Security runs over the servlet chains as it builds them are a version fact, chainValidation: none in
+// 5.7 (to 6.3), the any-request check from 6.4, and the duplicate-matcher check too from 6.5. Each finding below is two
+// statements: "refused at startup", where the scan's Security version has the check (with what it throws and where),
+// and "builds, later chains dead", where it doesn't (5.7, and every WebFlux chain: ServerHttpSecurity has no such
+// check). Chains Spring doesn't build (enabled(b) not TRUE) are never refused; they are listed with the second.
+
+// The "refused at startup" statements bind the check (chainValidation v) first: the evaluator binds every variable
+// before it reads the where clause (no pushdown), so a scan whose Security has no such check reads nothing else,
+// and its no rows are complete (on the fixtures' 2.7 / 3.5 / 4.2 main scans, 0.15 ms / 746 ms / 497 ms, against 1.41 /
+// 5.75 / 4.36 s with the check bound last, for the same rows).
+
+// Whether the scan's Security refuses, at startup, servlet chains that fail the check.
+def refusedBy(check: String) = exists chainValidation v where v.check == check and v.stack == "SERVLET"
+
+// Whether a chain Spring builds, of the grammar, comes between chains b and e in Spring's order.
+def chainBetween(grammar: String, b: Bean, e: Bean) = exists chainRoots() d, chainOf(d.method) g
+    where d.grammar == grammar and enabled(g) and chainBefore(b, g) and chainBefore(g, e)
+
+// A chain with no securityMatcher matches every request, so every chain after it on its stack is unreachable. Refused
+// at startup: Security 6.4 on refuses a servlet chain built after it (ANY_REQUEST_LAST: WebSecurity in 6.4,
+// WebSecurityFilterChainValidator from 6.5).
+from chainValidation v, chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where v.check == "ANY_REQUEST_LAST" and v.stack == "SERVLET" and c.grammar == "httpSecurity" and d.grammar == c.grammar and d.root != c.root
+    and not hasSecurityMatcher(c.root) and enabled(b) and enabled(e) and chainBefore(b, e)
+select "refused at startup", c.grammar, b.name, e.name, hasSecurityMatcher(d.root), v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+// Builds, later chains dead: 5.7 (and 6.3 and below) builds such a servlet chain list, and every version a WebFlux one;
+// the later chains never run.
+from chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
+where d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and chainBefore(b, e)
+    and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("ANY_REQUEST_LAST"))
+select "builds, later chains dead", c.grammar, b.name, enabled(b), e.name, enabled(e), hasSecurityMatcher(d.root)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+
+// Chains with equal securityMatchers: the same matcher kind and patterns, matching the same requests (covers both
+// ways), as Security's equals compares them. The later never sees a request. Refused at startup: Security 6.5 on refuses
+// the pair when no chain Spring builds comes between them (DUPLICATE_MATCHERS compares each chain with the one before
+// it, NEXT). A matcher the grammar can't read has no patterns, and its pair isn't listed.
+from chainValidation v, chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where v.check == "DUPLICATE_MATCHERS" and v.stack == "SERVLET" and v.compares == "NEXT"
+    and c.grammar == "httpSecurity" and s.root == c.root and s.grammar == "httpSecurity" and s.kind == "SecurityMatcher"
+    and d.grammar == c.grammar and d.root != c.root and t.root == d.root and t.grammar == "httpSecurity" and t.kind == "SecurityMatcher"
+    and s.matcherKind == t.matcherKind and s.patterns == t.patterns and enabled(b) and enabled(e) and chainBefore(b, e)
+    and covers(s.request, t.request) and covers(t.request, s.request) and not chainBetween(c.grammar, b, e)
+select "refused at startup", c.grammar, b.name, e.name, s.request, v.exception, v.source
+orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
+// Builds, later chain dead: 5.7 and 6.4 build the pair, every version builds it with a chain between, and WebFlux has
+// no check.
+from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
+where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher"
+    and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity")
+    and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and chainBefore(b, e)
+    and covers(s.request, t.request) and covers(t.request, s.request)
+    and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("DUPLICATE_MATCHERS") and not chainBetween(c.grammar, b, e))
+select "builds, later chain dead", c.grammar, b.name, enabled(b), e.name, enabled(e), s.request, chainBetween(c.grammar, b, e)
+orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
+}

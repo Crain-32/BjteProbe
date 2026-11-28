@@ -1,0 +1,60 @@
+with domain spring { // every relation and function below is the spring domain's
+// The request each security matcher denotes: request, a RequestPattern on the matcher steps of both stacks (Match,
+// SecurityMatcher, Ignore and AnyRequest; reactive pathMatchers(..) and matchers(..) are Matches, anyExchange() an
+// AnyRequest), read bare on the union through the WebSecurityEffect family. Its dialect comes from the matcher kind and
+// the version facts (antPathMatching, mvcPathMatching, webfluxPathMatching, requestMatcherDefault), its HTTP method
+// from httpMethod, its dispatcher types from a DISPATCHER_TYPE matcher; a part the code doesn't fix is a hole (<?>),
+// and a matcher no one can read (CUSTOM, UNDETERMINED) is wholly unknown. The links below are checks of the attribute
+// through spring.web's covers and overlaps; the findings built on them are security-endpoints.query's and
+// security-findings.query's.
+
+// Every matcher step and its request, by chain and in trace order: the patterns as written, then the denotation, with
+// its dialect.
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+    and (s.kind == "SecurityMatcher" or s.kind == "Match" or s.kind == "Ignore" or s.kind == "AnyRequest")
+select s.grammar, s.method, s.index, s.kind, s.matcherKind, s.patterns, s.request
+orderedBy s.grammar, s.root, s.index
+
+// What a denotation doesn't know: each matcher whose request has a hole, with what each hole stands for.
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity")
+    and (s.kind == "SecurityMatcher" or s.kind == "Match" or s.kind == "Ignore") and not s.request.exact
+select s.grammar, s.method, s.kind, s.matcherKind, s.request.dialect.kind, s.request.holes
+orderedBy s.grammar, s.root, s.index
+
+// 5.x's servletPath(..) after mvcMatchers(..) is a modifier: a ServletPath step, whose argument prefixes the patterns of
+// the matcher it is called on (its receiver), and the rule after it still pairs with the matcher.
+from trace p, trace m
+where p.grammar == "httpSecurity" and p.kind == "ServletPath" and m.grammar == "httpSecurity" and m.root == p.root
+    and m.index == p.receiver
+select m.effect, p.servletPath, m.request
+from trace r, trace m
+where r.grammar == "httpSecurity" and (r.kind == "Access" or r.kind == "Not") and m.grammar == "httpSecurity"
+    and m.root == r.root and m.index == r.matcher and m.kind == "Match" and m.matcherKind == "MVC"
+select m.effect, r.effect, r.skipped, m.request
+
+// Each rule's matcher inside its chain's securityMatcher: TRUE where every request the rule matches, the chain sees.
+// The chains whose matchers are objects (/legacy-api/**: a regex, Boot's PathRequest, an application-built
+// PathPatternRequestMatcher) and dispatcherTypeMatchers (/dispatch/**) show each kind's reading.
+from trace c, trace m
+where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity") and c.kind == "SecurityMatcher"
+    and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == c.root and m.kind == "Match"
+select c.grammar, c.request, m.request, covers(c.request, m.request), overlaps(c.request, m.request)
+orderedBy c.grammar, c.root, m.index
+
+// An earlier rule's matcher covering a later one's in the same chain (3.5, 4.2): /accounts/{username}/** comes before
+// /accounts/billing/** (and in 4.2 /accounts/audit/**) and covers it, so first match never reaches the billing rule.
+from trace a, trace b
+where a.grammar == "httpSecurity" and b.grammar == "httpSecurity" and a.kind == "Match" and a.matcherKind == "REQUEST"
+    and "/accounts/{username}/**" in a.patterns and b.kind == "Match" and b.root == a.root and a.index < b.index
+select a.request, b.request, covers(a.request, b.request), overlaps(a.request, b.request)
+orderedBy b.index
+
+// ignoring()'s matchers (no chain sees what they match) against anyRequest(): the HTTP method is part of the denotation,
+// so a GET-only matcher is inside every request but doesn't cover it.
+from trace i, trace a
+where i.grammar == "httpSecurity" and i.kind == "Ignore" and a.grammar == "httpSecurity" and a.kind == "AnyRequest"
+select i.request, a.request, covers(a.request, i.request), covers(i.request, a.request), overlaps(i.request, a.request), count()
+groupedBy i.request, a.request, covers(a.request, i.request), covers(i.request, a.request), overlaps(i.request, a.request)
+}

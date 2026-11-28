@@ -1,0 +1,31 @@
+with domain spring { // every relation and function below is the spring domain's
+// How Spring MVC and WebFlux match a request's path at this scan's versions (spring.web): the dialect handler mappings
+// read their patterns in, with what determined it (basis) and the members it was read from.
+
+// MVC: AntPathMatcher in Framework 5.3 alone, a PathPatternParser where Boot configures it (2.6 on) and from 6.0; a
+// trailing slash matched in 5.3, not in 6.x, no such option in 7; spring.mvc.pathmatch.matching-strategy overrides
+// until Boot 4.2.
+from mvcPathMatching m
+select m.dialect, m.dialect.kind, m.dialect.trailingSlash, m.dialect.suffixPatterns, m.dialect.caseSensitive, m.basis, m.key,
+    m.value, m.source, m.reason
+// AntPathMatcher itself, as Security's Ant matchers read: in spring-core 5.3, ** before the last element ignores a
+// trailing slash.
+from antPathMatching a select a.dialect, a.basis, a.source, a.reason
+// WebFlux: always a PathPatternParser; spring.webflux.base-path is a context path, outside the path matched.
+from webfluxPathMatching w select w.dialect, w.basis, w.basePathKey, w.basePath, w.source, w.reason
+
+// property.name: each config entry's relaxed canonical name, so fixture.retry.maxAttempts (YAML) and
+// fixture.retry.max-attempts (properties) are one name.
+from property p select p.key, p.name, p.document.file
+// The keys each @Value's placeholders read (nested ones and defaults included), as written and canonical; a key that
+// holds a placeholder has no name until resolved.
+from injection i, i.placeholders k select i.bean.name, i.member, i.index, k.text, k.name
+// A placeholder reaches the config entries of its key in any spelling: == on canonical names.
+from injection i, i.placeholders k, property p
+where k.name == p.name
+select i.bean.name, i.member, k.text, p.key, p.document.file
+// The same join by the key as written misses the YAML spelling.
+from injection i, i.placeholders k, property p
+where k.text == p.key
+select i.bean.name, i.member, k.text, p.key, p.document.file
+}

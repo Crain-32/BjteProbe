@@ -1,0 +1,2 @@
+# A class Spring makes only by this name (fixture.ignores.live).
+org.springframework.boot.EnvironmentPostProcessor=fixture.ignores.live.LiveEnvironmentPostProcessor

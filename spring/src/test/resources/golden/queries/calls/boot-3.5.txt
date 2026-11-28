@@ -1,0 +1,422 @@
+from method m, m.calls c
+where m == fixture.proxies.OrderService#place(..)
+select c.target, c.receiver
+-- 3 rows, complete, under scope App: c.target | c.receiver
+fixture.proxies.AuditPort#record(java.lang.String) | FIELD
+fixture.proxies.PaymentService#charge(fixture.proxies.Order) | FIELD
+fixture.proxies.OrderService#validate(fixture.proxies.Order) | THIS
+
+from method m, m.calls c
+where m == fixture.proxies.OrderService#place(..)
+select c.target, targets(c), proxied(c), advice(c)
+-- 3 rows, complete, under callDepth 8, scope App: c.target | targets(c) | proxied(c) | advice(c)
+fixture.proxies.AuditPort#record(java.lang.String) | [fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[])] | TRUE | []
+    because bean auditPort is a JDK proxy: fixture.proxies.ProxyConfig#auditPort() returns Proxy.newProxyInstance, so every call runs its InvocationHandler's invoke @ fixture.proxies.ProxyConfig#auditPort()Lfixture/proxies/AuditPort;
+fixture.proxies.PaymentService#charge(fixture.proxies.Order) | [fixture.proxies.PaymentService#charge(fixture.proxies.Order)] | TRUE | [@Transactional REQUIRED]
+    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderService#place(Lfixture/proxies/Order;)V:32@16
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+fixture.proxies.OrderService#validate(fixture.proxies.Order) | [fixture.proxies.OrderService#validate(fixture.proxies.Order)] | FALSE | []
+    because a self-call: the receiver is this, the target object itself, not its proxy @ fixture.proxies.OrderService#place(Lfixture/proxies/Order;)V:33@22
+
+from handler h, h.method.calls c
+where h.type == fixture.proxies.OrderController
+select h.method, c.target, c.receiver, targets(c), proxied(c), advice(c)
+-- 12 rows, complete, under callDepth 8: h.method | c.target | c.receiver | targets(c) | proxied(c) | advice(c)
+fixture.proxies.OrderController#list() | fixture.proxies.OrderService#list() | FIELD | [fixture.proxies.OrderService#list()] | TRUE | []
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderController#list()Ljava/util/List;:32@4
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#search(java.lang.String) | fixture.proxies.OrderService#search(java.lang.String) | FIELD | [fixture.proxies.OrderService#search(java.lang.String)] | TRUE | []
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;:37@5
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderController#check(fixture.proxies.Order) | THIS | [fixture.proxies.OrderController#check(fixture.proxies.Order)] | FALSE | []
+    because a self-call: the receiver is this, the target object itself, not its proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:42@2
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderService#place(fixture.proxies.Order) | FIELD | [fixture.proxies.OrderService#place(fixture.proxies.Order)] | TRUE | [@Transactional REQUIRED]
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:43@10
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderService#placeFinal(fixture.proxies.Order) | FIELD | [fixture.proxies.OrderService#placeFinal(fixture.proxies.Order)] | FALSE | []
+    because fixture.proxies.OrderService#placeFinal(fixture.proxies.Order) is final: the CGLIB proxy can't override it, so the call runs on the proxy instance itself: the call doesn't go through the proxy's advice @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:44@18
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:44@18
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.ReceiptService#send(fixture.proxies.Order) | FIELD | [fixture.proxies.ReceiptService#send(fixture.proxies.Order)] | TRUE | [@Async, @Transactional REQUIRED]
+    because bean receiptService (ReceiptService) is proxied (@Transactional REQUIRED, @Async on its methods), a CGLIB proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:45@26
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableAsync on ProxyConfig: AsyncAnnotationBeanPostProcessor: setBeforeExistingAdvisors(true), so on an existing proxy its advisor goes first; on a bean nothing else proxies it makes its own proxy, with @EnableAsync's proxyTargetClass only @ org.springframework.scheduling.annotation.ProxyAsyncConfiguration#asyncAdvisor
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderService#describe(fixture.proxies.Order) | STATIC | [fixture.proxies.OrderService#describe(fixture.proxies.Order)] | FALSE | []
+    because a static call: never through a proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:46@30
+fixture.proxies.OrderController#quote(java.lang.String) | fixture.proxies.PriceService#price(java.lang.String) | FIELD | [fixture.proxies.PriceService#price(java.lang.String)] | TRUE | [@Cacheable prices]
+    because bean priceService (PriceService) is proxied (@Cacheable prices, @CacheEvict prices allEntries, @Transactional REQUIRED readOnly, @Cacheable quotes on its methods), a CGLIB proxy @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@5
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableCaching on ProxyConfig: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+fixture.proxies.OrderController#quote(java.lang.String) | fixture.proxies.PriceService#quote(java.lang.String) | FIELD | [fixture.proxies.PriceService#quote(java.lang.String)] | TRUE | [@Transactional REQUIRED readOnly, @Cacheable quotes]  [UNKNOWN]
+    because bean priceService (PriceService) is proxied (@Cacheable prices, @CacheEvict prices allEntries, @Transactional REQUIRED readOnly, @Cacheable quotes on its methods), a CGLIB proxy @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@13
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because @EnableCaching on ProxyConfig: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+    because [TRANSACTION, CACHE] share order 2147483647: Spring keeps their advisors' registration order, which isn't read @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@13
+fixture.proxies.OrderController#reset() | fixture.proxies.PriceService#reset() | FIELD | [fixture.proxies.PriceService#reset()] | TRUE | [@CacheEvict prices allEntries]
+    because bean priceService (PriceService) is proxied (@Cacheable prices, @CacheEvict prices allEntries, @Transactional REQUIRED readOnly, @Cacheable quotes on its methods), a CGLIB proxy @ fixture.proxies.OrderController#reset()V:56@4
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableCaching on ProxyConfig: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+fixture.proxies.OrderController#reset() | fixture.methodsecurity.AdminService#resetAll() | FIELD | [fixture.methodsecurity.AdminService#resetAll()] | TRUE | [@PreAuthorize hasRole('ADMIN')]
+    because bean adminService (AdminService) is proxied (@PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ fixture.proxies.OrderController#reset()V:57@11
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableMethodSecurity on MethodSecurityConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ org.springframework.security.authorization.method.AuthorizationInterceptorsOrder#<clinit>
+fixture.proxies.OrderController#reset() | fixture.proxies.OrderService#announce(java.lang.String) | FIELD | [fixture.proxies.OrderService#announce(java.lang.String)] | TRUE | []
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderController#reset()V:58@21
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+
+from method m, m.calls c
+where m == fixture.proxies.OrderService#announce(..) or m == fixture.proxies.OrderService#settle(..) or m.owner == fixture.proxies.OrderService$Reconciler
+select m, c.target, targets(c), proxied(c), advice(c)
+-- 6 rows, complete, under callDepth 8, scope App: m | c.target | targets(c) | proxied(c) | advice(c)
+fixture.proxies.OrderService#announce(java.lang.String) | fixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#send(java.lang.String), fixture.proxies.SmsChannel#send(java.lang.String)] | FALSE | []  [AMBIGUOUS]
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because no advisor applies to any method of MailChannel, so Spring doesn't proxy bean mailChannel (MailChannel) @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because no advisor applies to any method of SmsChannel, so Spring doesn't proxy bean smsChannel (SmsChannel) @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+fixture.proxies.OrderService#settle(fixture.proxies.Order) | fixture.proxies.PaymentService#settle(fixture.proxies.Order) | [fixture.proxies.PaymentService#settle(fixture.proxies.Order)] | TRUE | [@Transactional REQUIRED]
+    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderService#settle(Lfixture/proxies/Order;)V:69@5
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+fixture.proxies.OrderService#settle(fixture.proxies.Order) | fixture.proxies.Order#getId() | [fixture.proxies.Order#getId()] | FALSE | []
+    because no advisor applies to Order, so no Spring proxy is in the way @ fixture.proxies.OrderService#settle(Lfixture/proxies/Order;)V:70@13
+fixture.proxies.OrderService#settle(fixture.proxies.Order) | fixture.proxies.Mailer#mail(java.lang.String) | [fixture.proxies.AsyncMailer#mail(java.lang.String)] | TRUE | [@Async]
+    because bean asyncMailer (AsyncMailer) is proxied (@Async on its methods), a JDK proxy of Mailer @ fixture.proxies.OrderService#settle(Lfixture/proxies/Order;)V:70@16
+    because @EnableAsync on ProxyConfig: AsyncAnnotationBeanPostProcessor: setBeforeExistingAdvisors(true), so on an existing proxy its advisor goes first; on a bean nothing else proxies it makes its own proxy, with @EnableAsync's proxyTargetClass only @ org.springframework.scheduling.annotation.ProxyAsyncConfiguration#asyncAdvisor
+fixture.proxies.OrderService$Reconciler#new(fixture.proxies.OrderService) | java.lang.Object#new() | [java.lang.Object#new()] | FALSE | []
+    because invokespecial (super, or a private method in old class files) runs the method itself, never through a proxy @ fixture.proxies.OrderService$Reconciler#<init>(Lfixture/proxies/OrderService;)V:82@1
+fixture.proxies.OrderService$Reconciler#run() | fixture.proxies.OrderService#reconcile() | [fixture.proxies.OrderService#reconcile()] | FALSE | []
+    because fixture.proxies.OrderService#reconcile() is private: no proxy can override it: the call doesn't go through the proxy's advice @ fixture.proxies.OrderService$Reconciler#run()V:87@4
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderService$Reconciler#run()V:87@4
+
+from method m, m.calls c
+where m == fixture.proxies.OrderService#announce(..)
+select c.target, targets(c), proxied(c)
+assuming profiles("mail")
+-- 1 row, complete, under callDepth 8, scope App: c.target | targets(c) | proxied(c)
+fixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#send(java.lang.String)] | FALSE
+    because no advisor applies to any method of MailChannel, so Spring doesn't proxy bean mailChannel (MailChannel) @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+
+from method m, m.calls c, advice(c)* a
+where m.owner.package == "fixture.proxies"
+select m, c.target, a.family, a.annotation, a.attributes, a.order
+-- 11 rows, complete, under callDepth 8, scope App: m | c.target | a.family | a.annotation | a.attributes | a.order
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderService#place(fixture.proxies.Order) | TRANSACTION | org.springframework.transaction.annotation.Transactional | "REQUIRED" | 2147483647
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:43@10
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.ReceiptService#send(fixture.proxies.Order) | ASYNC | org.springframework.scheduling.annotation.Async | "" | 2147483647
+    because @EnableAsync on ProxyConfig: AsyncAnnotationBeanPostProcessor: setBeforeExistingAdvisors(true), so on an existing proxy its advisor goes first; on a bean nothing else proxies it makes its own proxy, with @EnableAsync's proxyTargetClass only @ org.springframework.scheduling.annotation.ProxyAsyncConfiguration#asyncAdvisor
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because bean receiptService (ReceiptService) is proxied (@Transactional REQUIRED, @Async on its methods), a CGLIB proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:45@26
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.ReceiptService#send(fixture.proxies.Order) | TRANSACTION | org.springframework.transaction.annotation.Transactional | "REQUIRED" | 2147483647
+    because @EnableAsync on ProxyConfig: AsyncAnnotationBeanPostProcessor: setBeforeExistingAdvisors(true), so on an existing proxy its advisor goes first; on a bean nothing else proxies it makes its own proxy, with @EnableAsync's proxyTargetClass only @ org.springframework.scheduling.annotation.ProxyAsyncConfiguration#asyncAdvisor
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because bean receiptService (ReceiptService) is proxied (@Transactional REQUIRED, @Async on its methods), a CGLIB proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:45@26
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#quote(java.lang.String) | fixture.proxies.PriceService#price(java.lang.String) | CACHE | org.springframework.cache.annotation.Cacheable | "prices" | 2147483647
+    because @EnableCaching on ProxyConfig: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+    because bean priceService (PriceService) is proxied (@Cacheable prices, @CacheEvict prices allEntries, @Transactional REQUIRED readOnly, @Cacheable quotes on its methods), a CGLIB proxy @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@5
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#quote(java.lang.String) | fixture.proxies.PriceService#quote(java.lang.String) | TRANSACTION | org.springframework.transaction.annotation.Transactional | "REQUIRED readOnly" | 2147483647  [UNKNOWN]
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because @EnableCaching on ProxyConfig: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+    because [TRANSACTION, CACHE] share order 2147483647: Spring keeps their advisors' registration order, which isn't read @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@13
+    because bean priceService (PriceService) is proxied (@Cacheable prices, @CacheEvict prices allEntries, @Transactional REQUIRED readOnly, @Cacheable quotes on its methods), a CGLIB proxy @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@13
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#quote(java.lang.String) | fixture.proxies.PriceService#quote(java.lang.String) | CACHE | org.springframework.cache.annotation.Cacheable | "quotes" | 2147483647  [UNKNOWN]
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because @EnableCaching on ProxyConfig: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+    because [TRANSACTION, CACHE] share order 2147483647: Spring keeps their advisors' registration order, which isn't read @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@13
+    because bean priceService (PriceService) is proxied (@Cacheable prices, @CacheEvict prices allEntries, @Transactional REQUIRED readOnly, @Cacheable quotes on its methods), a CGLIB proxy @ fixture.proxies.OrderController#quote(Ljava/lang/String;)J:51@13
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#reset() | fixture.proxies.PriceService#reset() | CACHE | org.springframework.cache.annotation.CacheEvict | "prices allEntries" | 2147483647
+    because @EnableCaching on ProxyConfig: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+    because bean priceService (PriceService) is proxied (@Cacheable prices, @CacheEvict prices allEntries, @Transactional REQUIRED readOnly, @Cacheable quotes on its methods), a CGLIB proxy @ fixture.proxies.OrderController#reset()V:56@4
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderController#reset() | fixture.methodsecurity.AdminService#resetAll() | PRE_AUTHORIZE | org.springframework.security.access.prepost.PreAuthorize | "hasRole('ADMIN')" | 200
+    because @EnableMethodSecurity on MethodSecurityConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ org.springframework.security.authorization.method.AuthorizationInterceptorsOrder#<clinit>
+    because bean adminService (AdminService) is proxied (@PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ fixture.proxies.OrderController#reset()V:57@11
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderService#place(fixture.proxies.Order) | fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRANSACTION | org.springframework.transaction.annotation.Transactional | "REQUIRED" | 2147483647
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderService#place(Lfixture/proxies/Order;)V:32@16
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderService#settle(fixture.proxies.Order) | fixture.proxies.PaymentService#settle(fixture.proxies.Order) | TRANSACTION | org.springframework.transaction.annotation.Transactional | "REQUIRED" | 2147483647
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderService#settle(Lfixture/proxies/Order;)V:69@5
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+fixture.proxies.OrderService#settle(fixture.proxies.Order) | fixture.proxies.Mailer#mail(java.lang.String) | ASYNC | org.springframework.scheduling.annotation.Async | "" | 2147483647
+    because @EnableAsync on ProxyConfig: AsyncAnnotationBeanPostProcessor: setBeforeExistingAdvisors(true), so on an existing proxy its advisor goes first; on a bean nothing else proxies it makes its own proxy, with @EnableAsync's proxyTargetClass only @ org.springframework.scheduling.annotation.ProxyAsyncConfiguration#asyncAdvisor
+    because bean asyncMailer (AsyncMailer) is proxied (@Async on its methods), a JDK proxy of Mailer @ fixture.proxies.OrderService#settle(Lfixture/proxies/Order;)V:70@16
+
+from proxyingDefault d
+select d.classProxying, d.autoKey, d.classKey, d.reason
+-- 1 row, complete: d.classProxying | d.autoKey | d.classKey | d.reason
+TRUE | "spring.aop.auto" | "spring.aop.proxy-target-class" | "AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0)"
+
+from adviceDefault d
+select d.family, d.annotation, d.enabler, d.order, d.orderAttribute, d.publicOnly, d.first, d.classProxying
+-- 7 rows, complete: d.family | d.annotation | d.enabler | d.order | d.orderAttribute | d.publicOnly | d.first | d.classProxying
+TRANSACTION | org.springframework.transaction.annotation.Transactional | org.springframework.transaction.annotation.EnableTransactionManagement | 2147483647 | "order" | FALSE | FALSE | FALSE
+TRANSACTION | jakarta.transaction.Transactional | org.springframework.transaction.annotation.EnableTransactionManagement | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.Cacheable | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.CachePut | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.CacheEvict | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.Caching | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+ASYNC | org.springframework.scheduling.annotation.Async | org.springframework.scheduling.annotation.EnableAsync | 2147483647 | "order" | FALSE | TRUE | FALSE
+
+from methodSecurityAdvice d
+select d.family, d.annotation, d.enabler, d.switch, d.order, d.orderAttribute
+-- 16 rows, complete: d.family | d.annotation | d.enabler | d.switch | d.order | d.orderAttribute
+PRE_FILTER | org.springframework.security.access.prepost.PreFilter | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 100 | "offset"
+PRE_AUTHORIZE | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 200 | "offset"
+SECURED | org.springframework.security.access.annotation.Secured | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "securedEnabled" | 300 | "offset"
+JSR250 | jakarta.annotation.security.RolesAllowed | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset"
+JSR250 | jakarta.annotation.security.PermitAll | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset"
+JSR250 | jakarta.annotation.security.DenyAll | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset"
+POST_AUTHORIZE | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 500 | "offset"
+POST_FILTER | org.springframework.security.access.prepost.PostFilter | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 600 | "offset"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PreFilter | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PostFilter | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.annotation.Secured | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "securedEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | jakarta.annotation.security.RolesAllowed | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | jakarta.annotation.security.PermitAll | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | jakarta.annotation.security.DenyAll | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order"
+
+from method m, m.callers c
+where m == fixture.proxies.AuditHandler#invoke(..) or m == fixture.proxies.MailChannel#send(..) or m == fixture.proxies.OrderService#place(..)
+select m, c.method, c.target
+-- 5 rows, partial, under callDepth 8, scope App: m | c.method | c.target
+fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) | fixture.proxies.OrderService#place(fixture.proxies.Order) | fixture.proxies.AuditPort#record(java.lang.String)
+fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String)
+fixture.proxies.MailChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String) | fixture.proxies.Channel#send(java.lang.String)  [AMBIGUOUS]
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+fixture.proxies.OrderService#place(fixture.proxies.Order) | fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderService#place(fixture.proxies.Order)
+fixture.proxies.OrderService#place(fixture.proxies.Order) | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.OrderService#place(fixture.proxies.Order)
+diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+from method m, m.callers c
+where m == fixture.proxies.MailChannel#send(..)
+select m, c.method, c.target
+assuming profiles("mail")
+-- 1 row, partial, under callDepth 8, scope App: m | c.method | c.target
+fixture.proxies.MailChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String) | fixture.proxies.Channel#send(java.lang.String)
+diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+from method m, m.callers c
+where m == fixture.proxies.Channel#send(..)
+select m, c.method
+-- 2 rows, partial, under callDepth 8, scope App: m | c.method
+fixture.proxies.MailChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String)  [AMBIGUOUS]
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+fixture.proxies.SmsChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String)  [AMBIGUOUS]
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+from method m, m.callers c
+where m === fixture.proxies.Channel#send(..)
+select m, c.method
+-- 0 rows, partial, under callDepth 8, scope App: m | c.method
+diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+from method m, m.callers c
+where m == fixture.proxies.AuditHandler#invoke(..) or m == fixture.proxies.MailChannel#send(..)
+select m, c.method
+-- 0 rows, complete, under scope App: m | c.method
+
+from handler h, h.method.calls c
+where h.method.owner == fixture.routedcalls.RoutedOrderHandler and (c.target == fixture.proxies.OrderService#place(..) or c.target == fixture.proxies.AuditPort#record(..))
+select h.kind, h.method, c.target, targets(c), proxied(c), advice(c)
+-- 2 rows, complete, under callDepth 8: h.kind | h.method | c.target | targets(c) | proxied(c) | advice(c)
+FUNCTIONAL | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.OrderService#place(fixture.proxies.Order) | [fixture.proxies.OrderService#place(fixture.proxies.Order)] | TRUE | [@Transactional REQUIRED]
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+    because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:27@22
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+FUNCTIONAL | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String) | [fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[])] | TRUE | []
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+    because bean auditPort is a JDK proxy: fixture.proxies.ProxyConfig#auditPort() returns Proxy.newProxyInstance, so every call runs its InvocationHandler's invoke @ fixture.proxies.ProxyConfig#auditPort()Lfixture/proxies/AuditPort;
+
+from method m, m.calls c
+where m.owner.package == "fixture.beanfields" and c.target.name == "deliver"
+select m, targets(c), proxied(c)
+-- 7 rows, complete, under callDepth 8, scope App: m | targets(c) | proxied(c)
+fixture.beanfields.Forwarder#forward(java.lang.String) | [fixture.beanfields.ExpressCourier#deliver(java.lang.String)] | FALSE
+    because no advisor applies to any method of ExpressCourier, so Spring doesn't proxy bean expressCourier (ExpressCourier) @ fixture.beanfields.Forwarder#forward(Ljava/lang/String;)V:21@5
+fixture.beanfields.Shipments#viaInjected(java.lang.String) | [fixture.beanfields.ExpressCourier#deliver(java.lang.String)] | FALSE
+    because no advisor applies to any method of ExpressCourier, so Spring doesn't proxy bean expressCourier (ExpressCourier) @ fixture.beanfields.Shipments#viaInjected(Ljava/lang/String;)V:28@5
+fixture.beanfields.Shipments#viaLocal(java.lang.String) | [fixture.beanfields.LocalCourier#deliver(java.lang.String)] | FALSE
+    because Shipments.local is assigned a new LocalCourier in fixture.beanfields.Shipments#new(fixture.beanfields.Courier): an object made with new, not a bean, so never proxied @ fixture.beanfields.Shipments#viaLocal(Ljava/lang/String;)V:32@5
+fixture.beanfields.Shipments#viaShared(java.lang.String) | [fixture.beanfields.ExpressCourier#deliver(java.lang.String), fixture.beanfields.LocalCourier#deliver(java.lang.String), fixture.beanfields.SpareCourier#deliver(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+    because no advisor applies to ExpressCourier, so no Spring proxy is in the way @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+    because no advisor applies to LocalCourier, so no Spring proxy is in the way @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+    because no advisor applies to SpareCourier, so no Spring proxy is in the way @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+fixture.beanfields.Shipments#viaCurrent(java.lang.String) | [fixture.beanfields.ExpressCourier#deliver(java.lang.String), fixture.beanfields.LocalCourier#deliver(java.lang.String), fixture.beanfields.SpareCourier#deliver(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+    because no advisor applies to ExpressCourier, so no Spring proxy is in the way @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+    because no advisor applies to LocalCourier, so no Spring proxy is in the way @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+    because no advisor applies to SpareCourier, so no Spring proxy is in the way @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+fixture.beanfields.Shipments#viaWired(java.lang.String) | [fixture.beanfields.ExpressCourier#deliver(java.lang.String)] | FALSE
+    because no advisor applies to any method of ExpressCourier, so Spring doesn't proxy bean expressCourier (ExpressCourier) @ fixture.beanfields.Shipments#viaWired(Ljava/lang/String;)V:44@5
+fixture.beanfields.Standby#cover(java.lang.String) | [fixture.beanfields.LocalCourier#deliver(java.lang.String)] | FALSE
+    because Standby.courier is assigned a new LocalCourier in fixture.beanfields.Standby#new(): an object made with new, not a bean, so never proxied @ fixture.beanfields.Standby#cover(Ljava/lang/String;)V:19@5
+
+from method m, m.callers c
+where m.owner.package == "fixture.beanfields" and m.name == "deliver"
+select m, c.method
+-- 11 rows, partial, under callDepth 8, scope App: m | c.method
+fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Forwarder#forward(java.lang.String)
+fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaInjected(java.lang.String)
+fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaShared(java.lang.String)  [UNKNOWN]
+    because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaCurrent(java.lang.String)  [UNKNOWN]
+    because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaWired(java.lang.String)
+fixture.beanfields.LocalCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaLocal(java.lang.String)
+fixture.beanfields.LocalCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaShared(java.lang.String)  [UNKNOWN]
+    because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+fixture.beanfields.LocalCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaCurrent(java.lang.String)  [UNKNOWN]
+    because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+fixture.beanfields.LocalCourier#deliver(java.lang.String) | fixture.beanfields.Standby#cover(java.lang.String)
+fixture.beanfields.SpareCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaShared(java.lang.String)  [UNKNOWN]
+    because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
+fixture.beanfields.SpareCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaCurrent(java.lang.String)  [UNKNOWN]
+    because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
+diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+from method m, m.calls c
+where m.owner.package == "fixture.handmade" and c.target.name == "carry"
+select m, targets(c), proxied(c)
+-- 3 rows, complete, under callDepth 8, scope App: m | targets(c) | proxied(c)
+fixture.handmade.ParcelDispatch#send(java.lang.String) | [fixture.handmade.BikeCarrier#carry(java.lang.String), fixture.handmade.TruckCarrier#carry(java.lang.String)] | FALSE
+    because ParcelDispatch.carrier is assigned a new BikeCarrier in fixture.handmade.ParcelDesk#byBike(), which makes a ParcelDispatch itself, with new: an object made with new, not a bean, so never proxied @ fixture.handmade.ParcelDispatch#send(Ljava/lang/String;)V:18@5
+    because no advisor applies to any method of TruckCarrier, so Spring doesn't proxy bean truckCarrier (TruckCarrier) @ fixture.handmade.ParcelDispatch#send(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelEscort#guard(java.lang.String) | [fixture.handmade.TruckCarrier#carry(java.lang.String)] | FALSE
+    because no advisor applies to any method of TruckCarrier, so Spring doesn't proxy bean truckCarrier (TruckCarrier) @ fixture.handmade.ParcelEscort#guard(Ljava/lang/String;)V:18@5
+fixture.handmade.ParcelRelay#pass(java.lang.String) | [fixture.handmade.BikeCarrier#carry(java.lang.String), fixture.handmade.TruckCarrier#carry(java.lang.String), fixture.handmade.VanCarrier#carry(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because no advisor applies to BikeCarrier, so no Spring proxy is in the way @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because no advisor applies to TruckCarrier, so no Spring proxy is in the way @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+    because no advisor applies to VanCarrier, so no Spring proxy is in the way @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+
+from method m, m.callers c
+where m.owner.package == "fixture.handmade" and m.name == "carry"
+select m, c.method
+-- 6 rows, partial, under callDepth 8, scope App: m | c.method
+fixture.handmade.BikeCarrier#carry(java.lang.String) | fixture.handmade.ParcelDispatch#send(java.lang.String)
+fixture.handmade.BikeCarrier#carry(java.lang.String) | fixture.handmade.ParcelRelay#pass(java.lang.String)  [UNKNOWN]
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+fixture.handmade.TruckCarrier#carry(java.lang.String) | fixture.handmade.ParcelDispatch#send(java.lang.String)
+fixture.handmade.TruckCarrier#carry(java.lang.String) | fixture.handmade.ParcelEscort#guard(java.lang.String)
+fixture.handmade.TruckCarrier#carry(java.lang.String) | fixture.handmade.ParcelRelay#pass(java.lang.String)  [UNKNOWN]
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+fixture.handmade.VanCarrier#carry(java.lang.String) | fixture.handmade.ParcelRelay#pass(java.lang.String)  [UNKNOWN]
+    because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
+diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+from method m, m.calls c
+where m.owner.package == "fixture.qualified" and c.target.owner.package == "fixture.qualified" and c.kind != "NEW"
+select m, targets(c), proxied(c)
+-- 8 rows, complete, under callDepth 8, scope App: m | targets(c) | proxied(c)
+fixture.qualified.Auditor#audit(java.lang.String) | [fixture.qualified.MainLedger#record(java.lang.String)] | FALSE
+    because Spring injects mainLedger into parameter 0 of fixture.qualified.Auditor#new(fixture.qualified.Ledger), the @Primary one among backupLedger, mainLedger @ fixture.qualified.Auditor#audit(Ljava/lang/String;)V:15@5
+    because no advisor applies to any method of MainLedger, so Spring doesn't proxy bean mainLedger (MainLedger) @ fixture.qualified.Auditor#audit(Ljava/lang/String;)V:15@5
+fixture.qualified.Dial#show(java.lang.String) | [fixture.qualified.HighGauge#read(java.lang.String)] | FALSE
+    because Spring injects highGauge into parameter 0 of fixture.qualified.Dial#new(fixture.qualified.Gauge), the one among highGauge, lowGauge named highGauge as the parameter is @ fixture.qualified.Dial#show(Ljava/lang/String;)Ljava/lang/String;:18@5
+    because no advisor applies to any method of HighGauge, so Spring doesn't proxy bean highGauge (HighGauge) @ fixture.qualified.Dial#show(Ljava/lang/String;)Ljava/lang/String;:18@5
+fixture.qualified.HaulEscort#guard(java.lang.String) | [fixture.qualified.DroneHauler#carry(java.lang.String), fixture.qualified.TruckHauler#carry(java.lang.String)] | FALSE
+    because parameter 0 of fixture.qualified.HaulEscort#new(fixture.qualified.Hauler) is qualified @Qualifier("truck"): it matches truck @ fixture.qualified.HaulEscort#guard(Ljava/lang/String;)V:19@5
+    because parameter 0 of fixture.qualified.NightDesk#new(fixture.qualified.Hauler) is qualified @Qualifier("drone"): it matches drone @ fixture.qualified.HaulEscort#guard(Ljava/lang/String;)V:19@5
+    because no advisor applies to any method of DroneHauler, so Spring doesn't proxy bean drone (DroneHauler) @ fixture.qualified.HaulEscort#guard(Ljava/lang/String;)V:19@5
+    because no advisor applies to any method of TruckHauler, so Spring doesn't proxy bean truck (TruckHauler) @ fixture.qualified.HaulEscort#guard(Ljava/lang/String;)V:19@5
+fixture.qualified.Junction#open(java.lang.String) | [fixture.qualified.FastLane#pass(java.lang.String)] | FALSE
+    because parameter 0 of fixture.qualified.Junction#new(fixture.qualified.Lane) is qualified @Express: it matches fastLane @ fixture.qualified.Junction#open(Ljava/lang/String;)V:15@5
+    because no advisor applies to any method of FastLane, so Spring doesn't proxy bean fastLane (FastLane) @ fixture.qualified.Junction#open(Ljava/lang/String;)V:15@5
+fixture.qualified.Lookout#watch(java.lang.String) | [fixture.qualified.FlareSignal#send(java.lang.String)] | FALSE
+    because Spring injects flare into parameter 0 of fixture.qualified.Lookout#new(fixture.qualified.Signal), the one among beacon, flare named flare as the parameter is @ fixture.qualified.Lookout#watch(Ljava/lang/String;)V:15@5
+    because no advisor applies to any method of FlareSignal, so Spring doesn't proxy bean flare (FlareSignal) @ fixture.qualified.Lookout#watch(Ljava/lang/String;)V:15@5
+fixture.qualified.Panel#show(java.lang.String) | [fixture.qualified.LowGauge#read(java.lang.String)] | FALSE
+    because Spring injects lowGauge into parameter 0 of fixture.qualified.Panel#new(fixture.qualified.Gauge), the one among highGauge, lowGauge of highest @Priority (1) @ fixture.qualified.Panel#show(Ljava/lang/String;)Ljava/lang/String;:15@5
+    because no advisor applies to any method of LowGauge, so Spring doesn't proxy bean lowGauge (LowGauge) @ fixture.qualified.Panel#show(Ljava/lang/String;)Ljava/lang/String;:15@5
+fixture.qualified.QualDock#run(java.lang.String) | [fixture.qualified.BeanDock#moor(java.lang.String)] | FALSE
+    because parameter 0 of fixture.qualified.DockMaker#new(fixture.qualified.Dock) is qualified @Qualifier("beanDock"): it matches beanDock @ fixture.qualified.QualDock#run(Ljava/lang/String;)V:15@5
+    because no advisor applies to any method of BeanDock, so Spring doesn't proxy bean beanDock (BeanDock) @ fixture.qualified.QualDock#run(Ljava/lang/String;)V:15@5
+fixture.qualified.Well#draw(java.lang.String) | [fixture.qualified.QuietPump#pump(java.lang.String)] | FALSE  [UNKNOWN]
+    because whether bean hush carries @Qualifier("quiet") depends on whether Spring reads its declared type Pump or its object's class QuietPump, which isn't read @ fixture.qualified.Well#draw(Ljava/lang/String;)V:19@5
+    because Well.pump is qualified @Qualifier("quiet"): it may match hush @ fixture.qualified.Well#draw(Ljava/lang/String;)V:19@5
+    because no advisor applies to any method of QuietPump, so Spring doesn't proxy bean hush (QuietPump) @ fixture.qualified.Well#draw(Ljava/lang/String;)V:19@5
+
+from method m, m.callers c
+where m.owner.package == "fixture.qualified" and m.name == "carry"
+select m, c.method
+-- 2 rows, partial, under callDepth 8, scope App: m | c.method
+fixture.qualified.DroneHauler#carry(java.lang.String) | fixture.qualified.HaulEscort#guard(java.lang.String)
+fixture.qualified.TruckHauler#carry(java.lang.String) | fixture.qualified.HaulEscort#guard(java.lang.String)
+diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+
+from method m, m.calls c
+where m.owner.package == "fixture.reflective" and c.target.name == "use"
+select m, targets(c), proxied(c)
+-- 5 rows, complete, under callDepth 8, scope App: m | targets(c) | proxied(c)
+fixture.reflective.ArgsWorker#work(java.lang.String) | [fixture.reflective.Hammer#use(java.lang.String), fixture.reflective.Wrench#use(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because fixture.reflective.Workshop#withArgs() makes a ArgsWorker with BeanFactory.getBean, given explicit constructor arguments, which aren't read, so how it sets ArgsWorker.tool isn't known @ fixture.reflective.ArgsWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Hammer, so no Spring proxy is in the way @ fixture.reflective.ArgsWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Wrench, so no Spring proxy is in the way @ fixture.reflective.ArgsWorker#work(Ljava/lang/String;)V:15@5
+fixture.reflective.CreatedWorker#work(java.lang.String) | [fixture.reflective.Hammer#use(java.lang.String), fixture.reflective.Wrench#use(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because fixture.reflective.Workshop#create() makes a CreatedWorker with AutowireCapableBeanFactory.createBean, which Spring injects as it makes it, which isn't read for an object that isn't a bean, so how it sets CreatedWorker.tool isn't known @ fixture.reflective.CreatedWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Hammer, so no Spring proxy is in the way @ fixture.reflective.CreatedWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Wrench, so no Spring proxy is in the way @ fixture.reflective.CreatedWorker#work(Ljava/lang/String;)V:15@5
+fixture.reflective.ProvidedWorker#work(java.lang.String) | [fixture.reflective.Hammer#use(java.lang.String), fixture.reflective.Wrench#use(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because fixture.reflective.Workshop#provided() makes a ProvidedWorker with ObjectProvider.getObject, given explicit constructor arguments, which aren't read, so how it sets ProvidedWorker.tool isn't known @ fixture.reflective.ProvidedWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Hammer, so no Spring proxy is in the way @ fixture.reflective.ProvidedWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Wrench, so no Spring proxy is in the way @ fixture.reflective.ProvidedWorker#work(Ljava/lang/String;)V:15@5
+fixture.reflective.ReflectWorker#work(java.lang.String) | [fixture.reflective.Hammer#use(java.lang.String), fixture.reflective.Wrench#use(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because fixture.reflective.Workshop#reflect() makes a ReflectWorker with Constructor.newInstance, whose constructor arguments aren't read, so how it sets ReflectWorker.tool isn't known @ fixture.reflective.ReflectWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Hammer, so no Spring proxy is in the way @ fixture.reflective.ReflectWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Wrench, so no Spring proxy is in the way @ fixture.reflective.ReflectWorker#work(Ljava/lang/String;)V:15@5
+fixture.reflective.UtilWorker#work(java.lang.String) | [fixture.reflective.Hammer#use(java.lang.String), fixture.reflective.Wrench#use(java.lang.String)] | UNKNOWN  [UNKNOWN]
+    because fixture.reflective.Workshop#util() makes a UtilWorker with BeanUtils.instantiateClass, whose constructor arguments aren't read, so how it sets UtilWorker.tool isn't known @ fixture.reflective.UtilWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Hammer, so no Spring proxy is in the way @ fixture.reflective.UtilWorker#work(Ljava/lang/String;)V:15@5
+    because no advisor applies to Wrench, so no Spring proxy is in the way @ fixture.reflective.UtilWorker#work(Ljava/lang/String;)V:15@5
+
+from method m, m.calls c
+where m.owner.package == "fixture.beanrules" and c.target.owner.package == "fixture.beanrules" and c.kind != "NEW"
+select m, targets(c), proxied(c)
+-- 10 rows, complete, under callDepth 8, scope App: m | targets(c) | proxied(c)
+fixture.beanrules.EmUser#go(java.lang.String) | [] | UNKNOWN  [UNKNOWN]
+    because EmUser.port is qualified @Qualifier("emNone"): no bean matches @ fixture.beanrules.EmUser#go(Ljava/lang/String;)Ljava/lang/String;:17@5
+    because Spring injects nothing into EmUser.port: it is qualified @Qualifier("emNone"): no bean matches; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.beanrules.EmUser#go(Ljava/lang/String;)Ljava/lang/String;:17@5
+fixture.beanrules.EmUser#boo(java.lang.String) | [] | UNKNOWN  [UNKNOWN]
+    because Spring injects nothing into EmUser.ghost: no application bean is a fixture.beanrules.EmGhost; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.beanrules.EmUser#boo(Ljava/lang/String;)Ljava/lang/String;:21@5
+fixture.beanrules.RawUser#open(java.lang.String) | [fixture.beanrules.RawAppleBox#open(java.lang.String)] | FALSE
+    because bean rawRawBox is a raw fixture.beanrules.RawBox, which Spring matches only in its fallback pass, and its strict pass finds rawAppleBox @ fixture.beanrules.RawUser#open(Ljava/lang/String;)Ljava/lang/String;:15@5
+    because no advisor applies to any method of RawAppleBox, so Spring doesn't proxy bean rawAppleBox (RawAppleBox) @ fixture.beanrules.RawUser#open(Ljava/lang/String;)Ljava/lang/String;:15@5
+fixture.beanrules.RawUser#openPear(java.lang.String) | [fixture.beanrules.RawRawBox#open(java.lang.String)] | FALSE
+    because bean rawAppleBox isn't a fixture.beanrules.RawBox<fixture.beanrules.RawPear>: its type arguments differ @ fixture.beanrules.RawUser#openPear(Ljava/lang/String;)Ljava/lang/String;:19@5
+    because no bean is a fixture.beanrules.RawBox<fixture.beanrules.RawPear> by its type arguments, so Spring's fallback pass takes rawRawBox, whose type arguments it can't resolve @ fixture.beanrules.RawUser#openPear(Ljava/lang/String;)Ljava/lang/String;:19@5
+    because no advisor applies to any method of RawRawBox, so Spring doesn't proxy bean rawRawBox (RawRawBox) @ fixture.beanrules.RawUser#openPear(Ljava/lang/String;)Ljava/lang/String;:19@5
+fixture.beanrules.RsUser#open(java.lang.String) | [fixture.beanrules.RsBeta#open(java.lang.String)] | FALSE
+    because Spring injects rsBeta into RsUser.rsBeta by name: @Resource looks its name, rsBeta, up as a bean name first @ fixture.beanrules.RsUser#open(Ljava/lang/String;)Ljava/lang/String;:27@5
+    because no advisor applies to any method of RsBeta, so Spring doesn't proxy bean rsBeta (RsBeta) @ fixture.beanrules.RsUser#open(Ljava/lang/String;)Ljava/lang/String;:27@5
+fixture.beanrules.RsUser#openNamed(java.lang.String) | [fixture.beanrules.RsBeta#open(java.lang.String)] | FALSE
+    because Spring injects rsBeta into RsUser.named by name: @Resource looks the name it is given, rsBeta, up as a bean name first @ fixture.beanrules.RsUser#openNamed(Ljava/lang/String;)Ljava/lang/String;:31@5
+    because no advisor applies to any method of RsBeta, so Spring doesn't proxy bean rsBeta (RsBeta) @ fixture.beanrules.RsUser#openNamed(Ljava/lang/String;)Ljava/lang/String;:31@5
+fixture.beanrules.RsUser#openOther(java.lang.String) | [fixture.beanrules.RsAlpha#open(java.lang.String)] | FALSE
+    because no bean is named other, so Spring injects RsUser.other by type (@Resource's fallback) @ fixture.beanrules.RsUser#openOther(Ljava/lang/String;)Ljava/lang/String;:35@5
+    because Spring injects rsAlpha into RsUser.other, the @Primary one among rsAlpha, rsBeta @ fixture.beanrules.RsUser#openOther(Ljava/lang/String;)Ljava/lang/String;:35@5
+    because no advisor applies to any method of RsAlpha, so Spring doesn't proxy bean rsAlpha (RsAlpha) @ fixture.beanrules.RsUser#openOther(Ljava/lang/String;)Ljava/lang/String;:35@5
+fixture.beanrules.RsUser#openSetter(java.lang.String) | [fixture.beanrules.RsBeta#open(java.lang.String)] | FALSE
+    because Spring injects rsBeta into parameter 0 of fixture.beanrules.RsUser#setRsBeta(fixture.beanrules.RsGate) by name: @Resource looks its method's property name, rsBeta, up as a bean name first @ fixture.beanrules.RsUser#openSetter(Ljava/lang/String;)Ljava/lang/String;:39@5
+    because no advisor applies to any method of RsBeta, so Spring doesn't proxy bean rsBeta (RsBeta) @ fixture.beanrules.RsUser#openSetter(Ljava/lang/String;)Ljava/lang/String;:39@5
+fixture.beanrules.TieUser#go(java.lang.String) | [fixture.beanrules.TieC#go(java.lang.String)] | FALSE
+    because Spring injects tieC into parameter 0 of fixture.beanrules.TieUser#new(fixture.beanrules.TiePort), the one among tieA, tieB, tieC of highest @Priority (1) @ fixture.beanrules.TieUser#go(Ljava/lang/String;)Ljava/lang/String;:14@5
+    because no advisor applies to any method of TieC, so Spring doesn't proxy bean tieC (TieC) @ fixture.beanrules.TieUser#go(Ljava/lang/String;)Ljava/lang/String;:14@5
+fixture.beanrules.WildUser#dump(java.lang.String) | [fixture.beanrules.WildIntBin#dump(java.lang.String)] | FALSE
+    because bean wildStrBin isn't a fixture.beanrules.WildBin<? extends java.lang.Number>: its type arguments differ @ fixture.beanrules.WildUser#dump(Ljava/lang/String;)Ljava/lang/String;:13@5
+    because no advisor applies to any method of WildIntBin, so Spring doesn't proxy bean wildIntBin (WildIntBin) @ fixture.beanrules.WildUser#dump(Ljava/lang/String;)Ljava/lang/String;:13@5

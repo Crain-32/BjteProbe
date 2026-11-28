@@ -1,0 +1,76 @@
+with domain spring { // every relation and function below is the spring domain's
+// Where authorities come from: the mechanisms each chain authenticates with, the JWT
+// converters a chain uses and what they leave at Security's defaults, Boot's resource-server properties, and roles
+// ordered by the role hierarchies. No relation of its own: the authority grammar's steps on trace, version facts and
+// queries over them. Definitions are the sources, so each join starts from a few rows.
+def chainRoots() = from trace c where c.grammar == "httpSecurity" and c.outcome == "ROOT" select c
+def mechanisms() = from trace s where s.grammar == "httpSecurity" and (s.kind == "Authentication" or s.kind == "BearerToken") select s
+
+// Authentication mechanisms per chain, in the order Security tries the chains: a chain bean's steps are those whose
+// root is its @Bean method's chain, and a bean whose conditions don't hold is no chain.
+from bean b, b.beanMethod m, chainRoots() c, mechanisms() s
+where c.method == m and s.root == c.root and enabled(b)
+select b.name, order(b), s.effect
+orderedBy priorityOrdered(b) then order(b), registered(b), s.index
+// Security 5.x adapters: their configure method's chain. The 2.7 fixture's are off (fixture.security.adapters), since
+// Security 5.x refuses adapters beside chain beans (adapterChainConflict).
+from bean b, chainRoots() c, mechanisms() s
+where b.class == WebSecurityConfigurerAdapter and c.method.owner == b.class and s.root == c.root
+select b.name, enabled(b), order(b), s.effect
+orderedBy priorityOrdered(b) then order(b), registered(b), s.index
+// Boot's default chain authenticates with form login and basic, where the application declares no chain.
+from bootDefaultChain c where c.kind == "Authentication" select c.effect, c.applies
+// What Security refuses to start with, at this version.
+from adapterChainConflict c select c.configurer, c.chain, c.failure, c.source
+
+// The JWT converters' setters: each a Set step on the object it configures, which is where that object is made.
+from trace s
+where s.grammar == "authority" and s.kind == "Set"
+select s.state, s.call, s.value, s.valueType, s.object
+// What a converter does where nothing sets it, and whether the setter exists at this version.
+from jwtAuthorityDefault d select d.type, d.setter, d.value, d.settable
+
+// The converter a chain's jwt() is given is the object its setters configure: the setting's argObject is their
+// object, and the authorities converter it is given is, by valueObject, the object of that converter's setters.
+def converterSettings() = from trace e where e.grammar == "httpSecurity" and e.call == "jwtAuthenticationConverter" select e
+def converterSets() = from trace c where c.grammar == "authority" and c.kind == "Set" select c
+from bean b, b.beanMethod m, chainRoots() r, converterSettings() e, converterSets() c
+where e.grammar == "httpSecurity" and c.grammar == "authority" and r.method == m and e.root == r.root and c.object == e.argObject
+select b.name, e.argType, c.call, c.value, c.valueType
+from converterSettings() e, converterSets() j, converterSets() g
+where e.grammar == "httpSecurity" and j.grammar == "authority" and g.grammar == "authority" and j.object == e.argObject
+    and j.call == "setJwtGrantedAuthoritiesConverter" and g.object == j.valueObject
+select e.argType, g.call, g.value
+
+// The defaults a converter keeps: a settable default whose setter its chain doesn't call. The exists is restricted to
+// one converter's chain (root), so it depends on that chain alone.
+def isSet(root: Location, setter: String) = exists trace s where s.root == root and s.grammar == "authority" and s.call == setter
+def converterRoots() = from trace r
+    where r.grammar == "authority" and r.outcome == "ROOT" and (r.state == "GRANTED_AUTHORITIES" or r.state == "JWT_CONVERTER")
+    select r
+from converterRoots() r, jwtAuthorityDefault d
+where (r.state == "GRANTED_AUTHORITIES" and d.type.simpleName == "JwtGrantedAuthoritiesConverter"
+        or r.state == "JWT_CONVERTER" and d.type.simpleName == "JwtAuthenticationConverter")
+    and d.settable and not isSet(r.root, d.setter)
+select r.method, d.setter, d.value
+
+// Boot's resource-server properties: the setter each feeds, whether it makes Boot build its converter, whether the
+// application's beans leave Boot's in place, and the value the configuration gives it.
+from resourceServerProperty r select r.key, r.target, r.setter, r.triggers, r.applies, propertyValue(r.key)
+
+// The role hierarchy: setHierarchy or fromHierarchy text, or the builder's steps.
+from trace s
+where s.grammar == "authority" and (s.kind == "Hierarchy" or s.kind == "RolePrefix" or s.kind == "Role" or s.kind == "Implies")
+select s.kind, s.call, s.value, s.implied
+// Its edges are roles, ordered by the hierarchies: roles no path joins are incomparable, so orderedBy labels them
+// UNKNOWN (the builder fixture's ROLE_USER and ROLE_GUEST), and < and > on them are UNKNOWN.
+from trace s, s.edge h
+where s.grammar == "authority"
+select h.higher.name, h.lower.name, h.higher > h.lower, h.lower > h.higher
+orderedBy h.lower
+// hasRole("ADMIN") checks role("ADMIN"): with the fixtures' empty prefix that is the authority ADMIN, which the
+// hierarchy doesn't name, so whether it implies a hierarchy role is UNKNOWN; the authority ROLE_ADMIN does.
+from trace s, s.edge h
+where s.grammar == "authority"
+select h.lower.name, role("ADMIN").name, role("ADMIN") > h.lower, authority("ROLE_ADMIN") > h.lower
+}

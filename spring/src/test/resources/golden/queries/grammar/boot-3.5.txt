@@ -1,0 +1,690 @@
+from trace s
+where s.outcome == "ROOT"
+select s.grammar, s.state, s.call, s.args, s.root
+-- 36 rows, complete: s.grammar | s.state | s.call | s.args | s.root
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:14@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.dsl.AuditDsl#configure(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V:19@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:19@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:29@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:25@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:35@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:43@10
+"httpSecurity" | "WEB" | "" | "p0(web)" | fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:22@1
+"httpSecurity" | "WEB" | "" | "p0(web)" | fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:17@1
+"httpSecurity" | "WEB" | "" | "p0(web)" | fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V:13@1
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:15@10
+"httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:22@10
+"httpClient" | "TEMPLATE_BUILDER" | "" | "p0(restTemplateBuilder)" | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@8
+"httpClient" | "CLIENT_BUILDER" | "" | "p1(webClientBuilder)" | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@21
+"httpClient" | "CLIENT_BUILDER" | "" | "p2(restClientBuilder)" | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@38
+"httpClient" | "REST_TEMPLATE" | "" | "this.restTemplate" | fixture.client.Clients#user(Ljava/lang/String;)Ljava/lang/String;:24@16
+"httpClient" | "REST_TEMPLATE" | "" | "this.restTemplate" | fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+"httpClient" | "CLIENT" | "" | "this.webClient" | fixture.client.Clients#order(Ljava/lang/String;)Lreactor/core/publisher/Mono;:34@4
+"httpClient" | "CLIENT" | "" | "this.restClient" | fixture.client.Clients#invoice(Ljava/lang/String;)Ljava/lang/String;:38@4
+"serverHttpSecurity" | "HTTP" | "" | "p0(http)" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+"serverHttpSecurity" | "HTTP" | "" | "p0(http)" | fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:53@10
+"serverHttpSecurity" | "HTTP" | "" | "p0(http)" | fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:24@13
+"authority" | "GRANTED_AUTHORITIES" | "" | "new JwtGrantedAuthoritiesConverter()" | fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;:54@11
+"authority" | "JWT_CONVERTER" | "" | "new JwtAuthenticationConverter()" | fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;:58@36
+"authority" | "HIERARCHY_BUILDER" | "withDefaultRolePrefix" | "" | fixture.security.auth.AuthChainsConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;:72@0
+"webMvcFn" | "ROUTER" | "route" | "RequestPredicates#POST(\"/routed/orders/{id}\"), fn RoutedOrderHandler#create(p0(handler))" | fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+"webMvcFn" | "BUILDER" | "route" | "" | fixture.routers.RouterConfig#orderRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:31@0
+"webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/items\"), fn OrderHandler#list(p0(orders))" | fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:38@16
+"webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/public/routes/{id}\"), fn OrderHandler#get(p0(orders))" | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:45@16
+"webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/orders\"), fn OrderHandler#list(p0(orders))" | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:48@102
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where s.grammar == "httpSecurity" and s.outcome != "ROOT"
+select s.index, s.depth, s.outcome, s.state, s.call, s.effect
+-- 150 rows, partial: s.index | s.depth | s.outcome | s.state | s.call | s.effect
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatchers" | ""
+2 | 1 | "RECOGNISED" | "MATCHERS" | "requestMatchers" | "SecurityMatcher(REQUEST, [\"/api/**\"])"
+3 | 1 | "RECOGNISED" | "MATCHERS" | "requestMatchers" | "SecurityMatcher(REQUEST, HttpMethod.GET, [\"/v2/**\"])"
+4 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+5 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+6 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+7 | 0 | "RECOGNISED" | "HTTP" | "oauth2ResourceServer" | "Authentication(OAUTH2_RESOURCE_SERVER)"
+8 | 1 | "RECOGNISED" | "CONFIGURER" | "jwt" | "BearerToken(JWT)"
+9 | 2 | "RECOGNISED" | "CONFIGURER" | "jwtAuthenticationConverter" | "Setting(jwtAuthenticationConverter, [new JwtAuthenticationConverter()])"
+10 | 0 | "RECOGNISED" | "HTTP" | "httpBasic" | "Authentication(HTTP_BASIC)"
+11 | 1 | "RECOGNISED" | "CONFIGURER" | "realmName" | "Setting(realmName, [\"api\"])"
+12 | 0 | "RECOGNISED" | "HTTP" | "addFilterBefore" | "AddFilter(BEFORE, new ForwardedHeaderFilter(), BasicAuthenticationFilter.class)"
+13 | 0 | "RECOGNISED" | "HTTP" | "addFilterAfter" | "AddFilter(AFTER, p1(auditFilter), BearerTokenAuthenticationFilter.class)"
+14 | 0 | "KEPT" | "HTTP" | "requiresChannel" | ""
+15 | 1 | "OPAQUE" | "HTTP|CONFIGURER" | "anyRequest" | ""
+16 | 1 | "OPAQUE" | "HTTP|CONFIGURER" | "requiresSecure" | ""
+17 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/web/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+4 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+5 | 0 | "RECOGNISED" | "HTTP" | "formLogin" | "Authentication(FORM_LOGIN)"
+6 | 1 | "RECOGNISED" | "CONFIGURER" | "loginPage" | "Setting(loginPage, [\"/web/login\"])"
+7 | 1 | "KEPT" | "CONFIGURER" | "permitAll" | ""
+8 | 0 | "RECOGNISED" | "HTTP" | "rememberMe" | "Authentication(REMEMBER_ME)"
+9 | 1 | "RECOGNISED" | "CONFIGURER" | "key" | "Setting(key, [\"remember-key\"])"
+10 | 1 | "RECOGNISED" | "CONFIGURER" | "tokenValiditySeconds" | "Setting(tokenValiditySeconds, [3600])"
+11 | 0 | "RECOGNISED" | "HTTP" | "oneTimeTokenLogin" | "Authentication(ONE_TIME_TOKEN_LOGIN)"
+12 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/public/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/public/**\"])"
+4 | 1 | "RECOGNISED" | "RULE" | "permitAll" | "Access(permitAll)"
+5 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, HttpMethod.POST, [\"/admin/**\"])"
+6 | 1 | "RECOGNISED" | "RULE" | "hasRole" | "Access(hasRole, [\"ADMIN\"])"
+7 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+8 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+9 | 0 | "RECOGNISED" | "HTTP" | "httpBasic" | "Authentication(HTTP_BASIC)"
+10 | 0 | "RECOGNISED" | "HTTP" | "csrf" | "Configure(csrf)"
+11 | 1 | "RECOGNISED" | "CONFIGURER" | "disable" | "Disable"
+12 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/legacy/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 0 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/legacy/public/**\"])"
+4 | 0 | "RECOGNISED" | "RULE" | "permitAll" | "Access(permitAll)"
+5 | 0 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+6 | 0 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+7 | 0 | "RECOGNISED" | "URLS" | "and" | ""
+8 | 0 | "RECOGNISED" | "HTTP" | "httpBasic" | "Authentication(HTTP_BASIC)"
+9 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/dispatch/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "OPAQUE" | "URLS" | "withObjectPostProcessor" | ""
+4 | 1 | "RESOLVED" | "URLS" | "dispatcherTypeMatchers" | "Match(DISPATCHER_TYPE, [DispatcherType.FORWARD, DispatcherType.ERROR])"
+5 | 1 | "RECOGNISED" | "RULE" | "permitAll" | "Access(permitAll)"
+6 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/dispatch/admin/**\"])"
+7 | 1 | "RECOGNISED" | "RULE" | "hasRole" | "Access(hasRole, [\"ADMIN\"])"
+8 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+9 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+10 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "addFilterAfter" | "AddFilter(AFTER, new ShallowEtagHeaderFilter(), AnonymousAuthenticationFilter.class)"
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/dsl/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "with" | "CustomDsl(new AuditDsl())"
+3 | 1 | "KEPT" | "CONFIGURER" | "level" | ""
+4 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+5 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+6 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+7 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/secure/**\"])"
+2 | 0 | "OPAQUE" | "HTTP" | "requiresChannel" | ""
+3 | 0 | "OPAQUE" | "HTTP|CONFIGURER" | "anyRequest" | ""
+4 | 0 | "OPAQUE" | "HTTP|CONFIGURER" | "requiresSecure" | ""
+5 | 0 | "RETURNED" | "HTTP|CONFIGURER" | "and" | ""
+6 | 0 | "RECOGNISED" | "HTTP" | "httpBasic" | "Authentication(HTTP_BASIC)"
+7 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/open/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+4 | 1 | "RECOGNISED" | "RULE" | "permitAll" | "Access(permitAll)"
+5 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/closed/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+4 | 1 | "RECOGNISED" | "RULE" | "denyAll" | "Access(denyAll)"
+5 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/kiosk/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/kiosk/admin/**\"])"
+4 | 1 | "RECOGNISED" | "RULE" | "hasRole" | "Access(hasRole, [\"ADMIN\"])"
+5 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+6 | 1 | "RECOGNISED" | "RULE" | "permitAll" | "Access(permitAll)"
+7 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "WEB" | "ignoring" | ""
+2 | 0 | "RECOGNISED" | "IGNORED" | "requestMatchers" | "Ignore(REQUEST, HttpMethod.HEAD, [\"/ignored-union/status\"])"
+1 | 0 | "RECOGNISED" | "WEB" | "ignoring" | ""
+2 | 0 | "RECOGNISED" | "IGNORED" | "requestMatchers" | "Ignore(REQUEST, HttpMethod.GET, [\"/ignored-union/status\"])"
+1 | 0 | "RECOGNISED" | "WEB" | "ignoring" | ""
+2 | 0 | "RECOGNISED" | "IGNORED" | "requestMatchers" | "Ignore(REQUEST, [\"/static/**\", \"/favicon.ico\"])"
+3 | 0 | "RECOGNISED" | "IGNORED" | "requestMatchers" | "Ignore(REQUEST, HttpMethod.GET, [\"/status\"])"
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(ANT, [\"/legacy-api/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(PATH_PATTERN, HttpMethod.DELETE, [\"/legacy-api/items/**\"])"
+4 | 1 | "RECOGNISED" | "RULE" | "hasRole" | "Access(hasRole, [\"ADMIN\"])"
+5 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REGEX, [\"/legacy-api/v[0-9]+/.*\"])"
+6 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+7 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(ANT, \"GET\", [\"/legacy-api/health\"])"
+8 | 1 | "RECOGNISED" | "RULE" | "permitAll" | "Access(permitAll)"
+9 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(CUSTOM, [PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()])"
+10 | 1 | "RECOGNISED" | "RULE" | "permitAll" | "Access(permitAll)"
+11 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/legacy-api/ops/**\"])"
+12 | 1 | "RECOGNISED" | "RULE" | "access" | "Access(access, [AuthorizationManagers#allOf(AuthorizationManager[]{0: AuthorityAuthorizationManager#hasRole(\"OPS\"), 1: AuthorizationManagers#not(IpAddressAuthorizationManager#hasIpAddress(\"10.0.0.0/8\"))})])"
+13 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/legacy-api/expr/**\"])"
+14 | 1 | "RECOGNISED" | "RULE" | "access" | "Access(access, [new WebExpressionAuthorizationManager(\"hasRole('ADMIN')\")])"
+15 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+16 | 1 | "RECOGNISED" | "RULE" | "denyAll" | "Access(denyAll)"
+17 | 0 | "RECOGNISED" | "HTTP" | "oauth2ResourceServer" | "Authentication(OAUTH2_RESOURCE_SERVER)"
+18 | 1 | "RECOGNISED" | "CONFIGURER" | "opaqueToken" | "BearerToken(OPAQUE)"
+19 | 2 | "RECOGNISED" | "CONFIGURER" | "introspectionUri" | "Setting(introspectionUri, [\"https://idp.example.com/introspect\"])"
+20 | 2 | "KEPT" | "CONFIGURER" | "introspectionClientCredentials" | ""
+21 | 0 | "RECOGNISED" | "HTTP" | "x509" | "Authentication(X509)"
+22 | 1 | "RECOGNISED" | "CONFIGURER" | "subjectPrincipalRegex" | "Setting(subjectPrincipalRegex, [\"CN=(.*?)(?:,|$)\"])"
+23 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/accounts/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/accounts/signup/**\"])"
+4 | 1 | "RECOGNISED" | "RULE" | "not" | ""
+5 | 1 | "RECOGNISED" | "NEGATED" | "authenticated" | "Not(Access(authenticated))"
+6 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/accounts/{username}/admin/**\"])"
+7 | 1 | "RECOGNISED" | "RULE" | "not" | ""
+8 | 1 | "RECOGNISED" | "NEGATED" | "hasVariable" | ""
+9 | 1 | "RECOGNISED" | "NEGATED_VARIABLE" | "equalTo" | "Not(Access(hasVariable, [\"username\", fn Principal#getName]))"
+10 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/accounts/{username}/**\"])"
+11 | 1 | "RECOGNISED" | "RULE" | "hasVariable" | ""
+12 | 1 | "RECOGNISED" | "VARIABLE" | "equalTo" | "Access(hasVariable, [\"username\", fn Principal#getName])"
+13 | 1 | "RECOGNISED" | "URLS" | "requestMatchers" | "Match(REQUEST, [\"/accounts/billing/**\"])"
+14 | 1 | "RECOGNISED" | "RULE" | "not" | ""
+15 | 1 | "RECOGNISED" | "NEGATED" | "hasRole" | "Not(Access(hasRole, [\"TRIAL\"]))"
+16 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+17 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+18 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/reports/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+4 | 1 | "RECOGNISED" | "RULE" | "authenticated" | "Access(authenticated)"
+5 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+1 | 0 | "RECOGNISED" | "HTTP" | "securityMatcher" | "SecurityMatcher(REQUEST, [\"/admin/**\"])"
+2 | 0 | "RECOGNISED" | "HTTP" | "authorizeHttpRequests" | "Authorize(MANAGER)"
+3 | 1 | "RECOGNISED" | "URLS" | "anyRequest" | "AnyRequest"
+4 | 1 | "RECOGNISED" | "RULE" | "hasRole" | "Access(hasRole, [\"ADMIN\"])"
+5 | 0 | "RECOGNISED" | "HTTP" | "build" | ""
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.kind == "Access" or s.kind == "Not"
+select s.effect, s.outcome, s.root
+-- 39 rows, partial: s.effect | s.outcome | s.root
+"Access(authenticated)" | "RECOGNISED" | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+"Access(authenticated)" | "RECOGNISED" | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+"Access(permitAll)" | "RECOGNISED" | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+"Access(hasRole, [\"ADMIN\"])" | "RECOGNISED" | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+"Access(authenticated)" | "RECOGNISED" | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+"Access(permitAll)" | "RECOGNISED" | fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:14@10
+"Access(authenticated)" | "RECOGNISED" | fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:14@10
+"Access(permitAll)" | "RECOGNISED" | fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Access(hasRole, [\"ADMIN\"])" | "RECOGNISED" | fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Access(authenticated)" | "RECOGNISED" | fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Access(authenticated)" | "RECOGNISED" | fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:19@10
+"Access(permitAll)" | "RECOGNISED" | fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:25@10
+"Access(denyAll)" | "RECOGNISED" | fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:35@10
+"Access(hasRole, [\"ADMIN\"])" | "RECOGNISED" | fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:43@10
+"Access(permitAll)" | "RECOGNISED" | fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:43@10
+"Access(hasRole, [\"ADMIN\"])" | "RECOGNISED" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Access(authenticated)" | "RECOGNISED" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Access(permitAll)" | "RECOGNISED" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Access(permitAll)" | "RECOGNISED" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Access(access, [AuthorizationManagers#allOf(AuthorizationManager[]{0: AuthorityAuthorizationManager#hasRole(\"OPS\"), 1: AuthorizationManagers#not(IpAddressAuthorizationManager#hasIpAddress(\"10.0.0.0/8\"))})])" | "RECOGNISED" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Access(access, [new WebExpressionAuthorizationManager(\"hasRole('ADMIN')\")])" | "RECOGNISED" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Access(denyAll)" | "RECOGNISED" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Not(Access(authenticated))" | "RECOGNISED" | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Not(Access(hasVariable, [\"username\", fn Principal#getName]))" | "RECOGNISED" | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Access(hasVariable, [\"username\", fn Principal#getName])" | "RECOGNISED" | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Not(Access(hasRole, [\"TRIAL\"]))" | "RECOGNISED" | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Access(authenticated)" | "RECOGNISED" | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"Access(authenticated)" | "RECOGNISED" | fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:15@10
+"Access(hasRole, [\"ADMIN\"])" | "RECOGNISED" | fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:22@10
+"Access(permitAll)" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+"Access(hasRole, [\"ADMIN\"])" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+"Access(hasAnyAuthority, [\"SCOPE_delete\", \"SCOPE_admin\"])" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+"Access(hasIpAddress, [\"10.0.0.0/8\"])" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+"Access(access, [AuthorityReactiveAuthorizationManager#hasRole(\"AUDITOR\")])" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+"Access(authenticated)" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:34@13
+"Access(permitAll)" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:53@10
+"Access(authenticated)" | "RECOGNISED" | fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:53@10
+"Access(permitAll)" | "RECOGNISED" | fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:24@13
+"Access(hasRole, [\"ADMIN\"])" | "RECOGNISED" | fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:24@13
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where s.outcome != "ROOT" and s.outcome != "RECOGNISED" and s.outcome != "RESOLVED"
+select s.grammar, s.state, s.call, s.outcome, s.location
+-- 17 rows, partial: s.grammar | s.state | s.call | s.outcome | s.location
+"httpSecurity" | "HTTP" | "requiresChannel" | "KEPT" | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:37@57
+"httpSecurity" | "HTTP|CONFIGURER" | "anyRequest" | "OPAQUE" | fixture.security.auth.AuthChainsConfig#lambda$apiChain$5(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V:37@1
+"httpSecurity" | "HTTP|CONFIGURER" | "requiresSecure" | "OPAQUE" | fixture.security.auth.AuthChainsConfig#lambda$apiChain$5(Lorg/springframework/security/config/annotation/web/configurers/ChannelSecurityConfigurer$ChannelRequestMatcherRegistry;)V:37@7
+"httpSecurity" | "CONFIGURER" | "permitAll" | "KEPT" | fixture.security.auth.AuthChainsConfig#lambda$webChain$1(Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;)V:45@6
+"httpSecurity" | "URLS" | "withObjectPostProcessor" | "OPAQUE" | fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:20@4
+"httpSecurity" | "CONFIGURER" | "level" | "KEPT" | fixture.security.dsl.DslChainsConfig#lambda$dslChain$0(Lfixture/security/dsl/AuditDsl;)V:20@3
+"httpSecurity" | "HTTP" | "requiresChannel" | "OPAQUE" | fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@13
+"httpSecurity" | "HTTP|CONFIGURER" | "anyRequest" | "OPAQUE" | fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@16
+"httpSecurity" | "HTTP|CONFIGURER" | "requiresSecure" | "OPAQUE" | fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@22
+"httpSecurity" | "HTTP|CONFIGURER" | "and" | "RETURNED" | fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+"httpSecurity" | "CONFIGURER" | "introspectionClientCredentials" | "KEPT" | fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$2(Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer$OpaqueTokenConfigurer;)V:40@10
+"httpClient" | "REST_TEMPLATE" | "Clients.restTemplate" | "HANDED" | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+"httpClient" | "CLIENT" | "Clients.webClient" | "HANDED" | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+"httpClient" | "CLIENT" | "Clients.restClient" | "HANDED" | fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+"serverHttpSecurity" | "HTTP" | "securityContextRepository" | "KEPT" | fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;:44@43
+"serverHttpSecurity" | "SPEC" | "frameOptions" | "KEPT" | fixture.reactive.ReactiveSecurityConfig#lambda$webChain$2(Lorg/springframework/security/config/web/server/ServerHttpSecurity$HeaderSpec;)V:59@6
+"serverHttpSecurity" | "HTTP|SPEC" | "disable" | "RETURNED" | fixture.reactive.ReactiveSecurityConfig#lambda$webChain$3(Lorg/springframework/security/config/web/server/ServerHttpSecurity$HeaderSpec$FrameOptionsSpec;)V:59@1
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where s.outcome == "RESOLVED"
+select s.grammar, s.state, s.call, s.effect, s.skipped, s.location
+-- 1 row, partial: s.grammar | s.state | s.call | s.effect | s.skipped | s.location
+"httpSecurity" | "URLS" | "dispatcherTypeMatchers" | "Match(DISPATCHER_TYPE, [DispatcherType.FORWARD, DispatcherType.ERROR])" | "withObjectPostProcessor" | fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where s.grammar == "httpClient" and s.effect != ""
+select s.kind, s.effect
+-- 14 rows, partial: s.kind | s.effect
+"BaseUrl" | "BaseUrl(\"http://users-service\")"
+"Build" | "Build"
+"BaseUrl" | "BaseUrl(\"http://orders-service\")"
+"Build" | "Build"
+"BaseUrl" | "BaseUrl(\"http://billing-service\")"
+"Build" | "Build"
+"Exchange" | "Exchange(getForObject, [\"/users/{id}\", String.class, p0(id)])"
+"Exchange" | "Exchange(getForObject, [concat(oneof(\"http://accounts.internal\" | \"https://accounts.example.com\"), \"/accounts/\", p0(id)), String.class])"
+    because p0(id) not fixed: it is a parameter of Clients#account, which its caller passes @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+"Request" | "Request(get)"
+"Uri" | "Uri([\"/orders/{id}\", p0(id)])"
+"Body" | "Body(bodyToMono, [String.class])"
+"Request" | "Request(get)"
+"Uri" | "Uri([\"/invoices/{id}\", p0(id)])"
+"Body" | "Body(body, [String.class])"
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where s.call == "dispatcherTypeMatchers"
+select s
+-- 1 row, partial: s
+URLS.dispatcherTypeMatchers(DispatcherType[]{0: DispatcherType.FORWARD, 1: DispatcherType.ERROR}) => Match(DISPATCHER_TYPE, [DispatcherType.FORWARD, DispatcherType.ERROR]) (resolved past withObjectPostProcessor)
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Match"
+select s.method, s.matcherKind, s.httpMethod, s.patterns
+-- 16 rows, partial: s.method | s.matcherKind | s.httpMethod | s.patterns
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/public/**"]
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "POST" | ["/admin/**"]
+fixture.security.chained.ChainedSecurityConfig#legacy(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/legacy/public/**"]
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | DISPATCHER_TYPE | UNKNOWN | ["FORWARD", "ERROR"]
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/dispatch/admin/**"]
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/kiosk/admin/**"]
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | PATH_PATTERN | "DELETE" | ["/legacy-api/items/**"]
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REGEX | UNKNOWN | ["/legacy-api/v[0-9]+/.*"]
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ANT | "GET" | ["/legacy-api/health"]
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | CUSTOM | UNKNOWN | UNKNOWN
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/legacy-api/ops/**"]
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/legacy-api/expr/**"]
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/accounts/signup/**"]
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/accounts/{username}/admin/**"]
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/accounts/{username}/**"]
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | UNKNOWN | ["/accounts/billing/**"]
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s, s.*httpSecurity.patterns* p
+where s.grammar == "httpSecurity" and s.kind == "Match" and p != "/**"
+select s.method, s.matcherKind, p
+-- 16 rows, partial: s.method | s.matcherKind | p
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/public/**"
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/admin/**"
+fixture.security.chained.ChainedSecurityConfig#legacy(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/legacy/public/**"
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | DISPATCHER_TYPE | "FORWARD"
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | DISPATCHER_TYPE | "ERROR"
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/dispatch/admin/**"
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/kiosk/admin/**"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | PATH_PATTERN | "/legacy-api/items/**"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REGEX | "/legacy-api/v[0-9]+/.*"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | ANT | "/legacy-api/health"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/legacy-api/ops/**"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/legacy-api/expr/**"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/accounts/signup/**"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/accounts/{username}/admin/**"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/accounts/{username}/**"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | REQUEST | "/accounts/billing/**"
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Authorize"
+select s.api, s.root
+-- 13 rows, partial: s.api | s.root
+MANAGER | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+MANAGER | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+MANAGER | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+MANAGER | fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:14@10
+MANAGER | fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+MANAGER | fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:19@10
+MANAGER | fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:25@10
+MANAGER | fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:35@10
+MANAGER | fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:43@10
+MANAGER | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+MANAGER | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+MANAGER | fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:15@10
+MANAGER | fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:22@10
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "SecurityMatcher" and s.matcherKind == "REQUEST"
+select s.patterns[0], s.root
+-- 14 rows, complete: s.patterns[0] | s.root
+"/api/**" | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+"/v2/**" | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+"/web/**" | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+"/public/**" | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+"/legacy/**" | fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:14@10
+"/dispatch/**" | fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"/dsl/**" | fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:19@10
+"/secure/**" | fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:29@10
+"/open/**" | fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:25@10
+"/closed/**" | fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:35@10
+"/kiosk/**" | fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:43@10
+"/accounts/**" | fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:18@10
+"/reports/**" | fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:15@10
+"/admin/**" | fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:22@10
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Access"
+select s.rule, s.ruleArgs
+-- 26 rows, partial: s.rule | s.ruleArgs
+"authenticated" | []
+"authenticated" | []
+"permitAll" | []
+"hasRole" | ["ADMIN"]
+"authenticated" | []
+"permitAll" | []
+"authenticated" | []
+"permitAll" | []
+"hasRole" | ["ADMIN"]
+"authenticated" | []
+"authenticated" | []
+"permitAll" | []
+"denyAll" | []
+"hasRole" | ["ADMIN"]
+"permitAll" | []
+"hasRole" | ["ADMIN"]
+"authenticated" | []
+"permitAll" | []
+"permitAll" | []
+"access" | UNKNOWN
+"access" | UNKNOWN
+"denyAll" | []
+"hasVariable" | UNKNOWN
+"authenticated" | []
+"authenticated" | []
+"hasRole" | ["ADMIN"]
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Not"
+select s.negatedRule, s.negatedArgs
+-- 3 rows, partial: s.negatedRule | s.negatedArgs
+"authenticated" | []
+"hasVariable" | UNKNOWN
+"hasRole" | ["TRIAL"]
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Configure"
+select s.configurer, s.root
+-- 1 row, partial: s.configurer | s.root
+"csrf" | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpClient" and s.effect != ""
+select s.kind, s.url, s.httpMethod, s.exchange, s.body
+-- 14 rows, partial: s.kind | s.url | s.httpMethod | s.exchange | s.body
+"BaseUrl" | "http://users-service" | UNKNOWN | UNKNOWN | UNKNOWN
+"Build" | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN
+"BaseUrl" | "http://orders-service" | UNKNOWN | UNKNOWN | UNKNOWN
+"Build" | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN
+"BaseUrl" | "http://billing-service" | UNKNOWN | UNKNOWN | UNKNOWN
+"Build" | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN
+"Exchange" | "/users/{id}" | UNKNOWN | "getForObject" | UNKNOWN
+"Exchange" | UNKNOWN | UNKNOWN | "getForObject" | UNKNOWN
+    because p0(id) not fixed: it is a parameter of Clients#account, which its caller passes @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+"Request" | UNKNOWN | "GET" | UNKNOWN | UNKNOWN
+"Uri" | "/orders/{id}" | UNKNOWN | UNKNOWN | UNKNOWN
+"Body" | UNKNOWN | UNKNOWN | UNKNOWN | "bodyToMono"
+"Request" | UNKNOWN | "GET" | UNKNOWN | UNKNOWN
+"Uri" | "/invoices/{id}" | UNKNOWN | UNKNOWN | UNKNOWN
+"Body" | UNKNOWN | UNKNOWN | UNKNOWN | "body"
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where (s.grammar == "httpSecurity" or s.grammar == "httpClient") and (s.kind == "Match" or s.kind == "Request")
+select s.grammar, s.httpMethod, s.*httpSecurity.matcherKind, s.*httpClient.url
+-- 18 rows, partial: s.grammar | s.httpMethod | s.*httpSecurity.matcherKind | s.*httpClient.url
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | "POST" | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | DISPATCHER_TYPE | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | "DELETE" | PATH_PATTERN | UNKNOWN
+"httpSecurity" | UNKNOWN | REGEX | UNKNOWN
+"httpSecurity" | "GET" | ANT | UNKNOWN
+"httpSecurity" | UNKNOWN | CUSTOM | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpSecurity" | UNKNOWN | REQUEST | UNKNOWN
+"httpClient" | "GET" | UNKNOWN | UNKNOWN
+"httpClient" | "GET" | UNKNOWN | UNKNOWN
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Authentication"
+select s.mechanism, s.root
+-- 10 rows, partial: s.mechanism | s.root
+OAUTH2_RESOURCE_SERVER | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+HTTP_BASIC | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+FORM_LOGIN | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+REMEMBER_ME | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+ONE_TIME_TOKEN_LOGIN | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+HTTP_BASIC | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
+HTTP_BASIC | fixture.security.chained.ChainedSecurityConfig#legacy(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:14@10
+HTTP_BASIC | fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:29@10
+OAUTH2_RESOURCE_SERVER | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+X509 | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and (s.kind == "Setting" or s.kind == "BearerToken")
+select s.kind, s.tokenFormat, s.setting, s.settingArgs, s.root
+-- 9 rows, partial: s.kind | s.tokenFormat | s.setting | s.settingArgs | s.root
+"BearerToken" | JWT | UNKNOWN | UNKNOWN | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+"Setting" | UNKNOWN | "jwtAuthenticationConverter" | UNKNOWN | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+"Setting" | UNKNOWN | "realmName" | ["api"] | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
+"Setting" | UNKNOWN | "loginPage" | ["/web/login"] | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+"Setting" | UNKNOWN | "key" | ["remember-key"] | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+"Setting" | UNKNOWN | "tokenValiditySeconds" | ["3600"] | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
+"BearerToken" | OPAQUE | UNKNOWN | UNKNOWN | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Setting" | UNKNOWN | "introspectionUri" | ["https://idp.example.com/introspect"] | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+"Setting" | UNKNOWN | "subjectPrincipalRegex" | ["CN=(.*?)(?:,|$)"] | fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:30@6
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "AddFilter"
+select s.filterPosition, s.filterType, s.anchorType, s.method
+-- 3 rows, partial: s.filterPosition | s.filterType | s.anchorType | s.method
+BEFORE | org.springframework.web.filter.ForwardedHeaderFilter | org.springframework.security.web.authentication.www.BasicAuthenticationFilter | fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter)
+AFTER | fixture.web.AuditFilter | org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter | fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter)
+AFTER | org.springframework.web.filter.ShallowEtagHeaderFilter | org.springframework.security.web.authentication.AnonymousAuthenticationFilter | fixture.security.dsl.AuditDsl#configure(org.springframework.security.config.annotation.web.builders.HttpSecurity)
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "CustomDsl"
+select s.dslType, s.root
+-- 1 row, partial: s.dslType | s.root
+fixture.security.dsl.AuditDsl | fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:19@10
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind != "REQUEST"
+select s.kind, s.matcherKind, s.httpMethod, s.patterns, s.matcherType
+-- 6 rows, partial: s.kind | s.matcherKind | s.httpMethod | s.patterns | s.matcherType
+"Match" | DISPATCHER_TYPE | UNKNOWN | ["FORWARD", "ERROR"] | UNKNOWN
+"SecurityMatcher" | ANT | UNKNOWN | ["/legacy-api/**"] | UNKNOWN
+"Match" | PATH_PATTERN | "DELETE" | ["/legacy-api/items/**"] | UNKNOWN
+"Match" | REGEX | UNKNOWN | ["/legacy-api/v[0-9]+/.*"] | UNKNOWN
+"Match" | ANT | "GET" | ["/legacy-api/health"] | UNKNOWN
+"Match" | CUSTOM | UNKNOWN | UNKNOWN | org.springframework.boot.autoconfigure.security.servlet.StaticResourceRequest$StaticResourceRequestMatcher
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Ignore"
+select s.matcherKind, s.httpMethod, s.patterns, s.method
+-- 4 rows, partial: s.matcherKind | s.httpMethod | s.patterns | s.method
+REQUEST | "HEAD" | ["/ignored-union/status"] | fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(org.springframework.security.config.annotation.web.builders.WebSecurity)
+REQUEST | "GET" | ["/ignored-union/status"] | fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(org.springframework.security.config.annotation.web.builders.WebSecurity)
+REQUEST | UNKNOWN | ["/static/**", "/favicon.ico"] | fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity)
+REQUEST | "GET" | ["/status"] | fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity)
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from trace s
+where s.grammar == "httpSecurity" and s.kind == "Access" and s.rule == "access"
+select s.manager, s.managerOps, s.ruleArgs
+-- 2 rows, partial: s.manager | s.managerOps | s.ruleArgs
+"allOf(hasRole(\"OPS\"), not(hasIpAddress(\"10.0.0.0/8\")))" | ["allOf", "hasRole", "not", "hasIpAddress"] | UNKNOWN
+"WebExpressionAuthorizationManager(\"hasRole('ADMIN')\")" | ["WebExpressionAuthorizationManager"] | UNKNOWN
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+
+from rules() r, trace m
+where r.grammar == "httpSecurity" and m.root == r.root and m.index == r.matcher
+select m.method, m.effect, r.effect
+-- 29 rows, partial: m.method | m.effect | r.effect
+fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) | "AnyRequest" | "Access(authenticated)"
+fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/public/**\"])" | "Access(permitAll)"
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, HttpMethod.POST, [\"/admin/**\"])" | "Access(hasRole, [\"ADMIN\"])"
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.security.chained.ChainedSecurityConfig#legacy(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/legacy/public/**\"])" | "Access(permitAll)"
+fixture.security.chained.ChainedSecurityConfig#legacy(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(DISPATCHER_TYPE, [DispatcherType.FORWARD, DispatcherType.ERROR])" | "Access(permitAll)"
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/dispatch/admin/**\"])" | "Access(hasRole, [\"ADMIN\"])"
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.security.dsl.DslChainsConfig#dslChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.security.findings.OpenChainsConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(permitAll)"
+fixture.security.findings.OpenChainsConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(denyAll)"
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/kiosk/admin/**\"])" | "Access(hasRole, [\"ADMIN\"])"
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(permitAll)"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(PATH_PATTERN, HttpMethod.DELETE, [\"/legacy-api/items/**\"])" | "Access(hasRole, [\"ADMIN\"])"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REGEX, [\"/legacy-api/v[0-9]+/.*\"])" | "Access(authenticated)"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(ANT, \"GET\", [\"/legacy-api/health\"])" | "Access(permitAll)"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(CUSTOM, [PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()])" | "Access(permitAll)"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/legacy-api/ops/**\"])" | "Access(access, [AuthorizationManagers#allOf(AuthorizationManager[]{0: AuthorityAuthorizationManager#hasRole(\"OPS\"), 1: AuthorizationManagers#not(IpAddressAuthorizationManager#hasIpAddress(\"10.0.0.0/8\"))})])"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/legacy-api/expr/**\"])" | "Access(access, [new WebExpressionAuthorizationManager(\"hasRole('ADMIN')\")])"
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(denyAll)"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/accounts/signup/**\"])" | "Not(Access(authenticated))"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/accounts/{username}/admin/**\"])" | "Not(Access(hasVariable, [\"username\", fn Principal#getName]))"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/accounts/{username}/**\"])" | "Access(hasVariable, [\"username\", fn Principal#getName])"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match(REQUEST, [\"/accounts/billing/**\"])" | "Not(Access(hasRole, [\"TRIAL\"]))"
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.security.ordered.OrderedChainsConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(authenticated)"
+fixture.security.ordered.OrderedChainsConfig#adminChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "AnyRequest" | "Access(hasRole, [\"ADMIN\"])"
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:18@14
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:19@31
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/web/client/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@48
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:30@29
+
+from trace s
+where (s.grammar == "webMvcFn" or s.grammar == "webFluxFn") and (s.kind == "Route" or s.kind == "Nest")
+select s.method, s.index, s.depth, s.kind, s.predicate, s.patterns, s.httpMethods, s.handler
+-- 15 rows, complete: s.method | s.index | s.depth | s.kind | s.predicate | s.patterns | s.httpMethods | s.handler
+fixture.routedcalls.RoutedOrderRoutes#routedOrders(fixture.routedcalls.RoutedOrderHandler) | 0 | 0 | "Route" | "POST(\"/routed/orders/{id}\")" | ["/routed/orders/{id}"] | ["POST"] | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 1 | 0 | "Nest" | "path(\"/orders\")" | ["/orders"] | [] | UNKNOWN
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 2 | 1 | "Route" | "GET(\"/{id}\")" | ["/{id}"] | ["GET"] | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 3 | 1 | "Route" | "method(POST).and(contentType(MediaType.APPLICATION_JSON))" | [] | ["POST"] | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 4 | 1 | "Route" | "GET(\"\").and(accept(MediaType.APPLICATION_JSON))" | [""] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 5 | 0 | "Nest" | "accept(MediaType.TEXT_PLAIN)" | [] | [] | UNKNOWN
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 6 | 1 | "Route" | "GET(\"/orders-text\")" | ["/orders-text"] | ["GET"] | fixture.routers.RouterConfig#lambda$orderRoutes$2(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 7 | 0 | "Nest" | "path(\"/catalog\")" | ["/catalog"] | [] | UNKNOWN
+fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 8 | 1 | "Route" | "GET(\"/items\")" | ["/items"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 0 | 0 | "Route" | "GET(\"/public/routes/{id}\")" | ["/public/routes/{id}"] | ["GET"] | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 1 | 0 | "Route" | "POST(\"/admin/routes\").or(PUT(\"/admin/routes\"))" | ["/admin/routes", "/admin/routes"] | ["POST", "PUT"] | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 2 | 0 | "Route" | "path(\"/internal/**\").negate().and(method(DELETE))" | ["/internal/**"] | ["DELETE"] | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 3 | 0 | "Route" | "GET(\"/orders\")" | ["/orders"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 4 | 0 | "Route" | "GET(\"/search\").and(param(\"q\", \"all\"))" | ["/search"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 5 | 0 | "Nest" | "path(\"/v2\")" | ["/v2"] | [] | UNKNOWN
+
+from trace c
+where c.grammar == "httpSecurity" and c.outcome == "ROOT"
+select c.method, permitsSome(c.root)
+-- 18 rows, partial: c.method | permitsSome(c.root)
+fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) | FALSE
+fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | TRUE
+fixture.security.chained.ChainedSecurityConfig#legacy(org.springframework.security.config.annotation.web.builders.HttpSecurity) | TRUE
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | TRUE
+fixture.security.dsl.AuditDsl#configure(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+fixture.security.dsl.DslChainsConfig#dslChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | UNKNOWN  [partial]
+fixture.security.findings.OpenChainsConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | TRUE
+fixture.security.findings.OpenChainsConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | TRUE
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionHead$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | FALSE
+fixture.security.ignoredunion.IgnoredUnionConfig#lambda$ignoreUnionGet$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | FALSE
+fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframework.security.config.annotation.web.builders.WebSecurity) | FALSE
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | TRUE
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+fixture.security.ordered.OrderedChainsConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+fixture.security.ordered.OrderedChainsConfig#adminChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+diagnostic INFO STOPPED_AT_MATCH: permitsSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:31@25

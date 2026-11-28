@@ -1,0 +1,204 @@
+from piece a, inGroup(a.group) n
+select a.name, n
+-- 5 rows, partial: a.name | n
+"one" | "one"
+"one" | "two"
+"two" | "one"
+"two" | "two"
+"three" | "three"
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -
+
+from piece a
+select a.name, holds(a.group, "one"), holds(a.group, "three")
+-- 3 rows, partial: a.name | holds(a.group, "one") | holds(a.group, "three")
+"one" | TRUE | FALSE
+"two" | TRUE | FALSE
+"three" | UNKNOWN | TRUE  [partial]
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -
+diagnostic INFO STOPPED_AT_MATCH: holds's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from piece a
+where not holds(a.group, "two")
+select a.name
+-- 1 row, partial: a.name
+"three"  [UNKNOWN]  [partial]
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -
+diagnostic INFO STOPPED_AT_MATCH: holds's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from route s, covering("/a/b") c
+select s.text, c
+-- 40 rows, complete: s.text | c
+"/a/**" | "/a/**"
+"/a/**" | "/a/b"
+"/a/**" | "/**"
+"/a/**" | UNKNOWN  [UNKNOWN]
+"/a/b" | "/a/**"
+"/a/b" | "/a/b"
+"/a/b" | "/**"
+"/a/b" | UNKNOWN  [UNKNOWN]
+"/b/*" | "/a/**"
+"/b/*" | "/a/b"
+"/b/*" | "/**"
+"/b/*" | UNKNOWN  [UNKNOWN]
+"/b/x" | "/a/**"
+"/b/x" | "/a/b"
+"/b/x" | "/**"
+"/b/x" | UNKNOWN  [UNKNOWN]
+"/**" | "/a/**"
+"/**" | "/a/b"
+"/**" | "/**"
+"/**" | UNKNOWN  [UNKNOWN]
+"/c" | "/a/**"
+"/c" | "/a/b"
+"/c" | "/**"
+"/c" | UNKNOWN  [UNKNOWN]
+"/{id}/edit" | "/a/**"
+"/{id}/edit" | "/a/b"
+"/{id}/edit" | "/**"
+"/{id}/edit" | UNKNOWN  [UNKNOWN]
+"/a/edit" | "/a/**"
+"/a/edit" | "/a/b"
+"/a/edit" | "/**"
+"/a/edit" | UNKNOWN  [UNKNOWN]
+"/c/d/e" | "/a/**"
+"/c/d/e" | "/a/b"
+"/c/d/e" | "/**"
+"/c/d/e" | UNKNOWN  [UNKNOWN]
+UNKNOWN | "/a/**"
+UNKNOWN | "/a/b"
+UNKNOWN | "/**"
+UNKNOWN | UNKNOWN  [UNKNOWN]
+
+from route s
+select s.text, exact(s.text), exact("/c")
+-- 10 rows, complete: s.text | exact(s.text) | exact("/c")
+"/a/**" | TRUE | TRUE
+"/a/b" | TRUE | TRUE
+"/b/*" | TRUE | TRUE
+"/b/x" | TRUE | TRUE
+"/**" | TRUE | TRUE
+"/c" | TRUE | TRUE
+"/{id}/edit" | TRUE | TRUE
+"/a/edit" | TRUE | TRUE
+"/c/d/e" | TRUE | TRUE
+UNKNOWN | UNKNOWN | TRUE
+diagnostic INFO STOPPED_AT_MATCH: exact's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from mark n, caption(n.klass) t
+select n.klass, t
+-- 2 rows, complete: n.klass | t
+"com.example.C" | UNKNOWN  [UNKNOWN]
+    because m.text is short for m.value.text on an annotation with one attribute, and @Captioned has 2 (color, value); write m.value.text @ -
+"com.example.C" | UNKNOWN  [UNKNOWN]
+    because m.text is short for m.value.text on an annotation with one attribute, and @Captioned has 2 (color, value); write m.value.text @ -
+diagnostic ERROR AMBIGUOUS_SHORTHAND: m.text is short for m.value.text on an annotation with one attribute, and @Captioned has 2 (color, value); write m.value.text @ -
+
+from item a, (from piece p where p.group == "b" select p.name) n
+select a.name, n
+-- 3 rows, partial: a.name | n
+"a" | "three"
+"b" | "three"
+"c" | "three"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -
+
+from piece a, (from piece p where p.group == a.group select p.name) n
+select a.name, n
+-- 5 rows, partial: a.name | n
+"one" | "one"
+"one" | "two"
+"two" | "one"
+"two" | "two"
+"three" | "three"
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -
+
+from item a, (from item i where i.size > 1 select i.name) n
+where n != a.name
+select a.name, n
+-- 4 rows, complete: a.name | n
+"a" | "b"
+"a" | "c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+"b" | "c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+"c" | "b"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item i, (from item i where i.size > 1 select i.name) n
+select i.name, n
+-- 6 rows, complete: i.name | n
+"a" | "b"
+"a" | "c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+"b" | "b"
+"b" | "c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+"c" | "b"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+"c" | "c"  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from item x, (from item i where i.name == x.name select i.size) n
+select x.name, n
+-- 3 rows, complete: x.name | n
+"a" | 1
+"b" | 2
+"c" | 30  [UNKNOWN]
+    because c may be generated @ data!/items:3
+
+from piece a, peers(a.group) q
+select a.name, q
+-- 5 rows, partial: a.name | q
+"one" | "one"
+"one" | "two"
+"two" | "one"
+"two" | "two"
+"three" | "three"
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -
+
+from item a, many("a") c, klass k
+select a.name, c, k.name
+-- 9 rows, partial: a.name | c | k.name
+"a" | 1 | "A"
+"a" | 1 | "B"
+"a" | 1 | "Base"
+"b" | 1 | "A"  [partial]
+"b" | 1 | "B"  [partial]
+"b" | 1 | "Base"  [partial]
+"c" | 1 | "A"  [UNKNOWN]  [partial]
+    because c may be generated @ data!/items:3
+"c" | 1 | "B"  [UNKNOWN]  [partial]
+    because c may be generated @ data!/items:3
+"c" | 1 | "Base"  [UNKNOWN]  [partial]
+    because c may be generated @ data!/items:3
+
+from item a, (from item i where i.name == "a" select count()) c, klass k
+select a.name, c, k.name
+-- 9 rows, partial: a.name | c | k.name
+"a" | 1 | "A"
+"a" | 1 | "B"
+"a" | 1 | "Base"
+"b" | 1 | "A"  [partial]
+"b" | 1 | "B"  [partial]
+"b" | 1 | "Base"  [partial]
+"c" | 1 | "A"  [UNKNOWN]  [partial]
+    because c may be generated @ data!/items:3
+"c" | 1 | "B"  [UNKNOWN]  [partial]
+    because c may be generated @ data!/items:3
+"c" | 1 | "Base"  [UNKNOWN]  [partial]
+    because c may be generated @ data!/items:3
+
+from item a, (from piece p where p.group == "a" select letters(a)*) l
+select a.name, l
+-- 6 rows, complete: a.name | l
+"a" | "a"
+"a" | "a"
+"b" | "b"
+"b" | "b"
+"c" | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+"c" | UNKNOWN  [UNKNOWN]
+    because c may be generated @ data!/items:3
+    because 30 may still change @ data!/items:3
+diagnostic WARNING PIECES_LOST: group b may be missing pieces @ -

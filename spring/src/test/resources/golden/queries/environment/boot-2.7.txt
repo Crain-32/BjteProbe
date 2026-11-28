@@ -1,0 +1,146 @@
+from activationKey k
+select k.key, k.status
+-- 2 rows, complete: k.key | k.status
+"spring.config.activate.on-profile" | "HONOURED"
+"spring.profiles" | "HONOURED"
+
+from placeholderSyntax s
+select s.unclosed, s.escape
+-- 1 row, complete: s.unclosed | s.escape
+"REST_AS_TEXT" | ""
+
+from spelSyntax s
+select s.names, s.dottedIndex, s.unsupportedCharacter, s.maxLength
+-- 1 row, complete: s.names | s.dottedIndex | s.unsupportedCharacter | s.maxLength
+"ASCII" | FALSE | "ILLEGAL_STATE_EXCEPTION" | 10000
+
+from configDocument d
+select d.file, d.index, d.onProfile, d.rejected, d.entries
+-- 5 rows, complete: d.file | d.index | d.onProfile | d.rejected | d.entries
+"application.yml" | 0 | "" | FALSE | 9
+"application.yml" | 1 | "staging" | FALSE | 2
+"application.yml" | 2 | "legacy" | FALSE | 2
+"application.properties" | 0 | "" | FALSE | 2
+"application-staging.properties" | 0 | "" | FALSE | 1
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26
+
+from property p
+where effective(p)
+select p.key, p.value, p.source
+assuming config closed
+-- 10 rows, complete: p.key | p.value | p.source
+"fixture.feature" | "off" | build/resources/main!/application.yml:12  assuming config closed
+"fixture.retry.backoff-millis" | "250" | build/resources/main!/application.yml:15
+"fixture.users-endpoint" | "${fixture.users-url}/users" | build/resources/main!/application.yml:11
+"fixture.users-url" | "http://users-service" | build/resources/main!/application.yml:10  assuming config closed
+"server.port" | "8081" | build/resources/main!/application.yml:2
+"spring.application.name" | "fixture" | build/resources/main!/application.yml:5
+"spring.redis.host" | "cache.internal" | build/resources/main!/application.yml:7  assuming config closed
+"spring.redis.port" | "6380" | build/resources/main!/application.yml:8
+"fixture.echo" | "${fixture.echo}-${fixture.echo}" | build/resources/main!/application.properties:4
+"fixture.retry.max-attempts" | "5" | build/resources/main!/application.properties:2
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26
+
+from property p
+where effective(p)
+select p.key, p.value, p.source
+assuming profiles("staging")
+-- 11 rows, complete: p.key | p.value | p.source
+"fixture.feature" | "off" | build/resources/main!/application.yml:12  assuming profiles("staging")
+"fixture.retry.backoff-millis" | "250" | build/resources/main!/application.yml:15
+"fixture.users-endpoint" | "${fixture.users-url}/users" | build/resources/main!/application.yml:11
+"server.port" | "8081" | build/resources/main!/application.yml:2
+"spring.application.name" | "fixture" | build/resources/main!/application.yml:5
+"spring.redis.port" | "6380" | build/resources/main!/application.yml:8
+"spring.config.activate.on-profile" | "staging" | build/resources/main!/application.yml:20  assuming profiles("staging")
+"spring.redis.host" | "cache.staging.internal" | build/resources/main!/application.yml:22  assuming profiles("staging")
+"fixture.echo" | "${fixture.echo}-${fixture.echo}" | build/resources/main!/application.properties:4
+"fixture.retry.max-attempts" | "5" | build/resources/main!/application.properties:2
+"fixture.users-url" | "http://users-service.staging" | build/resources/main!/application-staging.properties:1  assuming profiles("staging")
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26
+
+from property p
+where effective(p)
+select p.key, p.value, p.source
+assuming profiles("legacy")
+-- 11 rows, complete: p.key | p.value | p.source
+"fixture.retry.backoff-millis" | "250" | build/resources/main!/application.yml:15
+"fixture.users-endpoint" | "${fixture.users-url}/users" | build/resources/main!/application.yml:11
+"fixture.users-url" | "http://users-service" | build/resources/main!/application.yml:10  assuming profiles("legacy")
+"server.port" | "8081" | build/resources/main!/application.yml:2
+"spring.application.name" | "fixture" | build/resources/main!/application.yml:5
+"spring.redis.host" | "cache.internal" | build/resources/main!/application.yml:7  assuming profiles("legacy")
+"spring.redis.port" | "6380" | build/resources/main!/application.yml:8
+"fixture.feature" | "on" | build/resources/main!/application.yml:28  assuming profiles("legacy")
+"spring.profiles" | "legacy" | build/resources/main!/application.yml:26  assuming profiles("legacy")
+"fixture.echo" | "${fixture.echo}-${fixture.echo}" | build/resources/main!/application.properties:4
+"fixture.retry.max-attempts" | "5" | build/resources/main!/application.properties:2
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26
+
+from property p
+where effective(p)
+select p.key, p.value
+-- 15 rows, complete: p.key | p.value
+"fixture.feature" | "off"  [UNKNOWN]
+    because Which value of fixture.feature wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:12
+"fixture.retry.backoff-millis" | "250"
+"fixture.users-endpoint" | "${fixture.users-url}/users"
+"fixture.users-url" | "http://users-service"  [UNKNOWN]
+    because Which value of fixture.users-url wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:10
+"server.port" | "8081"
+"spring.application.name" | "fixture"
+"spring.redis.host" | "cache.internal"  [UNKNOWN]
+    because Which value of spring.redis.host wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:7
+"spring.redis.port" | "6380"
+"spring.config.activate.on-profile" | "staging"  [UNKNOWN]
+    because Which value of spring.config.activate.on-profile wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:20
+"spring.redis.host" | "cache.staging.internal"  [UNKNOWN]
+    because Which value of spring.redis.host wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:22
+"fixture.feature" | "on"  [UNKNOWN]
+    because Which value of fixture.feature wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:28
+"spring.profiles" | "legacy"  [UNKNOWN]
+    because Which value of spring.profiles wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:26
+"fixture.echo" | "${fixture.echo}-${fixture.echo}"
+"fixture.retry.max-attempts" | "5"
+"fixture.users-url" | "http://users-service.staging"  [UNKNOWN]
+    because Which value of fixture.users-url wins depends on the active profiles, which the runtime decides @ build/resources/main!/application-staging.properties:1
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26
+
+from boot() c
+select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature"), propertyValue("fixture.audit.enabled")
+-- 1 row, complete: propertyValue("fixture.users-endpoint") | propertyValue("fixture.feature") | propertyValue("fixture.audit.enabled")
+"http://users-service/users" | "off" | UNKNOWN  [UNKNOWN]
+    because fixture.users-endpoint reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ build/resources/main!/application.yml:11
+    because fixture.feature is set by a profile-specific document, and the runtime decides which profiles are active @ build/resources/main!/application.yml:12
+    because fixture.audit.enabled is not set in the config files, so the runtime decides it @ -
+
+from boot() c
+select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature")
+assuming profiles("staging")
+-- 1 row, complete: propertyValue("fixture.users-endpoint") | propertyValue("fixture.feature")
+"http://users-service.staging/users" | "off"  assuming profiles("staging")
+
+from boot() c
+select propertyValue("fixture.audit.enabled")
+assuming config closed
+-- 0 rows, complete: propertyValue("fixture.audit.enabled")
+
+from boot() c
+select resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}"), c.version
+-- 1 row, complete: resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}") | c.version
+"fallback-5" | "2.7.18"
+    because ${fixture.unknown:fallback}-${fixture.retry.max-attempts} uses the default for fixture.unknown, which the config files don't set @ -
+
+from boot() c
+select propertyValue("fixture.echo")
+assuming config closed
+-- 1 row, complete: propertyValue("fixture.echo")
+UNKNOWN  [UNKNOWN]
+    because fixture.echo has a circular placeholder reference (fixture.echo -> fixture.echo), which Spring refuses, so the runtime would have to set one of those keys @ build/resources/main!/application.properties:4
+
+from boot() c
+select resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}")
+assuming config closed
+-- 1 row, complete: resolve("${fixture.unknown:fallback}-${fixture.retry.max-attempts}")
+"fallback-5"
+    because ${fixture.unknown:fallback}-${fixture.retry.max-attempts} uses the default for fixture.unknown, which the config files don't set @ -

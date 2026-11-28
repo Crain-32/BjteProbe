@@ -1,0 +1,147 @@
+from requestMatcherDefault d
+select d.kind, d.basis, d.servletPathKey, d.servletPath, d.reason
+-- 1 row, complete: d.kind | d.basis | d.servletPathKey | d.servletPath | d.reason
+PATH_PATTERN | VERSION | "spring.mvc.servlet.path" | "" | "Security 7 builds a PathPatternRequestMatcher for every pattern"
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+
+from authorizationDispatcherTypes d
+select d.dispatcherType, d.filtered
+-- 5 rows, complete: d.dispatcherType | d.filtered
+"REQUEST" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ org.springframework.security.web.access.intercept.AuthorizationFilter
+"FORWARD" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ org.springframework.security.web.access.intercept.AuthorizationFilter
+"INCLUDE" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ org.springframework.security.web.access.intercept.AuthorizationFilter
+"ERROR" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ org.springframework.security.web.access.intercept.AuthorizationFilter
+"ASYNC" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ org.springframework.security.web.access.intercept.AuthorizationFilter
+
+from methodSecurityDefault d
+select d.enabler, d.attribute, d.enabledByDefault, d.governs
+-- 16 rows, complete: d.enabler | d.attribute | d.enabledByDefault | d.governs
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PreAuthorize
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PostAuthorize
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PreFilter
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PostFilter
+    because prePostEnabled() defaults to true @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "securedEnabled" | FALSE | org.springframework.security.access.annotation.Secured
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.RolesAllowed
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.PermitAll
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.DenyAll
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#jsr250Enabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PreAuthorize
+    because prePostEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PostAuthorize
+    because prePostEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PreFilter
+    because prePostEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PostFilter
+    because prePostEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#prePostEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "securedEnabled" | FALSE | org.springframework.security.access.annotation.Secured
+    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#securedEnabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.RolesAllowed
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#jsr250Enabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.PermitAll
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#jsr250Enabled()
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.DenyAll
+    because jsr250Enabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity#jsr250Enabled()
+
+from rolePrefix r
+select r.prefix, r.basis, r.bean, r.source
+-- 2 rows, complete: r.prefix | r.basis | r.bean | r.source
+"ROLE_" | DEFAULT | "" | org.springframework.security.authorization.AuthorityAuthorizationManager#ROLE_PREFIX
+    because Security's role prefix, unless a GrantedAuthorityDefaults bean replaces it @ org.springframework.security.authorization.AuthorityAuthorizationManager#ROLE_PREFIX
+"" | DECLARED | "grantedAuthorityDefaults" | fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+    because the bean grantedAuthorityDefaults is new GrantedAuthorityDefaults("") @ fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+
+from methodSecurityTemplates t
+select t.expanded, t.basis, t.bean, t.type, t.source
+-- 2 rows, complete: t.expanded | t.basis | t.bean | t.type | t.source
+FALSE | DEFAULT | "" | UNKNOWN | org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration
+    because without a template defaults bean, placeholders in meta-annotations are left as written @ org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration
+TRUE | DECLARED | "templateDefaults" | org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults | fixture.methodsecurity.templates.TemplateConfig#templateDefaults()Lorg/springframework/security/core/annotation/AnnotationTemplateExpressionDefaults;
+    because the bean templateDefaults turns template expansion on @ fixture.methodsecurity.templates.TemplateConfig#templateDefaults()Lorg/springframework/security/core/annotation/AnnotationTemplateExpressionDefaults;
+
+from bootDefaultChain c
+select c.configuration, c.index, c.kind, c.effect, c.applies
+-- 5 rows, complete: c.configuration | c.index | c.kind | c.effect | c.applies
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 0 | "Authorize" | "Authorize(MANAGER)" | FALSE
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 1 | "AnyRequest" | "AnyRequest" | FALSE
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 2 | "Access" | "Access(authenticated)" | FALSE
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 3 | "Authentication" | "Authentication(FORM_LOGIN)" | FALSE
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 4 | "Authentication" | "Authentication(HTTP_BASIC)" | FALSE
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+
+from requestMatcherDefault d, trace s
+where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind == "REQUEST"
+select s.method, s.kind, s.patterns, d.kind
+-- 24 rows, partial: s.method | s.kind | s.patterns | d.kind
+fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) | "SecurityMatcher" | ["/api/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) | "SecurityMatcher" | ["/v2/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/web/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/public/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/public/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/admin/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/dispatch/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/dispatch/admin/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.dsl.DslChainsConfig#dslChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/dsl/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/secure/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.findings.OpenChainsConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/open/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.findings.OpenChainsConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/closed/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/kiosk/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/kiosk/admin/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/legacy-api/ops/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/legacy-api/expr/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/accounts/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/accounts/signup/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/accounts/{username}/admin/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/accounts/{username}/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/accounts/billing/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.negated.NegatedSecurityConfig#accounts(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | ["/accounts/audit/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.ordered.OrderedChainsConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/reports/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+fixture.security.ordered.OrderedChainsConfig#adminChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "SecurityMatcher" | ["/admin/**"] | PATH_PATTERN
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+
+from rolePrefix r
+where r.basis == "DECLARED" or not declaresPrefix()
+select r.prefix, r.basis
+-- 1 row, complete: r.prefix | r.basis
+"" | DECLARED
+    because the bean grantedAuthorityDefaults is new GrantedAuthorityDefaults("") @ fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+diagnostic INFO STOPPED_AT_MATCH: declaresPrefix's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -

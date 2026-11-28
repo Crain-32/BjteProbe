@@ -1,0 +1,67 @@
+// One error per broken statement; parsing resumes at the next word that starts one.
+select nothing
+
+from bean b where select b.name
+
+exists bean where b.name == "x"
+
+from bean b where b.name == "a" == "b" select b
+
+def broken(a Annotation) = from bean b select b
+
+from bean b select b.name
+assuming config
+
+flow B#foo source A#x(..) param 0
+
+flow B#foo
+
+flow B#foo sink A#x
+
+flow B#foo sink A#x(..) return param 0
+
+flow B#foo sink A#x(..) param 0 return
+
+flow B#foo source A#x(..) return
+
+from bean b where b == A#(..) select b
+
+from bean b where f(b)#x == 1 select b
+
+with callDepth = { exists bean b where true }
+
+from (from bean b select b) where true select x
+
+from annotation a where a == @PreAuthorize select a.value(@PreAuthorize)
+
+from annotation a where a == @web.bind.annotation.RequestMapping select a.value(@web.bind.annotation.RequestMapping)
+
+from annotation a where a == @PreAuthorize select a.value(PreAuthorize)
+
+from annotation a where a == @PreAuthorize select a.@PreAuthorize, a.element
+
+from trace s select s.*httpSecurity, s.method
+
+from bean b groupedBy b.class select b.class, count()
+
+exists bean b where b.size < 1 < 2
+
+exists bean b where b.size <= 1
+
+exists bean b where !b.enabled
+
+from bean b select b.name orderedBy b.x or b.y
+
+from annotation a where a == @Secured select a.value[x]
+
+from bean b select b.class, count() orderedBy count() groupedBy b.class
+
+from annotation a where a == @Secured select a.value[*]
+
+from mark m, m.tags*.length n select n
+
+exists bean b where "a" in b.x in b.y
+
+from bean in select in
+
+exists bean b where b.name == "still parsed"

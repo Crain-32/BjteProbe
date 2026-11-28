@@ -1,0 +1,91 @@
+fixture.FixtureApplication
+  @org.springframework.boot.autoconfigure.SpringBootApplication(exclude={}, excludeName={}, nameGenerator=org.springframework.beans.factory.support.BeanNameGenerator.class, proxyBeanMethods=true, scanBasePackageClasses={}, scanBasePackages={})
+  @org.springframework.boot.SpringBootConfiguration(proxyBeanMethods=true) via SpringBootApplication
+  @org.springframework.boot.autoconfigure.EnableAutoConfiguration(exclude={}, excludeName={}) via SpringBootApplication
+  @org.springframework.context.annotation.ComponentScan(basePackageClasses={}, basePackages={}, excludeFilters={@org.springframework.context.annotation.ComponentScan$Filter(classes={org.springframework.boot.context.TypeExcludeFilter.class}, type=FilterType.CUSTOM), @org.springframework.context.annotation.ComponentScan$Filter(classes={org.springframework.boot.autoconfigure.AutoConfigurationExcludeFilter.class}, type=FilterType.CUSTOM)}, includeFilters={}, lazyInit=false, nameGenerator=org.springframework.beans.factory.support.BeanNameGenerator.class, resourcePattern="**/*.class", scopeResolver=org.springframework.context.annotation.AnnotationScopeMetadataResolver.class, scopedProxy=ScopedProxyMode.DEFAULT, useDefaultFilters=true, value={}) via SpringBootApplication
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=true, value="") via SpringBootApplication > SpringBootConfiguration
+  @org.springframework.stereotype.Indexed() via SpringBootApplication > SpringBootConfiguration
+  @org.springframework.boot.autoconfigure.AutoConfigurationPackage(basePackageClasses={}, basePackages={}) via SpringBootApplication > EnableAutoConfiguration
+  @org.springframework.context.annotation.Import(value={org.springframework.boot.autoconfigure.AutoConfigurationImportSelector.class}) via SpringBootApplication > EnableAutoConfiguration
+  @org.springframework.stereotype.Component(value="") via SpringBootApplication > SpringBootConfiguration > Configuration
+  @org.springframework.context.annotation.Import(value={org.springframework.boot.autoconfigure.AutoConfigurationPackages$Registrar.class}) via SpringBootApplication > EnableAutoConfiguration > AutoConfigurationPackage
+  @org.springframework.stereotype.Indexed() via SpringBootApplication > SpringBootConfiguration > Configuration > Component
+fixture.annotations.ApiRoute
+  @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={}, name="", params={}, path={}, produces={}, value={})
+  @org.springframework.web.bind.annotation.Mapping() via RequestMapping
+fixture.annotations.ConventionController
+  @org.springframework.web.bind.annotation.RestController(value="")
+  @fixture.annotations.ApiRoute(path={"/api"})
+  @org.springframework.stereotype.Controller(value="") via RestController
+  @org.springframework.web.bind.annotation.ResponseBody() via RestController
+  @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={}, name="", params={}, path={"/api"}, produces={}, value={"/api"}) via ApiRoute
+  @org.springframework.stereotype.Component(value="") via RestController > Controller
+  @org.springframework.web.bind.annotation.Mapping() via ApiRoute > RequestMapping
+  @org.springframework.stereotype.Indexed() via RestController > Controller > Component
+  status()Ljava/lang/String;
+    @org.springframework.web.bind.annotation.GetMapping(consumes={}, headers={}, name="", params={}, path={"/status"}, produces={}, value={"/status"})
+    @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={RequestMethod.GET}, name="", params={}, path={"/status"}, produces={}, value={"/status"}) via GetMapping
+    @org.springframework.web.bind.annotation.Mapping() via GetMapping > RequestMapping
+fixture.security.enable.EnableOnlyConfig
+  @org.springframework.security.config.annotation.web.configuration.EnableWebSecurity(debug=false)
+  @org.springframework.context.annotation.Import(value={org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration.class, org.springframework.security.config.annotation.web.configuration.SpringWebMvcImportSelector.class, org.springframework.security.config.annotation.web.configuration.OAuth2ImportSelector.class, org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.class}) via EnableWebSecurity
+  @org.springframework.security.config.annotation.authentication.configuration.EnableGlobalAuthentication() via EnableWebSecurity
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=true, value="") via EnableWebSecurity
+  @org.springframework.context.annotation.Import(value={org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration.class}) via EnableWebSecurity > EnableGlobalAuthentication
+  @org.springframework.context.annotation.Configuration(proxyBeanMethods=true, value="") via EnableWebSecurity > EnableGlobalAuthentication
+  @org.springframework.stereotype.Component(value="") via EnableWebSecurity > Configuration
+  @org.springframework.stereotype.Component(value="") via EnableWebSecurity > EnableGlobalAuthentication > Configuration
+  @org.springframework.stereotype.Indexed() via EnableWebSecurity > Configuration > Component
+  @org.springframework.stereotype.Indexed() via EnableWebSecurity > EnableGlobalAuthentication > Configuration > Component
+  securityMarker()Ljava/lang/String;
+    @org.springframework.context.annotation.Bean(autowire=Autowire.NO, autowireCandidate=true, destroyMethod="(inferred)", initMethod="", name={}, value={})
+fixture.web.AuditFilter
+  @org.springframework.stereotype.Component(value="")
+  @org.springframework.stereotype.Indexed() via Component
+fixture.web.Greeting
+  getMessage()Ljava/lang/String;
+    @com.fasterxml.jackson.annotation.JsonProperty(access=Access.AUTO, defaultValue="", index=-1, namespace="", required=false, value="text")
+    @com.fasterxml.jackson.annotation.JacksonAnnotation() via JsonProperty
+fixture.web.GreetingApi
+  hello(Ljava/lang/String;)Ljava/lang/String;
+    @org.springframework.web.bind.annotation.GetMapping(consumes={}, headers={}, name="", params={}, path={"/hello/{who}"}, produces={}, value={"/hello/{who}"})
+    @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={RequestMethod.GET}, name="", params={}, path={"/hello/{who}"}, produces={}, value={"/hello/{who}"}) via GetMapping
+    @org.springframework.web.bind.annotation.Mapping() via GetMapping > RequestMapping
+fixture.web.GreetingApiController
+  @org.springframework.web.bind.annotation.RestController(value="")
+  @org.springframework.stereotype.Controller(value="") via RestController
+  @org.springframework.web.bind.annotation.ResponseBody() via RestController
+  @org.springframework.stereotype.Component(value="") via RestController > Controller
+  @org.springframework.stereotype.Indexed() via RestController > Controller > Component
+  hello(Ljava/lang/String;)Ljava/lang/String;
+    @org.springframework.web.bind.annotation.GetMapping(consumes={}, headers={}, name="", params={}, path={"/hello/{who}"}, produces={}, value={"/hello/{who}"})
+    @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={RequestMethod.GET}, name="", params={}, path={"/hello/{who}"}, produces={}, value={"/hello/{who}"}) via GetMapping
+    @org.springframework.web.bind.annotation.Mapping() via GetMapping > RequestMapping
+fixture.web.GreetingController
+  @org.springframework.web.bind.annotation.RestController(value="")
+  @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={}, name="", params={}, path={"/greetings"}, produces={}, value={"/greetings"})
+  @org.springframework.stereotype.Controller(value="") via RestController
+  @org.springframework.web.bind.annotation.ResponseBody() via RestController
+  @org.springframework.web.bind.annotation.Mapping() via RequestMapping
+  @org.springframework.stereotype.Component(value="") via RestController > Controller
+  @org.springframework.stereotype.Indexed() via RestController > Controller > Component
+  greet(Ljava/lang/String;)Lfixture/web/Greeting;
+    @org.springframework.web.bind.annotation.GetMapping(consumes={}, headers={}, name="", params={}, path={"/{name}"}, produces={}, value={"/{name}"})
+    @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={RequestMethod.GET}, name="", params={}, path={"/{name}"}, produces={}, value={"/{name}"}) via GetMapping
+    @org.springframework.web.bind.annotation.Mapping() via GetMapping > RequestMapping
+  create(Lfixture/web/Greeting;)Lfixture/web/Greeting;
+    @org.springframework.web.bind.annotation.PostMapping(consumes={}, headers={}, name="", params={}, path={}, produces={}, value={})
+    @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={RequestMethod.POST}, name="", params={}, path={}, produces={}, value={}) via PostMapping
+    @org.springframework.web.bind.annotation.Mapping() via PostMapping > RequestMapping
+fixture.web.NamedController
+  @org.springframework.web.bind.annotation.RestController(value="named")
+  @org.springframework.web.bind.annotation.RequestMapping(consumes={}, headers={}, method={}, name="", params={}, path={"/named"}, produces={}, value={"/named"})
+  @org.springframework.stereotype.Controller(value="named") via RestController
+  @org.springframework.web.bind.annotation.ResponseBody() via RestController
+  @org.springframework.web.bind.annotation.Mapping() via RequestMapping
+  @org.springframework.stereotype.Component(value="named") via RestController > Controller
+  @org.springframework.stereotype.Indexed() via RestController > Controller > Component
+  create(Ljava/lang/String;)Ljava/lang/String;
+    @org.springframework.web.bind.annotation.PostMapping(consumes={"application/json"}, headers={}, name="", params={}, path={"/a"}, produces={}, value={"/a"})
+    @org.springframework.web.bind.annotation.RequestMapping(consumes={"application/json"}, headers={}, method={RequestMethod.POST}, name="", params={}, path={"/a"}, produces={}, value={"/a"}) via PostMapping
+    @org.springframework.web.bind.annotation.Mapping() via PostMapping > RequestMapping
