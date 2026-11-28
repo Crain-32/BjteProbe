@@ -24,6 +24,7 @@ import dev.crain.bjteprobe.query.schema.MultiAttr;
 import dev.crain.bjteprobe.query.schema.Prim;
 import dev.crain.bjteprobe.query.schema.Rows;
 import java.lang.reflect.AccessFlag;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -68,6 +69,45 @@ public final class CodeTypes {
             (type, facts) -> isPrimitive(type) ? ""
                     : info(element(type), facts).filter(info -> info.origin() != Origin.JDK).map(TypeInfo::source).orElse(""));
     /**
+     * {@code t.visibility}: {@code PUBLIC}, {@code PROTECTED}, {@code PACKAGE} or {@code PRIVATE}, as its source
+     * declared it: a nested class's from its {@code InnerClasses} entry ({@link TypeInfo#declaredFlags()}). A primitive
+     * is {@code PUBLIC} and an array its element class's, as {@link Class#getModifiers()} says. No value (UNKNOWN) when
+     * the class can't be read.
+     */
+    public static final Attr<TypeName, Visibility> TYPE_VISIBILITY = TYPE.lookup("visibility",
+            EnumType.of(Visibility.class), (type, facts) -> typeVisibility(type, facts).orElse(null));
+    /** Declared {@code public}; as {@link #TYPE_VISIBILITY} says, so UNKNOWN when the class can't be read. */
+    public static final Attr<TypeName, Tri> TYPE_PUBLIC = typeVisibility("public", Visibility.PUBLIC);
+    /** Declared {@code protected}: a member class only. */
+    public static final Attr<TypeName, Tri> TYPE_PROTECTED = typeVisibility("protected", Visibility.PROTECTED);
+    /** Declared {@code private}: a member class only. */
+    public static final Attr<TypeName, Tri> TYPE_PRIVATE = typeVisibility("private", Visibility.PRIVATE);
+    /**
+     * Static: a nested class declared {@code static}, or implicitly so (a member interface, enum or record). FALSE for
+     * a top-level class, an inner class, a primitive and an array. As every type modifier, read from the
+     * {@code InnerClasses} entry for a nested class, and UNKNOWN when the class can't be read.
+     */
+    public static final Attr<TypeName, Tri> TYPE_STATIC = typeModifier("static", Tri.FALSE,
+            info -> info.declaredFlags().contains(AccessFlag.STATIC));
+    /**
+     * Declared {@code final}, or implicitly so: a record, an enum none of whose constants has a body. A primitive and
+     * an array are, as {@link Class#getModifiers()} says.
+     */
+    public static final Attr<TypeName, Tri> TYPE_FINAL = typeModifier("final", Tri.TRUE,
+            info -> info.declaredFlags().contains(AccessFlag.FINAL));
+    /**
+     * Declared {@code abstract}, or implicitly so: an interface or annotation type, an enum with an abstract method. A
+     * primitive and an array are, as {@link Class#getModifiers()} says.
+     */
+    public static final Attr<TypeName, Tri> TYPE_ABSTRACT = typeModifier("abstract", Tri.TRUE,
+            info -> info.declaredFlags().contains(AccessFlag.ABSTRACT));
+    /** Written by the compiler, not declared in source (a switch map class, for one). */
+    public static final Attr<TypeName, Tri> TYPE_SYNTHETIC = typeModifier("synthetic", Tri.FALSE,
+            info -> info.is(AccessFlag.SYNTHETIC) || info.declaredFlags().contains(AccessFlag.SYNTHETIC));
+    /** Declared {@code sealed}: its class file names the subclasses it permits (Java 17 and later). */
+    public static final Attr<TypeName, Tri> TYPE_SEALED = typeModifier("sealed", Tri.FALSE,
+            info -> !info.permittedSubclasses().isEmpty());
+    /**
      * {@code t.supertype}: every supertype of a class, classes and interfaces, transitively, without the class itself
      * ({@code from type t, t.supertype s, s.annotation a}). Partial when the class or one of its supertypes can't be
      * read, since the supertypes beyond it are then missing. A primitive has none; an array has {@code Object},
@@ -102,6 +142,36 @@ public final class CodeTypes {
     public static final Attr<MethodRef, Tri> METHOD_PUBLIC = modifier("public", info -> info.is(AccessFlag.PUBLIC));
     /** Declared {@code private}. */
     public static final Attr<MethodRef, Tri> METHOD_PRIVATE = modifier("private", info -> info.is(AccessFlag.PRIVATE));
+    /** Declared {@code protected}. */
+    public static final Attr<MethodRef, Tri> METHOD_PROTECTED = modifier("protected",
+            info -> info.is(AccessFlag.PROTECTED));
+    /**
+     * {@code m.visibility}: {@code PUBLIC}, {@code PROTECTED}, {@code PACKAGE} or {@code PRIVATE}, as declared (an
+     * interface's methods are public or private). No value (UNKNOWN) when the method can't be read.
+     */
+    public static final Attr<MethodRef, Visibility> METHOD_VISIBILITY = METHOD.lookup("visibility",
+            EnumType.of(Visibility.class),
+            (method, facts) -> methodInfo(method, facts).map(info -> Visibility.of(info.flags())).orElse(null));
+    /**
+     * Declared {@code final}. Only the method's own modifier: a method of a final class isn't final unless declared
+     * so ({@code m.owner.final} says whether the class is).
+     */
+    public static final Attr<MethodRef, Tri> METHOD_FINAL = modifier("final", info -> info.is(AccessFlag.FINAL));
+    /** Declared {@code synchronized}; a {@code synchronized} block inside it isn't this. */
+    public static final Attr<MethodRef, Tri> METHOD_SYNCHRONIZED = modifier("synchronized",
+            info -> info.is(AccessFlag.SYNCHRONIZED));
+    /** Declared {@code native}: implemented outside Java, so it has no code. */
+    public static final Attr<MethodRef, Tri> METHOD_NATIVE = modifier("native", info -> info.is(AccessFlag.NATIVE));
+    /** Its last parameter is declared {@code T...}. */
+    public static final Attr<MethodRef, Tri> METHOD_VARARGS = modifier("varargs", info -> info.is(AccessFlag.VARARGS));
+    /**
+     * An interface's {@code default} method: an instance method with a body, neither private nor abstract, declared
+     * in an interface. FALSE for any method of a class. UNKNOWN when the method or its interface can't be read.
+     */
+    public static final Attr<MethodRef, Tri> METHOD_DEFAULT = METHOD.lookup("default", Prim.BOOL,
+            (method, facts) -> methodInfo(method, facts).flatMap(info -> info(info.ref().owner(), facts)
+                    .map(owner -> Tri.of(owner.isInterface() && !info.isStatic() && !info.is(AccessFlag.PRIVATE)
+                            && !info.is(AccessFlag.ABSTRACT) && !info.isConstructor()))).orElse(Tri.UNKNOWN));
     /** Declared {@code abstract}, an interface's non-default methods included. */
     public static final Attr<MethodRef, Tri> METHOD_ABSTRACT = modifier("abstract", info -> info.is(AccessFlag.ABSTRACT));
     /**
@@ -133,9 +203,37 @@ public final class CodeTypes {
      * is no class ({@link #TYPE}).
      */
     public static final Attr<FieldRef, TypeName> FIELD_TYPE = FIELD.attr("type", TYPE, field -> declared(field.type()));
-    public static final Attr<FieldRef, Tri> FIELD_STATIC = FIELD.lookup("static", Prim.BOOL,
-            (field, facts) -> info(field.owner(), facts).flatMap(info -> info.field(field.name()))
-                    .map(info -> Tri.of(info.is(AccessFlag.STATIC))).orElse(Tri.UNKNOWN));
+    /**
+     * Declared {@code static}. As for every field modifier, read where {@link #fieldInfo} reads the field (where the
+     * JVM resolves a field an instruction names through a subtype), and UNKNOWN when it can't be read.
+     */
+    public static final Attr<FieldRef, Tri> FIELD_STATIC = fieldModifier("static", AccessFlag.STATIC);
+    /**
+     * {@code f.visibility}: {@code PUBLIC}, {@code PROTECTED}, {@code PACKAGE} or {@code PRIVATE}, as declared (an
+     * interface's fields are public). No value (UNKNOWN) when the field can't be read.
+     */
+    public static final Attr<FieldRef, Visibility> FIELD_VISIBILITY = FIELD.lookup("visibility",
+            EnumType.of(Visibility.class),
+            (field, facts) -> fieldInfo(field, facts).map(info -> Visibility.of(info.flags())).orElse(null));
+    /** Declared {@code public}. */
+    public static final Attr<FieldRef, Tri> FIELD_PUBLIC = fieldModifier("public", AccessFlag.PUBLIC);
+    /** Declared {@code protected}. */
+    public static final Attr<FieldRef, Tri> FIELD_PROTECTED = fieldModifier("protected", AccessFlag.PROTECTED);
+    /** Declared {@code private}. */
+    public static final Attr<FieldRef, Tri> FIELD_PRIVATE = fieldModifier("private", AccessFlag.PRIVATE);
+    /** Declared {@code final}, or implicitly so: an interface's fields, a record's components, an enum's constants. */
+    public static final Attr<FieldRef, Tri> FIELD_FINAL = fieldModifier("final", AccessFlag.FINAL);
+    /** Declared {@code volatile}. */
+    public static final Attr<FieldRef, Tri> FIELD_VOLATILE = fieldModifier("volatile", AccessFlag.VOLATILE);
+    /** Declared {@code transient}. */
+    public static final Attr<FieldRef, Tri> FIELD_TRANSIENT = fieldModifier("transient", AccessFlag.TRANSIENT);
+    /**
+     * Written by the compiler, not declared in source: an inner class's {@code this$0}, a captured local
+     * ({@code val$x}), an enum's {@code $VALUES}, {@code $assertionsDisabled}. The {@code field} relation lists them.
+     */
+    public static final Attr<FieldRef, Tri> FIELD_SYNTHETIC = fieldModifier("synthetic", AccessFlag.SYNTHETIC);
+    /** One of an enum's constants, not another field of the enum. */
+    public static final Attr<FieldRef, Tri> FIELD_ENUM_CONSTANT = fieldModifier("enumConstant", AccessFlag.ENUM);
     public static final Attr<FieldRef, Location> FIELD_SOURCE = FIELD.attr("source", Builtins.LOCATION,
             field -> Location.member(field.owner().binaryName(), field.name()));
 
@@ -302,6 +400,40 @@ public final class CodeTypes {
     public static Optional<ParamInfo> parameterInfo(Parameter parameter, FactAccess facts) {
         return methodInfo(parameter.method(), facts).filter(info -> parameter.index() < info.params().size())
                 .map(info -> info.params().get(parameter.index()));
+    }
+
+    /**
+     * What the class file says about a field: its flags, generic type, annotations and constant value. A reference to
+     * a field its class doesn't declare but inherits (an instruction's {@code Sub#count}, declared in a superclass or
+     * superinterface) is read where the JVM resolves it (JVMS 5.4.3.2). Empty when a class on the way can't be read,
+     * or none declares it.
+     */
+    public static Optional<FieldInfo> fieldInfo(FieldRef field, FactAccess facts) {
+        return index(facts).flatMap(index -> CodeUses.declaring(field, index, new HashSet<>())
+                .flatMap(declaring -> declaring).flatMap(index::type).flatMap(info -> info.field(field.name())));
+    }
+
+    private static Attr<FieldRef, Tri> fieldModifier(String name, AccessFlag flag) {
+        return FIELD.lookup(name, Prim.BOOL,
+                (field, facts) -> fieldInfo(field, facts).map(info -> Tri.of(info.is(flag))).orElse(Tri.UNKNOWN));
+    }
+
+    /** A type modifier: {@code notClass} for a primitive or an array, UNKNOWN for a class the scan can't read. */
+    private static Attr<TypeName, Tri> typeModifier(String name, Tri notClass, Predicate<TypeInfo> test) {
+        return TYPE.lookup(name, Prim.BOOL, (type, facts) -> !isClass(type) ? notClass
+                : info(type, facts).map(info -> Tri.of(test.test(info))).orElse(Tri.UNKNOWN));
+    }
+
+    private static Attr<TypeName, Tri> typeVisibility(String name, Visibility visibility) {
+        return TYPE.lookup(name, Prim.BOOL, (type, facts) -> typeVisibility(type, facts)
+                .map(found -> Tri.of(found == visibility)).orElse(Tri.UNKNOWN));
+    }
+
+    /** A primitive's is public and an array's its element class's, as {@link Class#getModifiers()} says. */
+    private static Optional<Visibility> typeVisibility(TypeName type, FactAccess facts) {
+        TypeName element = element(type);
+        return isPrimitive(element) ? Optional.of(Visibility.PUBLIC)
+                : info(element, facts).map(info -> Visibility.of(info.declaredFlags()));
     }
 
     private static Attr<MethodRef, Tri> modifier(String name, Predicate<MethodInfo> test) {

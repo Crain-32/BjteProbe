@@ -336,6 +336,8 @@ Details and figures are in [performance](performance.md).
   It brings none of the included domains' names into scope.
 - Recursive definitions aren't supported: a definition can't call itself or a definition declared after it.
 - Building a schema keeps only type symbols; other kinds of symbol are ignored.
+- The code built-in's modifiers are what the class file records, so a modifier javac doesn't write has no attribute: `non-sealed`, and `strictfp` (implicit since Java 17).
+  Another compiler's are as it wrote them: a Kotlin class is final unless `open`, and its `internal` is `public` in the class file.
 - A statement that reads only a partitioned relation's declared partitions (only `handler`, say) still builds the whole relation, because the partitions aren't extracted separately.
   A fresh JVM's first such query on a multi-service corpus takes a second or so.
 

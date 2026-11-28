@@ -1186,6 +1186,64 @@ fixture.methodsecurity.findings.ArchiveService#list()Ljava/lang/String;
 fixture.methodsecurity.global.GlobalMethodSecurityConfig#<init>()V
   call L9 this.Object#<init>()
 
+fixture.modifiers.Helper#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.modifiers.Helper#weight(Lfixture/modifiers/Modifiers$Mode;I)I
+  call L12 p0(mode).Mode#ordinal()
+  returns oneof(0 | p1(base))
+
+fixture.modifiers.Helper$1#<clinit>()V
+  call L12 Mode#values()
+  call L12 Mode.ON.Mode#ordinal()
+  write L12 1.$SwitchMap$fixture$modifiers$Modifiers$Mode = int[]{}
+
+fixture.modifiers.Modifiers#<init>()V
+  call L7 this.Object#<init>()
+  call L11 System#nanoTime()
+  write L11 this.id = System#nanoTime()
+
+fixture.modifiers.Modifiers#locked()V
+  write L14 this.count = opaque(iadd){this.count}
+
+fixture.modifiers.Modifiers#join([Ljava/lang/String;)Ljava/lang/String;
+  call L22 String#join(",", p0(parts))
+  returns String#join(",", p0(parts))
+
+fixture.modifiers.Modifiers$Callback#twice()V
+  call L41 this.Callback#call()
+  call L42 this.Callback#call()
+
+fixture.modifiers.Modifiers$Inner#<init>(Lfixture/modifiers/Modifiers;)V
+  call L30 this.Object#<init>()
+  write L30 this.this$0 = p0
+
+fixture.modifiers.Modifiers$Inner#id()J
+  returns opaque(ladd){this.this$0.count, this.this$0.id}
+
+fixture.modifiers.Modifiers$Mode#values()[Lfixture/modifiers/Modifiers$Mode;
+  call L47 Mode.$VALUES.Object#clone()
+  returns Mode.$VALUES.Object#clone()
+
+fixture.modifiers.Modifiers$Mode#valueOf(Ljava/lang/String;)Lfixture/modifiers/Modifiers$Mode;
+  call L47 Enum#valueOf(Mode.class, p0(name))
+  returns Enum#valueOf(Mode.class, p0(name))
+
+fixture.modifiers.Modifiers$Mode#<init>(Ljava/lang/String;I)V
+  call L47 this.Enum#<init>(p0, p1)
+
+fixture.modifiers.Modifiers$Mode#$values()[Lfixture/modifiers/Modifiers$Mode;
+  returns Mode[]{0: Mode.ON, 1: Mode.OFF}
+
+fixture.modifiers.Modifiers$Mode#<clinit>()V
+  call L47 Mode#$values()
+  write L48 Mode.ON = new Mode("ON", 0)
+  write L48 Mode.OFF = new Mode("OFF", 1)
+  write L47 Mode.$VALUES = Mode[]{0: Mode.ON, 1: Mode.OFF}
+
+fixture.modifiers.Modifiers$Nested#<init>()V
+  call L26 this.Object#<init>()
+
 fixture.order.AnnotatedOrder#<init>()V
   call L9 this.Object#<init>()
 
