@@ -1,0 +1,31 @@
+package dev.crain.bjteprobe.spring.flow;
+
+import dev.crain.bjteprobe.codequery.CallDispatch;
+import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.query.schema.FunctionContext;
+import java.util.Optional;
+
+/**
+ * The spring domain's dispatch for the code built-in's {@code reaches(a, b)}: under {@code with domain spring}, a call
+ * runs what {@code targets(c)} says ({@link Proxies#TARGETS}): the bean candidates Spring may inject into the field it
+ * is made on (several, each TRUE with an {@code AMBIGUOUS} note), a JDK proxy's {@code InvocationHandler}, the class
+ * hierarchy's list UNKNOWN where how a field is set isn't known, and no method, UNKNOWN, where Spring injects nothing.
+ * Where the class hierarchy gave up, the call may run what the list doesn't name. Kept as {@code targets(c)} is: per
+ * scan, version context, {@code callDepth}, assumptions and the live code in scope.
+ */
+public final class SpringCallDispatch implements CallDispatch {
+    @Override
+    public String domain() {
+        return "spring.dataflow";
+    }
+
+    @Override
+    public Object key(FunctionContext context) {
+        return Proxies.dispatchKey(context);
+    }
+
+    @Override
+    public Optional<Targets> targets(CallSite call, FunctionContext context) {
+        return Optional.of(Proxies.dispatch(call, context));
+    }
+}
