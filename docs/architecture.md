@@ -25,7 +25,7 @@ One evaluator with cycle detection keeps recursion between them safe.
 A text `def` and a Java function share one call syntax, so a function can be prototyped in text and later ported to Java without changing its callers.
 
 Names are grouped in **domains**.
-The language's primitives and the code built-in (`type`, `method`, `field`, the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings) are always in scope; everything else belongs to a domain a query brings in with `with domain spring { ... }`.
+The language's primitives (the `timeout` setting among them) and the code built-in (`type`, `method`, `field`, `reaches`, the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings) are always in scope; everything else belongs to a domain a query brings in with `with domain spring { ... }`.
 See [domains](domains.md).
 
 ### Version-independent queries, version-specific facts
@@ -124,7 +124,7 @@ The library modules and `spring` are domains: extensions that depend on the engi
 | `core` | `Fact`, `Tri`, `Completeness`, `Evidence`, `Assumption`, `Applicability`, versions and ranges, `Platform`, `Symbol` and `Vocabulary`, `Scan`, `Cancellation` | none |
 | `query` | The language: lexer, parser, syntax tree, type checker, plans, evaluator, printer; the Java DSL; the schema registry (relations, functions, settings, assumptions, domains) filled by `SchemaProvider`s; the shared parsing toolkit (`query.syntax`); priming | `core` |
 | `code` | The code model: `CodeIndex`, types, methods, fields, merged annotations, the SSA IR (`code.ir`), inputs and `PlatformDetector` | `core` |
-| `code-query` | The code built-in: the `type`, `method` and `field` relations, call sites, `==`/`===` against references, the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
+| `code-query` | The code built-in: the `type`, `method` and `field` relations, call sites, `==`/`===` against references, `reaches` and its call graph (`DispatchContributor`), the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
 | `code-classfile` | Reads class files with the JDK's `java.lang.classfile` API: inputs (directories, jars, Boot jars, wars), `ClassFileCodeIndex`, and the bytecode-to-SSA `Lifter` | `code` |
 | `dataflow` | Abstract values, intraprocedural dataflow, method summaries, call resolution, method models, `FlowSearch`, and builder grammars with their tracer | `code` |
 | `jackson`, `servlet`, `validation`, `jpa`, `spring-data` | Domain modules, one per library, each registering its `LiveCodeContributor`: which of the application's code that library runs or binds, for `ignoreDeadCode` | `code-query` |
@@ -155,7 +155,7 @@ The only runtime dependencies outside the JDK are SnakeYAML (YAML configuration 
 The engine needs JDK 25.
 
 The engine never loads or runs scanned classes.
-It finds its domains with `ServiceLoader`, through four service-provider interfaces a domain implements: `SchemaProvider` (names), `LiveCodeContributor` (live code), `Primer` (priming) and `PlatformDetector` (versions).
+It finds its domains with `ServiceLoader`, through five service-provider interfaces a domain implements: `SchemaProvider` (names), `LiveCodeContributor` (live code), `DispatchContributor` (what a call runs, for `reaches`), `Primer` (priming) and `PlatformDetector` (versions).
 A front end that puts `spring` on its class path gets the spring domain and the library domains it includes without naming them.
 See [extending](extending.md).
 
@@ -277,6 +277,21 @@ Some ends have no return or parameter in application code: Spring writes a handl
 The spring domain supplies these as **synthetic** sources and sinks, since which returns become a body is version-dependent and belongs in the fact layer.
 What `flow` doesn't see is in [limitations](limitations.md).
 
+### `reaches` and call dispatch
+
+`reaches(a, b)`, the code built-in's call-graph walk, lives once in the engine (`code-query`: `Reachability`, over `CallGraph`).
+A domain contributes only which methods a call site may run, through the `DispatchContributor` SPI, chosen by the domains in scope as `LiveCodeContributor`s are; the spring domain's (`SpringDispatch`) is `targets(c)`.
+Its answer is a `DispatchContributor.Targets`: a core `Fact` of the methods (TRUE, or UNKNOWN with the reason, with `AMBIGUOUS` notes and assumptions), so `code-query` needs no `dataflow` types.
+An answer lists every method the call may run; a contributor that can't (the spring domain's call resolution gave up) answers nothing, and the class hierarchy answers, so a domain only narrows what a call runs.
+Where two contributors in scope answer one call, the call runs what both list: adding a domain only makes an answer more precise.
+Outside every domain the engine's own dispatch is the class hierarchy.
+
+The walk is two breadth-first searches over one graph, each method's steps read once: over TRUE steps, for what is surely reached, and over every step, for what possibly is.
+So the answer doesn't depend on the order calls are read in, a cycle ends because a method is expanded once, and each answer names a shortest path.
+A start's reach is memoised per scan, per dispatch in scope and per the key each dispatch gives (the settings and assumptions it reads, read through the statement so its result names them), and each `b` is tested against it: a join `from method m, method n where m == X and reaches(m, n)` walks once.
+Each method the walk expands is a cancellation check site.
+What it answers UNKNOWN is in [limitations](limitations.md).
+
 ### Joins no value equality expresses
 
 Some links between facts aren't equality: a security matcher `/admin/**` and the handler mappings it protects.
@@ -307,6 +322,7 @@ Text uses `with` blocks, Java a `ScopedValue` (see [the Java DSL](java-dsl.md#se
 | `callDepth` | 8 | How deeply summaries nest, and how many callers up `flow` follows a value |
 | `flowDepth` | 16 | How deeply `flow` reads objects of one allocation site nested in each other |
 | `ignoreDeadCode` | off | Code no entry point is known to reach contributes nothing (see [domains](domains.md)) |
+| `timeout` | 60 | How many seconds a statement may run before it stops, keeping what it finished (0: no limit) |
 | `assumptions` | none | Switches on named assumption configurations (`assumptions noTx = ...`) |
 
 A statement reads its settings **when it is built** and keeps them: a Java statement may be built in one place and run in another, only `StructuredTaskScope` forks inherit scoped values, and caches key on the settings.
@@ -345,6 +361,13 @@ A strategy that throws gives a `STRATEGY_FAILED` diagnostic and partial rows, no
 
 A statement is cancelled by interrupting the thread running it: it stops at its next check with `Cancellation.Cancelled`, consuming the interrupt, and whatever it finished building stays for the next statement.
 
+A statement's `timeout` uses the same check sites.
+`Evaluator.run` arms a `Cancellation.Deadline` on the thread for the statement's timeout (adding it to a set one daemon thread checks every 100 ms); that thread interrupts the statement's thread when it expires, and the next check site, seeing the deadline expired, throws `Cancellation.TimedOut`, a kind of `Cancelled`, so whatever lets a cancel through lets it through and leaves what it was building unbuilt.
+The evaluator catches its own deadline's `TimedOut` and returns what the statement finished: a `select`'s rows so far (a row is added whole, with its ordering keys, or not at all), a grouped `select`'s groups so far, or UNKNOWN for an `exists`, partial, with a `TIMEOUT` warning.
+Closing the deadline takes back an expiry no check site saw, so no interrupt of it outlives the statement.
+Checking costs nothing more: the deadline is read only once the thread is interrupted.
+Priming's warming runs no deadline.
+
 ## Priming and caching
 
 Most of the cost of a first query on a scan is building things later queries reuse.
@@ -355,6 +378,7 @@ The engine keeps them:
 - **Per scan:** the class index (classes are read lazily and kept), the facts of each version context, method bodies and their dataflow, summaries, the `flow` search, the bean and advice model behind `targets(c)`, `proxied(c)` and `advice(c)`, and the **call-site index**: for every application method, the calls it makes (call instructions, the functions models applied, allocations), resolved through the class hierarchy and the beans.
   `m.callers` reads the same index reversed.
 - **Per scan and assumptions:** function answers memoised for an entity (`ReadMemo`), each kept with the relation rows and settings it read, and reused only when those read the same in the new context.
+- **Per scan, start and dispatch:** what `reaches` walked from a method, kept with each dispatch's key.
 - **Per statement:** definition calls and subqueries; `exists` stops at its first TRUE row.
 
 A front end can build the expensive parts before the first query asks for them.

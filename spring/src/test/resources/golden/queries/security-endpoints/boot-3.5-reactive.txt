@@ -119,7 +119,7 @@ diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace m, trace r
-where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (m.kind == "Match" or m.kind == "AnyRequest") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.root == m.root and r.matcher == m.index and (r.kind == "Access" or r.kind == "Not") and enabled(b) and not reaches(c, b, m, m.request)
+where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (m.kind == "Match" or m.kind == "AnyRequest") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.root == m.root and r.matcher == m.index and (r.kind == "Access" or r.kind == "Not") and enabled(b) and not someHandlerMeets(c, b, m, m.request)
 select c.grammar, b.name, m.request, r.effect
 orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
 -- 2 rows, complete: c.grammar | b.name | m.request | r.effect
@@ -133,7 +133,7 @@ diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its fir
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
-diagnostic INFO STOPPED_AT_MATCH: reaches's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: someHandlerMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h, trace s
 where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.kind == "Match" or s.kind == "SecurityMatcher" or s.kind == "Ignore") and (s.grammar == "httpSecurity" and h.stack == "SERVLET" or s.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and s.matcherKind != "DISPATCHER_TYPE" and "HEAD" in h.request.methods and h.request.exact and s.request.exact and overlaps(s.request, h.request) and not covers(s.request, h.request)

@@ -439,21 +439,43 @@ public final class Evaluator {
         return running(() -> runStatement(statement));
     }
 
+    /**
+     * Runs a statement under its {@code timeout} ({@link Schema#TIMEOUT}): past it, the statement stops at its next check
+     * site and keeps what it finished ({@link Run#timedOut}).
+     */
     private Result runStatement(Plan.Statement statement) {
         Run run = new Run(statement);
-        return switch (statement.query()) {
-            case Plan.Select select -> {
-                List<Fact<List<Object>>> rows = run.select(select, Map.of());
-                run.declared(select);
-                yield new Result.Table(statement.text(), select.columnNames(), select.columns().stream().<QType<?>>map(Plan.Value::type).toList(),
-                        rows, run.completeness, run.diagnostics, run.read, statement.configurations());
-            }
-            case Plan.Exists exists -> {
-                Fact<Tri> answer = run.exists(exists, Map.of(), "exists");
-                run.declared(exists);
-                yield new Result.Truth(statement.text(), answer, run.completeness, run.diagnostics, run.read, statement.configurations());
-            }
-        };
+        try (Cancellation.Deadline deadline = Cancellation.Deadline.arm(FactStore.value(Schema.TIMEOUT, statement.settings()))) {
+            return switch (statement.query()) {
+                case Plan.Select select -> {
+                    List<Fact<List<Object>>> rows;
+                    try {
+                        rows = run.select(select, Map.of(), true);
+                        run.declared(select);
+                    } catch (Cancellation.TimedOut timedOut) {
+                        if (!timedOut.of(deadline)) {
+                            throw timedOut;
+                        }
+                        rows = run.timedOut(select, timedOut);
+                    }
+                    yield new Result.Table(statement.text(), select.columnNames(), select.columns().stream().<QType<?>>map(Plan.Value::type).toList(),
+                            rows, run.completeness, run.diagnostics, run.read, statement.configurations());
+                }
+                case Plan.Exists exists -> {
+                    Fact<Tri> answer;
+                    try {
+                        answer = run.exists(exists, Map.of(), "exists");
+                        run.declared(exists);
+                    } catch (Cancellation.TimedOut timedOut) {
+                        if (!timedOut.of(deadline)) {
+                            throw timedOut;
+                        }
+                        answer = run.timedOut(timedOut);
+                    }
+                    yield new Result.Truth(statement.text(), answer, run.completeness, run.diagnostics, run.read, statement.configurations());
+                }
+            };
+        }
     }
 
     /**
@@ -547,11 +569,28 @@ public final class Evaluator {
         }
 
         List<Fact<List<Object>>> select(Plan.Select query, Map<String, Object> env) {
+            return select(query, env, false);
+        }
+
+        /**
+         * A select's rows; {@code top} for the statement's own, whose rows so far a timeout keeps ({@link #timedOut}):
+         * each row is added whole, with its ordering keys, or not at all.
+         */
+        List<Fact<List<Object>>> select(Plan.Select query, Map<String, Object> env, boolean top) {
             if (query.grouped()) {
-                return grouped(query, env);
+                Map<List<Object>, List<Member>> groups = new LinkedHashMap<>();
+                if (top) {
+                    topGroups = groups;
+                }
+                collect(query, env, groups);
+                return grouped(query, groups, false);
             }
             List<Fact<List<Object>>> out = new ArrayList<>();
             List<List<SortKey>> keys = new ArrayList<>();
+            if (top) {
+                topRows = out;
+                topKeys = keys;
+            }
             bind(query.bindings(), 0, env, Fact.of(null), (kept, keptLabel) -> spread(query.spreads(), 0, kept, keptLabel, (rowEnv, label) -> {
                 Fact<Object> row = label;
                 List<Object> values = new ArrayList<>();
@@ -561,12 +600,42 @@ public final class Evaluator {
                     row = row.and(value);
                 }
                 if (row.truth() != Tri.FALSE) {
-                    out.add(row.withValue(values));
                     // Ordering moves a row, so its key decides nothing: a key with no value doesn't drop the row.
-                    keys.add(query.orderedBy().stream().map(order -> sortKey(order, key -> SortKey.of(value(key, rowEnv), key.type()))).toList());
+                    List<SortKey> key = query.orderedBy().stream().map(order -> sortKey(order, each -> SortKey.of(value(each, rowEnv), each.type()))).toList();
+                    out.add(row.withValue(values));
+                    keys.add(key);
                 }
             }), query.where());
             return ordered(out, keys);
+        }
+
+        /** The statement's own rows so far, for a timeout: a select's, with their ordering keys, or a grouped one's groups. */
+        private List<Fact<List<Object>>> topRows = List.of();
+        private List<List<SortKey>> topKeys = List.of();
+        private Map<List<Object>, List<Member>> topGroups;
+
+        /**
+         * The rows a select finished before its statement's timeout: partial, with a {@code TIMEOUT} warning, under the
+         * timeout it stopped at. They are ordered as {@code orderedBy} says, among themselves; a grouped select gives the
+         * groups it saw, a group TRUE where a row of it was, and each {@code count()} UNKNOWN, since more rows may count.
+         * What the statement declares it reads isn't read, as it stopped.
+         */
+        List<Fact<List<Object>>> timedOut(Plan.Select query, Cancellation.TimedOut timedOut) {
+            stopped(timedOut, "the statement stopped after " + timedOut.seconds() + " s, its timeout: the rows after these weren't read");
+            return topGroups != null ? grouped(query, topGroups, true) : ordered(topRows, topKeys);
+        }
+
+        /** An {@code exists} with no TRUE row before its statement's timeout: UNKNOWN, partial, never FALSE. */
+        Fact<Tri> timedOut(Cancellation.TimedOut timedOut) {
+            String why = "exists stopped after " + timedOut.seconds() + " s, its timeout, with no TRUE row: the rows after it weren't read";
+            stopped(timedOut, why);
+            return Fact.of(Tri.UNKNOWN).because(new Evidence(why, Location.NOWHERE)).partial();
+        }
+
+        private void stopped(Cancellation.TimedOut timedOut, String why) {
+            completeness = Completeness.PARTIAL;
+            read.put(Schema.TIMEOUT.name(), Schema.TIMEOUT.render(timedOut.seconds()));
+            diagnostics.add(Diagnostic.warning("TIMEOUT", why + ", so their completeness and diagnostics aren't in this result", Location.NOWHERE));
         }
 
         /**
@@ -593,8 +662,7 @@ public final class Evaluator {
          * undetermined (no value, or the Bool UNKNOWN) is UNKNOWN, since its rows may belong to any. Without {@code groupedBy}, all the rows
          * are one group, even none: {@code count()} is then 0.
          */
-        private List<Fact<List<Object>>> grouped(Plan.Select query, Map<String, Object> env) {
-            Map<List<Object>, List<Member>> groups = new LinkedHashMap<>();
+        private void collect(Plan.Select query, Map<String, Object> env, Map<List<Object>, List<Member>> groups) {
             List<Plan.Binding> variables = Stream.concat(query.bindings().stream(), query.spreads().stream()).toList();
             bind(query.bindings(), 0, env, Fact.of(null), (kept, keptLabel) -> spread(query.spreads(), 0, kept, keptLabel, (rowEnv, label) -> {
                 Fact<Object> row = label;
@@ -605,11 +673,19 @@ public final class Evaluator {
                     row = row.and(value);
                 }
                 if (row.truth() != Tri.FALSE) {
-                    groups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(new Member(row, variables.stream()
+                    Member member = new Member(row, variables.stream()
                             .map(binding -> binding.name() + " = " + render(binding.source().element(), rowEnv.get(binding.name())))
-                            .collect(Collectors.joining(", "))));
+                            .collect(Collectors.joining(", ")));
+                    groups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(member);
                 }
             }), query.where());
+        }
+
+        /**
+         * The groups' rows; {@code timedOut} where the statement stopped before reading every row, so each count may be
+         * short: UNKNOWN, saying so.
+         */
+        private List<Fact<List<Object>>> grouped(Plan.Select query, Map<List<Object>, List<Member>> groups, boolean timedOut) {
             if (query.groupedBy().isEmpty() && groups.isEmpty()) {
                 groups.put(List.of(), List.of());
             }
@@ -632,6 +708,10 @@ public final class Evaluator {
                     }
                 }
                 boolean undetermined = key.stream().anyMatch(value -> value == null || value == Tri.UNKNOWN);
+                if (counts && timedOut) {
+                    unknown = true;
+                    label = label.because(new Evidence("the statement stopped at its timeout, so more rows may count", Location.NOWHERE));
+                }
                 Tri truth = undetermined || (counts ? unknown : holding == 0) ? Tri.UNKNOWN : Tri.TRUE;
                 if (undetermined) {
                     label = label.because(new Evidence("its groupedBy key is undetermined, so its rows may belong to other groups", Location.NOWHERE));

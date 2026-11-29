@@ -12,7 +12,7 @@ Two terms matter everywhere:
 
 - **The engine**: `core`, `query`, `code`, `code-query`, `code-classfile`, `dataflow`.
   It knows plain Java only and must never name Spring, a library, or a domain.
-- **Domains**: extensions that plug into the engine through `ServiceLoader` SPIs (`SchemaProvider`, `LiveCodeContributor`, `Primer`, `PlatformDetector`).
+- **Domains**: extensions that plug into the engine through `ServiceLoader` SPIs (`SchemaProvider`, `LiveCodeContributor`, `DispatchContributor`, `Primer`, `PlatformDetector`).
   `spring` is the spring domain; `jackson`, `servlet`, `validation`, `jpa`, `spring-data` are library domains.
   Domains depend on the engine, never the reverse.
   A library domain depends on `code-query` only, never on `spring`.

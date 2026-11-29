@@ -97,7 +97,7 @@ public final class QueryFiles {
                         Evaluator evaluator = Evaluator.of(built.scan());
                         for (int i = 0; i < statements.size(); i++) {
                             Plan.Statement statement = statements.get(i);
-                            Measure.Timed<Result> ran = Measure.time(() -> evaluator.run(statement));
+                            Measure.Timed<Result> ran = Measure.time(() -> Measure.notTimedOut(evaluator.run(statement)));
                             times[i][pass] = ran.sample().nanos() / 1e6;
                             // The rows, completeness and diagnostics, not the statement's own text.
                             String rendered = ran.value().render().lines().filter(l -> !l.startsWith("from ") && !l.startsWith("where "))

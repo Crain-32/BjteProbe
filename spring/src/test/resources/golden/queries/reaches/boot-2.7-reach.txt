@@ -1,0 +1,117 @@
+from method m, method port, method handler
+where m.owner.simpleName == "OrderController" and m.name == "place" and m.owner.package == "fixture.proxies" and port.owner.simpleName == "AuditPort" and port.name == "record" and handler.owner.simpleName == "AuditHandler" and handler.name == "invoke"
+select m, reaches(m, port), reaches(m, handler)
+-- 0 rows, complete, under scope App: m | reaches(m, port) | reaches(m, handler)
+
+from method m, method port, method handler
+where m.owner.simpleName == "OrderController" and m.name == "place" and m.owner.package == "fixture.proxies" and port.owner.simpleName == "AuditPort" and port.name == "record" and handler.owner.simpleName == "AuditHandler" and handler.name == "invoke"
+select m, reaches(m, port), reaches(m, handler)
+-- 0 rows, complete, under scope App: m | reaches(m, port) | reaches(m, handler)
+
+from inReach("ReachController") m
+where m.name != "new"
+select m, reaches(m, RestTemplate#getForObject(..)), reaches(m, RestClient#get(..))
+-- 9 rows, complete, under scope App: m | reaches(m, RestTemplate#getForObject(..)) | reaches(m, RestClient#get(..))
+fixture.reach.ReachController#usePricing(fixture.reach.Pricing) | FALSE | FALSE
+fixture.reach.ReachController#fetch(java.lang.String) | TRUE | FALSE
+    because reaches org.springframework.web.client.RestTemplate#getForObject(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
+fixture.reach.ReachController#notify(java.lang.String) | FALSE | FALSE
+fixture.reach.ReachController#price(int) | FALSE | FALSE
+fixture.reach.ReachController#count(int) | FALSE | FALSE
+fixture.reach.ReachController#each(java.util.List) | UNKNOWN | FALSE
+    because may reach org.springframework.web.client.RestTemplate#getForObject(..): fixture.reach.ReachController#each(java.util.List) -> fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+    because the step to fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) is unknown: a lambda is made here: its body runs where the function object is called, which isn't read @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+fixture.reach.ReachController#tools(java.lang.String) | FALSE | FALSE
+fixture.reach.ReachController#checksum(java.lang.String) | UNKNOWN | UNKNOWN  [partial]
+    because fixture.reach.ReachController#checksum(java.lang.String) doesn't reach org.springframework.web.client.RestTemplate#getForObject(..) through the calls the walk follows, but it can't rule it out: fixture.reach.Checksums#sum(byte[]) is native: what its code calls isn't read @ fixture.reach.Checksums#sum([B)J
+    because fixture.reach.ReachController#checksum(java.lang.String) doesn't reach web.client.RestClient#get(..) through the calls the walk follows, but it can't rule it out: fixture.reach.Checksums#sum(byte[]) is native: what its code calls isn't read @ fixture.reach.Checksums#sum([B)J
+fixture.reach.ReachController#local(java.lang.String) | FALSE | FALSE
+
+from inReach("ReachController") m, inReach("Notifier") send, inReach("LogNotifier") log, inReach("Recursion") factorial, inReach("Chisel") chisel
+where (m.name == "notify" or m.name == "price" or m.name == "tools") and send.name == "send" and log.name == "send" and factorial.name == "factorial" and chisel.name == "use"
+select m, reaches(m, send), reaches(m, log), reaches(m, factorial), reaches(m, chisel)
+-- 3 rows, complete, under scope App: m | reaches(m, send) | reaches(m, log) | reaches(m, factorial) | reaches(m, chisel)
+fixture.reach.ReachController#notify(java.lang.String) | TRUE | UNKNOWN | FALSE | FALSE
+    because reaches fixture.reach.Notifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.Notifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because may reach fixture.reach.LogNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.LogNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because the step to fixture.reach.LogNotifier#send(java.lang.String) is unknown: the class hierarchy lists 3 methods fixture.reach.Notifier#send(java.lang.String) may run, and the receiver's class decides which @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+fixture.reach.ReachController#price(int) | FALSE | FALSE | UNKNOWN | FALSE
+    because may reach fixture.reach.Recursion#factorial(int): fixture.reach.ReachController#price(int) -> fixture.reach.PremiumPricing#price(int) -> fixture.reach.Recursion#factorial(int) @ fixture.reach.ReachController#price(I)J:46@5
+    because the step to fixture.reach.PremiumPricing#price(int) is unknown: the class hierarchy lists 2 methods fixture.reach.Pricing#price(int) may run, and the receiver's class decides which @ fixture.reach.ReachController#price(I)J:46@5
+fixture.reach.ReachController#tools(java.lang.String) | FALSE | FALSE | FALSE | UNKNOWN
+    because may reach fixture.reach.Chisel#use(java.lang.String): fixture.reach.ReachController#tools(java.lang.String) -> fixture.reach.Toolbox#apply(fixture.reach.Tool, java.lang.String) -> fixture.reach.Chisel#use(java.lang.String) @ fixture.reach.ReachController#tools(Ljava/lang/String;)Ljava/lang/String;:63@9
+    because the step to fixture.reach.Chisel#use(java.lang.String) is unknown: the class hierarchy lists 5 methods fixture.reach.Tool#use(java.lang.String) may run, and the receiver's class decides which @ fixture.reach.Toolbox#apply(Lfixture/reach/Tool;Ljava/lang/String;)Ljava/lang/String;:24@2
+
+from inReach("Recursion") m
+select m, reaches(m, m)
+-- 4 rows, complete, under scope App: m | reaches(m, m)
+fixture.reach.Recursion#new() | FALSE
+fixture.reach.Recursion#factorial(int) | TRUE
+    because reaches fixture.reach.Recursion#factorial(int): fixture.reach.Recursion#factorial(int) -> fixture.reach.Recursion#factorial(int) @ fixture.reach.Recursion#factorial(I)J:9@14
+fixture.reach.Recursion#even(int) | TRUE
+    because reaches fixture.reach.Recursion#even(int): fixture.reach.Recursion#even(int) -> fixture.reach.Recursion#odd(int) -> fixture.reach.Recursion#even(int) @ fixture.reach.Recursion#even(I)Z:13@7
+fixture.reach.Recursion#odd(int) | TRUE
+    because reaches fixture.reach.Recursion#odd(int): fixture.reach.Recursion#odd(int) -> fixture.reach.Recursion#even(int) -> fixture.reach.Recursion#odd(int) @ fixture.reach.Recursion#odd(I)Z:17@7
+
+from inReach("ReachController") m, method n
+where m.name == "fetch" and reaches(m, n)
+select n, reaches(m, n)
+-- 2 rows, complete, under scope App: n | reaches(m, n)
+fixture.reach.Directory#lookup(java.lang.String) | TRUE
+    because reaches fixture.reach.Directory#lookup(java.lang.String): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
+fixture.reach.Gateway#call(java.lang.String) | TRUE
+    because reaches fixture.reach.Gateway#call(java.lang.String): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
+
+exists inReach("ReachController") m, inReach("Gateway") call
+where m.name == "local" and call.name == "call" and reaches(m, call)
+-- FALSE, complete, under scope App
+
+from handler h
+where h.type.package == "fixture.reach"
+select h.method, reaches(h.method, RestTemplate#getForObject(..)), reaches(h.method, RestClient#get(..))
+-- 8 rows, complete, under callDepth 8: h.method | reaches(h.method, RestTemplate#getForObject(..)) | reaches(h.method, RestClient#get(..))
+fixture.reach.ReachController#fetch(java.lang.String) | TRUE | FALSE
+    because reaches org.springframework.web.client.RestTemplate#getForObject(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
+fixture.reach.ReachController#notify(java.lang.String) | FALSE | FALSE
+fixture.reach.ReachController#price(int) | FALSE | FALSE
+fixture.reach.ReachController#count(int) | FALSE | FALSE
+fixture.reach.ReachController#each(java.util.List) | UNKNOWN | FALSE
+    because may reach org.springframework.web.client.RestTemplate#getForObject(..): fixture.reach.ReachController#each(java.util.List) -> fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestTemplate#getForObject(java.lang.String, java.lang.Class, java.lang.Object[]) @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+    because the step to fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) is unknown: a lambda is made here: its body runs where the function object is called, which isn't read @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+fixture.reach.ReachController#tools(java.lang.String) | FALSE | FALSE
+fixture.reach.ReachController#checksum(java.lang.String) | UNKNOWN | UNKNOWN  [partial]
+    because fixture.reach.ReachController#checksum(java.lang.String) doesn't reach org.springframework.web.client.RestTemplate#getForObject(..) through the calls the walk follows, but it can't rule it out: fixture.reach.Checksums#sum(byte[]) is native: what its code calls isn't read @ fixture.reach.Checksums#sum([B)J
+    because fixture.reach.ReachController#checksum(java.lang.String) doesn't reach web.client.RestClient#get(..) through the calls the walk follows, but it can't rule it out: fixture.reach.Checksums#sum(byte[]) is native: what its code calls isn't read @ fixture.reach.Checksums#sum([B)J
+fixture.reach.ReachController#local(java.lang.String) | FALSE | FALSE
+
+from handler h, inReach("MailNotifier") mail, inReach("LogNotifier") log, inReach("Recursion") factorial
+where h.type.package == "fixture.reach" and (h.method.name == "notify" or h.method.name == "price") and mail.name == "send" and log.name == "send" and factorial.name == "factorial"
+select h.method, reaches(h.method, mail), reaches(h.method, log), reaches(h.method, factorial)
+-- 2 rows, complete, under callDepth 8, scope App: h.method | reaches(h.method, mail) | reaches(h.method, log) | reaches(h.method, factorial)
+fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE | FALSE  [AMBIGUOUS]
+    because reaches fixture.reach.MailNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+fixture.reach.ReachController#price(int) | FALSE | FALSE | UNKNOWN
+    because may reach fixture.reach.Recursion#factorial(int): fixture.reach.ReachController#price(int) -> fixture.reach.PremiumPricing#price(int) -> fixture.reach.Recursion#factorial(int) @ fixture.reach.ReachController#price(I)J:46@5
+    because the step to fixture.reach.PremiumPricing#price(int) is unknown: ReachController.pricing is written outside the constructor, in fixture.reach.ReachController#usePricing(fixture.reach.Pricing), so what it holds when the call runs isn't known @ fixture.reach.ReachController#price(I)J:46@5
+
+from handler h, inReach("MailNotifier") mail, inReach("SmsNotifier") sms
+where h.type.package == "fixture.reach" and h.method.name == "notify" and mail.name == "send" and sms.name == "send"
+select h.method, reaches(h.method, mail), reaches(h.method, sms)
+assuming profiles("mail")
+-- 1 row, complete, under callDepth 8, scope App: h.method | reaches(h.method, mail) | reaches(h.method, sms)
+fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE
+    because reaches fixture.reach.MailNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+
+from inReach("ReachController") m, method n
+where m.name == "notify" and reaches(m, n)
+select n, reaches(m, n)
+-- 3 rows, complete, under callDepth 8, scope App: n | reaches(m, n)
+fixture.reach.MailNotifier#send(java.lang.String) | TRUE  [AMBIGUOUS]
+    because reaches fixture.reach.MailNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+fixture.reach.Notifier#send(java.lang.String) | TRUE
+    because reaches fixture.reach.Notifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.Notifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+fixture.reach.SmsNotifier#send(java.lang.String) | TRUE  [AMBIGUOUS]
+    because reaches fixture.reach.SmsNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.SmsNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5

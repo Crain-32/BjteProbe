@@ -75,9 +75,21 @@ class ArgumentsTest {
             "--sources a --with x --with y                     | --with is given twice",
             "--sources a --assume x --assume y                 | --assume is given twice",
             "--sources a --no-index --no-index                 | --no-index is given twice",
+            "--sources a --timeout                             | --timeout needs a number of seconds",
+            "--sources a --timeout soon                        | --timeout is a number of seconds, 0 for no limit, not 'soon'",
+            "--sources a --timeout -5                          | --timeout is a number of seconds, 0 for no limit, not '-5'",
+            "--sources a --timeout 5 --timeout 6               | --timeout is given twice",
     })
     void mistakesNameTheFlag(String args, String message) {
         assertThatThrownBy(() -> Arguments.parse(args.trim().split(" +"))).isInstanceOf(UsageException.class).hasMessageStartingWith(message);
+    }
+
+    /** --timeout is a setting for every statement, as --with gives one, after what --with says. */
+    @Test
+    void timeoutIsASetting() {
+        assertThat(Arguments.parse(new String[] {"--sources", "a", "--timeout", "600"}).with()).contains("timeout 600");
+        assertThat(Arguments.parse(new String[] {"--sources", "a", "--timeout", "0", "--with", "domain spring"}).with())
+                .contains("domain spring, timeout 0");
     }
 
     @Test
@@ -107,7 +119,7 @@ class ArgumentsTest {
         Cli.Ran help = Cli.run(dir, "", "--help");
         assertThat(help.status()).isZero();
         assertThat(help.out()).startsWith("Usage: bprobe --sources <path>...").contains("--query-file", "--output-file", "--output-format",
-                "--path", "--with", "--assume", "--tui", "--no-index", "--help", "--version");
+                "--path", "--with", "--assume", "--timeout", "--tui", "--no-index", "--help", "--version");
         Cli.Ran version = Cli.run(dir, "", "--version");
         assertThat(version.status()).isZero();
         assertThat(version.out()).matches("bprobe \\d+\\.\\d+\\.\\d+(-SNAPSHOT)?\n"

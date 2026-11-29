@@ -16,6 +16,7 @@ import dev.crain.bjteprobe.codequery.CallSite;
 import dev.crain.bjteprobe.codequery.CodeSchema;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.codequery.CodeUses;
+import dev.crain.bjteprobe.codequery.DispatchContributor;
 import dev.crain.bjteprobe.codequery.LiveCode;
 import dev.crain.bjteprobe.core.Completeness;
 import dev.crain.bjteprobe.core.Diagnostic;
@@ -129,6 +130,9 @@ public final class Proxies {
      */
     public static final MultiAttr<MethodRef, CallSite> CALLERS = CodeTypes.CALLERS.readBy(Proxies::callers);
 
+    /** How {@code targets(c)}'s reason starts where the class hierarchy gave up listing what the call may run. */
+    private static final String GAVE_UP = "the class hierarchy gave up: ";
+
     private static final Object MODEL = new Object();
     private static final Object CALLERS_INDEX = new Object();
 
@@ -145,6 +149,24 @@ public final class Proxies {
 
     static Resolution resolve(CallSite call, FunctionContext context) {
         return model(context).setup(context).resolve(call);
+    }
+
+    /**
+     * {@code targets(c)} as the spring domain's dispatch for {@code reaches} ({@link SpringDispatch}): the list, or
+     * nothing where the class hierarchy gave up (the list doesn't name every method the call may run), so the engine's
+     * class hierarchy, which lists them all, answers.
+     */
+    static Optional<DispatchContributor.Targets> dispatch(CallSite call, FunctionContext context) {
+        Fact<List<MethodRef>> targets = resolve(call, context).targets();
+        if (targets.evidence().stream().anyMatch(evidence -> evidence.fact().startsWith(GAVE_UP))) {
+            return Optional.empty();
+        }
+        return Optional.of(new DispatchContributor.Targets(targets));
+    }
+
+    /** What {@code targets(c)} depends on besides the scan: the setting and assumptions its model is kept under. */
+    static Object dispatchKey(FunctionContext context) {
+        return List.of(context.setting(CodeSchema.CALL_DEPTH), List.copyOf(context.assumptions()), LiveCode.of(context));
     }
 
     /**
@@ -790,7 +812,7 @@ public final class Proxies {
             if (!unresolved || overrides <= bound && hierarchyGaveUp.isEmpty()) {
                 return resolution;
             }
-            Evidence why = new Evidence("the class hierarchy gave up: " + call.target().owner().simpleName() + " has " + (overrides > bound
+            Evidence why = new Evidence(GAVE_UP + call.target().owner().simpleName() + " has " + (overrides > bound
                     ? overrides + " application subtypes" : hierarchyGaveUp.get().unlisted().size() + " implementations")
                     + ", and the call resolution lists at most " + bound
                     + " implementations of " + CodeTypes.render(call.target()) + ", so the call may run one this list doesn't name", at);

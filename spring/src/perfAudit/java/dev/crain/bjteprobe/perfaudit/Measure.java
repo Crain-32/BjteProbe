@@ -27,6 +27,18 @@ final class Measure {
     record Timed<T>(T value, Sample sample) {
     }
 
+    /**
+     * {@code result}, checked not to have stopped at its statement's {@code timeout} (60 s by default): a measurement of a
+     * statement that stopped early would compare a partial run with a whole one, so the harness fails instead.
+     */
+    static dev.crain.bjteprobe.query.eval.Result notTimedOut(dev.crain.bjteprobe.query.eval.Result result) {
+        if (result.diagnostics().stream().anyMatch(diagnostic -> diagnostic.code().equals("TIMEOUT"))) {
+            throw new IllegalStateException("A measured statement stopped at its timeout; give it a longer one (with timeout ...): "
+                    + result.query());
+        }
+        return result;
+    }
+
     static <T> Timed<T> time(Supplier<T> work) {
         long bytes = THREADS.getCurrentThreadAllocatedBytes();
         long start = System.nanoTime();

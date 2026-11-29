@@ -75,7 +75,7 @@ val goldenClasses = listOf(
     "AnnotationQueriesTest", "AutoConfigRegistrationsTest", "BeanModelTest", "CodeQueriesTest", "EndpointQueriesTest",
     "EnvironmentTest", "ExamplesTest", "FlowQueriesTest", "GrammarTest", "HandlersTest", "MatcherRequestsTest",
     "MethodSecurityTest", "PathMatchingTest", "ProxiesTest", "ReactiveSecurityTest", "SecurityAuthorityQueriesTest",
-    "SecurityDefaultsTest", "SecurityQueriesTest",
+    "SecurityDefaultsTest", "SecurityQueriesTest", "ReachesTest",
 )
 for ((taskName, mode) in listOf("primedGoldenTest" to "first", "primedBesideGoldenTest" to "beside")) {
     val primed = tasks.register<Test>(taskName) {
@@ -107,6 +107,7 @@ val cancelledGolden = tasks.register<Test>("cancelledGoldenTest") {
     filter {
         goldenClasses.forEach { includeTestsMatching("*.$it") }
         includeTestsMatching("*.CancellationTest")
+        includeTestsMatching("*.TimeoutTest")
     }
 }
 tasks.named("check") {

@@ -69,7 +69,7 @@ final class QueryRun {
         Measure.Timed<List<Result>> results = Measure.time(() -> {
             Evaluator evaluator = Evaluator.of(scan);
             List<Result> all = new ArrayList<>();
-            checked.statements().forEach(statement -> all.add(evaluator.run(statement)));
+            checked.statements().forEach(statement -> all.add(Measure.notTimedOut(evaluator.run(statement))));
             return all;
         });
         phases.put("evaluate", results.sample());

@@ -57,18 +57,42 @@ public final class CodeUses {
      * One method's call sites and field accesses, each in bytecode order; {@code problem} says why they may be missing
      * some (its class can't be read, or its code can't be lifted).
      */
-    public record Uses(List<CallSite> calls, List<FieldAccess> accesses, Optional<Diagnostic> problem) {
+    public record Uses(List<CallSite> calls, List<FieldAccess> accesses, List<Made> functions, Optional<Diagnostic> problem) {
         public Uses {
             calls = List.copyOf(calls);
             accesses = List.copyOf(accesses);
+            functions = List.copyOf(functions);
+        }
+
+        public Uses(List<CallSite> calls, List<FieldAccess> accesses, Optional<Diagnostic> problem) {
+            this(calls, accesses, List.of(), problem);
         }
 
         static final Uses NONE = new Uses(List.of(), List.of(), Optional.empty());
     }
 
+    /**
+     * A function object the code makes (a lambda or method reference, the call site of kind {@code LAMBDA} or
+     * {@code REFERENCE}): an object of {@code iface}, and of each of {@code markers}, whose functional method runs
+     * {@code site}'s target.
+     */
+    public record Made(CallSite site, TypeName iface, List<TypeName> markers) {
+        public Made {
+            markers = List.copyOf(markers);
+        }
+
+        /** Every interface the object is one of. */
+        public List<TypeName> interfaces() {
+            List<TypeName> all = new ArrayList<>();
+            all.add(iface);
+            all.addAll(markers);
+            return all;
+        }
+    }
+
     /** Every site in the application's code, by the name of what it names, and why some may be missing. */
     private record Index(Map<MethodKey, List<CallSite>> calls, Map<String, List<FieldAccess>> accesses, List<Diagnostic> problems,
-            List<CallSite> all) {
+            List<CallSite> all, List<Made> functions) {
     }
 
     private static final Object INDEX = new Object();
@@ -152,6 +176,20 @@ public final class CodeUses {
         }
         Index index = index(facts, code.get());
         return rows(index.all(), index.problems());
+    }
+
+    /**
+     * Every function object the application's code makes (its lambdas and method references, each with its interfaces),
+     * in the order {@link #applicationCalls} lists their sites, partial where some code can't be read: what a call of a
+     * functional interface's method may run. Built once per scan, with {@code m.callers}' index.
+     */
+    public static Rows<Made> applicationFunctions(FactAccess facts) {
+        Optional<CodeIndex> code = facts.scan().facet(CodeIndex.class);
+        if (code.isEmpty()) {
+            return rows(List.of(), List.of(noIndex()));
+        }
+        Index index = index(facts, code.get());
+        return rows(index.functions(), index.problems());
     }
 
     /**
@@ -273,6 +311,7 @@ public final class CodeUses {
         Map<MethodKey, List<CallSite>> calls = new HashMap<>();
         Map<String, List<FieldAccess>> accesses = new HashMap<>();
         List<CallSite> all = new ArrayList<>();
+        List<Made> functions = new ArrayList<>();
         List<Diagnostic> problems = new ArrayList<>();
         List<String> unlifted = new ArrayList<>();
         List<TypeName> unreadable = new ArrayList<>();
@@ -291,6 +330,7 @@ public final class CodeUses {
                 }
                 uses.calls().forEach(site -> calls.computeIfAbsent(site.target().key(), key -> new ArrayList<>()).add(site));
                 all.addAll(uses.calls());
+                functions.addAll(uses.functions());
                 uses.accesses().forEach(access -> accesses.computeIfAbsent(access.field().name(), key -> new ArrayList<>()).add(access));
             }
         }
@@ -302,7 +342,7 @@ public final class CodeUses {
             problems.add(Diagnostic.warning("UNREADABLE_CODE", unlifted.size() + " of the application's methods have code that can't be read, so "
                     + "their calls and field accesses are missing; the first is " + unlifted.getFirst(), Location.NOWHERE));
         }
-        return new Index(calls, accesses, problems, all);
+        return new Index(calls, accesses, problems, all, functions);
     }
 
     /**
@@ -378,8 +418,11 @@ public final class CodeUses {
         private sealed interface Site permits Call, Access {
         }
 
-        /** A call before it is numbered. */
-        private record Call(CallKind kind, MethodRef target, Provenance receiver) implements Site {
+        /** A call before it is numbered; {@code function} for a lambda or method reference, the object it makes. */
+        private record Call(CallKind kind, MethodRef target, Provenance receiver, Expr.FnRef function) implements Site {
+            Call(CallKind kind, MethodRef target, Provenance receiver) {
+                this(kind, target, receiver, null);
+            }
         }
 
         /** An access before it is numbered. */
@@ -431,15 +474,22 @@ public final class CodeUses {
             MethodRef method = body.method();
             List<CallSite> calls = new ArrayList<>();
             List<FieldAccess> accesses = new ArrayList<>();
+            List<Made> functions = new ArrayList<>();
             for (Found each : found) {
                 Location at = Location.code(method.owner().binaryName(), method.key().render(), each.line(), each.bci());
                 switch (each.site()) {
-                    case Call call -> calls.add(new CallSite(method, calls.size(), call.kind(), call.target(), call.receiver().receiver(),
-                            call.receiver().field(), call.receiver().param(), at));
+                    case Call call -> {
+                        CallSite site = new CallSite(method, calls.size(), call.kind(), call.target(), call.receiver().receiver(),
+                                call.receiver().field(), call.receiver().param(), at);
+                        calls.add(site);
+                        if (call.function() != null) {
+                            functions.add(new Made(site, call.function().iface(), call.function().markers()));
+                        }
+                    }
                     case Access access -> accesses.add(new FieldAccess(method, accesses.size(), access.kind(), access.field(), at));
                 }
             }
-            return new Uses(calls, accesses, Optional.empty());
+            return new Uses(calls, accesses, functions, Optional.empty());
         }
 
         /** The site an expression is, if any: a call, a {@code new}, a function made, a field read. */
@@ -449,7 +499,7 @@ public final class CodeUses {
                         invoke.receiver().map(receiver -> provenance(receiver, new HashSet<>())).orElse(Provenance.of(Receiver.STATIC)));
                 case Expr.New created -> new Call(CallKind.NEW, new MethodRef(created.type(), created.constructor()), Provenance.of(Receiver.NEW));
                 case Expr.FnRef function -> new Call(lambda(function.impl()) ? CallKind.LAMBDA : CallKind.REFERENCE, function.impl(),
-                        bound(function) ? provenance(function.captured().getFirst(), new HashSet<>()) : Provenance.of(Receiver.STATIC));
+                        bound(function) ? provenance(function.captured().getFirst(), new HashSet<>()) : Provenance.of(Receiver.STATIC), function);
                 case Expr.GetField get -> new Access(AccessKind.READ, get.field());
                 case Expr.GetStatic get -> new Access(AccessKind.READ, get.field());
                 default -> null;

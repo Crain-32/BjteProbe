@@ -12,8 +12,8 @@ The grammar of the language is in [query-language.md](query-language.md); how to
 These are in scope in every query, with no `with domain`:
 
 - **The language:** `from`, `where`, `select`, `def`, `exists`, `flow`, `with`, `assuming`, the operators, `groupedBy`, `orderedBy` and `count()`.
-- **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, and the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`.
-- **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, and the settings `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode`.
+- **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`, and the setting `timeout`.
+- **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, the function `reaches(a, b)`, and the settings `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode`.
   It reads class files only and knows no library.
 
 Anything else is a domain's.
@@ -383,6 +383,31 @@ Under `with domain spring`, three functions of a call site say what a call runs:
   Under CGLIB a final method isn't advised; under a JDK proxy, a method no proxied interface declares isn't.
 
 Under the domain, `m.callers` follows `targets(c)` too, so one text means different things inside and outside the domain; `m.calls` is the same in both.
+
+The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as well: the spring domain contributes its dispatch through the engine's `DispatchContributor` SPI (`SpringDispatch`, registered for `spring.dataflow`), and the walk is the engine's.
+Outside the domain a call on an injected interface runs every implementation the class hierarchy lists, each UNKNOWN; under it, the beans Spring may inject (each TRUE with the `AMBIGUOUS` note where several may), a JDK proxy's `InvocationHandler`, the class hierarchy's list UNKNOWN where how the field is set isn't known, and nothing, UNKNOWN, where Spring injects nothing.
+Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
+A start's reach is kept per scan and per what `targets(c)` is kept under (`callDepth`, the assumptions, the live code under `ignoreDeadCode`), and a result read through it says `under callDepth 8`.
+On the Boot 4.2 fixture's reach application:
+
+```
+with domain spring {
+    from handler h
+    where h.type == fixture.reach.ReachController and (h.method.name == "notify" or h.method.name == "tools")
+    select h.method, reaches(h.method, fixture.reach.MailNotifier#send(..)), reaches(h.method, fixture.reach.LogNotifier#send(..))
+}
+```
+
+```
+-- 2 rows, complete, under callDepth 8: h.method | reaches(h.method, fixture.reach.MailNotifier#send(..)) | reaches(h.method, fixture.reach.LogNotifier#send(..))
+fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE  [AMBIGUOUS]
+    because reaches fixture.reach.MailNotifier#send(..): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+fixture.reach.ReachController#tools(java.lang.String) | FALSE | FALSE
+```
+
+`LogNotifier` implements `Notifier` but no one makes a bean of it: outside the domain `reaches` is UNKNOWN for it, under the domain FALSE.
+`tools` calls `Tool#use`, which has 5 application implementations, more than `targets(c)` lists: the class hierarchy's list is walked, none of the five reaches either method, and both are FALSE.
 `flow` follows a field, a class's fields or a value between sources and sinks, taking `targets(c)` as its dispatch: each target the sink (or source) holds is a row of its own, labelled `[AMBIGUOUS]` where it is one of several candidates; a sink naming an interface method gives that method's row and a row per implementation it reaches.
 Not read: `@Aspect` pointcuts, `@Validated` and `@Repository` proxies, AspectJ mode.
 

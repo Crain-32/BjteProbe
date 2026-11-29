@@ -197,7 +197,7 @@ orderedBy h.method
 // The rules of the chains Spring builds that decide no endpoint's request: no handler's requests reach the chain and
 // meet the rule's matcher before an earlier matcher takes them all. Dead configuration, or a mistyped path. An UNKNOWN
 // row is a rule whose matcher, or whose chain's place, can't be determined.
-def reaches(c: TraceStep, b: Bean, m: TraceStep, mr: RequestPattern) = exists handler h
+def someHandlerMeets(c: TraceStep, b: Bean, m: TraceStep, mr: RequestPattern) = exists handler h
     where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
         and chainMeets(c, h.request) and overlaps(mr, h.request) and not earlierRuleCovers(m, h.request)
         and handlesSome(c, b, h.request)
@@ -205,7 +205,7 @@ from chainRoots() c, chainOf(c.method) b, trace m, trace r
 where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity")
     and (m.kind == "Match" or m.kind == "AnyRequest")
     and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.root == m.root and r.matcher == m.index
-    and (r.kind == "Access" or r.kind == "Not") and enabled(b) and not reaches(c, b, m, m.request)
+    and (r.kind == "Access" or r.kind == "Not") and enabled(b) and not someHandlerMeets(c, b, m, m.request)
 select c.grammar, b.name, m.request, r.effect
 orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
 

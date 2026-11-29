@@ -12,7 +12,9 @@ import dev.crain.bjteprobe.query.schema.SettingDef;
  * ({@link CodeMatchers}), the {@code callDepth} setting, how deeply dataflow over the code follows calls
  * ({@link #CALL_DEPTH}), and the {@code flowDepth} setting, how deeply {@code flow} reads objects nested in objects made
  * at the same place ({@link #FLOW_DEPTH}), and the {@code ignoreDeadCode} setting, whether code the analysis can't show
- * runs is left out ({@link Schema#IGNORE_DEAD_CODE}, defined where the Java {@code Settings} can name it).
+ * runs is left out ({@link Schema#IGNORE_DEAD_CODE}, defined where the Java {@code Settings} can name it), and the
+ * function {@code reaches(a, b)}, whether a method's code may reach another through calls ({@link CodeFunctions}),
+ * with the dispatch a domain in scope contributes ({@link DispatchContributor}).
  *
  * <p>It registers on the schema builder itself, not under a domain: with the language and the Java built-ins, these
  * are the primitives every query has without {@code with domain}. None of it is Spring knowledge; it reads class
@@ -47,6 +49,8 @@ public final class CodeSchema implements SchemaProvider {
                 .relation(CodeFacts.TYPE).relation(CodeFacts.METHOD).relation(CodeFacts.FIELD)
                 .strategy(CodeFacts.TYPES).strategy(CodeFacts.METHODS).strategy(CodeFacts.FIELDS)
                 .matcher(CodeMatchers.TYPE).matcher(CodeMatchers.METHOD).matcher(CodeMatchers.FIELD)
+                // reaches(a, b): the call graph, walked once per start (CodeFunctions).
+                .function(CodeFunctions.REACHES)
                 // Reached by navigation only (m.parameters, m.calls, f.reads), registered so a definition's parameter may name them.
                 .type(CodeTypes.PARAMETER).type(CodeTypes.CALL_SITE).type(CodeTypes.FIELD_ACCESS)
                 .type(CodeTypes.NAME_SOURCE.type()).type(CodeTypes.CALL_KIND.type()).type(CodeTypes.RECEIVER.type())

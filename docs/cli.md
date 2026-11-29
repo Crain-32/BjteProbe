@@ -39,6 +39,8 @@ Runs a query file on each source and prints the results.
                              (the working directory for standard input); may be repeated
   --with '<settings>'      settings for every statement: --with 'domain spring, callDepth 10'
   --assume '<assumptions>' assumptions for every statement: --assume 'profiles("prod"), config closed'
+  --timeout <seconds>      how long each statement may run before it stops with the rows it has
+                             (default 60, 0 for no limit); the same as --with 'timeout <seconds>'
   --tui                    the full-screen front end
   --no-index               with --tui, no background call-site indexing
   --help                   this text
@@ -81,6 +83,18 @@ The flags in detail:
 - **`--path <dir>`**, repeatable: where imports look after the importing file's directory ([Imports](#imports-and---path)).
   A directory that doesn't exist is a usage error (exit 2): `bprobe: --path: no such directory: lib2 (see bprobe --help)`.
 - **`--with '<settings>'`** and **`--assume '<assumptions>'`**: settings and assumptions for every statement ([below](#--with-and---assume)).
+- **`--timeout <seconds>`**: how long each statement may run, 60 by default and 0 for no limit; the same as adding `timeout <seconds>` to `--with` (both at once is `DUPLICATE_SETTING`).
+  A statement that reaches it stops with the rows it had, partial, with a `TIMEOUT` warning, and the run carries on with the next statement; the exit status is still 0:
+
+  ```
+  $ bprobe --sources boot-4.2.classpath --query-file long.query --timeout 2
+  from method m, method n, method o
+  where endsWith(o.name, "#")
+  select m
+  -- 0 rows, partial, under scope App, timeout 2: m
+  diagnostic WARNING TIMEOUT: the statement stopped after 2 s, its timeout: the rows after these weren't read, so their completeness and diagnostics aren't in this result @ -
+  ```
+
 - **`--tui`**: the full-screen front end ([The TUI](#the-tui)).
   **`--no-index`** turns off its background indexing; the one-shot command accepts it and ignores it.
 - **`--help`** and **`--version`** print and exit 0, whatever else is on the line.
@@ -706,6 +720,9 @@ A scan whose index failed reads `ready (index failed: …)`; with `--with` or `-
 
 F5, Ctrl-E and Shift-F5 run off the screen's thread, so the TUI stays usable.
 Runs queue and run in the order asked (`F5: the buffer on boot-4.2, queued after 1`); none replaces another.
+
+Each statement the TUI runs obeys its `timeout` (60 seconds unless the buffer's `with timeout`, `--with` or `--timeout` says otherwise): past it, the statement's results are the rows it had, partial, with the `TIMEOUT` warning, and the queue carries on.
+Background indexing and warming have no timeout.
 
 **Esc** (or **Ctrl-B**) cancels the running statement, usually within milliseconds.
 The results show what the one-shot command would have printed up to it (here the raw view, F4), and say where it stopped; the queue then carries on:
