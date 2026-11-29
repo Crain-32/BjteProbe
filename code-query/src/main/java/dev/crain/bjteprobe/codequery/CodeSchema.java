@@ -14,7 +14,7 @@ import dev.crain.bjteprobe.query.schema.SettingDef;
  * at the same place ({@link #FLOW_DEPTH}), and the {@code ignoreDeadCode} setting, whether code the analysis can't show
  * runs is left out ({@link Schema#IGNORE_DEAD_CODE}, defined where the Java {@code Settings} can name it), and the
  * function {@code reaches(a, b)}, whether a method's code may reach another through calls ({@link CodeFunctions}),
- * with the dispatch a domain in scope contributes ({@link CallDispatch}).
+ * with the dispatch a domain in scope contributes ({@link DispatchContributor}).
  *
  * <p>It registers on the schema builder itself, not under a domain: with the language and the Java built-ins, these
  * are the primitives every query has without {@code with domain}. None of it is Spring knowledge; it reads class

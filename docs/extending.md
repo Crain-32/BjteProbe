@@ -15,7 +15,7 @@ The `bprobe` jar concatenates every module's service files (`cli/build.gradle.kt
 |---|---|---|
 | `dev.crain.bjteprobe.query.schema.SchemaProvider` | `query` | `codequery.CodeSchema`, `spring.SpringSchema`, `jackson.JacksonSchema`, `servlet.ServletSchema`, `validation.ValidationSchema`, `jpa.JpaSchema`, `springdata.SpringDataSchema` |
 | `dev.crain.bjteprobe.codequery.LiveCodeContributor` | `code-query` | `spring.flow.SpringLiveCode`, `jackson.JacksonLiveCode`, `servlet.ServletLiveCode`, `validation.ValidationLiveCode`, `jpa.JpaLiveCode`, `springdata.SpringDataLiveCode` |
-| `dev.crain.bjteprobe.codequery.CallDispatch` | `code-query` | `spring.flow.SpringCallDispatch` |
+| `dev.crain.bjteprobe.codequery.DispatchContributor` | `code-query` | `spring.flow.SpringDispatch` |
 | `dev.crain.bjteprobe.query.schema.Primer` | `query` | `spring.flow.CallSiteIndex` |
 | `dev.crain.bjteprobe.code.input.PlatformDetector` | `code` | `spring.platform.SpringPlatformDetector` |
 
@@ -153,10 +153,10 @@ One instance serves every scan, so a contributor keeps no state; what it has see
 
 Nothing in the text DSL defines a contributor; a query sees only its effect.
 
-### `CallDispatch`
+### `DispatchContributor`
 
 ```java
-public interface CallDispatch {
+public interface DispatchContributor {
     String domain();
     Object key(FunctionContext context);
     Optional<Targets> targets(CallSite call, FunctionContext context);

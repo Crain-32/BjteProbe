@@ -17,7 +17,7 @@ import java.util.ServiceLoader;
  * lives once in the engine ({@link CodeFunctions#REACHES}), follows it wherever that domain is in scope.
  *
  * <p><b>Java only.</b> An implementation is a Java class, listed in
- * {@code META-INF/services/dev.crain.bjteprobe.codequery.CallDispatch}, as a {@link LiveCodeContributor} is. A query
+ * {@code META-INF/services/dev.crain.bjteprobe.codequery.DispatchContributor}, as a {@link LiveCodeContributor} is. A query
  * sees only its effect, the calls {@code reaches} follows.
  *
  * <p><b>When it runs.</b> For a statement that has its {@link #domain()} in scope, as a {@link LiveCodeContributor}'s
@@ -33,7 +33,7 @@ import java.util.ServiceLoader;
  * <p>An implementation keeps no state of its own between calls (one instance serves every scan); what it computes
  * per scan it keeps in the context's memos.
  */
-public interface CallDispatch {
+public interface DispatchContributor {
     /** The domain whose scope switches this on, by its path ({@code spring.dataflow}). */
     String domain();
 
@@ -63,26 +63,26 @@ public interface CallDispatch {
     record Targets(Fact<List<MethodRef>> methods, Optional<Evidence> unlisted) {
     }
 
-    /** Every {@link CallDispatch} on the class path, found once with {@link ServiceLoader}. */
-    static List<CallDispatch> installed() {
+    /** Every {@link DispatchContributor} on the class path, found once with {@link ServiceLoader}. */
+    static List<DispatchContributor> installed() {
         return Installed.ALL;
     }
 
     /** The installed dispatches a statement with {@code inScope} runs, as {@link LiveCode#active} chooses contributors. */
-    static List<CallDispatch> active(Domains inScope) {
-        return LiveCode.active(installed(), CallDispatch::domain, inScope);
+    static List<DispatchContributor> active(Domains inScope) {
+        return LiveCode.active(installed(), DispatchContributor::domain, inScope);
     }
 
     /** The dispatches found on the class path, ordered by domain and class, as {@link LiveCode#installed()} orders its own. */
     final class Installed {
-        private static final List<CallDispatch> ALL = load();
+        private static final List<DispatchContributor> ALL = load();
 
         private Installed() {
         }
 
-        private static List<CallDispatch> load() {
-            List<CallDispatch> loaded = new ArrayList<>();
-            ServiceLoader.load(CallDispatch.class, CallDispatch.class.getClassLoader()).forEach(loaded::add);
+        private static List<DispatchContributor> load() {
+            List<DispatchContributor> loaded = new ArrayList<>();
+            ServiceLoader.load(DispatchContributor.class, DispatchContributor.class.getClassLoader()).forEach(loaded::add);
             loaded.sort((a, b) -> (a.domain() + a.getClass().getName()).compareTo(b.domain() + b.getClass().getName()));
             return List.copyOf(loaded);
         }

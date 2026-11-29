@@ -22,7 +22,8 @@ import java.util.Optional;
 
 /**
  * The code built-in's functions: {@code reaches(a, b)}, whether method {@code a}'s code may reach {@code b} through
- * calls. Plain Java; a domain in scope that knows how calls are dispatched says so through {@link CallDispatch}.
+ * calls. Plain Java; a domain in scope that knows how calls are dispatched says so through
+ * {@link DispatchContributor}.
  */
 public final class CodeFunctions {
     /** What {@code reaches}' second argument may be: a bound method, or a method reference ({@code A#x(..)}). */
@@ -39,9 +40,10 @@ public final class CodeFunctions {
      * path reaches one where application code on it calls it. {@code reaches(m, m)} is TRUE only through a cycle.
      *
      * <p>Outside every domain the calls are dispatched by the class hierarchy ({@link CallGraph}); under a domain
-     * that contributes a {@link CallDispatch} (the spring domain's {@code targets(c)}), by that domain. What {@code a}
-     * reaches is walked once per scan, start, and dispatch in scope with what it reads ({@link CallDispatch#key}), and
-     * each {@code b} tested against it, so a join over {@code b} doesn't walk again.
+     * that contributes a {@link DispatchContributor} (the spring domain's {@code targets(c)}), by that domain. What
+     * {@code a} reaches is walked once per scan, start, and dispatch in scope with what it reads
+     * ({@link DispatchContributor#key}), and each {@code b} tested against it, so a join over {@code b} doesn't walk
+     * again.
      */
     public static final Fn2<MethodRef, Object, Tri> REACHES = Fn2.of("reaches", Prim.BOOL, "from", CodeTypes.METHOD, "to", METHOD_OR_REF,
             CodeFunctions::reaches);
@@ -87,11 +89,11 @@ public final class CodeFunctions {
 
     /** {@code from}'s reach under the dispatches in scope, walked once per scan, start and what the dispatches read. */
     static Reachability.Reach reach(MethodRef from, FunctionContext context, CodeIndex index) {
-        List<CallDispatch> dispatches = CallDispatch.active(context.domains());
+        List<DispatchContributor> dispatches = DispatchContributor.active(context.domains());
         List<Object> key = new ArrayList<>();
         key.add(MEMO);
         key.add(from);
-        for (CallDispatch dispatch : dispatches) {
+        for (DispatchContributor dispatch : dispatches) {
             key.add(dispatch);
             key.add(dispatch.key(context));
         }

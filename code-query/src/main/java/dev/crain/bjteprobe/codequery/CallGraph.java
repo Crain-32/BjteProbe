@@ -27,7 +27,8 @@ import java.util.TreeSet;
 
 /**
  * The call graph {@code reaches} walks ({@link Reachability.Graph}): for each application method, the methods its
- * calls may run. Plain Java, with what a domain in scope says a call runs ({@link CallDispatch}) where one answers.
+ * calls may run. Plain Java, with what a domain in scope says a call runs ({@link DispatchContributor}) where one
+ * answers.
  *
  * <ul>
  *   <li><b>A call</b> ({@code invokevirtual}, {@code invokeinterface}, {@code invokespecial}, {@code invokestatic})
@@ -54,13 +55,13 @@ import java.util.TreeSet;
  */
 final class CallGraph implements Reachability.Graph {
     private final FunctionContext context;
-    private final List<CallDispatch> dispatches;
+    private final List<DispatchContributor> dispatches;
     private final CodeIndex index;
     private final Map<TypeName, List<MethodRef>> callbacks = new HashMap<>();
     private final Map<TypeName, List<CodeUses.Made>> functions = new HashMap<>();
     private List<CodeUses.Made> made;
 
-    CallGraph(FunctionContext context, List<CallDispatch> dispatches, CodeIndex index) {
+    CallGraph(FunctionContext context, List<DispatchContributor> dispatches, CodeIndex index) {
         this.context = context;
         this.dispatches = List.copyOf(dispatches);
         this.index = index;
@@ -115,7 +116,7 @@ final class CallGraph implements Reachability.Graph {
                 }
             }
             case STATIC, SPECIAL, VIRTUAL, INTERFACE -> {
-                Optional<CallDispatch.Targets> answered = dispatched(site);
+                Optional<DispatchContributor.Targets> answered = dispatched(site);
                 if (answered.isPresent()) {
                     targets(site, answered.get(), direct, open);
                 } else {
@@ -144,11 +145,11 @@ final class CallGraph implements Reachability.Graph {
 
     /**
      * What the dispatches in scope say {@code site} runs: one's answer, or where several answer, the methods all of them
-     * list ({@link CallDispatch}).
+     * list ({@link DispatchContributor}).
      */
-    private Optional<CallDispatch.Targets> dispatched(CallSite site) {
-        List<CallDispatch.Targets> answers = new ArrayList<>();
-        for (CallDispatch dispatch : dispatches) {
+    private Optional<DispatchContributor.Targets> dispatched(CallSite site) {
+        List<DispatchContributor.Targets> answers = new ArrayList<>();
+        for (DispatchContributor dispatch : dispatches) {
             dispatch.targets(site, context).ifPresent(answers::add);
         }
         if (answers.size() <= 1) {
@@ -157,18 +158,18 @@ final class CallGraph implements Reachability.Graph {
         Set<MethodRef> common = new LinkedHashSet<>(answers.getFirst().methods().value() == null ? List.of() : answers.getFirst().methods().value());
         Fact<List<MethodRef>> fact = answers.getFirst().methods();
         boolean allUnlisted = true;
-        for (CallDispatch.Targets answer : answers) {
+        for (DispatchContributor.Targets answer : answers) {
             common.retainAll(answer.methods().value() == null ? List.of() : answer.methods().value());
             if (answer != answers.getFirst()) {
                 fact = fact.and(answer.methods());
             }
             allUnlisted &= answer.unlisted().isPresent();
         }
-        return Optional.of(new CallDispatch.Targets(fact.withValue(List.copyOf(common)), allUnlisted ? answers.getFirst().unlisted() : Optional.empty()));
+        return Optional.of(new DispatchContributor.Targets(fact.withValue(List.copyOf(common)), allUnlisted ? answers.getFirst().unlisted() : Optional.empty()));
     }
 
     /** A dispatch's answer as steps. */
-    private void targets(CallSite site, CallDispatch.Targets targets, List<Reachability.Step> direct, List<Evidence> open) {
+    private void targets(CallSite site, DispatchContributor.Targets targets, List<Reachability.Step> direct, List<Evidence> open) {
         Fact<List<MethodRef>> methods = targets.methods();
         boolean virtual = virtual(site);
         targets.unlisted().ifPresent(open::add);

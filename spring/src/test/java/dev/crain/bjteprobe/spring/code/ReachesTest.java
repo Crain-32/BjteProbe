@@ -28,7 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 /**
  * The code built-in's {@code reaches(a, b)} on each fixture's reach application ({@code fixture.reach}), as
  * {@code queries/reaches.query} asks it: through the class hierarchy outside every domain, and through
- * {@code targets(c)} under the spring domain ({@code SpringCallDispatch}).
+ * {@code targets(c)} under the spring domain ({@code SpringDispatch}).
  */
 class ReachesTest {
     private FixtureScan scan;

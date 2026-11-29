@@ -277,7 +277,8 @@ public final class SpringSchema implements SchemaProvider {
         dataflow.reads(Flows.FLOW, LIVE_CODE_READS);
         // The implied join: under the domain, m.callers follows targets(c); flow's resolution does too.
         dataflow.implies(CodeTypes.CALLERS, Proxies.CALLERS).reads(Proxies.CALLERS, LIVE_CODE_READS);
-        // The code built-in's reaches(a, b) follows targets(c) under the domain (SpringCallDispatch), reading what it reads.
+        // The code built-in's reaches(a, b) follows targets(c) under the domain (SpringDispatch), reading what it
+        // reads.
         schema.reads(CodeFunctions.REACHES, LIVE_CODE_READS);
     }
 }

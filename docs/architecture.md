@@ -124,7 +124,7 @@ The library modules and `spring` are domains: extensions that depend on the engi
 | `core` | `Fact`, `Tri`, `Completeness`, `Evidence`, `Assumption`, `Applicability`, versions and ranges, `Platform`, `Symbol` and `Vocabulary`, `Scan`, `Cancellation` | none |
 | `query` | The language: lexer, parser, syntax tree, type checker, plans, evaluator, printer; the Java DSL; the schema registry (relations, functions, settings, assumptions, domains) filled by `SchemaProvider`s; the shared parsing toolkit (`query.syntax`); priming | `core` |
 | `code` | The code model: `CodeIndex`, types, methods, fields, merged annotations, the SSA IR (`code.ir`), inputs and `PlatformDetector` | `core` |
-| `code-query` | The code built-in: the `type`, `method` and `field` relations, call sites, `==`/`===` against references, `reaches` and its call graph (`CallDispatch`), the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
+| `code-query` | The code built-in: the `type`, `method` and `field` relations, call sites, `==`/`===` against references, `reaches` and its call graph (`DispatchContributor`), the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
 | `code-classfile` | Reads class files with the JDK's `java.lang.classfile` API: inputs (directories, jars, Boot jars, wars), `ClassFileCodeIndex`, and the bytecode-to-SSA `Lifter` | `code` |
 | `dataflow` | Abstract values, intraprocedural dataflow, method summaries, call resolution, method models, `FlowSearch`, and builder grammars with their tracer | `code` |
 | `jackson`, `servlet`, `validation`, `jpa`, `spring-data` | Domain modules, one per library, each registering its `LiveCodeContributor`: which of the application's code that library runs or binds, for `ignoreDeadCode` | `code-query` |
@@ -155,7 +155,7 @@ The only runtime dependencies outside the JDK are SnakeYAML (YAML configuration 
 The engine needs JDK 25.
 
 The engine never loads or runs scanned classes.
-It finds its domains with `ServiceLoader`, through five service-provider interfaces a domain implements: `SchemaProvider` (names), `LiveCodeContributor` (live code), `CallDispatch` (what a call runs, for `reaches`), `Primer` (priming) and `PlatformDetector` (versions).
+It finds its domains with `ServiceLoader`, through five service-provider interfaces a domain implements: `SchemaProvider` (names), `LiveCodeContributor` (live code), `DispatchContributor` (what a call runs, for `reaches`), `Primer` (priming) and `PlatformDetector` (versions).
 A front end that puts `spring` on its class path gets the spring domain and the library domains it includes without naming them.
 See [extending](extending.md).
 
@@ -280,8 +280,8 @@ What `flow` doesn't see is in [limitations](limitations.md).
 ### `reaches` and call dispatch
 
 `reaches(a, b)`, the code built-in's call-graph walk, lives once in the engine (`code-query`: `Reachability`, over `CallGraph`).
-A domain contributes only which methods a call site may run, through the `CallDispatch` SPI, chosen by the domains in scope as `LiveCodeContributor`s are; the spring domain's (`SpringCallDispatch`) is `targets(c)`.
-Its answer is a `CallDispatch.Targets`: a core `Fact` of the methods (TRUE, or UNKNOWN with the reason, with `AMBIGUOUS` notes and assumptions), and why the call may run something the list doesn't name, so `code-query` needs no `dataflow` types.
+A domain contributes only which methods a call site may run, through the `DispatchContributor` SPI, chosen by the domains in scope as `LiveCodeContributor`s are; the spring domain's (`SpringDispatch`) is `targets(c)`.
+Its answer is a `DispatchContributor.Targets`: a core `Fact` of the methods (TRUE, or UNKNOWN with the reason, with `AMBIGUOUS` notes and assumptions), and why the call may run something the list doesn't name, so `code-query` needs no `dataflow` types.
 Where two dispatches in scope answer one call, the call runs what both list.
 Outside every domain the engine's own dispatch is the class hierarchy.
 

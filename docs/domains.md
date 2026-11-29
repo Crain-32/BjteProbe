@@ -384,7 +384,7 @@ Under `with domain spring`, three functions of a call site say what a call runs:
 
 Under the domain, `m.callers` follows `targets(c)` too, so one text means different things inside and outside the domain; `m.calls` is the same in both.
 
-The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as well: the spring domain contributes its dispatch through the engine's `CallDispatch` SPI (`SpringCallDispatch`, registered for `spring.dataflow`), and the walk is the engine's.
+The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as well: the spring domain contributes its dispatch through the engine's `DispatchContributor` SPI (`SpringDispatch`, registered for `spring.dataflow`), and the walk is the engine's.
 Outside the domain a call on an injected interface runs every implementation the class hierarchy lists, each UNKNOWN; under it, the beans Spring may inject (each TRUE with the `AMBIGUOUS` note where several may), a JDK proxy's `InvocationHandler`, the class hierarchy's list UNKNOWN where how the field is set isn't known, and nothing, UNKNOWN, where Spring injects nothing.
 Where the class hierarchy gives up (more than 4 application implementations), the call may run what the list doesn't name, so the walk past it rules nothing out: UNKNOWN, partial.
 A start's reach is kept per scan and per what `targets(c)` is kept under (`callDepth`, the assumptions, the live code under `ignoreDeadCode`), and a result read through it says `under callDepth 8`.

@@ -149,7 +149,7 @@ public final class LiveCode {
     /**
      * Of {@code extensions}, each registered for the domain {@code domain} gives, those a statement with {@code inScope}
      * runs, with the installed schema's inclusions: as {@link #active(List, Domains, Schema)} chooses contributors. For
-     * any extension a domain switches on by its scope ({@link CallDispatch} too).
+     * any extension a domain switches on by its scope ({@link DispatchContributor} too).
      */
     public static <T> List<T> active(List<T> extensions, java.util.function.Function<T, String> domain, Domains inScope) {
         return active(extensions, domain, inScope, Schema.installed());

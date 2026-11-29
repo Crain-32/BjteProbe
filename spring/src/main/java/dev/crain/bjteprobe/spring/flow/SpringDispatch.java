@@ -1,7 +1,7 @@
 package dev.crain.bjteprobe.spring.flow;
 
-import dev.crain.bjteprobe.codequery.CallDispatch;
 import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.codequery.DispatchContributor;
 import dev.crain.bjteprobe.query.schema.FunctionContext;
 import java.util.Optional;
 
@@ -13,7 +13,7 @@ import java.util.Optional;
  * Where the class hierarchy gave up, the call may run what the list doesn't name. Kept as {@code targets(c)} is: per
  * scan, version context, {@code callDepth}, assumptions and the live code in scope.
  */
-public final class SpringCallDispatch implements CallDispatch {
+public final class SpringDispatch implements DispatchContributor {
     @Override
     public String domain() {
         return "spring.dataflow";
