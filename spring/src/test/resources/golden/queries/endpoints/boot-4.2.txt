@@ -390,7 +390,7 @@ from handler h, h.method.calls c
 where c.target.owner.origin == "APPLICATION" and c.receiver == "THIS"
 select "SELF", h.method, c.target, c.kind, targets(c), proxied(c), advice(c)
 orderedBy h.method, c.location
--- 1 row, complete, under callDepth 8: "SELF" | h.method | c.target | c.kind | targets(c) | proxied(c) | advice(c)
+-- 1 row, complete: "SELF" | h.method | c.target | c.kind | targets(c) | proxied(c) | advice(c)
 "SELF" | fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderController#check(fixture.proxies.Order) | VIRTUAL | [fixture.proxies.OrderController#check(fixture.proxies.Order)] | FALSE | []
     because a self-call: the receiver is this, the target object itself, not its proxy @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:42@2
 
@@ -398,7 +398,7 @@ from handler h, h.method.calls c
 where c.target.owner.origin == "APPLICATION" and c.receiver != "THIS" and proxied(c)
 select "PROXIED", h.method, c.target, c.receiver, targets(c), advice(c)
 orderedBy h.method, c.location
--- 11 rows, complete, under callDepth 8: "PROXIED" | h.method | c.target | c.receiver | targets(c) | advice(c)
+-- 11 rows, complete: "PROXIED" | h.method | c.target | c.receiver | targets(c) | advice(c)
 "PROXIED" | fixture.proxies.OrderController#list() | fixture.proxies.OrderService#list() | FIELD | [fixture.proxies.OrderService#list()] | []
     because bean orderService (OrderService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderController#list()Ljava/util/List;:32@4
     because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
@@ -448,7 +448,7 @@ from handler h, h.method.calls c
 where c.target.owner.origin == "APPLICATION" and c.receiver != "THIS" and not proxied(c)
 select "DIRECT", h.method, c.target, c.receiver, targets(c), proxied(c)
 orderedBy h.method, c.location
--- 16 rows, complete, under callDepth 8: "DIRECT" | h.method | c.target | c.receiver | targets(c) | proxied(c)
+-- 16 rows, complete: "DIRECT" | h.method | c.target | c.receiver | targets(c) | proxied(c)
 "DIRECT" | fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) | fixture.handlers.Item#getName() | PARAM | [fixture.handlers.Item#getName()] | FALSE
     because no advisor applies to Item, so no Spring proxy is in the way @ fixture.handlers.BindingController#body(Lfixture/handlers/Item;Lfixture/handlers/Filter;)Ljava/lang/String;:45@1
 "DIRECT" | fixture.handlers.CatalogController#item(java.lang.String) | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
@@ -488,7 +488,7 @@ from handler h, h.method.calls c, targets(c)* t, t.calls d
 where c.target.owner.origin == "APPLICATION" and d.target.owner.origin == "APPLICATION"
 select h.method, t, d.target, d.receiver, targets(d), proxied(d), advice(d)
 orderedBy h.method, c.location, d.location
--- 14 rows, complete, under callDepth 8: h.method | t | d.target | d.receiver | targets(d) | proxied(d) | advice(d)
+-- 14 rows, complete: h.method | t | d.target | d.receiver | targets(d) | proxied(d) | advice(d)
 fixture.proxies.OrderController#list() | fixture.proxies.OrderService#list() | fixture.proxies.OrderRepository#findAll() | FIELD | [fixture.proxies.OrderRepository#findAll()] | FALSE | []
     because no advisor applies to any method of OrderRepository, so Spring doesn't proxy bean orderRepository (OrderRepository) @ fixture.proxies.OrderService#list()Ljava/util/List;:56@4
 fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderController#check(fixture.proxies.Order) | fixture.proxies.Order#getId() | PARAM | [fixture.proxies.Order#getId()] | FALSE | []

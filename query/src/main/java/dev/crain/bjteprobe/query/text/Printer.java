@@ -72,7 +72,7 @@ public final class Printer {
         };
     }
 
-    /** {@code callDepth 10}, {@code scope [App, "com.acme.*"]}, a bare {@code ignoreDeadCode}. */
+    /** {@code flowDepth 32}, {@code scope [App, "com.acme.*"]}, a bare {@code ignoreDeadCode}. */
     public static String print(Statement.Setting setting) {
         return setting.value() instanceof Statement.Bare ? setting.name() : setting.name() + " " + print(setting.value());
     }

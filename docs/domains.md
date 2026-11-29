@@ -13,7 +13,7 @@ These are in scope in every query, with no `with domain`:
 
 - **The language:** `from`, `where`, `select`, `def`, `exists`, `flow`, `with`, `assuming`, the operators, `groupedBy`, `orderedBy` and `count()`.
 - **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`, and the setting `timeout`.
-- **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, the function `reaches(a, b)`, and the settings `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode`.
+- **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, the function `reaches(a, b)`, and the settings `scope`, `flowDepth` and `ignoreDeadCode`.
   It reads class files only and knows no library.
 
 Anything else is a domain's.
@@ -32,7 +32,7 @@ A domain is a path of names: `spring.beans`, `spring.web`, `jackson`.
 The first part is the **namespace** that bundles every area under it, so `with domain spring` brings in `spring.beans`, `spring.web` and the rest, and `with domain spring.web` brings in only that area.
 Most queries use the namespace.
 
-`domain` is a setting, written like `scope` or `callDepth` and combinable with them:
+`domain` is a setting, written like `scope` or `flowDepth` and combinable with them:
 
 ```
 with domain spring, scope (App or Beans) {
@@ -227,7 +227,7 @@ fixture.web.NamedController
 PATH_PATTERN (VERSION)
     because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
 
--- 5 rows, complete, under callDepth 8, scope App: c.target | targets(c) | proxied(c)
+-- 5 rows, complete, under scope App: c.target | targets(c) | proxied(c)
 fixture.proxies.OrderController#check(fixture.proxies.Order) | [fixture.proxies.OrderController#check(fixture.proxies.Order)] | FALSE
     because a self-call: the receiver is this, the target object itself, not its proxy @ …
 fixture.proxies.OrderService#place(fixture.proxies.Order) | [fixture.proxies.OrderService#place(fixture.proxies.Order)] | TRUE
@@ -390,7 +390,7 @@ The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as wel
 Outside the domain a call on an injected interface runs every implementation the class hierarchy lists, each UNKNOWN; under it, the beans Spring may inject (each TRUE with the `AMBIGUOUS` note where several may), a JDK proxy's `InvocationHandler`, the class hierarchy's list UNKNOWN where how the field is set isn't known, and nothing, UNKNOWN, where Spring injects nothing.
 Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), or where `targets(c)` names an application method with no code (an interface's, for an object whose class isn't known), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
 `flow` resolves calls from the same answers, narrowed per calling context, so every call it follows is a step of this graph.
-A start's reach is kept per scan and per what `targets(c)` is kept under (`callDepth`, the assumptions, the live code under `ignoreDeadCode`), and a result read through it says `under callDepth 8`.
+A start's reach is kept per scan and per what `targets(c)` is kept under (the assumptions, the live code under `ignoreDeadCode`), and a result read through it names no setting beyond what those say.
 On the Boot 4.2 fixture's reach application:
 
 ```
@@ -402,7 +402,7 @@ with domain spring {
 ```
 
 ```
--- 2 rows, complete, under callDepth 8: h.method | reaches(h.method, fixture.reach.MailNotifier#send(..)) | reaches(h.method, fixture.reach.LogNotifier#send(..))
+-- 2 rows, complete: h.method | reaches(h.method, fixture.reach.MailNotifier#send(..)) | reaches(h.method, fixture.reach.LogNotifier#send(..))
 fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE  [AMBIGUOUS]
     because reaches fixture.reach.MailNotifier#send(..): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
     because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
@@ -484,8 +484,8 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `MIXED_VERSIONS`, `DUPLICATE_ARTIFACT`, `CONFLICTING_REFERENCES`, `COMPILED_AGAINST_OTHER_VERSION` | warning | Platform detection found an inconsistent classpath |
 | `VERSION_INFERRED` | info | A component's version was inferred from what the code references |
 | `NO_BODY`, `LIBRARY_ABSENT` | warning | See [Versions bind late](#versions-bind-late) |
-| `FLOW_CUT`, `FLOW_DEPTH`, `FLOW_UNMODELLED` | info | `flow` stopped at `flowDepth`, `callDepth` or a call nothing models; the result is partial |
-| `FLOW_BUDGET` | warning | `flow` stopped after its step budget; there may be more flows |
+| `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | info | `flow` stopped at `flowDepth` or a value bound, at a call nothing models, or at a value going round a recursive method a fourth time; the result is partial |
+| `SUMMARY_CYCLE` | info | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered |
 
 ## The library domains
 
@@ -570,7 +570,7 @@ Both queries run on `boot-4.2-ignores.classpath` (see [The library domains](#the
 with domain spring { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }
 ```
 ```
--- 1 row, complete, under callDepth 8, scope App: targets(c)
+-- 1 row, complete, under scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.DeadChainPort#go(), fixture.ignores.domains.DeadPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
 ```
 
@@ -578,7 +578,7 @@ with domain spring { from method m, m.calls c where m == fixture.ignores.domains
 with domain spring, ignoreDeadCode { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }
 ```
 ```
--- 1 row, complete, under callDepth 8, ignoreDeadCode, scope App: targets(c)
+-- 1 row, complete, under ignoreDeadCode, scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
     because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ fixture.ignores.domains.Target#run()V:15@4
     …

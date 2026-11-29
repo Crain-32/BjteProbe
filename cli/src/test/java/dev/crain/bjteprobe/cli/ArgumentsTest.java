@@ -41,7 +41,7 @@ class ArgumentsTest {
     /** --sources takes paths up to the next --flag; a lone "-" is a path, not a flag. */
     @Test
     void sourcesRunToTheNextFlag() {
-        assertThat(Arguments.parse(new String[] {"--with", "callDepth 3", "--sources", "a", "-", "b", "--output-format", "text"}).sources())
+        assertThat(Arguments.parse(new String[] {"--with", "flowDepth 3", "--sources", "a", "-", "b", "--output-format", "text"}).sources())
                 .containsExactly("a", "-", "b");
     }
 

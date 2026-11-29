@@ -144,12 +144,12 @@ select s.name
 from scoped s
 where within(s)
 select s.name
--- 0 rows, complete, under callDepth 1, scope ["b", "c"]: s.name
+-- 0 rows, complete, under maxDepth 1, scope ["b", "c"]: s.name
 
 from item i
 where within(i)
 select i.name
--- 2 rows, complete, under callDepth 8: i.name
+-- 2 rows, complete, under maxDepth 8: i.name
 "a"
 "b"
 
@@ -186,39 +186,39 @@ select k.name
 flow Base#name
 source Base#load(..)
 sink Base#save(String) param 0
--- 1 row, complete, under callDepth 8: flow
+-- 1 row, complete, under maxDepth 8: flow
 test.Base#name from test.Base#load(..) to test.Base#save(String) param 0 depth 8
 
 flow Base
 sink (from klass k where k == Base select k)
--- 1 row, partial, under callDepth 3: flow
+-- 1 row, partial, under maxDepth 3: flow
 test.Base to [A, B, Base] depth 3
 
 flow Base#name
 sink (from klass k where k.name == "none" select k)
--- 1 row, partial, under callDepth 8: flow
+-- 1 row, partial, under maxDepth 8: flow
 test.Base#name to [] depth 8
 
 from (flow Base#name sink Base#save(..)) f
 select f.text
--- 1 row, complete, under callDepth 8: f.text
+-- 1 row, complete, under maxDepth 8: f.text
 "test.Base#name to test.Base#save(..) depth 8"
 
 flow Base#name
 sink Base#load(..) return
--- 1 row, complete, under callDepth 8: flow
+-- 1 row, complete, under maxDepth 8: flow
 test.Base#name to test.Base#load(..) return depth 8
 
 flow Base#name
 source (from klass k select k.name)
 sink Base#load(..) return
--- 1 row, partial, under callDepth 8: flow
+-- 1 row, partial, under maxDepth 8: flow
 test.Base#name from params [A, B, Base] to test.Base#load(..) return depth 8
 
 flow Base#name
 source Base#load(..)
 sink (from klass k select k.name)
--- 1 row, partial, under callDepth 8: flow
+-- 1 row, partial, under maxDepth 8: flow
 test.Base#name from test.Base#load(..) to params [A, B, Base] depth 8
 
 from mark m

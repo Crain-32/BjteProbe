@@ -10,7 +10,7 @@ import java.util.function.BooleanSupplier;
 /**
  * The spring domain's {@link Primer}: builds, ahead of a statement, what the first {@code targets(c)},
  * {@code proxied(c)}, {@code advice(c)} or sink-only {@code flow} builds (the per-scan model of beans and advice, and the
- * call-site index of the search with no source, at the statement's {@code callDepth}), then {@code m.callers}' index
+ * call-site index of the search with no source), then {@code m.callers}' index
  * under the domain. Each is memoised under the key such a statement's context gives, since the prime runs in that
  * statement's context ({@link #query()}).
  *

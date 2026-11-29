@@ -367,16 +367,16 @@ See [architecture](architecture.md#what-a-result-carries).
 
 ## Settings
 
-Settings (`callDepth`, `flowDepth`, `scope`, `ignoreDeadCode`, `timeout`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
+Settings (`flowDepth`, `scope`, `ignoreDeadCode`, `timeout`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
 A statement reads them **when it is built** and keeps them, printing them as a `with` block:
 
 ```java
-Query<FlowRow> deep = Settings.inheritAndOverride().with(CodeSchema.CALL_DEPTH, 13L).call(() ->
+Query<FlowRow> deep = Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 32L).call(() ->
         Flow.of(TypeRef.named("fixture.lineage.Leaf").field("salary"))
                 .source(TypeRef.named("fixture.lineage.Chain").method("hop12")).query());
 ```
 ```
-with domain spring, callDepth 13 {
+with domain spring, flowDepth 32 {
     flow fixture.lineage.Leaf#salary
     source fixture.lineage.Chain#hop12(..)
 }
@@ -506,7 +506,7 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `type(x)`, `str(x)`, `exists(x)`, `size(l)` | `Dsl.type`, `Dsl.str`, `Dsl.exists(term)`, `Dsl.size` |
 | `from (from bean b select b.name) n` | `Dsl.subquery(query, "n")` |
 | `assuming profiles("prod"), config closed` | `.assuming(profiles("prod"), configClosed())` |
-| `with callDepth 10 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.CALL_DEPTH, 10L).call(() -> ...)` |
+| `with flowDepth 32 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 32L).call(() -> ...)` |
 | `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() -> ...)` |
 | `reaches(m, A#x(..))`, `reaches(m, n)` | `CodeFunctions.REACHES.call(m, A.method("x"))`, `CodeFunctions.REACHES.call(m, n)` |
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |

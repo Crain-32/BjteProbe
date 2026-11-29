@@ -342,9 +342,9 @@ public final class TestSchema implements SchemaProvider {
     public record Route(String text) {
         public static final EntityType<Route> TYPE = EntityType.of("Route", Route.class, Route::text);
         public static final Attr<Route, String> TEXT = TYPE.attr("text", Prim.STRING, Route::text);
-        /** The text, looked up: reading it reads the setting callDepth, so the statement reports that setting. */
+        /** The text, looked up: reading it reads the setting maxDepth, so the statement reports that setting. */
         public static final Attr<Route, String> SEEN = TYPE.lookup("seen", Prim.STRING, (route, facts) -> {
-            facts.setting(CALL_DEPTH);
+            facts.setting(MAX_DEPTH);
             return route.text();
         });
     }
@@ -522,7 +522,7 @@ public final class TestSchema implements SchemaProvider {
                 extraction.add(RIGHT, Fact.of(new Feature("r")));
             }));
 
-    public static final SettingDef<Long> CALL_DEPTH = SettingDef.atLeast("callDepth", 8, 0);
+    public static final SettingDef<Long> MAX_DEPTH = SettingDef.atLeast("maxDepth", 8, 0);
 
     /** Which items {@code scoped} lists: {@code Some} (a and b), {@code All}, or a list of names. */
     public record Reach(boolean all, List<String> names) {
@@ -561,9 +561,9 @@ public final class TestSchema implements SchemaProvider {
                 }
             });
 
-    /** Whether an item's size is within {@code callDepth}. */
+    /** Whether an item's size is within {@code maxDepth}. */
     public static final Fn1<Item, Tri> WITHIN = Fn1.of("within", Prim.BOOL, "item", Item.TYPE,
-            (item, context) -> Fact.of(Tri.of(item.size() <= context.setting(CALL_DEPTH))));
+            (item, context) -> Fact.of(Tri.of(item.size() <= context.setting(MAX_DEPTH))));
 
     /** An item is live unless it is the dead one (size 2, b) and the statement runs under {@code ignoreDeadCode}. */
     public static final Fn1<Item, Tri> LIVE = Fn1.of("live", Prim.BOOL, "item", Item.TYPE,
@@ -636,7 +636,7 @@ public final class TestSchema implements SchemaProvider {
     }
 
     /**
-     * A toy flow whose methods are klasses: one row describing what it was asked, under callDepth; partial when a
+     * A toy flow whose methods are klasses: one row describing what it was asked, under maxDepth; partial when a
      * listed endpoint is empty, as if a flow might hide behind it.
      */
     public static final FlowDef<Step> FLOW = FlowDef.of(Step.TYPE, Klass.TYPE, (request, context) -> {
@@ -644,7 +644,7 @@ public final class TestSchema implements SchemaProvider {
         String text = subject + request.source().map(endpoint -> " from " + describe(endpoint)).orElse("")
                 + request.sink().map(endpoint -> " to " + describe(endpoint)).orElse("")
                 + request.param().map(param -> " param " + param).orElse("") + (request.returns() ? " return" : "") + " depth "
-                + context.setting(CALL_DEPTH);
+                + context.setting(MAX_DEPTH);
         boolean empty = java.util.stream.Stream.of(request.source(), request.sink()).flatMap(java.util.Optional::stream)
                 .anyMatch(endpoint -> endpoint instanceof FlowDef.Methods methods && methods.methods().isEmpty());
         return new Rows<>(List.of(Fact.of(new Step(text))), empty ? Completeness.PARTIAL : Completeness.COMPLETE, List.of(), List.of());
@@ -775,7 +775,7 @@ public final class TestSchema implements SchemaProvider {
                 .assumption(AssumptionDef.of("closed", () -> CLOSED, AssumptionDef.Intents.key("closed")))
                 .assumption(AssumptionDef.of(Schema.CONFIG_CLOSED, () -> new Named("config closed"), AssumptionDef.Intents.key(Schema.CONFIG_CLOSED)))
                 .assumption(AssumptionDef.variadic("tags", Prim.STRING, tags -> new Named("tags" + tags), AssumptionDef.Intents.key("tags")))
-                .setting(CALL_DEPTH)
+                .setting(MAX_DEPTH)
                 .setting(Schema.IGNORE_DEAD_CODE)
                 .setting(SCOPE)
                 .strategy(SCOPED_ITEMS)

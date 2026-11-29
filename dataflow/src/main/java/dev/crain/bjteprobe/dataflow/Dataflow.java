@@ -727,6 +727,10 @@ public final class Dataflow {
         Invocation invocation = new Invocation(site, invoke.kind(), invoke.method(), receiver, args);
         boolean isVoid = JvmType.returnType(invoke.method().descriptor()).equals(JvmType.VOID);
         Optional<CallEffect> effect = calls.apply(calls.modelled(invocation) ? unfixedArrays(invocation) : invocation);
+        if (effect.isPresent() && effect.get() == CallEffect.BOTTOM) {
+            // No summary yet for what it runs (a recursion cycle's first round): no value yet, as code not reached.
+            return null;
+        }
         boolean cut = effect.isPresent() && effect.get().writes().isEmpty() && effect.get().result().filter(Val.Cut.class::isInstance).isPresent();
         // Library calls fail closed: a call that may also run code nothing answers (a library class's method, beside the
         // overrides whose summaries answer it) is read as both.

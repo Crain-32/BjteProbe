@@ -36,7 +36,7 @@ import java.util.Optional;
  * </pre>
  *
  * <p> Like any query, it keeps the
- * {@link dev.crain.bjteprobe.query.dsl.Settings} in force when {@link #query()} builds it ({@code callDepth}).
+ * {@link dev.crain.bjteprobe.query.dsl.Settings} in force when {@link #query()} builds it ({@code flowDepth}).
  */
 public final class Flow {
     private final Expr subject;

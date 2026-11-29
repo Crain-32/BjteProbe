@@ -233,7 +233,7 @@ Warnings at run time: `HYPOTHETICAL_VERSION` (the assumed version contradicts th
   because `default` is the only active profile.
 - **The result's header names the premise.** The statement's text prints its own `assuming`. The `--` line names each
   configuration in force and what of it still holds, after the settings:
-  `-- 1 row, complete, under callDepth 8, scope App, assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"): …`,
+  `-- 1 row, complete, under scope App, assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"): …`,
   `; ` between two. A configuration the statement's own `assuming` (or a nearer configuration) wholly replaced isn't
   listed; one partly replaced lists what's left, one intent each (`assumptions neither = notAutoconfigured("DataSourceAutoConfiguration")`).
   Java reads the same from `Result.configurations()`.

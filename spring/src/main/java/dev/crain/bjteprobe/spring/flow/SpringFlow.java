@@ -50,7 +50,7 @@ public final class SpringFlow {
         return summaries(facts, Summaries.Options.DEFAULTS);
     }
 
-    /** The same, within {@code options}' bounds: {@code flow} sets the depth from {@code callDepth}. */
+    /** The same, with {@code options}. */
     public static Summaries summaries(FactAccess facts, Summaries.Options options) {
         return summaries(facts, options, List.of());
     }

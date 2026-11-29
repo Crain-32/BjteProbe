@@ -13,7 +13,6 @@ import dev.crain.bjteprobe.code.annotations.Merged;
 import dev.crain.bjteprobe.code.annotations.MergedAnnotations;
 import dev.crain.bjteprobe.code.ir.FieldRef;
 import dev.crain.bjteprobe.code.calls.CallSite;
-import dev.crain.bjteprobe.codequery.CodeSchema;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.codequery.CodeUses;
 import dev.crain.bjteprobe.code.calls.Dispatch;
@@ -103,7 +102,7 @@ import java.util.stream.Collectors;
  *
  * <p>The version facts are the {@link ProxyDefaults} relations: Boot's class proxying by default, each advisor's order
  * and visibility, {@code @Async}'s place and proxy, and method security's interceptor orders. The call-site index and
- * the bean model are built once per scan, version context and {@code callDepth}, on the first call of one of these
+ * the bean model are built once per scan, version context and assumptions, on the first call of one of these
  * functions (or a sink-only flow, which shares the index); what depends on assumptions (enabled beans, properties) is
  * kept per assumptions.
  */
@@ -168,7 +167,7 @@ public final class Proxies {
 
     /** What {@code targets(c)} depends on besides the scan: the setting and assumptions its model is kept under. */
     static Object dispatchKey(FunctionContext context) {
-        return List.of(context.setting(CodeSchema.CALL_DEPTH), List.copyOf(context.assumptions()), LiveCode.of(context));
+        return List.of(List.copyOf(context.assumptions()), LiveCode.of(context));
     }
 
     /**
@@ -181,12 +180,10 @@ public final class Proxies {
     }
 
     private static Model model(FunctionContext context) {
-        // The call-site index is the one a sink-only flow uses at this callDepth: read here, so every result says it.
-        long callDepth = context.setting(CodeSchema.CALL_DEPTH);
         // Under ignoreDeadCode a hand-made site counts only in code an entry point reaches (BeanFields); which code
         // that is depends on the domains in scope (LiveCode's contributors), so the memo is keyed by it.
         LiveCode live = LiveCode.of(context);
-        return context.memo(List.of(MODEL, callDepth, List.copyOf(context.assumptions()), live), () -> new Model(context, live));
+        return context.memo(List.of(MODEL, List.copyOf(context.assumptions()), live), () -> new Model(context, live));
     }
 
     /**

@@ -7,7 +7,7 @@ import dev.crain.bjteprobe.query.tree.Statement;
 import java.util.function.Function;
 
 /**
- * A setting a {@code with} block may change: {@code callDepth}, {@code scope}. Settings change precision, cost and
+ * A setting a {@code with} block may change: {@code flowDepth}, {@code scope}. Settings change precision, cost and
  * which classes are looked at, not what a fact means, so they are scoped rather than written in each query. A
  * statement reads them when it is built (text: its enclosing {@code with} blocks; Java: the scoped
  * {@link dev.crain.bjteprobe.query.dsl.Settings}), and a result says which ones it was computed under.

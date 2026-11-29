@@ -75,16 +75,14 @@ class SummariesTest {
         assertThat(entries.sources()).extracting(Source::render).contains("p0(entries).[].salary");
     }
 
-    /** Past the summary depth the value is cut, but keeps its sources and says where it stopped. */
+    /** Summaries have no depth bound: a chain twelve calls deep is read through to the object its last call makes. */
     @Test
-    void depthCutKeepsSourcesAndSaysWhere() {
+    void aDeepChainIsReadThrough() {
         Flow flow = flow("fixture.lineage.Chain", "start");
         Val leaf = flow.returned().orElseThrow();
-        assertThat(leaf).isInstanceOf(Val.Cut.class);
-        Val.Cut cut = (Val.Cut) leaf;
-        assertThat(cut.reason()).isEqualTo("summary depth 8 at Chain#hop9");
-        assertThat(cut.sources()).extracting(Source::render).contains("p0(entry)");
-        assertThat(summaries.diagnostics()).extracting(Diagnostic::code).containsOnly("SUMMARY_DEPTH");
+        assertThat(leaf).isInstanceOf(Val.Obj.class);
+        assertThat(leaf.render()).isEqualTo("new Leaf(p0(entry).salary)");
+        assertThat(summaries.diagnostics()).isEmpty();
     }
 
     /** Without summaries, the same calls stay unknown: the baseline the cases above improve on. */

@@ -47,7 +47,7 @@ No assumption (UNKNOWN, with the reason):
 from method m, m.calls c
 where m == probe.Caller#run(..)
 select c.target.name, proxied(c), advice(c)
--- 1 row, complete, under callDepth 8, scope App: c.target.name | proxied(c) | advice(c)
+-- 1 row, complete, under scope App: c.target.name | proxied(c) | advice(c)
 "save" | UNKNOWN | [@Transactional REQUIRED]  [UNKNOWN]
     because bean svc (Svc) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ probe.Caller#run()V:7@4
     because AopAutoConfiguration's ClassProxyingConfiguration … forces the auto-proxy creator to proxy classes … @ …
@@ -79,7 +79,7 @@ where the premise shows.
 from method m, m.calls c
 where m == probe.Caller#run(..)
 select c.target.name, proxied(c), advice(c)
--- 1 row, complete, under callDepth 8, scope App, assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"): c.target.name | proxied(c) | advice(c)
+-- 1 row, complete, under scope App, assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"): c.target.name | proxied(c) | advice(c)
 "save" | FALSE | []
     because no advisor applies to any method of Svc, so Spring doesn't proxy bean svc (Svc) @ probe.Caller#run()V:7@4
 ```
@@ -92,7 +92,7 @@ from method m, m.calls c
 where m == probe.Caller#run(..)
 select c.target.name, proxied(c), advice(c)
 assuming autoconfigured("TransactionAutoConfiguration")
--- 1 row, complete, under callDepth 8, scope App: c.target.name | proxied(c) | advice(c)
+-- 1 row, complete, under scope App: c.target.name | proxied(c) | advice(c)
 "save" | TRUE | [@Transactional REQUIRED]  assuming autoconfigured("TransactionAutoConfiguration")
     because bean svc (Svc) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ probe.Caller#run()V:7@4
     because AopAutoConfiguration's ClassProxyingConfiguration … @ …
@@ -145,7 +145,7 @@ assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")
 assumptions noDataSource = notAutoconfigured("DataSourceAutoConfiguration")
 with domain spring, assumptions [noTx, noDataSource] { Q }
 
--- 1 row, complete, under callDepth 8, scope App, assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"); assumptions noDataSource = notAutoconfigured("DataSourceAutoConfiguration"): c.target.name | proxied(c) | advice(c)
+-- 1 row, complete, under scope App, assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"); assumptions noDataSource = notAutoconfigured("DataSourceAutoConfiguration"): c.target.name | proxied(c) | advice(c)
 "save" | FALSE | []
 ```
 
@@ -289,7 +289,7 @@ targets, and the row is labelled `[AMBIGUOUS]` (either may run, read as a branch
 
 ```
 from method m, m.calls c where m == fixture.proxies.OrderService#announce(..) select c.target, targets(c), proxied(c)
--- 1 row, complete, under callDepth 8, scope App: c.target | targets(c) | proxied(c)
+-- 1 row, complete, under scope App: c.target | targets(c) | proxied(c)
 fixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#send(java.lang.String), fixture.proxies.SmsChannel#send(java.lang.String)] | FALSE  [AMBIGUOUS]
     because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
     …
@@ -303,7 +303,7 @@ fixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#se
 
 This row has no `assuming profiles("mail")` label, so the premise shows in the statement's text. Under
 `with … assumptions mail` the header shows it:
-`-- 1 row, complete, under callDepth 8, scope App, assumptions mail = profiles("mail"): c.target | targets(c)`.
+`-- 1 row, complete, under scope App, assumptions mail = profiles("mail"): c.target | targets(c)`.
 
 ## 6. Versions
 

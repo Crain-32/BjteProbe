@@ -122,17 +122,17 @@ class CallSiteIndexTest {
 
     @Test
     void aPrimeOfGivenSettingsAndAssumptionsPrimesTheirKey() {
-        String deep = "with callDepth 3, domain spring { from method m, m.calls c where m == fixture.proxies.OrderService#announce(..) "
+        String deep = "with ignoreDeadCode, domain spring { from method m, m.calls c where m == fixture.proxies.OrderService#announce(..) "
                 + "select c.target, targets(c) assuming profiles(\"mail\") }";
         Ran cold = unprimed(deep);
         scan = fresh();
-        Prime prime = Queries.prime(scan.scan(), "callDepth 3", "profiles(\"mail\")");
+        Prime prime = Queries.prime(scan.scan(), "ignoreDeadCode", "profiles(\"mail\")");
         prime.run();
         assertThat(prime.state()).isEqualTo(Prime.State.DONE);
         Ran primed = run(scan.scan(), deep);
         assertThat(primed.indexed()).isZero();
         assertThat(primed.rendered()).isEqualTo(cold.rendered());
-        // A statement with the default callDepth reads another search: not primed.
+        // A statement without ignoreDeadCode and the assumption reads another search: not primed.
         assertThat(run(scan.scan(), TARGETS).indexed()).isPositive();
     }
 
@@ -141,7 +141,7 @@ class CallSiteIndexTest {
         scan = fresh();
         assertThatThrownBy(() -> Queries.prime(scan.scan(), "noSuchSetting 3", "")).isInstanceOf(Queries.QueryException.class)
                 .hasMessageContaining("UNKNOWN_SETTING");
-        assertThatThrownBy(() -> Queries.prime(scan.scan(), "callDepth 3 { from method m select m } with callDepth 4", ""))
+        assertThatThrownBy(() -> Queries.prime(scan.scan(), "flowDepth 3 { from method m select m } with flowDepth 4", ""))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

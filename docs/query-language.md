@@ -231,7 +231,7 @@ with domain spring {
 Only the **built-ins** are in scope without a setting:
 
 - the language's own: the built-in functions (`type`, `str`, `startsWith`, `endsWith`, `contains`, `matches`, `exists`, `size`, and the aggregate `count`) and the reference types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`;
-- the **code built-in**: the relations `type`, `method` and `field`, their attributes and navigations, the `Parameter`, `CallSite` and `FieldAccess` entities those reach (see [The code built-in](#the-code-built-in)), `==` and `===` against type, method and field references, and the settings `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode`.
+- the **code built-in**: the relations `type`, `method` and `field`, their attributes and navigations, the `Parameter`, `CallSite` and `FieldAccess` entities those reach (see [The code built-in](#the-code-built-in)), `==` and `===` against type, method and field references, and the settings `scope`, `flowDepth` and `ignoreDeadCode`.
 
 Everything else a schema provider registers belongs to a **domain**, an area such as `spring.beans` whose path's first part is the namespace that bundles it (`spring`).
 A query brings domains in with the `domain` setting:
@@ -258,7 +258,7 @@ What each registers is in [domains](domains.md).
   Unlike other settings, the domains of a nested block **add** to those around it (a nested `scope` replaces the outer one), and they apply to the other settings of their own block: `with domain spring, scope Beans` and `with scope Beans, domain spring` both read `Beans` as the spring domain's word.
   An unknown domain is `SETTING_VALUE`, listing the domains.
 - **Checking, not running.** The domain setting is read when names are resolved.
-  A definition's body resolves its names with the domains in scope where the definition is declared, wherever it is called; `callDepth` and `scope`, which change how a statement runs, come from the statement that calls it.
+  A definition's body resolves its names with the domains in scope where the definition is declared, wherever it is called; `scope`, which changes how a statement runs, come from the statement that calls it.
   A result doesn't list the domains among its settings.
 - **Out of scope:** a name only domains out of scope register is an error that says which to bring in: `UNKNOWN_RELATION`, `UNKNOWN_FUNCTION`, `UNKNOWN_SETTING`, `UNKNOWN_ASSUMPTION`, `UNKNOWN_TYPE`, `NO_FLOW`, `NO_SUCH_ATTRIBUTE` (a navigation, or a variant's or family's attribute) or `SETTING_VALUE` (a word):
 
@@ -824,7 +824,9 @@ A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the sourc
 A bare `flow` statement lists its rows in one column, `flow`; a definition may return them; `from (flow ...) f` binds them.
 
 A row is a flow that **may** happen.
-The result's completeness tells "no flow" (complete) from "maybe hidden" (partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth` deep (`FLOW_CUT`); a value followed `callDepth` callers up still depended on parameters (`FLOW_DEPTH`); an object holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); or the search ran out of steps (`FLOW_BUDGET`).
+The result's completeness tells "no flow" (complete) from "maybe hidden" (partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth` deep (`FLOW_CUT`); an object holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); or a value going round a recursive method a fourth time wasn't followed (`FLOW_CYCLE`).
+The walk up through callers has no depth bound and no step budget; the statement's `timeout` is the only cost bound.
+Where the walk comes round to a method again, from the second time the value is followed as an opaque value of its sources, which going round again rarely changes, so the walk meets a value it followed before and ends.
 Objects that refer to each other are read once on each path, so a cycle alone leaves the result complete.
 Not followed: a value one method stores in the heap (a field, a library's collection) and another reads back; see [limitations](limitations.md).
 
@@ -837,7 +839,7 @@ with domain spring {
 ```
 
 ```
--- 1 row, complete, under callDepth 8, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 16: flow
 fixture.proxies.OrderController#search(java.lang.String) -> org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) param 0 at arg0 DERIVED
     because the value read from p0(name) in OrderController#search @ …
     because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ …
@@ -903,19 +905,18 @@ The same assumptions can be given to every statement from the command line with 
 Settings change precision, cost and which classes are looked at, never what a fact means.
 A `with` block's settings apply to every statement in it, including nested blocks, which may override them; a setting appears once per `with` (`DUPLICATE_SETTING`).
 The schema registers each setting and says what it accepts (`SETTING_VALUE` otherwise; a literal of the wrong type is `TYPE_MISMATCH`; a name no domain in scope registers is `UNKNOWN_SETTING`).
-Only a `Bool` setting may be written bare, which switches it on: `with callDepth { ... }` is `SETTING_VALUE`, "callDepth needs a value, an Int: with callDepth 8 { ... }".
+Only a `Bool` setting may be written bare, which switches it on: `with flowDepth { ... }` is `SETTING_VALUE`, "flowDepth needs a value, an Int: with flowDepth 16 { ... }".
 
 | Setting | Value | Default | Meaning |
 |---|---|---|---|
 | `domain` | a domain, or a list | none | The domains whose names are in scope (see [Domains](#domains)). Read when checking; nested blocks add. |
 | `scope` | a condition over classes | `App` | Which classes the code relations list (below). |
-| `callDepth` | `Int`, at least 0 | 8 | How deeply dataflow follows nested calls: summaries nest this deep, and `flow` walks this many callers up. |
 | `flowDepth` | `Int`, at least 1 | 16 | How deeply `flow` reads objects made at one place nested in each other on a path (a tree a constructor builds); past it the walk stops with a `FLOW_CUT` naming the setting, and the result is partial. A cycle ends whatever the depth. |
 | `ignoreDeadCode` | `Bool` | `false` | Whether code the analysis can't show runs is ignored (below). |
-| `timeout` | `Int` seconds, at least 0 | 60 | How long a statement may run before it stops with what it finished (below); 0 is no limit. |
+| `timeout` | `Int` seconds, at least 0 | 60 | How long a statement may run before it stops with what it finished (below); 0 is no limit. It is the only cost bound on summaries and on `flow`'s walk up through callers. |
 | `assumptions` | a configuration, or a list | none | Switches on [assumption configurations](#assumptions). |
 
-`callDepth`, `flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`, which reads them, is still the spring domain's.
+`flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`, which reads them, is still the spring domain's.
 `timeout` is the language's own, as `domain` is.
 The spring domain registers no settings of its own.
 
@@ -967,7 +968,7 @@ On the deadline the statement stops at its next cancellation check (as a cancel 
 
 The result has the warning `TIMEOUT`, saying the statement stopped after N s and the rows after these weren't read, and its header names the timeout (`under timeout 1`); a statement that finished in time names no timeout, whatever it was.
 A cancel (Esc in the TUI) still cancels with no rows.
-The bounds of each mechanism (`callDepth`, `flowDepth`, `flow`'s step budget) still apply inside it.
+The bound of each mechanism (`flowDepth`) still applies inside it.
 Priming's warming statements run with no deadline.
 
 ```
@@ -994,19 +995,19 @@ diagnostic WARNING TIMEOUT: exists stopped after 1 s, its timeout, with no TRUE 
 
 How many rows a timed-out statement has found depends on the machine: the three-way join above finds one row for each method in the time it reads every pair of methods.
 
-**A result says which settings it was computed under**: those the relations and functions it read depend on, after its summary line (`-- 3 rows, complete, under callDepth 8, scope App: ...`), so an absence under `App` doesn't read as an absence everywhere.
+**A result says which settings it was computed under**: those the relations and functions it read depend on, after its summary line (`-- 3 rows, complete, under scope App: ...`), so an absence under `App` doesn't read as an absence everywhere.
 A statement that reads no setting says nothing.
 `timeout` is named only where it stopped the statement.
 `--with` on the command line gives settings to every statement (see [the CLI](cli.md)).
 
 ```
-with domain spring, ignoreDeadCode, callDepth 10 {
+with domain spring, ignoreDeadCode {
     from method m, m.calls c where m.owner.simpleName == "GreetingController" select c.target, targets(c)
 }
 ```
 
 ```
--- 2 rows, complete, under callDepth 10, ignoreDeadCode, scope App: c.target | targets(c)
+-- 2 rows, complete, under ignoreDeadCode, scope App: c.target | targets(c)
 java.lang.Object#new() | [java.lang.Object#new()]
 …
 ```
@@ -1290,7 +1291,8 @@ The code built-in's and `flow`'s:
 | `SCOPE_UNMATCHED` | The `scope` matches no class. |
 | `UNREADABLE_CLASSES`, `UNREADABLE_CODE` | A class, or a method's code, can't be read or lifted; what depends on it is partial. |
 | `NO_CODE_INDEX` | The scan has no index of the application's code to read call sites from. |
-| `FLOW_CUT`, `FLOW_DEPTH`, `FLOW_UNMODELLED`, `FLOW_BUDGET` | Why a `flow` result is partial (see [`flow`](#flow)). |
+| `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | Why a `flow` result is partial (see [`flow`](#flow)). |
+| `SUMMARY_CYCLE` | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered (info; see [`flow`](#flow)). |
 
 The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
 They are explained with the relations that report them in [domains](domains.md).

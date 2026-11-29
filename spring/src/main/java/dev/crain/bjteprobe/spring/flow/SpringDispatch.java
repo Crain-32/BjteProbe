@@ -13,7 +13,7 @@ import java.util.Optional;
  * hierarchy's list UNKNOWN where how a field is set isn't known, and no method, UNKNOWN, where Spring injects nothing.
  * Where {@code targets(c)}'s class hierarchy gave up (more implementations than the call resolution lists), it answers
  * nothing, and the engine's class hierarchy answers. Kept as {@code targets(c)} is: per scan, version context,
- * {@code callDepth}, assumptions and the live code in scope.
+ * assumptions and the live code in scope.
  */
 public final class SpringDispatch implements DispatchContributor {
     @Override

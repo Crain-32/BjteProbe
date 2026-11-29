@@ -149,26 +149,26 @@ Other row labels: `[AMBIGUOUS]` (several beans could be injected, and the answer
 
 The header says `complete` or `partial`.
 Complete means a missing row is a real absence.
-Partial means something behind the answer was read only in part (a call chain cut at a depth bound, a security chain the grammar couldn't fully follow), so a row may be hidden.
+Partial means something behind the answer was read only in part (a value cut at a nesting bound, a security chain the grammar couldn't fully follow), so a row may be hidden.
 A partial result with no rows is "nothing found so far", not "nothing there".
 
-A flow through twelve nested calls, at the default call depth and then with a larger one:
+A flow through twelve nested calls has no call-depth bound; `flowDepth` bounds only objects of one allocation site nested in each other, and the header names it whatever its value:
 
 ```
 flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
-with callDepth 13 {
+with flowDepth 32 {
     flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
 }
 ```
 ```
--- 0 rows, partial, under callDepth 8, flowDepth 16: flow
-diagnostic INFO FLOW_CUT: The value at Chain#start's return was cut (summary depth 8 at Chain#hop9); the subject may be in it @ fixture.lineage.Chain#start(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;
+-- 1 row, complete, under flowDepth 16: flow
+fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
 
--- 1 row, complete, under callDepth 13, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 32: flow
 fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
 ```
 
-`with` scopes settings such as `callDepth` to a block; `--with` sets them for every statement.
+`with` scopes settings such as `flowDepth` to a block; `--with` sets them for every statement.
 The bounds and what they cost are in [limitations.md](limitations.md).
 
 ### Diagnostics
@@ -537,7 +537,7 @@ What reaches `SalaryMessage`'s constructor from `Employee.salary`:
 flow fixture.lineage.Employee#salary sink fixture.lineage.SalaryMessage#new(..)
 ```
 ```
--- 1 row, complete, under callDepth 8, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 16: flow
 fixture.lineage.Salaries#raise(fixture.lineage.Employee) -> fixture.lineage.SalaryMessage#new(java.lang.String, java.math.BigDecimal) param 1 at arg1 DIRECT
     because Employee.salary read from p0(employee) in Salaries#raise @ fixture.lineage.Salaries#publish(Lfixture/lineage/SalaryRaised;)Lfixture/lineage/SalaryMessage;:15@12
 ```
@@ -551,7 +551,7 @@ flow String
   sink JdbcTemplate#queryForList(..) param 0
 ```
 ```
--- 1 row, complete, under callDepth 8, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 16: flow
 fixture.proxies.OrderController#search(java.lang.String) -> org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) param 0 at arg0 DERIVED
     because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderRepository#search(Ljava/lang/String;)Ljava/util/List;:23@10
     because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ …
@@ -566,7 +566,7 @@ where f.end.owner.origin == "APPLICATION"
 select f.start, f.end, f.kind
 ```
 ```
--- 4 rows, complete, under callDepth 8, flowDepth 16: f.start | f.end | f.kind
+-- 4 rows, complete, under flowDepth 16: f.start | f.end | f.kind
 fixture.proxies.OrderController#search(java.lang.String) | fixture.proxies.OrderController#search(java.lang.String) | "DERIVED"
 fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String) | "DERIVED"  [UNKNOWN]
     …

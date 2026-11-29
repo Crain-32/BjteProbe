@@ -16,7 +16,7 @@ public sealed interface Statement extends Node permits Statement.Definition, Sta
     record Run(QueryNode query) implements Statement {
     }
 
-    /** {@code with callDepth 10, scope All { ... }}: settings for the statements inside. */
+    /** {@code with flowDepth 32, scope All { ... }}: settings for the statements inside. */
     record With(List<Setting> settings, List<Statement> body) implements Statement {
         public With {
             settings = List.copyOf(settings);

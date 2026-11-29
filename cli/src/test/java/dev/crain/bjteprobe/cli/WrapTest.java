@@ -50,13 +50,13 @@ class WrapTest {
     @Test
     void theWrappedDocument() {
         QueryDocument document = QueryDocument.of(new SourceText("q.query", "import def a from \"a.query\"\nfrom type t select t\n"),
-                Optional.of("domain spring, callDepth 10"), Optional.of("profiles(\"prod\"), config closed"));
+                Optional.of("domain spring, flowDepth 32"), Optional.of("profiles(\"prod\"), config closed"));
         assertThat(Printer.print(document.document())).isEqualTo("""
                 import def a from "a.query"
 
                 assumptions <cli> = profiles("prod"), config closed
 
-                with assumptions <cli>, domain spring, callDepth 10 {
+                with assumptions <cli>, domain spring, flowDepth 32 {
                     from type t
                     select t
                 }
@@ -69,41 +69,41 @@ class WrapTest {
         String file = """
                 import def a from "a.query"
                 with domain jackson { from type t select t }
-                with callDepth 3 { with domain [spring.beans, nosuch] { from type t select t } }
+                with flowDepth 3 { with domain [spring.beans, nosuch] { from type t select t } }
                 with domain spring { from type t select t }
                 """;
-        QueryDocument document = QueryDocument.of(new SourceText("q.query", file), Optional.of("callDepth 10"), Optional.of("config closed"));
+        QueryDocument document = QueryDocument.of(new SourceText("q.query", file), Optional.of("flowDepth 32"), Optional.of("config closed"));
         assertThat(Printer.print(document.document())).startsWith("""
                 import def a from "a.query"
 
                 with domain [jackson, spring] {
                     assumptions <cli> = config closed
 
-                    with assumptions <cli>, callDepth 10 {
+                    with assumptions <cli>, flowDepth 32 {
                         with domain jackson {
                 """);
         // With only --with, nothing is declared and no domain is added: the file's statements see what they saw.
-        QueryDocument with = QueryDocument.of(new SourceText("q.query", file), Optional.of("callDepth 10"), Optional.empty());
+        QueryDocument with = QueryDocument.of(new SourceText("q.query", file), Optional.of("flowDepth 32"), Optional.empty());
         assertThat(Printer.print(with.document())).startsWith("""
                 import def a from "a.query"
 
-                with callDepth 10 {
+                with flowDepth 32 {
                     with domain jackson {
                 """);
     }
 
     @Test
     void theHeaderShowsTheSettingsAndTheConfiguration() {
-        assertThat(headers(run(FLOW, "--with", "domain spring, callDepth 10", "--assume", "profiles(\"prod\"), config closed")))
-                .containsExactly("-- 4 rows, complete, under callDepth 10, flowDepth 16, assumptions <cli> = profiles(\"prod\"), config closed: flow");
+        assertThat(headers(run(FLOW, "--with", "domain spring, flowDepth 32", "--assume", "profiles(\"prod\"), config closed")))
+                .containsExactly("-- 4 rows, complete, under flowDepth 32, assumptions <cli> = profiles(\"prod\"), config closed: flow");
     }
 
     /** An inner with overrides a setting the flag gives. */
     @Test
     void anInnerWithOverrides() {
-        assertThat(headers(run(FLOW + "with callDepth 3 { " + FLOW + " }", "--with", "domain spring, callDepth 10"))).containsExactly(
-                "-- 4 rows, complete, under callDepth 10, flowDepth 16: flow",
-                "-- 4 rows, complete, under callDepth 3, flowDepth 16: flow");
+        assertThat(headers(run(FLOW + "with flowDepth 3 { " + FLOW + " }", "--with", "domain spring, flowDepth 32"))).containsExactly(
+                "-- 4 rows, complete, under flowDepth 32: flow",
+                "-- 4 rows, complete, under flowDepth 3: flow");
     }
 
     /** domain adds: the file's with domain jackson keeps the flag's spring. */
@@ -129,13 +129,13 @@ class WrapTest {
     void assumeInsideTheFilesDomain() {
         String query = "with domain spring { exists bean b where b.name == \"x\" }\n";
         assertThat(headers(run(query, "--assume", "profiles(\"prod\")"))).containsExactly("-- FALSE, complete, assumptions <cli> = profiles(\"prod\")");
-        assertThat(headers(run(query, "--assume", "profiles(\"prod\"), config closed", "--with", "callDepth 4")))
+        assertThat(headers(run(query, "--assume", "profiles(\"prod\"), config closed", "--with", "flowDepth 4")))
                 .containsExactly("-- FALSE, complete, assumptions <cli> = profiles(\"prod\"), config closed");
         // As with --with 'domain spring', which still works, and gives the same.
         assertThat(run(query, "--assume", "profiles(\"prod\")").out())
                 .isEqualTo(run(query, "--assume", "profiles(\"prod\")", "--with", "domain spring").out());
         // A nested domain block counts too.
-        assertThat(headers(run("with callDepth 4 { with domain spring { exists bean b where b.name == \"x\" } }\n", "--assume", "profiles(\"prod\")")))
+        assertThat(headers(run("with flowDepth 4 { with domain spring { exists bean b where b.name == \"x\" } }\n", "--assume", "profiles(\"prod\")")))
                 .containsExactly("-- FALSE, complete, assumptions <cli> = profiles(\"prod\")");
         // The domains are as the file names them: an area of spring that isn't the assumption's doesn't bring it in.
         Cli.Ran area = run("with domain spring.beans { exists bean b where b.name == \"x\" }\n", "--assume", "profiles(\"prod\")");
@@ -214,7 +214,7 @@ class WrapTest {
         assertThat(ran.err()).isEqualTo("bprobe: <--with>:1:15: error EXPECTED_EOF: Expected the end of the input after the settings, found '}'"
                 + " (see bprobe --help)\n");
         for (String[] flags : List.of(new String[] {"--with", "domain spring { from bean b select b"},
-                new String[] {"--with", "callDepth 3 } with callDepth 4 {"},
+                new String[] {"--with", "flowDepth 3 } with flowDepth 4 {"},
                 new String[] {"--assume", "config closed from bean b select b"},
                 new String[] {"--assume", "config closed } from bean b select b"},
                 new String[] {"--assume", "config closed\nassumptions x = config closed"},
@@ -229,7 +229,7 @@ class WrapTest {
     /** An error in the file is at the file's own line and column; one in a flag names the flag. */
     @Test
     void positions() {
-        Cli.Ran file = run("from type t\nselect t.nope\n", "--with", "domain spring, callDepth 10", "--assume", "config closed");
+        Cli.Ran file = run("from type t\nselect t.nope\n", "--with", "domain spring, flowDepth 32", "--assume", "config closed");
         assertThat(file.status()).isEqualTo(1);
         assertThat(file.err()).startsWith("q.query:2:8: error ");
         Cli.Ran with = run("from type t select t.name\n", "--with", "domain spring, nosuch 3");

@@ -69,7 +69,7 @@ public final class Schema {
      * safest interpretation of the application and a user opts into a more permissive one. Off, code the analysis can't
      * show runs still counts as code that may run; on, it contributes nothing: an {@code ignoring()} in code no
      * customizer bean is known to run, and a {@code new O(..)} in code no entry point reaches. Of the kind of
-     * {@code callDepth} and {@code flowDepth}, needing no domain, and not an assumption: no {@code assuming} names it.
+     * {@code flowDepth}, needing no domain, and not an assumption: no {@code assuming} names it.
      * Text switches it on bare, {@code with ignoreDeadCode { ... }}, and off inside such a block,
      * {@code with ignoreDeadCode false { ... }}; Java, {@code Settings.inheritAndOverride().ignoreDeadCode(true)} or
      * {@code .with(Schema.IGNORE_DEAD_CODE, true)}. Defined here, where the Java {@code Settings} can name it, and

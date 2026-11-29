@@ -35,8 +35,8 @@ import java.util.function.BooleanSupplier;
  * <p>Every method given is analysed once, as the top level, with calls answered by the {@link Summaries}. A value is
  * read where it ends (a sink's argument, or for a source alone, wherever it leaves analysed code) and searched for
  * the subject: a read of one of its fields, or an object holding one. Where the value still depends on the method's
- * parameters or {@code this}, it is followed up through each caller by substitution, at most the summaries'
- * {@code maxDepth} callers up; so sinks are found from their side, and a source and sink together never run per
+ * parameters or {@code this}, it is followed up through each caller by substitution, as far as it goes (round a
+ * recursion cycle as an opaque value of its sources, see {@code lift}); so sinks are found from their side, and a source and sink together never run per
  * (source, sink) pair. A source's methods must not be summarised (see {@link Summaries.Options#summarizing}), so its
  * results stay {@link Val.Call}s that say where a value came out.
  *
@@ -47,17 +47,14 @@ import java.util.function.BooleanSupplier;
  * {@code flowDepth} setting ({@link #FLOW_DEPTH} by default).
  *
  * <p>A hit is a flow that may happen. The result is partial when something could hide one: a value cut where it was
- * read ({@code FLOW_CUT}, also where objects of one allocation site nest deeper than {@code flowDepth}), a
- * caller chain longer than the depth ({@code FLOW_DEPTH}), an object holding the subject given to a call nothing models
- * ({@code FLOW_UNMODELLED}), or the step budget ({@code FLOW_BUDGET}). Not seen: values stored in the heap (a field, a
+ * read ({@code FLOW_CUT}, also where objects of one allocation site nest deeper than {@code flowDepth}), an object
+ * holding the subject given to a call nothing models ({@code FLOW_UNMODELLED}), or a value still changing as it goes
+ * round a recursion cycle a fourth time ({@code FLOW_CYCLE}). The statement's timeout bounds the cost. Not seen: values stored in the heap (a field, a
  * library's collection) by one method and read back by another.
  *
  * <p>Not thread-safe; keep one per {@link Summaries}.
  */
 public final class FlowSearch {
-    /** Steps (values followed to a caller, and objects read through the heap) one search may take before it stops, partial. */
-    public static final int BUDGET = 50_000;
-
     /**
      * How deeply objects of one allocation site may nest on a path before the walk stops there, partial: the default of
      * the {@code flowDepth} setting ({@code CodeSchema.FLOW_DEPTH}, which has the same default).
@@ -368,7 +365,7 @@ public final class FlowSearch {
                         for (int i = 0; i < args.size(); i++) {
                             Exit exit = new Exit(end.method(), CallResolver.Dispatch.HANDLER_ARGS, at, bci, "arg" + CallResolver.Dispatch.HANDLER_ARGS + "[]",
                                     i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(), end.truth().and(pin), end.reason());
-                            search.walk(exit, args.get(i), method, exit.bci(), 0, new HashSet<>());
+                            search.walk(exit, args.get(i), method, exit.bci(), List.of(method), new HashSet<>());
                         }
                         continue;
                     }
@@ -379,7 +376,7 @@ public final class FlowSearch {
                         }
                         Exit exit = new Exit(end.method(), i, at, bci, "arg" + i, i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(),
                                 end.truth().and(pin), end.reason());
-                        search.walk(exit, args.get(i), method, exit.bci(), 0, new HashSet<>());
+                        search.walk(exit, args.get(i), method, exit.bci(), List.of(method), new HashSet<>());
                     }
                 }
             }
@@ -415,7 +412,7 @@ public final class FlowSearch {
             }
             Exit exit = new Exit(method, -1, Location.member(method.owner().binaryName(), method.key().render()), Integer.MAX_VALUE, "return",
                     Optional.of(JvmType.returnType(method.descriptor())), matches);
-            search.walk(exit, analysis.flow().returned().get(), method, Integer.MAX_VALUE, 0, new HashSet<>());
+            search.walk(exit, analysis.flow().returned().get(), method, Integer.MAX_VALUE, List.of(method), new HashSet<>());
         }
         return search.result();
     }
@@ -492,12 +489,12 @@ public final class FlowSearch {
                 for (int i = 0; i < args.size(); i++) {
                     Exit exit = new Exit(site.invocation().method(), i, location(site.invocation().site()), site.invocation().site().bci(), "arg" + i,
                             i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(), Tri.TRUE);
-                    search.walk(exit, args.get(i), method, exit.bci(), 0, new HashSet<>());
+                    search.walk(exit, args.get(i), method, exit.bci(), List.of(method), new HashSet<>());
                 }
             }
             if (entry && analysis.flow().returned().isPresent()) {
                 search.walk(new Exit(method, -1, Location.member(method.owner().binaryName(), method.key().render()), Integer.MAX_VALUE, "return",
-                        Optional.of(JvmType.returnType(method.descriptor())), Tri.TRUE), analysis.flow().returned().get(), method, Integer.MAX_VALUE, 0,
+                        Optional.of(JvmType.returnType(method.descriptor())), Tri.TRUE), analysis.flow().returned().get(), method, Integer.MAX_VALUE, List.of(method),
                         new HashSet<>());
             }
             for (FieldWrite write : analysis.flow().writes()) {
@@ -507,7 +504,7 @@ public final class FlowSearch {
                                 : Optional.empty();
                 if (slot.isPresent()) {
                     search.walk(new Exit(method, -1, location(write.site()), write.site().bci(), slot.get(), Optional.of(write.field().type()), Tri.TRUE),
-                            write.value(), method, write.site().bci(), 0, new HashSet<>());
+                            write.value(), method, write.site().bci(), List.of(method), new HashSet<>());
                 }
             }
         }
@@ -784,7 +781,6 @@ public final class FlowSearch {
         private final Set<Hit> hits = new TreeSet<>(Hit.ORDER);
         private final Map<String, Diagnostic> gaps = new TreeMap<>();
         private final Set<List<Object>> visited = new HashSet<>();
-        private int steps;
 
         Search(Subject subject, Optional<Endpoint> source, Optional<Parameters> parameters, int flowDepth) {
             if (flowDepth < 1) {
@@ -806,14 +802,10 @@ public final class FlowSearch {
          * depends on {@code in}'s parameters, follows it up through each caller. {@code found} are the places already
          * reported on this chain, so a caller doesn't report what its callee did.
          */
-        void walk(Exit exit, Val value, MethodRef in, int before, int level, Set<List<Object>> found) {
+        void walk(Exit exit, Val value, MethodRef in, int before, List<MethodRef> path, Set<List<Object>> found) {
             // A cancellation check at each step of a search, which is the search's alone, so a cancel leaves nothing
             // behind.
             dev.crain.bjteprobe.core.Cancellation.check();
-            if (++steps > BUDGET) {
-                gap("FLOW_BUDGET", Diagnostic.warning("FLOW_BUDGET", "Stopped after " + BUDGET + " steps; there may be more flows", Location.NOWHERE));
-                return;
-            }
             Finder finder = new Finder(in, before);
             finder.visit(value, exit.slot(), Kind.DIRECT, exit.declared(), true);
             // A place is reported once on a chain (see chosen: with a source, also each source found only among a call's
@@ -853,24 +845,37 @@ public final class FlowSearch {
             if (up.isEmpty() && unsure.isEmpty()) {
                 return;
             }
-            if (level >= summaries.options().maxDepth()) {
-                gap("FLOW_DEPTH " + in.render(), Diagnostic.info("FLOW_DEPTH", "Stopped following values up from " + in.owner().simpleName() + "#"
-                        + in.name() + " after callDepth " + summaries.options().maxDepth() + " callers; one further up may pass the subject",
-                        Location.member(in.owner().binaryName(), in.key().render())));
-                return;
-            }
             for (CallSite caller : up) {
-                Val lifted = summaries.substitute(value, caller.invocation());
-                if (visited.add(List.of(exit, caller.in(), caller.invocation().site(), lifted))) {
-                    walk(exit, lifted, caller.in(), caller.invocation().site().bci(), level + 1, new HashSet<>(found));
-                }
+                lift(exit, value, caller, path, found);
             }
             for (CallSite caller : unsure) {
-                Exit through = exit.through(new Note(caller.gaveUp().get().why(), location(caller.invocation().site())));
-                Val lifted = summaries.substitute(value, caller.invocation());
-                if (visited.add(List.of(through, caller.in(), caller.invocation().site(), lifted))) {
-                    walk(through, lifted, caller.in(), caller.invocation().site().bci(), level + 1, new HashSet<>(found));
-                }
+                lift(exit.through(new Note(caller.gaveUp().get().why(), location(caller.invocation().site()))), value, caller, path, found);
+            }
+        }
+
+        /**
+         * Follows {@code value} up into {@code caller}, substituted. A method may come round again on the way up only
+         * through recursion: from the second time, the value is followed as what it is made from ({@link Val.Opaque}
+         * with its sources), which going round the cycle again rarely changes, so the walk meets a value it followed
+         * before and ends; where it still changes, a fourth time isn't followed, and says so ({@code FLOW_CYCLE}).
+         */
+        private void lift(Exit exit, Val value, CallSite caller, List<MethodRef> path, Set<List<Object>> found) {
+            long round = path.stream().filter(caller.in()::equals).count();
+            Val lifted = summaries.substitute(value, caller.invocation());
+            if (round >= 3) {
+                gap("FLOW_CYCLE " + caller.in().render(), Diagnostic.info("FLOW_CYCLE", "Stopped following values up through "
+                        + caller.in().owner().simpleName() + "#" + caller.in().name() + ", which calls itself, after going round three times; "
+                        + "a caller further round may pass the subject", Location.member(caller.in().owner().binaryName(), caller.in().key().render())));
+                return;
+            }
+            if (round >= 1 && !(lifted instanceof Val.Param || lifted instanceof Val.This || lifted instanceof Val.Const)) {
+                lifted = new Val.Opaque("passed round a cycle of calls through " + caller.in().owner().simpleName() + "#" + caller.in().name(),
+                        lifted.sources());
+            }
+            if (visited.add(List.of(exit, caller.in(), caller.invocation().site(), lifted))) {
+                List<MethodRef> up = new ArrayList<>(path);
+                up.add(caller.in());
+                walk(exit, lifted, caller.in(), caller.invocation().site().bci(), up, new HashSet<>(found));
             }
         }
 
@@ -939,8 +944,7 @@ public final class FlowSearch {
                     gap("FLOW_UNMODELLED " + call.site().render(), Diagnostic.info("FLOW_UNMODELLED", call.method().owner().simpleName() + "#"
                             + call.method().name() + " is given " + inside.get().origin() + ", which " + (inside.get().field() == null ? "is or holds the subject"
                             : "holds " + describe(inside.get().field()))
-                            + ", and nothing says what it does with it" + (gap.kind() == Gap.Kind.CUT
-                                    ? " (cut at the summary depth)" : ""), location(call.site())));
+                            + ", and nothing says what it does with it", location(call.site())));
                 }
                 for (Val.Obj object : finder.deep) {
                     gap("FLOW_CUT " + call.site().render() + " " + nested(object), Diagnostic.info("FLOW_CUT", "What " + call.method().owner().simpleName()
@@ -1167,10 +1171,6 @@ public final class FlowSearch {
                 }
                 if (same.size() >= flowDepth) {
                     deep.add(object);
-                    return;
-                }
-                if (++steps > BUDGET) {
-                    gap("FLOW_BUDGET", Diagnostic.warning("FLOW_BUDGET", "Stopped after " + BUDGET + " steps; there may be more flows", Location.NOWHERE));
                     return;
                 }
                 same.add(new Open(object, holders));

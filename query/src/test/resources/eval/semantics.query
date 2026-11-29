@@ -37,7 +37,7 @@ from (from item i where i.size != 1 select i.name) n select n
 def bigOne() = exists item i where big(i)
 exists klass k where bigOne()
 from item i where i == i and i.at.text == "data!/items:1" select i
-with callDepth 3 {
+with maxDepth 3 {
     from item i where i.size == 1 select i.name
 }
 
@@ -46,7 +46,7 @@ from scoped s select s.name
 with scope All {
     from scoped s select s.name
 }
-with scope ["b", "c"], callDepth 1 {
+with scope ["b", "c"], maxDepth 1 {
     from scoped s where within(s) select s.name
 }
 from item i where within(i) select i.name
@@ -61,7 +61,7 @@ from klass k where k == k and k === k select k.name
 // A flow is a relation whose rows the schema's flow function gives, under the settings it reads. Its endpoints are
 // method references or rows of methods (klasses, here); this toy flow is partial when a listed endpoint is empty.
 flow Base#name source Base#load(..) sink Base#save(String) param 0
-with callDepth 3 {
+with maxDepth 3 {
     flow Base sink (from klass k where k == Base select k)
 }
 flow Base#name sink (from klass k where k.name == "none" select k)

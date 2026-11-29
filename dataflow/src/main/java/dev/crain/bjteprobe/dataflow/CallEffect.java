@@ -40,6 +40,12 @@ public record CallEffect(Optional<Val> result, List<Write> writes, List<Escape> 
     public record Escape(Val value, String why) {
     }
 
+    /**
+     * A call that has no effect yet: every method it may run is in a recursion cycle being solved and has no summary
+     * yet, so, as code that hasn't run, it gives no value and writes nothing this round.
+     */
+    public static final CallEffect BOTTOM = new CallEffect(Optional.empty(), List.of());
+
     public static CallEffect returning(Val value) {
         return new CallEffect(Optional.of(value), List.of());
     }

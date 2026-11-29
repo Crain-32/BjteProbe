@@ -23,7 +23,7 @@ from (from bean b where b.class has @com.acme.Audited select b) x, property p
 where x.name == p.key and not (p.value == "" or p.value == "false")
 select x.name, p.value
 
-with callDepth 10, cut true {
+with maxDepth 10, cut true {
     exists bean b where b.name != "x"
     with label "inner" {
         exists bean b where b.name == "y"
@@ -73,7 +73,7 @@ from trace s where "/admin/**" in s.patterns and s.patterns *= "/api/**" or s.pa
 from bean b select b.name, !getOrder(b.class), !priorityOrdered(b).name
 
 // A setting's value may be composed with and and or ("and" tighter); the setting decides what it accepts.
-with scope (App or Beans) and "com.acme.*" or All, callDepth 3 {
+with scope (App or Beans) and "com.acme.*" or All, maxDepth 3 {
     exists bean b
 }
 

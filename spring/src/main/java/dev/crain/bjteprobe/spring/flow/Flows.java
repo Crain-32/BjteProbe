@@ -44,31 +44,29 @@ import java.util.TreeSet;
 
 /**
  * What {@code flow} means for a Spring application: {@link FlowSearch} over the application's methods, with calls
- * resolved knowing the scan's beans and answered by summaries nested {@code callDepth} deep, which is also how many
- * callers up a value is followed. Objects of one allocation site are read {@code flowDepth} deep on a path. Endpoints
+ * resolved knowing the scan's beans and answered by summaries computed one recursion cycle at a time, leaves first;
+ * a value is followed up through its callers by substitution, round a recursion cycle as far as it changes. Objects of one allocation site are read {@code flowDepth} deep on a path. Endpoints
  * are matched as {@code m == A#x(..)} matches: a method of that name and parameters on the type or a subtype; the
  * subject as {@code f == B#foo}.
  *
- * <p>The search (every application method analysed once) is kept per scan and version context, {@code callDepth},
- * and source: a source's application methods aren't summarised, so their results stay visible as values. It doesn't
+ * <p>The search is kept per scan and version context, source and chop (the methods it analyses): a source's application methods aren't summarised, so their results stay visible as values. It doesn't
  * depend on {@code flowDepth}, which bounds only the walk each statement makes over it.
  */
 public final class Flows {
     public static final FlowDef<FlowRow> FLOW = FlowDef.of(FlowRow.TYPE, CodeTypes.METHOD, Flows::evaluate).withParameters(CodeTypes.PARAMETER);
 
     /** What a search is kept under: its depth and the application methods it leaves unsummarised. */
-    private record SearchKey(long callDepth, Set<MethodRef> opaque, List<Assumption> assumptions, LiveCode live, Set<MethodRef> top) {
+    private record SearchKey(Set<MethodRef> opaque, List<Assumption> assumptions, LiveCode live, Set<MethodRef> top) {
     }
 
     /** What the summaries a search reads are kept under: as a search, but for the methods it analyses. */
-    private record SummariesKey(long callDepth, Set<MethodRef> opaque, List<Assumption> assumptions, LiveCode live) {
+    private record SummariesKey(Set<MethodRef> opaque, List<Assumption> assumptions, LiveCode live) {
     }
 
     private Flows() {
     }
 
     private static Rows<FlowRow> evaluate(FlowDef.Request request, FunctionContext context) {
-        long callDepth = context.setting(CodeSchema.CALL_DEPTH);
         int flowDepth = (int) Math.min(context.setting(CodeSchema.FLOW_DEPTH), Integer.MAX_VALUE);
         Optional<CodeIndex> found = context.scan().facet(CodeIndex.class);
         if (found.isEmpty()) {
@@ -100,7 +98,7 @@ public final class Flows {
             // Nothing a source's value can reach: no flow, and nothing that could hide one.
             return new Rows<>(List.of(), Completeness.COMPLETE, List.of(), List.of());
         }
-        FlowSearch search = search(context, index, methods, callDepth, opaque, sides.source().orElse(null));
+        FlowSearch search = search(context, index, methods, opaque, sides.source().orElse(null));
         Optional<Set<MethodRef>> ends = sides.sink().map(sinkSide -> sides.source().map(sourceSide -> Chop.between(sinkSide, sourceSide))
                 .orElse(sinkSide));
         if (ends.isPresent()) {
@@ -217,24 +215,23 @@ public final class Flows {
     /**
      * The search with no source, every application method summarised: the one a sink-only flow uses, and whose call-site
      * index {@code targets(c)}, {@code proxied(c)} and {@code advice(c)} read. Built once per scan, version context and
-     * {@code callDepth}, on the first use.
+     * assumptions, on the first use.
      */
     static FlowSearch search(FunctionContext context) {
-        long callDepth = context.setting(CodeSchema.CALL_DEPTH);
         CodeIndex index = context.scan().require(CodeIndex.class);
-        return search(context, index, null, callDepth, Set.of());
+        return search(context, index, null, Set.of());
     }
 
     /** @param methods the application's methods, or null to list them only if the search isn't built yet */
-    private static FlowSearch search(FunctionContext context, CodeIndex index, List<MethodRef> methods, long callDepth, Set<MethodRef> opaque) {
-        return search(context, index, methods, callDepth, opaque, null);
+    private static FlowSearch search(FunctionContext context, CodeIndex index, List<MethodRef> methods, Set<MethodRef> opaque) {
+        return search(context, index, methods, opaque, null);
     }
 
     /**
      * @param top the methods analysed as the top level (a chop), or null for every application method: the search
      *            {@code targets(c)}'s call-site index reads
      */
-    private static FlowSearch search(FunctionContext context, CodeIndex index, List<MethodRef> methods, long callDepth, Set<MethodRef> opaque,
+    private static FlowSearch search(FunctionContext context, CodeIndex index, List<MethodRef> methods, Set<MethodRef> opaque,
             Set<MethodRef> top) {
         // Keyed by the statement's assumptions too: the bean resolution reads them (profiles decide which beans count).
         // And by ignoreDeadCode: a hand-made object counts only in code an entry point reaches, which depends on the
@@ -242,10 +239,10 @@ public final class Flows {
         LiveCode live = LiveCode.of(context);
         List<Assumption> assumptions = List.copyOf(context.assumptions());
         Set<MethodRef> analysed = top == null ? null : Set.copyOf(top);
-        return context.memo(new SearchKey(callDepth, opaque, assumptions, live, analysed), () -> {
+        return context.memo(new SearchKey(opaque, assumptions, live, analysed), () -> {
             // The summaries are kept apart from the search, so searches over different chops with the same source share them.
-            Summaries summaries = context.memo(new SummariesKey(callDepth, opaque, assumptions, live), () -> {
-                Summaries.Options options = Summaries.Options.DEFAULTS.withMaxDepth((int) Math.min(callDepth, Integer.MAX_VALUE))
+            Summaries summaries = context.memo(new SummariesKey(opaque, assumptions, live), () -> {
+                Summaries.Options options = Summaries.Options.DEFAULTS
                         .summarizing(method -> index.origin(method.owner()) == Origin.APPLICATION && !opaque.contains(method))
                         // A source may be one of the methods a call may run: such a call stays a value naming the
                         // call, whichever others it may run, so FlowSearch finds the source among its targets. Without it,

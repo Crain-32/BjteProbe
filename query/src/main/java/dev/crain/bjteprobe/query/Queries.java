@@ -160,7 +160,7 @@ public final class Queries {
      * A prime of {@code scan}: builds what a statement inside {@code with <settings> { ... }}, assuming
      * {@code assumptions}, would build on first use, for each domain that has a {@link Primer} (the spring domain: its
      * call-site index, beans and advice, and {@code m.callers}' index), so a statement run after it finds them ready.
-     * {@code settings} is a {@code with}'s setting list ({@code domain spring, callDepth 10}) and {@code assumptions} a
+     * {@code settings} is a {@code with}'s setting list ({@code domain spring, flowDepth 32}) and {@code assumptions} a
      * list of assumptions ({@code profiles("prod"), config closed}), each blank for none: what a front end's
      * {@code --with} and {@code --assume} say. Nothing runs until {@link Prime#start()} or {@link Prime#run()}; with no
      * prime, nothing is built ahead. Throws {@link QueryException} where the settings or assumptions don't check.

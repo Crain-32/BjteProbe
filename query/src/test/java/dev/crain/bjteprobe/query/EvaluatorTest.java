@@ -363,7 +363,7 @@ class EvaluatorTest {
                 from item i where i.name == "b" select big(i)
                 with assumptions shut {
                     from item i where i.name == "b" select big(i)
-                    with callDepth 3 {
+                    with maxDepth 3 {
                         from item i where i.name == "b" select big(i)
                     }
                 }
@@ -484,8 +484,8 @@ class EvaluatorTest {
                 assertThat(keyed.settings()).as(where).isEmpty();
             } else {
                 assertThat(keyed.rows()).isNotEmpty();
-                assertThat(keyed.settings()).as(where).containsKey("callDepth");
-                // The first outer row reads callDepth first, so it binds every row; the other nine are bucketed.
+                assertThat(keyed.settings()).as(where).containsKey("maxDepth");
+                // The first outer row reads maxDepth first, so it binds every row; the other nine are bucketed.
                 assertThat(TestSchema.COVERS_ALL_CALLS.get()).as(where).isEqualTo(100);
                 assertThat(TestSchema.COVERS_CALLS.get()).as(where).isLessThan(100);
             }

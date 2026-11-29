@@ -41,9 +41,9 @@ errors.query:27:26: error EXPECTED_MEMBER: Expected a field or method name after
 errors.query:29:23: error EXPECTED_TYPE_NAME: A member reference needs a type name before '#'
   from bean b where f(b)#x == 1 select b
                         ^
-errors.query:31:16: error EXPECTED_SETTING_VALUE: Expected a setting's value (a string, number, true, false, a word, or a [list]), found '='
-  with callDepth = { exists bean b where true }
-                 ^
+errors.query:31:15: error EXPECTED_SETTING_VALUE: Expected a setting's value (a string, number, true, false, a word, or a [list]), found '='
+  with maxDepth = { exists bean b where true }
+                ^
 errors.query:33:29: error RESERVED_WORD: Expected a variable name for each row, found the reserved word 'where'
   from (from bean b select b) where true select x
                               ^^^^^

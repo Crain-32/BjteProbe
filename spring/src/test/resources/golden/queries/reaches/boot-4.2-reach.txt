@@ -69,7 +69,7 @@ where m.name == "local" and call.name == "call" and reaches(m, call)
 from handler h
 where h.type.package == "fixture.reach"
 select h.method, reaches(h.method, RestTemplate#getForObject(..)), reaches(h.method, RestClient#get(..))
--- 8 rows, complete, under callDepth 8: h.method | reaches(h.method, RestTemplate#getForObject(..)) | reaches(h.method, RestClient#get(..))
+-- 8 rows, complete: h.method | reaches(h.method, RestTemplate#getForObject(..)) | reaches(h.method, RestClient#get(..))
 fixture.reach.ReachController#fetch(java.lang.String) | FALSE | TRUE
     because reaches org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
 fixture.reach.ReachController#notify(java.lang.String) | FALSE | FALSE
@@ -87,7 +87,7 @@ fixture.reach.ReachController#local(java.lang.String) | FALSE | FALSE
 from handler h, inReach("MailNotifier") mail, inReach("LogNotifier") log, inReach("Recursion") factorial
 where h.type.package == "fixture.reach" and (h.method.name == "notify" or h.method.name == "price") and mail.name == "send" and log.name == "send" and factorial.name == "factorial"
 select h.method, reaches(h.method, mail), reaches(h.method, log), reaches(h.method, factorial)
--- 2 rows, complete, under callDepth 8, scope App: h.method | reaches(h.method, mail) | reaches(h.method, log) | reaches(h.method, factorial)
+-- 2 rows, complete, under scope App: h.method | reaches(h.method, mail) | reaches(h.method, log) | reaches(h.method, factorial)
 fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE | FALSE  [AMBIGUOUS]
     because reaches fixture.reach.MailNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
     because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
@@ -99,14 +99,14 @@ from handler h, inReach("MailNotifier") mail, inReach("SmsNotifier") sms
 where h.type.package == "fixture.reach" and h.method.name == "notify" and mail.name == "send" and sms.name == "send"
 select h.method, reaches(h.method, mail), reaches(h.method, sms)
 assuming profiles("mail")
--- 1 row, complete, under callDepth 8, scope App: h.method | reaches(h.method, mail) | reaches(h.method, sms)
+-- 1 row, complete, under scope App: h.method | reaches(h.method, mail) | reaches(h.method, sms)
 fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE
     because reaches fixture.reach.MailNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
 
 from inReach("ReachController") m, method n
 where m.name == "notify" and reaches(m, n)
 select n, reaches(m, n)
--- 3 rows, complete, under callDepth 8, scope App: n | reaches(m, n)
+-- 3 rows, complete, under scope App: n | reaches(m, n)
 fixture.reach.MailNotifier#send(java.lang.String) | TRUE  [AMBIGUOUS]
     because reaches fixture.reach.MailNotifier#send(java.lang.String): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
     because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5

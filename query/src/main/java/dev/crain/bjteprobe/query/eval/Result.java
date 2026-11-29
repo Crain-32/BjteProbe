@@ -25,7 +25,7 @@ public sealed interface Result permits Result.Table, Result.Truth {
 
     /**
      * The settings the answer depends on, by name, as text writes their values: those the relations and functions it
-     * read looked at ({@code scope App}, {@code callDepth 8}), so an absence under one scope doesn't read as an
+     * read looked at ({@code scope App}, {@code flowDepth 16}), so an absence under one scope doesn't read as an
      * absence everywhere.
      */
     SortedMap<String, String> settings();
@@ -117,7 +117,7 @@ public sealed interface Result permits Result.Table, Result.Truth {
         return completeness == Completeness.COMPLETE ? "complete" : "partial";
     }
 
-    /** {@code , under callDepth 8, scope App}, a flag on by its name alone ({@code ignoreDeadCode}): nothing when no setting was read. */
+    /** {@code , under flowDepth 16, scope App}, a flag on by its name alone ({@code ignoreDeadCode}): nothing when no setting was read. */
     private static String under(SortedMap<String, String> settings) {
         return settings.isEmpty() ? "" : settings.entrySet().stream()
                 .map(entry -> entry.getValue().isEmpty() ? entry.getKey() : entry.getKey() + " " + entry.getValue())

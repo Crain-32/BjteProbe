@@ -25,7 +25,7 @@ One evaluator with cycle detection keeps recursion between them safe.
 A text `def` and a Java function share one call syntax, so a function can be prototyped in text and later ported to Java without changing its callers.
 
 Names are grouped in **domains**.
-The language's primitives (the `timeout` setting among them) and the code built-in (`type`, `method`, `field`, `reaches`, the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings) are always in scope; everything else belongs to a domain a query brings in with `with domain spring { ... }`.
+The language's primitives (the `timeout` setting among them) and the code built-in (`type`, `method`, `field`, `reaches`, the `scope`, `flowDepth` and `ignoreDeadCode` settings) are always in scope; everything else belongs to a domain a query brings in with `with domain spring { ... }`.
 See [domains](domains.md).
 
 ### Version-independent queries, version-specific facts
@@ -124,7 +124,7 @@ The library modules and `spring` are domains: extensions that depend on the engi
 | `core` | `Fact`, `Tri`, `Completeness`, `Evidence`, `Assumption`, `Applicability`, versions and ranges, `Platform`, `Symbol` and `Vocabulary`, `Scan`, `Cancellation` | none |
 | `query` | The language: lexer, parser, syntax tree, type checker, plans, evaluator, printer; the Java DSL; the schema registry (relations, functions, settings, assumptions, domains) filled by `SchemaProvider`s; the shared parsing toolkit (`query.syntax`); priming | `core` |
 | `code` | The code model: `CodeIndex`, types, methods, fields, merged annotations, the SSA IR (`code.ir`), inputs and `PlatformDetector`; the call graph (`code.calls`: `CallSite`, `CallGraph` over a `Dispatch`, the `Reachability` walk) | `core` |
-| `code-query` | The code built-in: the `type`, `method` and `field` relations, `==`/`===` against references, `reaches`, the dispatch SPI (`DispatchContributor`) bound into the call graph (`CallGraphs`), the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
+| `code-query` | The code built-in: the `type`, `method` and `field` relations, `==`/`===` against references, `reaches`, the dispatch SPI (`DispatchContributor`) bound into the call graph (`CallGraphs`), the `scope`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
 | `code-classfile` | Reads class files with the JDK's `java.lang.classfile` API: inputs (directories, jars, Boot jars, wars), `ClassFileCodeIndex`, and the bytecode-to-SSA `Lifter` | `code` |
 | `dataflow` | Abstract values, intraprocedural dataflow, method summaries, call resolution, method models, `FlowSearch`, and builder grammars with their tracer | `code` |
 | `jackson`, `servlet`, `validation`, `jpa`, `spring-data` | Domain modules, one per library, each registering its `LiveCodeContributor`: which of the application's code that library runs or binds, for `ignoreDeadCode` | `code-query` |
@@ -215,8 +215,10 @@ A call is answered, in order, by:
 3. nothing: the result stays a `Call` value, and the call is a **gap**.
 
 A summary records its gaps (calls it didn't follow that were given its caller's values), so a search can tell "no flow" from "maybe hidden behind an unmodelled call".
-Summaries nest at most `callDepth` deep (default 8); past it a call is a `Cut` with a `SUMMARY_DEPTH` diagnostic.
-A summary is cached with how deep its nested calls went, and reused only where it would come out the same.
+Summaries have no depth bound; they are computed one recursion cycle at a time, leaves first.
+Tarjan's algorithm over the calls summaries follow finds the strongly connected components on demand, and the methods of a cycle are solved together: from no summary for any of them, each is computed in turn in a fixed (sorted) order, with calls among them answered by the others' current summaries, until a round changes no summary.
+After 4 rounds (`Summaries.WIDEN_AFTER`) a call inside the cycle answers with what the callee returns made opaque, keeping its sources; a cycle that hasn't settled after 12 rounds (`Summaries.MAX_ROUNDS`) leaves the calls inside it unanswered (gaps), with an info diagnostic `SUMMARY_CYCLE`.
+So a summary is the same whichever method was asked first.
 
 Call resolution starts from class hierarchy analysis (`ChaResolver`): static, special and constructor calls run what they name; a virtual call on an object allocated in view runs that class's method; any other runs the implementations the receiver's type and its application subtypes provide, up to a limit.
 The spring domain narrows it with the bean model.
@@ -264,21 +266,22 @@ Rows are `FlowRow`s with `start`, `end`, `param`, `at` (where inside the value, 
 A row is a flow that *may* happen.
 The query module checks and binds `flow`; what it means is a `FlowDef` the spring domain registers, over `FlowSearch`:
 
-- **Only the methods between the ends are analysed** as the top level, with calls answered by models and by summaries `callDepth` deep, and calls resolved knowing the beans.
+- **Only the methods between the ends are analysed** as the top level, with calls answered by models and by summaries, and calls resolved knowing the beans.
   The ends' **chop** (`code.calls.Chop`) is read off the call graph `reaches` walks: the source side is everything reached from the methods calling a source (or entered by a source parameter) and every caller above them; the sink side, the methods calling a sink (or, for `return`, the sink's own) and every caller above them.
   A sourced flow analyses its source side; ends are looked for where both sides meet.
   A sink that may be a library's method has no sink side, since library code nothing follows may call it unseen; calls nothing follows (`FLOW_UNMODELLED`) are still looked for on the whole source side, or everywhere without a source, so the chop changes no answer.
   A source side that is empty (nothing calls the source) is a complete "no flow" with no method analysed.
   Summaries of callees outside the chop are computed where a call needs them.
-  A sink-only flow reads the search with every method analysed, which `targets(c)` reads too; a sourced one is kept per scan, version context, `callDepth`, source and chop, over summaries kept per source.
+  A sink-only flow reads the search with every method analysed, which `targets(c)` reads too; a sourced one is kept per scan, version context, source and chop, over summaries kept per source.
 - **Sink only** reads the arguments at each call of a sink for the subject: a read of its field, or an object of its class.
-  A value that still depends on the method's parameters or `this` is substituted into each caller and read again, at most `callDepth` callers up.
+  A value that still depends on the method's parameters or `this` is substituted into each caller and read again, with no bound on how far up; the statement's `timeout` is the only cost bound.
+  Where the walk comes round to a method again (recursion), from the second time the value is followed as an opaque value of its sources, which going round again rarely changes, so the walk meets a value it followed before and ends; where it still changes, a fourth time round isn't followed (`FLOW_CYCLE`).
 - **Source and sink** is the same search, keeping only what came out of a source's return: the source's methods aren't summarised, so their results stay visible.
   It never runs once per (source, sink) pair.
 - **Source only** looks below the source's callers for where its results leave analysed code: arguments of calls nothing answers, returns of methods nothing calls, static fields.
 - **Objects** are read through what their constructor and the method stored in them.
   An object met again inside itself isn't read again (a cycle cuts nothing); objects of one allocation site nested in each other are read at most `flowDepth` deep (default 16).
-- **Completeness:** partial, with a diagnostic, when a value read was cut (`FLOW_CUT`), a value followed `callDepth` callers up still depended on parameters (`FLOW_DEPTH`), an object holding the subject went into a call nothing follows (`FLOW_UNMODELLED`), or the step budget of 50,000 ran out (`FLOW_BUDGET`).
+- **Completeness:** partial, with a diagnostic, when a value read was cut (`FLOW_CUT`), an object holding the subject went into a call nothing follows (`FLOW_UNMODELLED`), or a value going round a recursive method a fourth time wasn't followed (`FLOW_CYCLE`).
 
 Some ends have no return or parameter in application code: Spring writes a handler's return to the response and binds a `@RequestBody` parameter from the request.
 The spring domain supplies these as **synthetic** sources and sinks, since which returns become a body is version-dependent and belongs in the fact layer.
@@ -327,10 +330,9 @@ Text uses `with` blocks, Java a `ScopedValue` (see [the Java DSL](java-dsl.md#se
 |---|---|---|
 | `domain` | none | Brings domains into scope; nested blocks add to it |
 | `scope` | `App` | Which classes `type`, `method` and `field` list: `App`, `All`, a package (`"com.acme.*"`), a jar (`"spring-web"`), `Beans`, composed with `and`, `or` and lists |
-| `callDepth` | 8 | How deeply summaries nest, and how many callers up `flow` follows a value |
 | `flowDepth` | 16 | How deeply `flow` reads objects of one allocation site nested in each other |
 | `ignoreDeadCode` | off | Code no entry point is known to reach contributes nothing (see [domains](domains.md)) |
-| `timeout` | 60 | How many seconds a statement may run before it stops, keeping what it finished (0: no limit) |
+| `timeout` | 60 | How many seconds a statement may run before it stops, keeping what it finished (0: no limit); the only cost bound on summaries and on `flow`'s walk up through callers |
 | `assumptions` | none | Switches on named assumption configurations (`assumptions noTx = ...`) |
 
 A statement reads its settings **when it is built** and keeps them: a Java statement may be built in one place and run in another, only `StructuredTaskScope` forks inherit scoped values, and caches key on the settings.
@@ -338,7 +340,7 @@ A strategy or function declares the settings it reads, and the result lists thos
 
 ```
 with domain spring {
-    with callDepth 13 {
+    with flowDepth 32 {
         flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
     }
     flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
@@ -347,14 +349,15 @@ with domain spring {
 ```
 flow fixture.lineage.Leaf#salary
 source fixture.lineage.Chain#hop12(..)
--- 1 row, complete, under callDepth 13, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 32: flow
 fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
     …
 
 flow fixture.lineage.Leaf#salary
 source fixture.lineage.Chain#hop12(..)
--- 0 rows, partial, under callDepth 8, flowDepth 16: flow
-diagnostic INFO FLOW_CUT: The value at Chain#start's return was cut (summary depth 8 at Chain#hop9); the subject may be in it @ …
+-- 1 row, complete, under flowDepth 16: flow
+fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
+    …
 ```
 
 ## Evaluation

@@ -23,12 +23,12 @@ flow com.acme.Orders sink com.acme.Api#get(..) return assuming profiles("prod")
 
 from (flow com.acme.Orders#total sink outbound()) f where f.kind == "DIRECT" select f.start, f.at
 
-with callDepth 12 {
+with maxDepth 12 {
     flow com.acme.Orders#total source com.acme.Repo#find(..) sink outbound() param 0
 }
 
 // A setting's value is a literal, a word, or a list of them.
-with scope [App, "com.acme.*", "spring-web"], callDepth 4, label "x" {
+with scope [App, "com.acme.*", "spring-web"], maxDepth 4, label "x" {
     with scope All {
         from type t select t
     }

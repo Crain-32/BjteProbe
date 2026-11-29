@@ -45,7 +45,7 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
               --output-format <fmt>    text (the default) or jsonl
               --path <dir>             where `import def ... from "f.query"` looks after the query file's directory
                                          (the working directory for standard input); may be repeated
-              --with '<settings>'      settings for every statement: --with 'domain spring, callDepth 10'
+              --with '<settings>'      settings for every statement: --with 'domain spring, flowDepth 32'
               --assume '<assumptions>' assumptions for every statement: --assume 'profiles("prod"), config closed'
               --timeout <seconds>      how long each statement may run before it stops with the rows it has
                                          (default 60, 0 for no limit); the same as --with 'timeout <seconds>'
@@ -103,7 +103,7 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
                 case "--output-file" -> outputFile = once(outputFile, flag, value(args, i++, flag, "a file"));
                 case "--output-format" -> format = once(format, flag, value(args, i++, flag, "text or jsonl"));
                 case "--path" -> paths.add(value(args, i++, flag, "a directory"));
-                case "--with" -> with = once(with, flag, value(args, i++, flag, "settings, such as 'domain spring, callDepth 10'"));
+                case "--with" -> with = once(with, flag, value(args, i++, flag, "settings, such as 'domain spring, flowDepth 32'"));
                 case "--assume" -> assume = once(assume, flag, value(args, i++, flag, "assumptions, such as 'profiles(\"prod\"), config closed'"));
                 case "--timeout" -> timeout = once(timeout, flag, value(args, i++, flag, "a number of seconds, such as 600"));
                 case "--tui" -> tui = once(tui, flag);

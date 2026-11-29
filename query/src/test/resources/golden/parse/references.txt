@@ -137,7 +137,7 @@ Document imports=[]
       columns[1]: Get attribute="at"
         target: Name name="f"
   statements[11]: With
-    settings[0]: Setting name="callDepth"
+    settings[0]: Setting name="maxDepth"
       value: Int value=12
     body[0]: Run
       query: Flow param=0 returns=false assuming=[]
@@ -150,7 +150,7 @@ Document imports=[]
         items[0]: Word word="App"
         items[1]: Str value="com.acme.*"
         items[2]: Str value="spring-web"
-    settings[1]: Setting name="callDepth"
+    settings[1]: Setting name="maxDepth"
       value: Int value=4
     settings[2]: Setting name="label"
       value: Str value="x"
@@ -208,13 +208,13 @@ from (flow com.acme.Orders#total sink outbound()) f
 where f.kind == "DIRECT"
 select f.start, f.at
 
-with callDepth 12 {
+with maxDepth 12 {
     flow com.acme.Orders#total
     source com.acme.Repo#find(..)
     sink outbound() param 0
 }
 
-with scope [App, "com.acme.*", "spring-web"], callDepth 4, label "x" {
+with scope [App, "com.acme.*", "spring-web"], maxDepth 4, label "x" {
     with scope All {
         from type t
         select t

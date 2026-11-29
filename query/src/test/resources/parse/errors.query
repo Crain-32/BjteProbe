@@ -28,7 +28,7 @@ from bean b where b == A#(..) select b
 
 from bean b where f(b)#x == 1 select b
 
-with callDepth = { exists bean b where true }
+with maxDepth = { exists bean b where true }
 
 from (from bean b select b) where true select x
 

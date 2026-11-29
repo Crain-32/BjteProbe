@@ -21,22 +21,22 @@ A result's header names the settings it was computed under.
 
 | Setting | Default | What it bounds | Past it |
 |---|---|---|---|
-| `callDepth` | 8 (at least 0) | How deeply dataflow follows nested calls: method summaries nest this deep, and `flow` walks this many callers up from where a value is used | The value is cut (`SUMMARY_DEPTH`, `FLOW_CUT`), and a `flow` result is `partial` |
 | `flowDepth` | 16 (at least 1) | How deeply `flow` reads objects made at one allocation site nested inside each other on a path (a tree a constructor builds). A cycle stops on its own: an object met again inside itself isn't read again | The walk stops there with `FLOW_CUT`, and the result is `partial` |
 | `scope` | `App` | Which classes code relations look at: `App` (the application's classes), `All` (libraries too), a package such as `"com.acme.*"`, or a word a domain defines (`Beans`) | Classes outside the scope aren't read; an absence is stated "under scope App" |
 | `ignoreDeadCode` | off | Off, code the analysis can't show runs still counts as code that may run. On, it contributes nothing | Not a bound; listed because it changes answers |
 | `timeout` | 60 seconds (at least 0; 0 is no limit) | How long one statement may run, whatever it reads | The statement stops at its next cancellation check and keeps what it finished: a `select`'s rows so far, a grouped `select`'s groups so far with each `count()` UNKNOWN, an `exists` with no TRUE row UNKNOWN; the result is `partial`, with `TIMEOUT` |
 
-`callDepth` and `flowDepth` are defined in `CodeSchema`, `scope` in `CodeScope`, `ignoreDeadCode` and `timeout` in `Schema`.
+`flowDepth` is defined in `CodeSchema`, `scope` in `CodeScope`, `ignoreDeadCode` and `timeout` in `Schema`.
 A timed-out result is the rows found in the time given, not a sample: which rows they are depends on the order the statement reads them, and on how fast the machine is, so the same statement under a short timeout may return different rows on different runs.
 Nothing a timeout stops is ever FALSE.
 
-A chain twelve calls deep, at the default `callDepth` and at 13, in a query:
+A chain twelve calls deep has no bound of its own: summaries and `flow`'s walk up through callers go as far as the code does, so the statement completes at the default.
+`flowDepth` bounds only objects of one allocation site nested in each other, and the header names it:
 
 ```
 with domain spring {
 flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
-with callDepth 13 {
+with flowDepth 32 {
     flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
 }
 }
@@ -46,12 +46,13 @@ with callDepth 13 {
 $ bprobe --sources boot-4.2.classpath --query-file depth.query
 flow fixture.lineage.Leaf#salary
 source fixture.lineage.Chain#hop12(..)
--- 0 rows, partial, under callDepth 8, flowDepth 16: flow
-diagnostic INFO FLOW_CUT: The value at Chain#start's return was cut (summary depth 8 at Chain#hop9); the subject may be in it @ …
+-- 1 row, complete, under flowDepth 16: flow
+fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
+    because Leaf.salary read from Chain#hop12()@Chain#hop11@L55 in Chain#start @ …
 
 flow fixture.lineage.Leaf#salary
 source fixture.lineage.Chain#hop12(..)
--- 1 row, complete, under callDepth 13, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 32: flow
 fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
     because Leaf.salary read from Chain#hop12()@Chain#hop11@L55 in Chain#start @ …
 ```
@@ -60,9 +61,9 @@ The same, for every statement, from the command line:
 
 ```
 $ echo 'with domain spring { flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..) }' \
-    | bprobe --sources boot-4.2.classpath --with 'callDepth 13'
+    | bprobe --sources boot-4.2.classpath --with 'flowDepth 32'
 …
--- 1 row, complete, under callDepth 13, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 32: flow
 ```
 
 A value under the minimum is an error:
@@ -72,7 +73,7 @@ $ bprobe --sources app.jar --with 'flowDepth 0' < q.query
 <--with>:1:11: error SETTING_VALUE: flowDepth is at least 1, not 0
 ```
 
-Raising a bound costs time and memory: deeper summaries are computed for every call that reaches them.
+Raising a bound costs time and memory: a deeper `flowDepth` reads more of every object it meets.
 
 ### Fixed bounds
 
@@ -86,7 +87,8 @@ These are constants in the code, most with their reason in the Javadoc beside th
 | Fixpoint passes in one method | 100 | `NO_FIXPOINT` warning | `Dataflow.MAX_PASSES` |
 | Field path in a value's source | 4 fields | The path is kept to 4 and marked `cut` | `Source.MAX_PATH` |
 | Targets of one virtual call (class hierarchy) | 4 | The call is unknown | `Summaries.Options.DEFAULTS`, `ChaResolver` |
-| Summary nesting outside `flow` | 8 | `Cut` and `SUMMARY_DEPTH` | `Summaries.Options.DEFAULTS` |
+| Rounds to settle one recursion cycle of summaries | 4 widen, 12 give up | From round 4 a call inside the cycle answers with what the callee returns made opaque (keeping its sources); a cycle not settled after 12 rounds leaves its calls unanswered, with `SUMMARY_CYCLE` (info) | `Summaries.WIDEN_AFTER`, `Summaries.MAX_ROUNDS` |
+| Times `flow` follows a value round one recursive method | 3 | The fourth time round isn't followed, with `FLOW_CYCLE` (info), and the result is `partial` | `FlowSearch` |
 | Helpers and lambdas a grammar trace follows into | 6 deep | A `CUT` step on the trace | `Tracer.MAX_NESTING` |
 | Placeholder keys followed through each other's values | 32 | `PLACEHOLDER_TOO_DEEP`, unresolved | `Environment.MAX_HOPS` |
 | Resolved placeholder value | 65,536 characters | `PLACEHOLDER_TOO_LONG`, unresolved | `Environment.MAX_LENGTH` |
@@ -253,8 +255,9 @@ Each is a bug.
 - A value through a call that gave up isn't summarised: `flow` reports it `DERIVED`, `TRUE`.
 - A JDK proxy handler's argument isn't a `flow` source.
 - `flow` doesn't follow a value one method stores in the heap (a field, a library's collection) and another reads back, and an object holding the subject counts by its static type only (a parameter declared `Object` doesn't).
-- Summaries are context-insensitive and cached as first computed.
-  A summary computed under the depth cut stays cut when reached at a shallower depth, and a summary inside a recursive cycle depends on which method was asked first, so in such code results can depend on query order (they are deterministic for a given order).
+- Summaries are context-insensitive.
+  Summaries have no depth bound; those of a recursive cycle are solved together, so a summary is the same whichever method was asked first, but a cycle that doesn't settle (`SUMMARY_CYCLE`) leaves the calls inside it unanswered.
+  `flow` stops following a value round a recursive method after three times (`FLOW_CYCLE`), so a flow only a fourth time round would show is missed, and the result says partial.
 - The heap is flow-insensitive and keyed by allocation site: a field stored twice (two values in one constructor, say) reads as either value, not the last one written.
 - Objects returned by one factory method share its allocation site, so two of them share heap fields.
 - Writes made inside lambdas a model applies (`Optional.map`, stream functions, `forEach`) are dropped, and a constructor's writes to objects other than the one it builds are never seen.

@@ -67,7 +67,7 @@ class LiveCodeFixtureTest {
             // Every port but the dead ones, though each class is made by Spring, by a name or a literal.
             String on = render(scan, "with domain spring, ignoreDeadCode { " + QUERY + " }");
             assertThat(row(on)).isEqualTo(TARGET + " | " + ports(PORTS.stream().filter(port -> !DEAD.contains(port)).toList()));
-            assertThat(on).contains("under callDepth 8, ignoreDeadCode");
+            assertThat(on).contains("under ignoreDeadCode");
             // An area of the domain in scope runs the spring provider too.
             assertThat(row(render(scan, "with domain spring.dataflow, ignoreDeadCode { " + QUERY + " }"))).isEqualTo(row(on));
             // Off again inside, and after: as off.

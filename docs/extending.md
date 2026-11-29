@@ -337,7 +337,7 @@ $ echo 'with domain spring, ignoreDeadCode { from method m, m.calls c where m ==
 from method m, m.calls c
 where m == fixture.ignores.domains.Target#run()
 select targets(c)
--- 1 row, complete, under callDepth 8, ignoreDeadCode, scope App: targets(c)
+-- 1 row, complete, under ignoreDeadCode, scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), fixture.ignores.domains.JsonCreatorPort#go(), …]
     because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ fixture.ignores.domains.Target#run()V:15@4
     …

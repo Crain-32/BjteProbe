@@ -37,7 +37,7 @@ Runs a query file on each source and prints the results.
   --output-format <fmt>    text (the default) or jsonl
   --path <dir>             where `import def ... from "f.query"` looks after the query file's directory
                              (the working directory for standard input); may be repeated
-  --with '<settings>'      settings for every statement: --with 'domain spring, callDepth 10'
+  --with '<settings>'      settings for every statement: --with 'domain spring, flowDepth 32'
   --assume '<assumptions>' assumptions for every statement: --assume 'profiles("prod"), config closed'
   --timeout <seconds>      how long each statement may run before it stops with the rows it has
                              (default 60, 0 for no limit); the same as --with 'timeout <seconds>'
@@ -312,11 +312,11 @@ select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature")
 ```
 
 ```
-$ bprobe --sources boot-4.2.classpath --query-file calls.query --with 'callDepth 10'
+$ bprobe --sources boot-4.2.classpath --query-file calls.query --with 'flowDepth 32'
 from method m, m.calls c
 where m == fixture.proxies.OrderService#announce(..)
 select c.target, targets(c), proxied(c)
--- 1 row, complete, under callDepth 10, scope App: c.target | targets(c) | proxied(c)
+-- 1 row, complete, under scope App: c.target | targets(c) | proxied(c)
 …
 ```
 
@@ -338,9 +338,9 @@ select c.target, targets(c), proxied(c)
   ```
   $ bprobe --sources boot-4.2.classpath --query-file beans.query --with 'domain spring } from bean b select b'
   bprobe: <--with>:1:15: error EXPECTED_EOF: Expected the end of the input after the settings, found '}' (see bprobe --help)
-  $ bprobe --sources boot-4.2.classpath --query-file beans.query --with 'callDepth 10, nosuch 3'
+  $ bprobe --sources boot-4.2.classpath --query-file beans.query --with 'flowDepth 32, nosuch 3'
   <--with>:1:15: error UNKNOWN_SETTING: There is no setting named nosuch
-    callDepth 10, nosuch 3
+    flowDepth 32, nosuch 3
                   ^^^^^^^^
   ```
 
@@ -351,7 +351,7 @@ Each scan is separate: there are no joins across scans.
 
 ### text
 
-What the engine renders for each result: the run's warnings first, then for each statement its text, its header line (`-- 1 row, complete, under callDepth 10: columns`), its rows with each row's evidence (`because …`) and assumptions (`assuming …`), and the statement's diagnostics.
+What the engine renders for each result: the run's warnings first, then for each statement its text, its header line (`-- 1 row, complete, under scope App: columns`), its rows with each row's evidence (`because …`) and assumptions (`assuming …`), and the statement's diagnostics.
 With more than one source, a `== <scan> ==` line comes before each scan's output, with a blank line between scans (see [Sources](#sources) for an example).
 A row's labels: `[UNKNOWN]` when it may not hold, `[AMBIGUOUS]` when Spring's choice depends on what the scan can't decide, `[partial]` when the row may be incomplete.
 
@@ -392,7 +392,7 @@ A list, a `Bool` and an ambiguous row, with the settings the answer depends on:
 
 ```
 $ bprobe --sources boot-4.2.classpath --query-file calls.query --output-format jsonl
-{"kind":"statement","scan":"boot-4.2","index":0,"query":"from method m, m.calls c\nwhere m == fixture.proxies.OrderService#announce(..)\nselect c.target, targets(c), proxied(c)","columns":["c.target","targets(c)","proxied(c)"],"types":["Method","List<Method>","Bool"],"settings":{"callDepth":"8","scope":"App"},"configurations":{}}
+{"kind":"statement","scan":"boot-4.2","index":0,"query":"from method m, m.calls c\nwhere m == fixture.proxies.OrderService#announce(..)\nselect c.target, targets(c), proxied(c)","columns":["c.target","targets(c)","proxied(c)"],"types":["Method","List<Method>","Bool"],"settings":{"scope":"App"},"configurations":{}}
 {"kind":"row","scan":"boot-4.2","index":0,"values":[{"id":"method:21eb25a45e71d457","text":"fixture.proxies.Channel#send(java.lang.String)"},[{"id":"method:eb3485bb79f96bf6","text":"fixture.proxies.MailChannel#send(java.lang.String)"},{"id":"method:1b64fbf19dc94e91","text":"fixture.proxies.SmsChannel#send(java.lang.String)"}],false],"truth":"TRUE","completeness":"complete","ambiguous":true,"evidence":["AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ …", …],"assumptions":[]}
 {"kind":"summary","scan":"boot-4.2","index":0,"rows":1,"completeness":"complete","diagnostics":[]}
 ```
@@ -468,7 +468,7 @@ To keep it when you install `bprobe` elsewhere, copy both files together, keepin
 
 ```sh
 $ bprobe --tui --sources boot-4.2.classpath shop-app.jar --query-file q/main.query --path lib
-$ bprobe --tui --sources app.jar --with 'domain spring, callDepth 10' --no-index
+$ bprobe --tui --sources app.jar --with 'domain spring, flowDepth 32' --no-index
 $ bprobe --tui                  # no scans and no file: Ctrl-L adds a scan, Ctrl-P opens a file
 ```
 
@@ -674,7 +674,7 @@ Typing a dot after a variable whose type can be told offers that type's members 
     lib/shared.query:2  │from bean b where b.
   controllers()         │─ results: F5 on boo id: String              4 (4 of 4) · row 1/2 ─────
     controllers.query:3 │ #1 19 rows │ #2 TRU name: String
-                        │from method m, m.cal kind: String            , under callDepth 8, scope
+                        │from method m, m.cal kind: String            , under scope
                         │# │ targets(c)       class: Type
                         │1 │ [java.lang.Objec type: String
                         │2 │ [fixture.web.Gre factoryMethod: String

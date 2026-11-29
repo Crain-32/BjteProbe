@@ -78,7 +78,7 @@ public final class Parser {
     }
 
     /**
-     * {@code domain spring, callDepth 10}: settings as a {@code with} writes them before its block, and nothing else, so
+     * {@code domain spring, flowDepth 32}: settings as a {@code with} writes them before its block, and nothing else, so
      * text that would close a block or add a statement is an error ({@code EXPECTED_EOF}).
      */
     public static Fragment<List<Statement.Setting>> settings(SourceText source) {

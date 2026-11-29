@@ -68,7 +68,7 @@ class LiveDomainsFixtureTest {
             // Every live port, not BeanPort's alone.
             String on = render(scan, "with domain spring, ignoreDeadCode { " + QUERY + " }");
             assertThat(row(on)).isEqualTo(TARGET + " | " + render(live));
-            assertThat(on).contains("-- 1 row, complete, under callDepth 8, ignoreDeadCode");
+            assertThat(on).contains("-- 1 row, complete, under ignoreDeadCode");
             assertThat(row(render(scan, "with domain spring.dataflow, ignoreDeadCode { " + QUERY + " }"))).isEqualTo(row(on));
             assertThat(render(scan, "with domain spring { " + QUERY + " }")).isEqualTo(off);
 

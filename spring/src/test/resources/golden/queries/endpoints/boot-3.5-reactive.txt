@@ -151,13 +151,13 @@ from handler h, h.method.calls c
 where c.target.owner.origin == "APPLICATION" and c.receiver != "THIS" and proxied(c)
 select "PROXIED", h.method, c.target, c.receiver, targets(c), advice(c)
 orderedBy h.method, c.location
--- 0 rows, complete, under callDepth 8: "PROXIED" | h.method | c.target | c.receiver | targets(c) | advice(c)
+-- 0 rows, complete: "PROXIED" | h.method | c.target | c.receiver | targets(c) | advice(c)
 
 from handler h, h.method.calls c
 where c.target.owner.origin == "APPLICATION" and c.receiver != "THIS" and not proxied(c)
 select "DIRECT", h.method, c.target, c.receiver, targets(c), proxied(c)
 orderedBy h.method, c.location
--- 3 rows, complete, under callDepth 8: "DIRECT" | h.method | c.target | c.receiver | targets(c) | proxied(c)
+-- 3 rows, complete: "DIRECT" | h.method | c.target | c.receiver | targets(c) | proxied(c)
 "DIRECT" | fixture.webflux.ReactiveGreetingController#all() | fixture.webflux.Greeting#new(java.lang.String) | NEW | [fixture.webflux.Greeting#new(java.lang.String)] | FALSE
     because a constructor: never through a proxy @ fixture.webflux.ReactiveGreetingController#all()Lreactor/core/publisher/Flux;:28@12
 "DIRECT" | fixture.webflux.ReactiveGreetingController#all() | fixture.webflux.Greeting#new(java.lang.String) | NEW | [fixture.webflux.Greeting#new(java.lang.String)] | FALSE
@@ -169,7 +169,7 @@ from handler h, h.method.calls c, targets(c)* t, t.calls d
 where c.target.owner.origin == "APPLICATION" and d.target.owner.origin == "APPLICATION"
 select h.method, t, d.target, d.receiver, targets(d), proxied(d), advice(d)
 orderedBy h.method, c.location, d.location
--- 0 rows, complete, under callDepth 8: h.method | t | d.target | d.receiver | targets(d) | proxied(d) | advice(d)
+-- 0 rows, complete: h.method | t | d.target | d.receiver | targets(d) | proxied(d) | advice(d)
 
 from handler a, handler b
 where a.stack == b.stack and a.source != b.source and overlaps(a.request, b.request)
