@@ -386,7 +386,7 @@ Under the domain, `m.callers` follows `targets(c)` too, so one text means differ
 
 The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as well: the spring domain contributes its dispatch through the engine's `DispatchContributor` SPI (`SpringDispatch`, registered for `spring.dataflow`), and the walk is the engine's.
 Outside the domain a call on an injected interface runs every implementation the class hierarchy lists, each UNKNOWN; under it, the beans Spring may inject (each TRUE with the `AMBIGUOUS` note where several may), a JDK proxy's `InvocationHandler`, the class hierarchy's list UNKNOWN where how the field is set isn't known, and nothing, UNKNOWN, where Spring injects nothing.
-Where the class hierarchy gives up (more than 4 application implementations), the call may run what the list doesn't name, so the walk past it rules nothing out: UNKNOWN, partial.
+Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
 A start's reach is kept per scan and per what `targets(c)` is kept under (`callDepth`, the assumptions, the live code under `ignoreDeadCode`), and a result read through it says `under callDepth 8`.
 On the Boot 4.2 fixture's reach application:
 
@@ -403,12 +403,11 @@ with domain spring {
 fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE  [AMBIGUOUS]
     because reaches fixture.reach.MailNotifier#send(..): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
     because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
-fixture.reach.ReachController#tools(java.lang.String) | UNKNOWN | UNKNOWN  [partial]
-    because fixture.reach.ReachController#tools(java.lang.String) doesn't reach fixture.reach.MailNotifier#send(..) through the calls the walk follows, but it can't rule it out: the class hierarchy gave up: Tool has 5 application subtypes, and the call resolution lists at most 4 implementations of fixture.reach.Tool#use(java.lang.String), so the call may run one this list doesn't name @ fixture.reach.Toolbox#apply(Lfixture/reach/Tool;Ljava/lang/String;)Ljava/lang/String;:19@2
-    …
+fixture.reach.ReachController#tools(java.lang.String) | FALSE | FALSE
 ```
 
 `LogNotifier` implements `Notifier` but no one makes a bean of it: outside the domain `reaches` is UNKNOWN for it, under the domain FALSE.
+`tools` calls `Tool#use`, which has 5 application implementations, more than `targets(c)` lists: the class hierarchy's list is walked, none of the five reaches either method, and both are FALSE.
 `flow` follows a field, a class's fields or a value between sources and sinks, taking `targets(c)` as its dispatch: each target the sink (or source) holds is a row of its own, labelled `[AMBIGUOUS]` where it is one of several candidates; a sink naming an interface method gives that method's row and a row per implementation it reaches.
 Not read: `@Aspect` pointcuts, `@Validated` and `@Repository` proxies, AspectJ mode.
 

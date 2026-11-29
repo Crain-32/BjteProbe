@@ -1138,7 +1138,7 @@ The Java form is `CodeFunctions.REACHES.call(m, ref)` ([Java DSL](java-dsl.md#fu
   A library method may still call back what it is given: an application class's overrides of the library type's other methods, which the code it inherits may call (`put` calling `removeEldestEntry`), and, for a parameter of a library interface or class, what an application implementation or a lambda of it runs (`executor.submit(task)` calling `run`); each is an UNKNOWN step.
   Not read so: a parameter declared `Object`, and reflection.
 - **Truth.** TRUE where a path of TRUE steps leads to `b`, naming the shortest such path; UNKNOWN where only paths with an UNKNOWN step do, naming one and the step that made it unknown, or where the walk can't rule `b` out; FALSE only where the walk from `a` completed without reaching it.
-  The walk can't rule anything out past code it can't read (a native method, an unreadable class) or a call whose dispatch gave up (more implementations than the spring domain's call resolution lists), nor past the statement's `timeout`: such an answer is UNKNOWN and partial.
+  The walk can't rule anything out past code it can't read (a native method, an unreadable class), nor past the statement's `timeout`: such an answer is UNKNOWN and partial.
   An `AMBIGUOUS` note or an assumption the dispatch gives a step travels with the path that shows the answer.
 - **Recursion** ends: each method is expanded once, and a method met first through an UNKNOWN step and later through TRUE ones is TRUE, whatever order the calls are read in.
   `reaches(m, m)` is TRUE only through a cycle.

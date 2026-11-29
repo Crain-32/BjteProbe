@@ -152,13 +152,16 @@ public final class Proxies {
     }
 
     /**
-     * {@code targets(c)} as the spring domain's dispatch for {@code reaches} ({@link SpringDispatch}): the list, and
-     * where the class hierarchy gave up, the reason the call may run a method it doesn't name.
+     * {@code targets(c)} as the spring domain's dispatch for {@code reaches} ({@link SpringDispatch}): the list, or
+     * nothing where the class hierarchy gave up (the list doesn't name every method the call may run), so the engine's
+     * class hierarchy, which lists them all, answers.
      */
-    static DispatchContributor.Targets dispatch(CallSite call, FunctionContext context) {
+    static Optional<DispatchContributor.Targets> dispatch(CallSite call, FunctionContext context) {
         Fact<List<MethodRef>> targets = resolve(call, context).targets();
-        Optional<Evidence> unlisted = targets.evidence().stream().filter(evidence -> evidence.fact().startsWith(GAVE_UP)).findFirst();
-        return new DispatchContributor.Targets(targets, unlisted);
+        if (targets.evidence().stream().anyMatch(evidence -> evidence.fact().startsWith(GAVE_UP))) {
+            return Optional.empty();
+        }
+        return Optional.of(new DispatchContributor.Targets(targets));
     }
 
     /** What {@code targets(c)} depends on besides the scan: the setting and assumptions its model is kept under. */

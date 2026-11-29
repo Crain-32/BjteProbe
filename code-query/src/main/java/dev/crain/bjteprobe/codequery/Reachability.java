@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  * expanded once. The start counts as reached only through a cycle back to it.
  *
  * <p>The walk is <b>open</b> where something past it may run code it doesn't list: a method whose code can't be read, a
- * call whose dispatch gave up. Then nothing it didn't reach is ruled out.
+ * class a call may run a method of that can't be read. Then nothing it didn't reach is ruled out.
  */
 public final class Reachability {
     /** How many walks have run in this JVM: for tests that a join walks once per start. */

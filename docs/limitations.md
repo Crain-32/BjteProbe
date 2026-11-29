@@ -162,7 +162,7 @@ See [Spring versions](spring-versions.md).
   A rule resolved past unrecognised calls lists them (`(resolved past withObjectPostProcessor)`), and a request pattern after them gets a hole, so `covers` and `overlaps` answer `UNKNOWN` on it.
 - **A router function value the trace can't read** (a parameter, a field, a call the grammar doesn't know): the `handler` relation is `partial`, with a `ROUTER_UNREAD` warning.
 
-- **`reaches` past what it can't follow.** `reaches(a, b)` is UNKNOWN rather than FALSE, and partial, where the walk from `a` meets code it can't read (a native method, an unreadable class or method body) or, under the spring domain, a call whose class hierarchy gave up (more than four application implementations).
+- **`reaches` past what it can't follow.** `reaches(a, b)` is UNKNOWN rather than FALSE, and partial, where the walk from `a` meets code it can't read (a native method, an unreadable class or method body).
   It is UNKNOWN, with the path and its unknown step, where `b` is reached only through a step that may not run: a call with several implementations outside the spring domain, a field whose value isn't known under it, a lambda or method reference made (its body runs where the function object is called, which isn't read), a static initializer, or a library method calling back what an application object or lambda given to it implements.
   A library method `a` is UNKNOWN: library code isn't read.
 

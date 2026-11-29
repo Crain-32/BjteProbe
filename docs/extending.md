@@ -160,15 +160,16 @@ public interface DispatchContributor {
     String domain();
     Object key(FunctionContext context);
     Optional<Targets> targets(CallSite call, FunctionContext context);
-    record Targets(Fact<List<MethodRef>> methods, Optional<Evidence> unlisted) {}
+    record Targets(Fact<List<MethodRef>> methods) {}
 }
 ```
 
 A domain's answer to which methods a call may run, for the code built-in's `reaches(a, b)`; the walk itself is the engine's.
-It runs where its `domain()` is in scope, chosen as a `LiveCodeContributor` is, and is asked about each `invokevirtual`, `invokeinterface`, `invokespecial` and `invokestatic` in code the walk reaches; empty leaves the call to the class hierarchy.
-`methods` is TRUE where each listed method may run (with an `AMBIGUOUS` note where they are branches of one choice), UNKNOWN with the reason where each may or may not, with the assumptions it rests on; `unlisted` says why the call may also run a method the list doesn't name, so the walk past it rules nothing out.
+It runs where its `domain()` is in scope, chosen as a `LiveCodeContributor` is, and is asked about each `invokevirtual`, `invokeinterface`, `invokespecial` and `invokestatic` in code the walk reaches.
+An answer lists every method the call may run, and may list some it can't; a contributor that can't list them all answers empty, which leaves the call to the class hierarchy.
+`methods` is TRUE where each listed method may run (with an `AMBIGUOUS` note where they are branches of one choice), UNKNOWN with the reason where each may or may not, with the assumptions it rests on.
 `key` is what the answers depend on besides the scan (the settings it reads, through `context` so a result names them, and the assumptions where it reads them): the walk is memoised by it.
-Where two dispatches answer one call, the call runs what both list.
+Where two contributors answer one call, the call runs what both list, so a domain only ever narrows what a call runs.
 A dispatch that reads partitioned relations declares them for `CodeFunctions.REACHES` with `Schema.Builder#reads`.
 
 ### `Primer`

@@ -118,7 +118,7 @@ final class CallGraph implements Reachability.Graph {
             case STATIC, SPECIAL, VIRTUAL, INTERFACE -> {
                 Optional<DispatchContributor.Targets> answered = dispatched(site);
                 if (answered.isPresent()) {
-                    targets(site, answered.get(), direct, open);
+                    targets(site, answered.get(), direct);
                 } else {
                     hierarchy(site, direct, open);
                 }
@@ -144,35 +144,41 @@ final class CallGraph implements Reachability.Graph {
     // ---- Dispatch ----
 
     /**
-     * What the dispatches in scope say {@code site} runs: one's answer, or where several answer, the methods all of them
-     * list ({@link DispatchContributor}).
+     * What the contributors in scope say {@code site} runs: one's answer, or where several answer, the methods all of
+     * them list ({@link DispatchContributor}). An answer whose list isn't determined lists nothing for sure, so it is
+     * left out, as a contributor that doesn't answer is.
      */
     private Optional<DispatchContributor.Targets> dispatched(CallSite site) {
         List<DispatchContributor.Targets> answers = new ArrayList<>();
         for (DispatchContributor dispatch : dispatches) {
             dispatch.targets(site, context).ifPresent(answers::add);
         }
-        if (answers.size() <= 1) {
-            return answers.stream().findFirst();
+        return combined(answers);
+    }
+
+    /**
+     * Several contributors' answers for one call as one: the methods every determined answer lists, each as sure as
+     * the least sure answer; empty where none is determined.
+     */
+    static Optional<DispatchContributor.Targets> combined(List<DispatchContributor.Targets> answers) {
+        List<DispatchContributor.Targets> determined = answers.stream()
+                .filter(answer -> answer.methods().value() != null).toList();
+        if (determined.size() <= 1) {
+            return determined.stream().findFirst();
         }
-        Set<MethodRef> common = new LinkedHashSet<>(answers.getFirst().methods().value() == null ? List.of() : answers.getFirst().methods().value());
-        Fact<List<MethodRef>> fact = answers.getFirst().methods();
-        boolean allUnlisted = true;
-        for (DispatchContributor.Targets answer : answers) {
-            common.retainAll(answer.methods().value() == null ? List.of() : answer.methods().value());
-            if (answer != answers.getFirst()) {
-                fact = fact.and(answer.methods());
-            }
-            allUnlisted &= answer.unlisted().isPresent();
+        Set<MethodRef> common = new LinkedHashSet<>(determined.getFirst().methods().value());
+        Fact<List<MethodRef>> fact = determined.getFirst().methods();
+        for (DispatchContributor.Targets answer : determined.subList(1, determined.size())) {
+            common.retainAll(answer.methods().value());
+            fact = fact.and(answer.methods());
         }
-        return Optional.of(new DispatchContributor.Targets(fact.withValue(List.copyOf(common)), allUnlisted ? answers.getFirst().unlisted() : Optional.empty()));
+        return Optional.of(new DispatchContributor.Targets(fact.withValue(List.copyOf(common))));
     }
 
     /** A dispatch's answer as steps. */
-    private void targets(CallSite site, DispatchContributor.Targets targets, List<Reachability.Step> direct, List<Evidence> open) {
+    private void targets(CallSite site, DispatchContributor.Targets targets, List<Reachability.Step> direct) {
         Fact<List<MethodRef>> methods = targets.methods();
         boolean virtual = virtual(site);
-        targets.unlisted().ifPresent(open::add);
         if (methods.value() == null || methods.value().isEmpty() && methods.truth() != Tri.TRUE) {
             // Nothing listed, and that isn't sure: the call may run what it names (a bean the scan doesn't read), or nothing.
             MethodRef named = resolved(site.target());

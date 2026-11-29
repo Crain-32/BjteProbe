@@ -45,8 +45,9 @@ exists inReach("ReachController") m, inReach("Gateway") call where m.name == "lo
 
 with domain spring {
 
-// Through Spring: a handler reaches what targets(c) says its calls run. tools now passes the call resolution's bound
-// (five implementations of Tool, at most four listed), so nothing past it is ruled out (UNKNOWN, partial).
+// Through Spring: a handler reaches what targets(c) says its calls run. tools passes the call resolution's bound
+// (five implementations of Tool, at most four listed), so the spring domain answers nothing for that call and the
+// class hierarchy's list, all five, is walked: FALSE, as outside the domain.
 from handler h
 where h.type.package == "fixture.reach"
 select h.method, reaches(h.method, RestTemplate#getForObject(..)), reaches(h.method, RestClient#get(..))

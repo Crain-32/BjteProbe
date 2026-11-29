@@ -281,8 +281,9 @@ What `flow` doesn't see is in [limitations](limitations.md).
 
 `reaches(a, b)`, the code built-in's call-graph walk, lives once in the engine (`code-query`: `Reachability`, over `CallGraph`).
 A domain contributes only which methods a call site may run, through the `DispatchContributor` SPI, chosen by the domains in scope as `LiveCodeContributor`s are; the spring domain's (`SpringDispatch`) is `targets(c)`.
-Its answer is a `DispatchContributor.Targets`: a core `Fact` of the methods (TRUE, or UNKNOWN with the reason, with `AMBIGUOUS` notes and assumptions), and why the call may run something the list doesn't name, so `code-query` needs no `dataflow` types.
-Where two dispatches in scope answer one call, the call runs what both list.
+Its answer is a `DispatchContributor.Targets`: a core `Fact` of the methods (TRUE, or UNKNOWN with the reason, with `AMBIGUOUS` notes and assumptions), so `code-query` needs no `dataflow` types.
+An answer lists every method the call may run; a contributor that can't (the spring domain's call resolution gave up) answers nothing, and the class hierarchy answers, so a domain only narrows what a call runs.
+Where two contributors in scope answer one call, the call runs what both list: adding a domain only makes an answer more precise.
 Outside every domain the engine's own dispatch is the class hierarchy.
 
 The walk is two breadth-first searches over one graph, each method's steps read once: over TRUE steps, for what is surely reached, and over every step, for what possibly is.
