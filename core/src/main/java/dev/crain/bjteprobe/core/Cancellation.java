@@ -61,7 +61,7 @@ public final class Cancellation {
         }
     }
 
-    /** What schedules a deadline's expiry: the JDK's scheduler, or a test's own clock. */
+    /** What schedules a deadline's expiry: the system's clock, or a test's own. */
     @FunctionalInterface
     public interface Timer {
         /** Runs {@code expire} once, {@code seconds} from now; the returned action cancels it if it hasn't run. */
@@ -69,29 +69,68 @@ public final class Cancellation {
     }
 
     private static final ThreadLocal<Deadline> ARMED = new ThreadLocal<>();
-    private static volatile java.util.concurrent.ScheduledExecutorService scheduler;
+    /**
+     * The system's clock for deadlines: one daemon thread, made the first time a deadline is armed, that wakes at most
+     * every {@link Watch#TICK_MILLIS} ms while a deadline is pending and expires those past due. Arming one is adding it
+     * to a set and disarming removing it, so a statement pays nothing measurable for its deadline; an expiry may come up
+     * to one tick late, which a timeout in whole seconds doesn't notice.
+     */
+    private static final Timer SYSTEM = (seconds, expire) -> Watch.add(System.nanoTime() + seconds * 1_000_000_000L, expire);
 
-    /** The JDK's scheduler, one daemon thread for every deadline, made the first time a deadline is armed. */
-    private static final Timer SYSTEM = (seconds, expire) -> {
-        java.util.concurrent.ScheduledExecutorService running = scheduler;
-        if (running == null) {
-            synchronized (Cancellation.class) {
-                running = scheduler;
-                if (running == null) {
-                    java.util.concurrent.ScheduledThreadPoolExecutor made = new java.util.concurrent.ScheduledThreadPoolExecutor(1, task -> {
-                        Thread thread = new Thread(task, "bjteprobe-deadlines");
-                        thread.setDaemon(true);
-                        return thread;
-                    });
-                    made.setRemoveOnCancelPolicy(true);
-                    scheduler = made;
-                    running = made;
+    /** The deadlines the system's clock watches, and its thread. */
+    private static final class Watch {
+        static final long TICK_MILLIS = 100;
+        private static final java.util.Set<Entry> PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private static volatile Thread thread;
+
+        private record Entry(long due, Runnable expire) {
+            // By identity: two deadlines due at once are two entries.
+            @Override
+            public boolean equals(Object other) {
+                return this == other;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+        }
+
+        static Runnable add(long due, Runnable expire) {
+            Entry entry = new Entry(due, expire);
+            PENDING.add(entry);
+            if (thread == null) {
+                start();
+            }
+            return () -> PENDING.remove(entry);
+        }
+
+        private static synchronized void start() {
+            if (thread != null) {
+                return;
+            }
+            Thread watching = new Thread(Watch::run, "bjteprobe-deadlines");
+            watching.setDaemon(true);
+            thread = watching;
+            watching.start();
+        }
+
+        private static void run() {
+            while (true) {
+                try {
+                    Thread.sleep(TICK_MILLIS);
+                } catch (InterruptedException e) {
+                    // Nothing interrupts it; keep watching.
+                }
+                long now = System.nanoTime();
+                for (Entry entry : PENDING) {
+                    if (now - entry.due() >= 0 && PENDING.remove(entry)) {
+                        entry.expire().run();
+                    }
                 }
             }
         }
-        java.util.concurrent.ScheduledFuture<?> future = running.schedule(expire, seconds, java.util.concurrent.TimeUnit.SECONDS);
-        return () -> future.cancel(false);
-    };
+    }
 
     /**
      * A statement's time limit on the thread running it: armed with {@link #arm}, it interrupts the thread when it
@@ -113,7 +152,7 @@ public final class Cancellation {
             this.outer = outer;
         }
 
-        /** A deadline {@code seconds} from now for the current thread, on the JDK's scheduler; none (a no-op) for 0 or less. */
+        /** A deadline {@code seconds} from now for the current thread, on the system's clock; none (a no-op) for 0 or less. */
         public static Deadline arm(long seconds) {
             return arm(seconds, SYSTEM);
         }

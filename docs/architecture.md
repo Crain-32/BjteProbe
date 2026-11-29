@@ -361,7 +361,7 @@ A strategy that throws gives a `STRATEGY_FAILED` diagnostic and partial rows, no
 A statement is cancelled by interrupting the thread running it: it stops at its next check with `Cancellation.Cancelled`, consuming the interrupt, and whatever it finished building stays for the next statement.
 
 A statement's `timeout` uses the same check sites.
-`Evaluator.run` arms a `Cancellation.Deadline` on the thread for the statement's timeout; one daemon scheduler thread interrupts the thread when it expires, and the next check site, seeing the deadline expired, throws `Cancellation.TimedOut`, a kind of `Cancelled`, so whatever lets a cancel through lets it through and leaves what it was building unbuilt.
+`Evaluator.run` arms a `Cancellation.Deadline` on the thread for the statement's timeout (adding it to a set one daemon thread checks every 100 ms); that thread interrupts the statement's thread when it expires, and the next check site, seeing the deadline expired, throws `Cancellation.TimedOut`, a kind of `Cancelled`, so whatever lets a cancel through lets it through and leaves what it was building unbuilt.
 The evaluator catches its own deadline's `TimedOut` and returns what the statement finished: a `select`'s rows so far (a row is added whole, with its ordering keys, or not at all), a grouped `select`'s groups so far, or UNKNOWN for an `exists`, partial, with a `TIMEOUT` warning.
 Closing the deadline takes back an expiry no check site saw, so no interrupt of it outlives the statement.
 Checking costs nothing more: the deadline is read only once the thread is interrupted.

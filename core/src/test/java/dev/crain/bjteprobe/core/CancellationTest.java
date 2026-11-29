@@ -97,7 +97,7 @@ class CancellationTest {
         }
     }
 
-    /** The JDK's scheduler: a one-second deadline on a loop of check sites stops it. */
+    /** The system's clock: a one-second deadline on a loop of check sites stops it. */
     @Test
     void theSystemDeadlineStopsALoop() {
         long started = System.nanoTime();
