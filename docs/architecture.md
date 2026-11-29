@@ -223,6 +223,8 @@ The spring domain narrows it with the bean model.
 A call on a bean's field runs the method of each bean Spring could inject there (`enabled(b)` not FALSE under the statement's assumptions); a field assigned `new X(..)` runs `X`'s method; a bean a `@Bean` method builds with `Proxy.newProxyInstance` runs its `InvocationHandler`.
 Where several beans could serve a call, the call is a branch with an `AMBIGUOUS` note.
 `flow` resolves calls exactly as the `targets(c)` function answers them (`TargetsResolver`), so a query can inspect the dispatch `flow` used.
+One dispatch serves both: the call graph's edges are the domain's `DispatchContributor` answers (`targets(c)` under the spring domain, the class hierarchy where it doesn't list every method), and a `CallResolver` only narrows them for a calling context, dropping targets its values rule out, never adding one.
+So every call `flow` follows is an edge of the graph `reaches` walks (a test checks it over every fixture), and where `reaches(a, b)` is FALSE no flow goes from `a` to `b` through calls.
 
 ### Builder grammars
 

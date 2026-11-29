@@ -5,7 +5,16 @@ import dev.crain.bjteprobe.core.Tri;
 import java.util.List;
 import java.util.Optional;
 
-/** Which methods a call may run. Empty means unknown (too many candidates, or none with code). */
+/**
+ * Which methods a call may run, in one calling context. Empty means unknown (too many candidates, or none with code).
+ *
+ * <p><b>Narrowing only.</b> What a call may run at all is the call graph's ({@code code.calls.CallGraph}: the class
+ * hierarchy, narrowed by the dispatch of the domains in scope). A resolver for {@code flow} may drop targets the
+ * calling context rules out (the receiver is an object made in view, a field Spring injects one bean into), never add
+ * one: every method it lists, every handler, every implementation it says a call that gave up may run, is a step the
+ * graph takes from the calling method. So where {@code reaches(a, b)} is FALSE, no flow goes from {@code a} to
+ * {@code b} through calls.
+ */
 @FunctionalInterface
 public interface CallResolver {
     List<MethodRef> targets(Invocation invocation);

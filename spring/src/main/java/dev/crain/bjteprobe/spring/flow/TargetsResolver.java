@@ -19,7 +19,10 @@ import java.util.function.Function;
 
 /**
  * {@code flow}'s call resolution: what {@code targets(c)} answers for the call ({@link Proxies#targets}), read as a
- * {@link CallResolver.Dispatch}. {@code flow} has no resolution of its own, so it agrees with {@code targets(c)}: a
+ * {@link CallResolver.Dispatch}. The call graph's dispatch under the domain ({@link SpringDispatch}) is the same answer,
+ * or the class hierarchy where that answer doesn't list every method (the hierarchy gave up, or it names a method with
+ * no code), which is where this resolution reads the hierarchy too, within its bound; so what it lists is always a
+ * step the graph takes ({@code NarrowWithinDispatchTest}), as {@link CallResolver} requires. {@code flow} has no resolution of its own, so it agrees with {@code targets(c)}: a
  * resolution that narrowed bean fields itself and fell back to the class hierarchy where Spring's choice is empty would
  * let a flow go through a field Spring leaves null ({@code EoptUser#go -> EoptReal#go}, TRUE, complete).
  *

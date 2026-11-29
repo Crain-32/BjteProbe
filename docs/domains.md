@@ -388,7 +388,8 @@ Where `targets(c)` gave up (more implementations than its bound), the class hier
 
 The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as well: the spring domain contributes its dispatch through the engine's `DispatchContributor` SPI (`SpringDispatch`, registered for `spring.dataflow`), and the walk is the engine's.
 Outside the domain a call on an injected interface runs every implementation the class hierarchy lists, each UNKNOWN; under it, the beans Spring may inject (each TRUE with the `AMBIGUOUS` note where several may), a JDK proxy's `InvocationHandler`, the class hierarchy's list UNKNOWN where how the field is set isn't known, and nothing, UNKNOWN, where Spring injects nothing.
-Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
+Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), or where `targets(c)` names an application method with no code (an interface's, for an object whose class isn't known), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
+`flow` resolves calls from the same answers, narrowed per calling context, so every call it follows is a step of this graph.
 A start's reach is kept per scan and per what `targets(c)` is kept under (`callDepth`, the assumptions, the live code under `ignoreDeadCode`), and a result read through it says `under callDepth 8`.
 On the Boot 4.2 fixture's reach application:
 

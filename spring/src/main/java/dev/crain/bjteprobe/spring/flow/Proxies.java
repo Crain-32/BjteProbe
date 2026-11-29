@@ -141,16 +141,29 @@ public final class Proxies {
     }
 
     /**
-     * {@code targets(c)} as the spring domain's dispatch for {@code reaches} ({@link SpringDispatch}): the list, or
-     * nothing where the class hierarchy gave up (the list doesn't name every method the call may run), so the engine's
-     * class hierarchy, which lists them all, answers.
+     * {@code targets(c)} as the spring domain's dispatch for the call graph ({@link SpringDispatch}): the list, or
+     * nothing where it doesn't name every method the call may run (the class hierarchy gave up; or it names an
+     * application method with no code, for an object whose class isn't known), so the engine's class hierarchy, which
+     * lists them all, answers.
      */
     static Optional<Dispatch.Targets> dispatch(CallSite call, FunctionContext context) {
         Fact<List<MethodRef>> targets = resolve(call, context).targets();
         if (targets.evidence().stream().anyMatch(evidence -> evidence.fact().startsWith(GAVE_UP))) {
             return Optional.empty();
         }
+        // An application method with no code (an interface's) never runs itself: listed, it stands for whatever
+        // implements it on an object whose class isn't known, which the list doesn't name. The class hierarchy does.
+        CodeIndex index = context.scan().require(CodeIndex.class);
+        if (targets.value() != null && targets.value().stream().anyMatch(method -> abstractInApplication(method, index))) {
+            return Optional.empty();
+        }
         return Optional.of(new Dispatch.Targets(targets));
+    }
+
+    private static boolean abstractInApplication(MethodRef method, CodeIndex index) {
+        return index.origin(method.owner()) == dev.crain.bjteprobe.code.input.Origin.APPLICATION && index.type(method.owner())
+                .flatMap(type -> type.method(method.key())).map(info -> !info.hasCode() && !info.is(java.lang.reflect.AccessFlag.NATIVE))
+                .orElse(false);
     }
 
     /** What {@code targets(c)} depends on besides the scan: the setting and assumptions its model is kept under. */
