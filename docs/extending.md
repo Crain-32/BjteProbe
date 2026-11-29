@@ -15,7 +15,7 @@ The `bprobe` jar concatenates every module's service files (`cli/build.gradle.kt
 |---|---|---|
 | `dev.crain.bjteprobe.query.schema.SchemaProvider` | `query` | `codequery.CodeSchema`, `spring.SpringSchema`, `jackson.JacksonSchema`, `servlet.ServletSchema`, `validation.ValidationSchema`, `jpa.JpaSchema`, `springdata.SpringDataSchema` |
 | `dev.crain.bjteprobe.codequery.LiveCodeContributor` | `code-query` | `spring.flow.SpringLiveCode`, `jackson.JacksonLiveCode`, `servlet.ServletLiveCode`, `validation.ValidationLiveCode`, `jpa.JpaLiveCode`, `springdata.SpringDataLiveCode` |
-| `dev.crain.bjteprobe.codequery.DispatchContributor` | `code-query` | `spring.flow.SpringDispatch` |
+| `dev.crain.bjteprobe.codequery.DispatchContributor` | `code-query` (its answers feed `code.calls.CallGraph`) | `spring.flow.SpringDispatch` |
 | `dev.crain.bjteprobe.query.schema.Primer` | `query` | `spring.flow.CallSiteIndex` |
 | `dev.crain.bjteprobe.code.input.PlatformDetector` | `code` | `spring.platform.SpringPlatformDetector` |
 
@@ -159,12 +159,17 @@ Nothing in the text DSL defines a contributor; a query sees only its effect.
 public interface DispatchContributor {
     String domain();
     Object key(FunctionContext context);
-    Optional<Targets> targets(CallSite call, FunctionContext context);
+    Optional<Dispatch.Targets> targets(CallSite call, FunctionContext context);
+}
+// in code: dev.crain.bjteprobe.code.calls
+public interface Dispatch {
+    Optional<Targets> targets(CallSite call);
     record Targets(Fact<List<MethodRef>> methods) {}
 }
 ```
 
-A domain's answer to which methods a call may run, for the code built-in's `reaches(a, b)`; the walk itself is the engine's.
+A domain's answer to which methods a call may run, for the engine's one call graph (`code.calls.CallGraph`), which the code built-in's `reaches(a, b)` walks; the graph and the walk are the engine's.
+The graph lives in `code`, which knows no query types: a statement binds the contributors it has in scope to its context as one `Dispatch` (`codequery.CallGraphs.dispatch`), and `CallSite` is a `code` type (`code.calls.CallSite`).
 It runs where its `domain()` is in scope, chosen as a `LiveCodeContributor` is, and is asked about each `invokevirtual`, `invokeinterface`, `invokespecial` and `invokestatic` in code the walk reaches.
 An answer lists every method the call may run, and may list some it can't; a contributor that can't list them all answers empty, which leaves the call to the class hierarchy.
 `methods` is TRUE where each listed method may run (with an `AMBIGUOUS` note where they are branches of one choice), UNKNOWN with the reason where each may or may not, with the assumptions it rests on.

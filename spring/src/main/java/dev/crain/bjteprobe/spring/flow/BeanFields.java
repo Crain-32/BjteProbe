@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.spring.flow;
 
+import dev.crain.bjteprobe.code.calls.Uses;
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.FieldInfo;
 import dev.crain.bjteprobe.code.GenericType;
@@ -13,7 +14,7 @@ import dev.crain.bjteprobe.code.annotations.MergedAnnotations;
 import dev.crain.bjteprobe.code.ir.FieldRef;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.codequery.CodeUses;
-import dev.crain.bjteprobe.codequery.FieldAccess;
+import dev.crain.bjteprobe.code.calls.FieldAccess;
 import dev.crain.bjteprobe.codequery.LiveCode;
 import dev.crain.bjteprobe.core.Completeness;
 import dev.crain.bjteprobe.core.Fact;
@@ -36,7 +37,7 @@ import dev.crain.bjteprobe.spring.beans.BeanFacts;
 import dev.crain.bjteprobe.spring.beans.Injection;
 import dev.crain.bjteprobe.spring.vocabulary.JakartaEe;
 import dev.crain.bjteprobe.spring.vocabulary.SpringFramework;
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -410,7 +411,7 @@ final class BeanFields {
             }
             if (!construction) {
                 // An injection method the application's code also calls may store anything there, after Spring.
-                Rows<dev.crain.bjteprobe.codequery.CallSite> calls = CodeUses.callersOf(method, facts);
+                Rows<dev.crain.bjteprobe.code.calls.CallSite> calls = CodeUses.callersOf(method, facts);
                 if (!calls.values().isEmpty() || calls.completeness() != Completeness.COMPLETE) {
                     return new Read(List.of(), Optional.of(name + " is written by the injection method " + CodeTypes.render(method)
                             + ", which the application's code calls too" + (calls.values().isEmpty() ? " (some of its code can't be read)"
@@ -1057,7 +1058,7 @@ final class BeanFields {
                 continue;
             }
             for (MethodInfo method : type.get().methods()) {
-                CodeUses.Uses uses = CodeUses.of(method.ref(), facts);
+                Uses uses = CodeUses.of(method.ref(), facts);
                 complete &= uses.problem().isEmpty();
                 for (FieldAccess access : uses.accesses()) {
                     if (access.kind() == FieldAccess.AccessKind.WRITE && access.field().name().equals(field.name())

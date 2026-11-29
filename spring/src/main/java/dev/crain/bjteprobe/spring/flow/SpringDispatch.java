@@ -1,6 +1,7 @@
 package dev.crain.bjteprobe.spring.flow;
 
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
+import dev.crain.bjteprobe.code.calls.Dispatch;
 import dev.crain.bjteprobe.codequery.DispatchContributor;
 import dev.crain.bjteprobe.query.schema.FunctionContext;
 import java.util.Optional;
@@ -26,7 +27,7 @@ public final class SpringDispatch implements DispatchContributor {
     }
 
     @Override
-    public Optional<Targets> targets(CallSite call, FunctionContext context) {
+    public Optional<Dispatch.Targets> targets(CallSite call, FunctionContext context) {
         return Proxies.dispatch(call, context);
     }
 }

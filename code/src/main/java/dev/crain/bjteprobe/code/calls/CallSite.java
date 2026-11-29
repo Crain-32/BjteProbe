@@ -1,4 +1,4 @@
-package dev.crain.bjteprobe.codequery;
+package dev.crain.bjteprobe.code.calls;
 
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.ir.FieldRef;
@@ -74,7 +74,7 @@ public record CallSite(MethodRef method, int index, CallKind kind, MethodRef tar
 
     /** {@code fixture.notify.Alerts#alert(Ljava/lang/String;)Ljava/lang/String;:14@5 -> fixture.notify.Notifier#send(java.lang.String)}. */
     public String render() {
-        return location.render() + " -> " + CodeTypes.render(target);
+        return location.render() + " -> " + Calls.render(target);
     }
 
     @Override

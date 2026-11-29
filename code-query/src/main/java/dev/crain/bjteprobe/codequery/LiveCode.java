@@ -1,5 +1,8 @@
 package dev.crain.bjteprobe.codequery;
 
+import dev.crain.bjteprobe.code.calls.CallSite;
+import dev.crain.bjteprobe.code.calls.Uses;
+
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.MethodInfo;
 import dev.crain.bjteprobe.code.MethodRef;
@@ -355,7 +358,7 @@ public final class LiveCode {
                 // nothing.
                 dev.crain.bjteprobe.core.Cancellation.check();
                 MethodRef method = work.pop();
-                CodeUses.Uses uses = CodeUses.of(method, facts);
+                Uses uses = CodeUses.of(method, facts);
                 if (uses.problem().isPresent()) {
                     everything = Optional.of(uses.problem().get().message());
                     break;

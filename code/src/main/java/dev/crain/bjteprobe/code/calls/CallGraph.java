@@ -1,4 +1,4 @@
-package dev.crain.bjteprobe.codequery;
+package dev.crain.bjteprobe.code.calls;
 
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.FieldInfo;
@@ -13,7 +13,6 @@ import dev.crain.bjteprobe.core.Evidence;
 import dev.crain.bjteprobe.core.Fact;
 import dev.crain.bjteprobe.core.Location;
 import dev.crain.bjteprobe.core.Tri;
-import dev.crain.bjteprobe.query.schema.FunctionContext;
 import java.lang.reflect.AccessFlag;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,15 +23,17 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The call graph {@code reaches} walks ({@link Reachability.Graph}): for each application method, the methods its
- * calls may run. Plain Java, with what a domain in scope says a call runs ({@link DispatchContributor}) where one
- * answers.
+ * The application's call graph: for each application method, the methods its calls may run, as the class hierarchy
+ * says, narrowed by a {@link Dispatch} where one answers. One graph serves every walk over calls: {@code reaches}
+ * ({@link Reachability}), {@code m.callers} (its steps reversed), and the order and extent of {@code flow}'s analysis
+ * ({@link Components}, {@link Chop}).
  *
  * <ul>
  *   <li><b>A call</b> ({@code invokevirtual}, {@code invokeinterface}, {@code invokespecial}, {@code invokestatic})
- *       runs what the dispatches in scope say, else what the class hierarchy says: a static or special call the method
+ *       runs what the dispatch says, else what the class hierarchy says: a static or special call the method
  *       it names, as the JVM resolves it; a virtual or interface call that method on each concrete class the receiver may
  *       be (the named class and its application subtypes), a library class's method where a library class may be the
  *       receiver, and the body of each lambda or method reference the application makes of a functional interface
@@ -51,26 +52,66 @@ import java.util.TreeSet;
  *   <li><b>Open</b> where code can't be read, and where a dispatch says the call may run what it doesn't list.</li>
  * </ul>
  *
- * Built per walk; what it reads per method ({@link CodeUses#of}) is the scan's.
+ * Each method's steps are read once per graph, on first use; what a method's code holds ({@link Code}) is the scan's.
+ * Thread-safe: two threads may read one method's steps twice, with the same result.
  */
-final class CallGraph implements Reachability.Graph {
-    private final FunctionContext context;
-    private final List<DispatchContributor> dispatches;
-    private final CodeIndex index;
-    private final Map<TypeName, List<MethodRef>> callbacks = new HashMap<>();
-    private final Map<TypeName, List<CodeUses.Made>> functions = new HashMap<>();
-    private List<CodeUses.Made> made;
+public final class CallGraph implements Reachability.Graph {
+    /** What the graph reads of the application's code: a method's call sites and the function objects it makes. */
+    public interface Code {
+        /** {@code method}'s call sites and field accesses, in bytecode order. */
+        Uses uses(MethodRef method);
 
-    CallGraph(FunctionContext context, List<DispatchContributor> dispatches, CodeIndex index) {
-        this.context = context;
-        this.dispatches = List.copyOf(dispatches);
+        /** Every function object the application's code makes. */
+        List<Made> functions();
+    }
+
+    /** A method's steps, read once: every step its calls take ({@code each}), and one per method reached. */
+    private record Read(List<Reachability.Step> each, Reachability.Steps steps) {
+    }
+
+    private final Dispatch dispatch;
+    private final CodeIndex index;
+    private final Code code;
+    private final Map<TypeName, List<MethodRef>> callbacks = new ConcurrentHashMap<>();
+    private final Map<TypeName, List<Made>> functions = new ConcurrentHashMap<>();
+    private final Map<MethodRef, Read> read = new ConcurrentHashMap<>();
+    private volatile List<Made> made;
+
+    public CallGraph(CodeIndex index, Code code, Dispatch dispatch) {
         this.index = index;
+        this.code = code;
+        this.dispatch = dispatch;
+    }
+
+    public CodeIndex index() {
+        return index;
     }
 
     @Override
     public Reachability.Steps steps(MethodRef method) {
+        return read(method).steps();
+    }
+
+    /**
+     * Every step {@code method}'s code takes, one per call and method it may run (not one per method, as
+     * {@link #steps} gives them), in bytecode order: what {@code m.callers} reverses.
+     */
+    public List<Reachability.Step> each(MethodRef method) {
+        return read(method).each();
+    }
+
+    private Read read(MethodRef method) {
+        Read known = read.get(method);
+        if (known == null) {
+            known = compute(method);
+            read.putIfAbsent(method, known);
+        }
+        return known;
+    }
+
+    private Read compute(MethodRef method) {
         if (index.origin(method.owner()) != Origin.APPLICATION) {
-            return Reachability.Steps.NONE;
+            return new Read(List.of(), Reachability.Steps.NONE);
         }
         List<Reachability.Step> steps = new ArrayList<>();
         List<Reachability.Call> calls = new ArrayList<>();
@@ -78,9 +119,9 @@ final class CallGraph implements Reachability.Graph {
         Location here = Location.member(method.owner().binaryName(), method.key().render());
         Optional<MethodInfo> info = index.type(method.owner()).flatMap(type -> type.method(method.key()));
         if (info.isPresent() && info.get().is(AccessFlag.NATIVE)) {
-            open.add(new Evidence(CodeTypes.render(method) + " is native: what its code calls isn't read", here));
+            open.add(new Evidence(Calls.render(method) + " is native: what its code calls isn't read", here));
         }
-        CodeUses.Uses uses = CodeUses.of(method, context);
+        Uses uses = code.uses(method);
         uses.problem().ifPresent(problem -> open.add(new Evidence(problem.message(), problem.at())));
         for (CallSite site : uses.calls()) {
             if (site.kind() != CallSite.CallKind.LAMBDA && site.kind() != CallSite.CallKind.REFERENCE) {
@@ -89,9 +130,9 @@ final class CallGraph implements Reachability.Graph {
             site(method, site, steps, open);
         }
         for (FieldAccess access : uses.accesses()) {
-            declaredStatic(access).ifPresent(owner -> initialize(method, owner, access.location(), steps));
+            declaredStatic(access).ifPresent(owner -> initialize(method, owner, access.location(), Optional.empty(), steps));
         }
-        return new Reachability.Steps(dedupe(steps), calls, open);
+        return new Read(List.copyOf(steps), new Reachability.Steps(dedupe(steps), calls, open));
     }
 
     /** The steps one call takes. */
@@ -100,30 +141,30 @@ final class CallGraph implements Reachability.Graph {
         List<Reachability.Step> direct = new ArrayList<>();
         switch (site.kind()) {
             case NEW -> {
-                direct.add(new Reachability.Step(site.target(), Fact.of(site.target()), at));
-                initialize(caller, site.target().owner(), at, steps);
+                direct.add(step(site.target(), Fact.of(site.target()), site, Reachability.Step.Kind.RUNS));
+                initialize(caller, site.target().owner(), at, Optional.of(site), steps);
             }
-            case LAMBDA -> direct.add(new Reachability.Step(site.target(), made(site), at));
+            case LAMBDA -> direct.add(step(site.target(), made(site), site, Reachability.Step.Kind.MADE));
             case REFERENCE -> {
                 MethodRef target = resolved(site.target());
-                direct.add(new Reachability.Step(target, made(site), at));
+                direct.add(step(target, made(site), site, Reachability.Step.Kind.MADE));
                 if (!target.name().startsWith("<") && !index.type(target.owner()).flatMap(type -> type.method(target.key()))
                         .map(MethodInfo::isStatic).orElse(false)) {
                     // An unbound reference to an instance method runs it on whatever object it is given: an override too.
                     for (MethodRef override : overrides(target)) {
-                        direct.add(new Reachability.Step(override, made(site), at));
+                        direct.add(step(override, made(site), site, Reachability.Step.Kind.MADE));
                     }
                 }
             }
             case STATIC, SPECIAL, VIRTUAL, INTERFACE -> {
-                Optional<DispatchContributor.Targets> answered = dispatched(site);
+                Optional<Dispatch.Targets> answered = dispatch.targets(site);
                 if (answered.isPresent()) {
                     targets(site, answered.get(), direct);
                 } else {
                     hierarchy(site, direct, open);
                 }
                 if (site.kind() == CallSite.CallKind.STATIC) {
-                    initialize(caller, site.target().owner(), at, steps);
+                    initialize(caller, site.target().owner(), at, Optional.of(site), steps);
                 }
             }
         }
@@ -143,54 +184,27 @@ final class CallGraph implements Reachability.Graph {
 
     // ---- Dispatch ----
 
-    /**
-     * What the contributors in scope say {@code site} runs: one's answer, or where several answer, the methods all of
-     * them list ({@link DispatchContributor}). An answer whose list isn't determined lists nothing for sure, so it is
-     * left out, as a contributor that doesn't answer is.
-     */
-    private Optional<DispatchContributor.Targets> dispatched(CallSite site) {
-        List<DispatchContributor.Targets> answers = new ArrayList<>();
-        for (DispatchContributor dispatch : dispatches) {
-            dispatch.targets(site, context).ifPresent(answers::add);
-        }
-        return combined(answers);
-    }
-
-    /**
-     * Several contributors' answers for one call as one: the methods every determined answer lists, each as sure as
-     * the least sure answer; empty where none is determined.
-     */
-    static Optional<DispatchContributor.Targets> combined(List<DispatchContributor.Targets> answers) {
-        List<DispatchContributor.Targets> determined = answers.stream()
-                .filter(answer -> answer.methods().value() != null).toList();
-        if (determined.size() <= 1) {
-            return determined.stream().findFirst();
-        }
-        Set<MethodRef> common = new LinkedHashSet<>(determined.getFirst().methods().value());
-        Fact<List<MethodRef>> fact = determined.getFirst().methods();
-        for (DispatchContributor.Targets answer : determined.subList(1, determined.size())) {
-            common.retainAll(answer.methods().value());
-            fact = fact.and(answer.methods());
-        }
-        return Optional.of(new DispatchContributor.Targets(fact.withValue(List.copyOf(common))));
+    /** A step {@code site} takes. */
+    private static Reachability.Step step(MethodRef to, Fact<?> how, CallSite site, Reachability.Step.Kind kind) {
+        return new Reachability.Step(to, how, site.location(), kind, Optional.of(site));
     }
 
     /** A dispatch's answer as steps. */
-    private void targets(CallSite site, DispatchContributor.Targets targets, List<Reachability.Step> direct) {
+    private void targets(CallSite site, Dispatch.Targets targets, List<Reachability.Step> direct) {
         Fact<List<MethodRef>> methods = targets.methods();
         boolean virtual = virtual(site);
         if (methods.value() == null || methods.value().isEmpty() && methods.truth() != Tri.TRUE) {
             // Nothing listed, and that isn't sure: the call may run what it names (a bean the scan doesn't read), or nothing.
             MethodRef named = resolved(site.target());
-            direct.add(new Reachability.Step(named, methods.withValue(named).withTruth(Tri.UNKNOWN), site.location()));
+            direct.add(step(named, methods.withValue(named).withTruth(Tri.UNKNOWN), site, Reachability.Step.Kind.RUNS));
             return;
         }
         for (MethodRef method : methods.value()) {
-            direct.add(new Reachability.Step(method, methods.withValue(method), site.location()));
+            direct.add(step(method, methods.withValue(method), site, Reachability.Step.Kind.RUNS));
         }
         if (virtual && site.receiver() != CallSite.Receiver.FIELD) {
-            for (CodeUses.Made function : lambdas(site.target())) {
-                direct.add(new Reachability.Step(function.site().target(), lambda(site, function), site.location()));
+            for (Made function : lambdas(site.target())) {
+                direct.add(step(function.site().target(), lambda(site, function), site, Reachability.Step.Kind.RUNS));
             }
         }
     }
@@ -202,16 +216,16 @@ final class CallGraph implements Reachability.Graph {
         if (!virtual(site)) {
             MethodRef target = resolved(named);
             if (index.type(named.owner()).isEmpty()) {
-                open.add(new Evidence(named.owner().binaryName() + " can't be read, so what " + CodeTypes.render(named) + " runs isn't known", at));
+                open.add(new Evidence(named.owner().binaryName() + " can't be read, so what " + Calls.render(named) + " runs isn't known", at));
             }
-            direct.add(new Reachability.Step(target, Fact.of(target), at));
+            direct.add(step(target, Fact.of(target), site, Reachability.Step.Kind.RUNS));
             return;
         }
         Set<MethodRef> concrete = new TreeSet<>();
         Set<MethodRef> ends = new TreeSet<>();
         Optional<MethodInfo> resolved = index.hierarchy().resolve(named.owner(), named.key());
         if (resolved.isEmpty() && index.type(named.owner()).isEmpty()) {
-            open.add(new Evidence(named.owner().binaryName() + " can't be read, so what " + CodeTypes.render(named) + " runs isn't known", at));
+            open.add(new Evidence(named.owner().binaryName() + " can't be read, so what " + Calls.render(named) + " runs isn't known", at));
         }
         MethodRef endpoint = resolved.map(MethodInfo::ref).orElse(named);
         if (library(named) || index.origin(named.owner()) != Origin.APPLICATION) {
@@ -225,7 +239,7 @@ final class CallGraph implements Reachability.Graph {
             Optional<TypeInfo> info = index.type(type);
             if (info.isEmpty()) {
                 if (index.origin(type) == Origin.APPLICATION) {
-                    open.add(new Evidence(type.binaryName() + " can't be read, so what " + CodeTypes.render(named) + " runs on it isn't known", at));
+                    open.add(new Evidence(type.binaryName() + " can't be read, so what " + Calls.render(named) + " runs on it isn't known", at));
                 }
                 continue;
             }
@@ -235,7 +249,7 @@ final class CallGraph implements Reachability.Graph {
             Optional<MethodInfo> runs = index.hierarchy().dispatch(type, named.key());
             if (runs.isEmpty()) {
                 if (index.origin(type) == Origin.APPLICATION && !index.hierarchy().supertypes(type).stream().allMatch(each -> index.type(each).isPresent())) {
-                    open.add(new Evidence("a supertype of " + type.binaryName() + " can't be read, so what " + CodeTypes.render(named)
+                    open.add(new Evidence("a supertype of " + type.binaryName() + " can't be read, so what " + Calls.render(named)
                             + " runs on it isn't known", at));
                 }
                 continue;
@@ -248,7 +262,7 @@ final class CallGraph implements Reachability.Graph {
                 ends.add(runs.get().ref());
             }
         }
-        List<CodeUses.Made> lambdas = lambdas(named);
+        List<Made> lambdas = lambdas(named);
         if (concrete.isEmpty() && ends.isEmpty() && lambdas.isEmpty()) {
             // An abstract application method nothing the scan reads implements (a generated one): the call runs an
             // implementation of it.
@@ -256,17 +270,18 @@ final class CallGraph implements Reachability.Graph {
         }
         int options = concrete.size() + ends.size() + lambdas.size();
         Fact<Object> how = options == 1 ? Fact.of(null) : Fact.<Object>of(null).withTruth(Tri.UNKNOWN).because(new Evidence("the class hierarchy "
-                + "lists " + options + " methods " + CodeTypes.render(named) + " may run, and the receiver's class decides which", at));
-        concrete.forEach(method -> direct.add(new Reachability.Step(method, how, at)));
-        ends.forEach(method -> direct.add(new Reachability.Step(method, how, at)));
-        for (CodeUses.Made function : lambdas) {
-            direct.add(new Reachability.Step(function.site().target(), options == 1 ? lambda(site, function) : how.and(lambda(site, function)), at));
+                + "lists " + options + " methods " + Calls.render(named) + " may run, and the receiver's class decides which", at));
+        concrete.forEach(method -> direct.add(step(method, how, site, Reachability.Step.Kind.RUNS)));
+        ends.forEach(method -> direct.add(step(method, how, site, Reachability.Step.Kind.RUNS)));
+        for (Made function : lambdas) {
+            direct.add(step(function.site().target(), options == 1 ? lambda(site, function) : how.and(lambda(site, function)), site,
+                    Reachability.Step.Kind.RUNS));
         }
     }
 
-    private static Fact<Object> lambda(CallSite site, CodeUses.Made function) {
+    private static Fact<Object> lambda(CallSite site, Made function) {
         return Fact.<Object>of(null).withTruth(Tri.UNKNOWN).because(new Evidence("the receiver may be the function object "
-                + CodeTypes.render(function.site().method()) + " makes", function.site().location()));
+                + Calls.render(function.site().method()) + " makes", function.site().location()));
     }
 
     /** Whether a call dispatches on its receiver's class. */
@@ -300,7 +315,7 @@ final class CallGraph implements Reachability.Graph {
      * The function objects the application makes that a call of {@code method} may run: those of an interface that is
      * {@code method}'s class or a subtype, where {@code method} is that interface's abstract method.
      */
-    private List<CodeUses.Made> lambdas(MethodRef method) {
+    private List<Made> lambdas(MethodRef method) {
         Optional<MethodInfo> resolved = index.hierarchy().resolve(method.owner(), method.key());
         boolean abstractInInterface = resolved.isPresent() && resolved.get().is(AccessFlag.ABSTRACT)
                 && index.type(resolved.get().ref().owner()).map(TypeInfo::isInterface).orElse(false);
@@ -311,13 +326,13 @@ final class CallGraph implements Reachability.Graph {
     }
 
     /** The function objects the application makes of {@code type} or a subtype. */
-    private List<CodeUses.Made> functionsOf(TypeName type) {
+    private List<Made> functionsOf(TypeName type) {
         return functions.computeIfAbsent(type, key -> {
             if (made == null) {
-                made = CodeUses.applicationFunctions(context).facts().stream().map(Fact::value).toList();
+                made = code.functions();
             }
-            List<CodeUses.Made> found = new ArrayList<>();
-            for (CodeUses.Made function : made) {
+            List<Made> found = new ArrayList<>();
+            for (Made function : made) {
                 if (function.interfaces().stream().anyMatch(each -> each.equals(key) || index.hierarchy().isSubtype(each, key) != Tri.FALSE)) {
                     found.add(function);
                 }
@@ -349,8 +364,8 @@ final class CallGraph implements Reachability.Graph {
                 }
                 for (MethodRef override : libraryOverrides(type)) {
                     if (!override.key().equals(method.key())) {
-                        steps.add(new Reachability.Step(override, callback("the library code " + type.simpleName() + " inherits for "
-                                + method.name() + " may call back its override " + CodeTypes.render(override), at), at));
+                        steps.add(step(override, callback("the library code " + type.simpleName() + " inherits for "
+                                + method.name() + " may call back its override " + Calls.render(override), at), site, Reachability.Step.Kind.CALLBACK));
                     }
                 }
             }
@@ -360,16 +375,17 @@ final class CallGraph implements Reachability.Graph {
                 continue;
             }
             for (MethodRef callback : callbacksThrough(reference.name())) {
-                steps.add(new Reachability.Step(callback, callback(CodeTypes.render(method) + " is given a " + reference.name().simpleName()
-                        + ", and may call back what an application one runs: " + CodeTypes.render(callback), at), at));
+                steps.add(step(callback, callback(Calls.render(method) + " is given a " + reference.name().simpleName()
+                        + ", and may call back what an application one runs: " + Calls.render(callback), at), site,
+                        Reachability.Step.Kind.CALLBACK));
             }
-            for (CodeUses.Made function : functionsOf(reference.name())) {
+            for (Made function : functionsOf(reference.name())) {
                 if (index.origin(reference.name()) == Origin.APPLICATION) {
                     continue;
                 }
-                steps.add(new Reachability.Step(function.site().target(), callback(CodeTypes.render(method) + " is given a "
-                        + reference.name().simpleName() + ", and may call the function object " + CodeTypes.render(function.site().method())
-                        + " makes", function.site().location()), at));
+                steps.add(step(function.site().target(), callback(Calls.render(method) + " is given a "
+                        + reference.name().simpleName() + ", and may call the function object " + Calls.render(function.site().method())
+                        + " makes", function.site().location()), site, Reachability.Step.Kind.CALLBACK));
             }
         }
     }
@@ -453,7 +469,7 @@ final class CallGraph implements Reachability.Graph {
      * superclasses': UNKNOWN steps, none where {@code caller}'s own class is {@code type} or a subtype of it (initialised
      * already).
      */
-    private void initialize(MethodRef caller, TypeName type, Location at, List<Reachability.Step> steps) {
+    private void initialize(MethodRef caller, TypeName type, Location at, Optional<CallSite> site, List<Reachability.Step> steps) {
         if (index.origin(type) != Origin.APPLICATION || index.hierarchy().isSubtype(caller.owner(), type) == Tri.TRUE) {
             return;
         }
@@ -466,13 +482,13 @@ final class CallGraph implements Reachability.Graph {
             }
             index.type(each).flatMap(info -> info.methods().stream().filter(method -> method.name().equals("<clinit>")).findFirst())
                     .ifPresent(clinit -> steps.add(new Reachability.Step(clinit.ref(), callback("the first use of " + each.simpleName()
-                            + " runs its static initializer, if nothing used it before", at), at)));
+                            + " runs its static initializer, if nothing used it before", at), at, Reachability.Step.Kind.INITIALIZER, site)));
         }
     }
 
     /** The class declaring a static field an access names, where it is one. */
     private Optional<TypeName> declaredStatic(FieldAccess access) {
-        Optional<Optional<TypeName>> declaring = CodeUses.declaring(access.field(), index, new java.util.HashSet<>());
+        Optional<Optional<TypeName>> declaring = Calls.declaring(access.field(), index, new java.util.HashSet<>());
         if (declaring.isEmpty() || declaring.get().isEmpty()) {
             return Optional.empty();
         }

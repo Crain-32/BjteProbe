@@ -123,8 +123,8 @@ The library modules and `spring` are domains: extensions that depend on the engi
 |---|---|---|
 | `core` | `Fact`, `Tri`, `Completeness`, `Evidence`, `Assumption`, `Applicability`, versions and ranges, `Platform`, `Symbol` and `Vocabulary`, `Scan`, `Cancellation` | none |
 | `query` | The language: lexer, parser, syntax tree, type checker, plans, evaluator, printer; the Java DSL; the schema registry (relations, functions, settings, assumptions, domains) filled by `SchemaProvider`s; the shared parsing toolkit (`query.syntax`); priming | `core` |
-| `code` | The code model: `CodeIndex`, types, methods, fields, merged annotations, the SSA IR (`code.ir`), inputs and `PlatformDetector` | `core` |
-| `code-query` | The code built-in: the `type`, `method` and `field` relations, call sites, `==`/`===` against references, `reaches` and its call graph (`DispatchContributor`), the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
+| `code` | The code model: `CodeIndex`, types, methods, fields, merged annotations, the SSA IR (`code.ir`), inputs and `PlatformDetector`; the call graph (`code.calls`: `CallSite`, `CallGraph` over a `Dispatch`, the `Reachability` walk) | `core` |
+| `code-query` | The code built-in: the `type`, `method` and `field` relations, `==`/`===` against references, `reaches`, the dispatch SPI (`DispatchContributor`) bound into the call graph (`CallGraphs`), the `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode` settings, and live-code analysis (`LiveCode`, `LiveCodeContributor`) | `code`, `query` |
 | `code-classfile` | Reads class files with the JDK's `java.lang.classfile` API: inputs (directories, jars, Boot jars, wars), `ClassFileCodeIndex`, and the bytecode-to-SSA `Lifter` | `code` |
 | `dataflow` | Abstract values, intraprocedural dataflow, method summaries, call resolution, method models, `FlowSearch`, and builder grammars with their tracer | `code` |
 | `jackson`, `servlet`, `validation`, `jpa`, `spring-data` | Domain modules, one per library, each registering its `LiveCodeContributor`: which of the application's code that library runs or binds, for `ignoreDeadCode` | `code-query` |
@@ -279,9 +279,10 @@ What `flow` doesn't see is in [limitations](limitations.md).
 
 ### `reaches` and call dispatch
 
-`reaches(a, b)`, the code built-in's call-graph walk, lives once in the engine (`code-query`: `Reachability`, over `CallGraph`).
+`reaches(a, b)`, the code built-in's call-graph walk, lives once in the engine (`code`: `Reachability`, over `CallGraph`, in `code.calls`).
+The graph reads no query types: a call site is a `code` type, and what a domain says a call runs reaches it as a `Dispatch`, the contributors a statement has in scope bound to its settings and assumptions (`CallGraphs`, in `code-query`).
 A domain contributes only which methods a call site may run, through the `DispatchContributor` SPI, chosen by the domains in scope as `LiveCodeContributor`s are; the spring domain's (`SpringDispatch`) is `targets(c)`.
-Its answer is a `DispatchContributor.Targets`: a core `Fact` of the methods (TRUE, or UNKNOWN with the reason, with `AMBIGUOUS` notes and assumptions), so `code-query` needs no `dataflow` types.
+Its answer is a `Dispatch.Targets`: a core `Fact` of the methods (TRUE, or UNKNOWN with the reason, with `AMBIGUOUS` notes and assumptions), so neither `code` nor `code-query` needs `dataflow` types.
 An answer lists every method the call may run; a contributor that can't (the spring domain's call resolution gave up) answers nothing, and the class hierarchy answers, so a domain only narrows what a call runs.
 Where two contributors in scope answer one call, the call runs what both list: adding a domain only makes an answer more precise.
 Outside every domain the engine's own dispatch is the class hierarchy.

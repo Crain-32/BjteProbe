@@ -1,5 +1,7 @@
 package dev.crain.bjteprobe.codequery;
 
+import dev.crain.bjteprobe.code.calls.Made;
+
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.FieldInfo;
 import dev.crain.bjteprobe.code.GenericType;

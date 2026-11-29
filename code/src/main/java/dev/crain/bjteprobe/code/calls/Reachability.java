@@ -1,4 +1,4 @@
-package dev.crain.bjteprobe.codequery;
+package dev.crain.bjteprobe.code.calls;
 
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.core.Cancellation;
@@ -61,8 +61,27 @@ public final class Reachability {
      * @param how     how sure the step is ({@link Fact#truth()}: TRUE or UNKNOWN), with its reasons and the assumptions
      *                and ambiguity notes it rests on; its value is ignored
      * @param at      the call
+     * @param kind    what makes the step
+     * @param site    the call site, where a call makes it (not a static field's first use)
      */
-    public record Step(MethodRef to, Fact<?> how, Location at) {
+    public record Step(MethodRef to, Fact<?> how, Location at, Kind kind, Optional<CallSite> site) {
+        /** What makes the step. */
+        public enum Kind {
+            /** The call runs the method (a call instruction's dispatch, a {@code new}'s constructor). */
+            RUNS,
+            /** A lambda or method reference is made: its body runs where the function object is called. */
+            MADE,
+            /** A library method the call runs may call the method back, with what it was given. */
+            CALLBACK,
+            /** A class's first use runs its static initializer. */
+            INITIALIZER
+        }
+
+        /** A step a call takes to a method it runs, with no call site to name (a hand-made graph's). */
+        public Step(MethodRef to, Fact<?> how, Location at) {
+            this(to, how, at, Kind.RUNS, Optional.empty());
+        }
+
         boolean sure() {
             return how.truth() == Tri.TRUE;
         }
@@ -200,7 +219,7 @@ public final class Reachability {
                     maybe = shorter(maybe, new Found(path(surelyMade != null ? surely : possibly, surelyMade != null ? surelyMade : made), matched));
                 } else if (made.call().virtual() && subtype.apply(called) != Tri.FALSE) {
                     maybe = shorter(maybe, new Found(path(possibly, made), Fact.of(Tri.UNKNOWN).because(new Evidence("the call of "
-                            + CodeTypes.render(called) + " may run " + b + ": its receiver may be of a subtype of " + called.owner().simpleName(),
+                            + Calls.render(called) + " may run " + b + ": its receiver may be of a subtype of " + called.owner().simpleName(),
                             made.call().at()))));
                 }
             }
@@ -223,7 +242,7 @@ public final class Reachability {
                 return evidence(Tri.UNKNOWN, maybe, b);
             }
             if (!open.isEmpty()) {
-                return Fact.of(Tri.UNKNOWN).because(new Evidence(CodeTypes.render(start) + " doesn't reach " + b
+                return Fact.of(Tri.UNKNOWN).because(new Evidence(Calls.render(start) + " doesn't reach " + b
                         + " through the calls the walk follows, but it can't rule it out: " + open.getFirst().fact(), open.getFirst().at())).partial();
             }
             return Fact.of(Tri.FALSE);
@@ -235,15 +254,15 @@ public final class Reachability {
 
         /** The answer with the path that shows it, the reasons and labels its steps carry, and the match's. */
         private Fact<Tri> evidence(Tri answer, Found found, String b) {
-            StringBuilder line = new StringBuilder(CodeTypes.render(start));
-            found.path().forEach(step -> line.append(" -> ").append(CodeTypes.render(step.to())));
+            StringBuilder line = new StringBuilder(Calls.render(start));
+            found.path().forEach(step -> line.append(" -> ").append(Calls.render(step.to())));
             String what = answer == Tri.TRUE ? "reaches " + b + ": " : "may reach " + b + ": ";
             Fact<Tri> fact = Fact.of(answer).because(new Evidence(what + line, found.path().getFirst().at()));
             Optional<Step> doubt = found.path().stream().filter(step -> !step.sure()).findFirst();
             if (doubt.isPresent()) {
                 // The step that makes the path unknown, with its first reason; its other reasons follow.
                 List<Evidence> reasons = doubt.get().how().evidence();
-                fact = fact.because(new Evidence("the step to " + CodeTypes.render(doubt.get().to()) + " is unknown"
+                fact = fact.because(new Evidence("the step to " + Calls.render(doubt.get().to()) + " is unknown"
                         + (reasons.isEmpty() ? "" : ": " + reasons.getFirst().fact()), doubt.get().at()));
             }
             for (Step step : found.path()) {
@@ -276,7 +295,7 @@ public final class Reachability {
 
         @Override
         public String toString() {
-            return CodeTypes.render(start) + " reaches " + possibly.keySet().stream().map(CodeTypes::render).sorted()
+            return Calls.render(start) + " reaches " + possibly.keySet().stream().map(Calls::render).sorted()
                     .collect(Collectors.joining(", ", "[", "]")) + (open.isEmpty() ? "" : " (open)");
         }
     }

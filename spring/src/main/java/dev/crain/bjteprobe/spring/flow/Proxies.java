@@ -12,11 +12,11 @@ import dev.crain.bjteprobe.code.annotations.Annotated;
 import dev.crain.bjteprobe.code.annotations.Merged;
 import dev.crain.bjteprobe.code.annotations.MergedAnnotations;
 import dev.crain.bjteprobe.code.ir.FieldRef;
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
 import dev.crain.bjteprobe.codequery.CodeSchema;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.codequery.CodeUses;
-import dev.crain.bjteprobe.codequery.DispatchContributor;
+import dev.crain.bjteprobe.code.calls.Dispatch;
 import dev.crain.bjteprobe.codequery.LiveCode;
 import dev.crain.bjteprobe.core.Completeness;
 import dev.crain.bjteprobe.core.Diagnostic;
@@ -156,12 +156,12 @@ public final class Proxies {
      * nothing where the class hierarchy gave up (the list doesn't name every method the call may run), so the engine's
      * class hierarchy, which lists them all, answers.
      */
-    static Optional<DispatchContributor.Targets> dispatch(CallSite call, FunctionContext context) {
+    static Optional<Dispatch.Targets> dispatch(CallSite call, FunctionContext context) {
         Fact<List<MethodRef>> targets = resolve(call, context).targets();
         if (targets.evidence().stream().anyMatch(evidence -> evidence.fact().startsWith(GAVE_UP))) {
             return Optional.empty();
         }
-        return Optional.of(new DispatchContributor.Targets(targets));
+        return Optional.of(new Dispatch.Targets(targets));
     }
 
     /** What {@code targets(c)} depends on besides the scan: the setting and assumptions its model is kept under. */

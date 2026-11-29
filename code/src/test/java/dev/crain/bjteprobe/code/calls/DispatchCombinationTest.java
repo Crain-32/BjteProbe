@@ -1,4 +1,4 @@
-package dev.crain.bjteprobe.codequery;
+package dev.crain.bjteprobe.code.calls;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -13,25 +13,25 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * How the call graph combines several {@link DispatchContributor}s' answers for one call: each lists every method the
+ * How the call graph combines several dispatches' answers for one call: each lists every method the
  * call may run, so the call runs what all of them list.
  */
 class DispatchCombinationTest {
     private static final MethodRef X = MethodRef.of(TypeName.of("app.X"), "m", "()V");
     private static final MethodRef Y = MethodRef.of(TypeName.of("app.Y"), "m", "()V");
 
-    private static DispatchContributor.Targets sure(MethodRef... methods) {
-        return new DispatchContributor.Targets(Fact.of(List.of(methods)));
+    private static Dispatch.Targets sure(MethodRef... methods) {
+        return new Dispatch.Targets(Fact.of(List.of(methods)));
     }
 
-    private static DispatchContributor.Targets maybe(String why, MethodRef... methods) {
-        return new DispatchContributor.Targets(Fact.of(List.of(methods)).withTruth(Tri.UNKNOWN)
+    private static Dispatch.Targets maybe(String why, MethodRef... methods) {
+        return new Dispatch.Targets(Fact.of(List.of(methods)).withTruth(Tri.UNKNOWN)
                 .because(new Evidence(why, Location.NOWHERE)));
     }
 
     @Test
     void theCallRunsWhatEveryAnswerLists() {
-        Optional<DispatchContributor.Targets> combined = CallGraph.combined(List.of(sure(X, Y), sure(X)));
+        Optional<Dispatch.Targets> combined = Dispatch.combined(List.of(sure(X, Y), sure(X)));
 
         assertThat(combined).isPresent();
         assertThat(combined.get().methods().value()).containsExactly(X);
@@ -40,7 +40,7 @@ class DispatchCombinationTest {
 
     @Test
     void eachMethodIsAsSureAsTheLeastSureAnswer() {
-        Fact<List<MethodRef>> methods = CallGraph.combined(List.of(sure(X), maybe("a field set elsewhere", X, Y)))
+        Fact<List<MethodRef>> methods = Dispatch.combined(List.of(sure(X), maybe("a field set elsewhere", X, Y)))
                 .orElseThrow().methods();
 
         assertThat(methods.value()).containsExactly(X);
@@ -50,23 +50,23 @@ class DispatchCombinationTest {
 
     @Test
     void oneAnswerIsKeptAsItIs() {
-        DispatchContributor.Targets only = maybe("why", X);
+        Dispatch.Targets only = maybe("why", X);
 
-        assertThat(CallGraph.combined(List.of(only))).contains(only);
+        assertThat(Dispatch.combined(List.of(only))).contains(only);
     }
 
     @Test
     void anUndeterminedAnswerRestrictsNothing() {
-        DispatchContributor.Targets undetermined = new DispatchContributor.Targets(Fact.<List<MethodRef>>of(null)
+        Dispatch.Targets undetermined = new Dispatch.Targets(Fact.<List<MethodRef>>of(null)
                 .withTruth(Tri.UNKNOWN));
 
-        assertThat(CallGraph.combined(List.of(undetermined, sure(X, Y))).orElseThrow().methods().value())
+        assertThat(Dispatch.combined(List.of(undetermined, sure(X, Y))).orElseThrow().methods().value())
                 .containsExactly(X, Y);
-        assertThat(CallGraph.combined(List.of(undetermined))).isEmpty();
+        assertThat(Dispatch.combined(List.of(undetermined))).isEmpty();
     }
 
     @Test
     void noAnswerLeavesTheCallToTheClassHierarchy() {
-        assertThat(CallGraph.combined(List.of())).isEmpty();
+        assertThat(Dispatch.combined(List.of())).isEmpty();
     }
 }

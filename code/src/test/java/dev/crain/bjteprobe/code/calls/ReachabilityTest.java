@@ -1,4 +1,4 @@
-package dev.crain.bjteprobe.codequery;
+package dev.crain.bjteprobe.code.calls;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -70,7 +70,7 @@ class ReachabilityTest {
 
     private static Fact<Tri> reaches(Reachability.Graph graph, MethodRef from, MethodRef to) {
         return Reachability.walk(from, graph).answer(to.name(), method -> Fact.of(Tri.of(method.equals(to))), method -> Tri.FALSE,
-                CodeTypes.render(to));
+                Calls.render(to));
     }
 
     @Test

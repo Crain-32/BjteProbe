@@ -1,5 +1,8 @@
 package dev.crain.bjteprobe.codequery;
 
+import dev.crain.bjteprobe.code.calls.CallSite;
+import dev.crain.bjteprobe.code.calls.FieldAccess;
+
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.FieldInfo;
 import dev.crain.bjteprobe.code.JvmType;
@@ -409,7 +412,7 @@ public final class CodeTypes {
      * or none declares it.
      */
     public static Optional<FieldInfo> fieldInfo(FieldRef field, FactAccess facts) {
-        return index(facts).flatMap(index -> CodeUses.declaring(field, index, new HashSet<>())
+        return index(facts).flatMap(index -> dev.crain.bjteprobe.code.calls.Calls.declaring(field, index, new HashSet<>())
                 .flatMap(declaring -> declaring).flatMap(index::type).flatMap(info -> info.field(field.name())));
     }
 

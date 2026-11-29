@@ -1,4 +1,4 @@
-package dev.crain.bjteprobe.codequery;
+package dev.crain.bjteprobe.code.calls;
 
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.ir.FieldRef;
