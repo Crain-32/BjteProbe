@@ -264,8 +264,13 @@ Rows are `FlowRow`s with `start`, `end`, `param`, `at` (where inside the value, 
 A row is a flow that *may* happen.
 The query module checks and binds `flow`; what it means is a `FlowDef` the spring domain registers, over `FlowSearch`:
 
-- **Every application method is analysed once**, as the top level, with calls answered by models and by summaries `callDepth` deep, and calls resolved knowing the beans.
-  The search is kept per scan, version context, `callDepth` and source.
+- **Only the methods between the ends are analysed** as the top level, with calls answered by models and by summaries `callDepth` deep, and calls resolved knowing the beans.
+  The ends' **chop** (`code.calls.Chop`) is read off the call graph `reaches` walks: the source side is everything reached from the methods calling a source (or entered by a source parameter) and every caller above them; the sink side, the methods calling a sink (or, for `return`, the sink's own) and every caller above them.
+  A sourced flow analyses its source side; ends are looked for where both sides meet.
+  A sink that may be a library's method has no sink side, since library code nothing follows may call it unseen; calls nothing follows (`FLOW_UNMODELLED`) are still looked for on the whole source side, or everywhere without a source, so the chop changes no answer.
+  A source side that is empty (nothing calls the source) is a complete "no flow" with no method analysed.
+  Summaries of callees outside the chop are computed where a call needs them.
+  A sink-only flow reads the search with every method analysed, which `targets(c)` reads too; a sourced one is kept per scan, version context, `callDepth`, source and chop, over summaries kept per source.
 - **Sink only** reads the arguments at each call of a sink for the subject: a read of its field, or an object of its class.
   A value that still depends on the method's parameters or `this` is substituted into each caller and read again, at most `callDepth` callers up.
 - **Source and sink** is the same search, keeping only what came out of a source's return: the source's methods aren't summarised, so their results stay visible.

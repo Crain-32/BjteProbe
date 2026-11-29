@@ -815,7 +815,7 @@ An endpoint is a method reference, matched as `m == A#x(..)` matches (that metho
 - **Sink only:** what reaches a sink's parameters, wherever the subject was read.
   **Source and sink:** the same, keeping only what came out of a source's return.
   **Source only:** where the subject goes once a source returns it, up to where it leaves analysed code: a parameter of a call nothing models, the return of a method nothing here calls, a static field, or a field of `this` in such a method.
-- It analyses the application's own methods, whatever the `scope`; calls into libraries are followed only where a model says what they do.
+- It analyses the application's own methods, whatever the `scope`, and of those only the ones between its ends on the call graph `reaches` walks (the chop; see [architecture](architecture.md#flow)); calls into libraries are followed only where a model says what they do.
   Calls are resolved by the spring domain's `targets(c)` (Spring's choice of injected bean), so a call with several candidate targets gives each target its own row, `[AMBIGUOUS]` where the candidates are a branch and UNKNOWN with the reason where they aren't known.
   Where Spring injects nothing into the receiver, `targets(c)` is `[]`, UNKNOWN, since only a bean the scan doesn't read (a library's) could fill it: the call matches none of the application's methods, and the method it names is a row only as UNKNOWN.
   The dispatch rules are in [domains](domains.md).

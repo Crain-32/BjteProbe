@@ -4,6 +4,7 @@ import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.calls.CallGraph;
 import dev.crain.bjteprobe.code.calls.Dispatch;
+import dev.crain.bjteprobe.code.calls.Edges;
 import dev.crain.bjteprobe.code.calls.Made;
 import dev.crain.bjteprobe.code.calls.Uses;
 import dev.crain.bjteprobe.code.MethodInfo;
@@ -33,6 +34,7 @@ import java.util.Set;
  */
 public final class CallGraphs {
     private static final Object CALLERS = new Object();
+    private static final Object EDGES = new Object();
 
     private CallGraphs() {
     }
@@ -54,6 +56,30 @@ public final class CallGraphs {
         }
         Reversed reversed = reversed(context);
         return new Rows<>(reversed.callers().getOrDefault(method, List.of()), reversed.completeness(), reversed.problems(), List.of());
+    }
+
+    /**
+     * The graph read whole over the application's methods with code ({@link Edges}), under the dispatches
+     * {@code context} has in scope: built once per scan and dispatch key, on first use.
+     */
+    public static Edges edges(FunctionContext context, CodeIndex index) {
+        List<Object> key = new ArrayList<>();
+        key.add(EDGES);
+        key.addAll(key(context));
+        return context.memo(List.copyOf(key), () -> Edges.of(of(context, index), applicationMethods(index)));
+    }
+
+    /** Every application method with code, class by class in the index's order. */
+    public static List<MethodRef> applicationMethods(CodeIndex index) {
+        List<MethodRef> all = new ArrayList<>();
+        for (TypeInfo type : index.applicationTypes()) {
+            for (MethodInfo method : type.methods()) {
+                if (method.hasCode()) {
+                    all.add(method.ref());
+                }
+            }
+        }
+        return all;
     }
 
     /** Builds {@code m.callers}' index as a statement in {@code context} would: for a domain's prime. */

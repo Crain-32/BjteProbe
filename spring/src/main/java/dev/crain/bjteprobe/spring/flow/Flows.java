@@ -8,6 +8,9 @@ import dev.crain.bjteprobe.code.TypeInfo;
 import dev.crain.bjteprobe.code.TypeName;
 import dev.crain.bjteprobe.code.input.Origin;
 import dev.crain.bjteprobe.code.ir.FieldRef;
+import dev.crain.bjteprobe.code.calls.Chop;
+import dev.crain.bjteprobe.code.calls.Edges;
+import dev.crain.bjteprobe.codequery.CallGraphs;
 import dev.crain.bjteprobe.codequery.CodeMatchers;
 import dev.crain.bjteprobe.codequery.CodeSchema;
 import dev.crain.bjteprobe.codequery.CodeTypes;
@@ -54,7 +57,11 @@ public final class Flows {
     public static final FlowDef<FlowRow> FLOW = FlowDef.of(FlowRow.TYPE, CodeTypes.METHOD, Flows::evaluate).withParameters(CodeTypes.PARAMETER);
 
     /** What a search is kept under: its depth and the application methods it leaves unsummarised. */
-    private record SearchKey(long callDepth, Set<MethodRef> opaque, List<Assumption> assumptions, LiveCode live) {
+    private record SearchKey(long callDepth, Set<MethodRef> opaque, List<Assumption> assumptions, LiveCode live, Set<MethodRef> top) {
+    }
+
+    /** What the summaries a search reads are kept under: as a search, but for the methods it analyses. */
+    private record SummariesKey(long callDepth, Set<MethodRef> opaque, List<Assumption> assumptions, LiveCode live) {
     }
 
     private Flows() {
@@ -85,7 +92,20 @@ public final class Flows {
         // A source's methods aren't summarised, so their results stay visible; parameters need nothing of the kind.
         Set<MethodRef> opaque = new TreeSet<>();
         source.ifPresent(endpoint -> methods.stream().filter(method -> endpoint.matches(method) != Tri.FALSE).forEach(opaque::add));
-        FlowSearch search = search(context, index, methods, callDepth, opaque);
+        // Only the methods between the ends are analysed as the top level (the chop, on the call graph flow's calls are
+        // narrowed from); a callee outside it is still summarised where a call needs it.
+        Sides sides = sides(context, index, source, parameters, sink, sinkParameters, request.returns(),
+                request.sink().filter(endpoint -> applicationOnly(endpoint, index, context)).isPresent());
+        if (sides.source().isPresent() && sides.source().get().isEmpty()) {
+            // Nothing a source's value can reach: no flow, and nothing that could hide one.
+            return new Rows<>(List.of(), Completeness.COMPLETE, List.of(), List.of());
+        }
+        FlowSearch search = search(context, index, methods, callDepth, opaque, sides.source().orElse(null));
+        Optional<Set<MethodRef>> ends = sides.sink().map(sinkSide -> sides.source().map(sourceSide -> Chop.between(sinkSide, sourceSide))
+                .orElse(sinkSide));
+        if (ends.isPresent()) {
+            search = search.within(ends.get());
+        }
         FlowSearch.Subject subject = subject(request.subject(), index, context);
         FlowSearch.Result result;
         if (sinkParameters.isPresent()) {
@@ -137,6 +157,64 @@ public final class Flows {
     }
 
     /**
+     * A flow's chop ({@link Chop}), on the call graph under the statement's domains: the source side (forward from the
+     * methods calling a source, or entered by a source parameter, and every caller above them), empty for no source;
+     * and the sink side (backward from the methods calling a sink, or for {@code return} the sink's own), empty where
+     * a sink may be a library's method, which library code nothing follows may call unseen.
+     */
+    private record Sides(Optional<Set<MethodRef>> source, Optional<Set<MethodRef>> sink) {
+    }
+
+    /**
+     * Where a flow's value may be. The source side is what a sourced search analyses as the top level; ends (a sink's
+     * calls and returns) are looked for only in both sides, and calls nothing follows in the whole source side (every
+     * method without one), so the answer is the one a search over every method gives.
+     */
+    private static Sides sides(FunctionContext context, CodeIndex index, Optional<FlowSearch.Endpoint> source,
+            Optional<FlowSearch.Parameters> parameters, Optional<FlowSearch.Endpoint> sink, Optional<FlowSearch.SinkParameters> sinkParameters,
+            boolean returns, boolean applicationSink) {
+        Edges edges = CallGraphs.edges(context, index);
+        Optional<Set<MethodRef>> sourceSide = Optional.empty();
+        if (source.isPresent()) {
+            sourceSide = Optional.of(Chop.forward(edges, edges.calling(method -> source.get().matches(method) != Tri.FALSE)));
+        } else if (parameters.isPresent()) {
+            Set<MethodRef> entered = new TreeSet<>();
+            for (MethodRef method : edges.methods()) {
+                int count = dev.crain.bjteprobe.code.JvmType.parameters(method.descriptor()).size();
+                for (int i = 0; i < count; i++) {
+                    if (parameters.get().matches(method, i) != Tri.FALSE) {
+                        entered.add(method);
+                        break;
+                    }
+                }
+            }
+            sourceSide = Optional.of(Chop.forward(edges, entered));
+        }
+        Optional<Set<MethodRef>> sinkSide = Optional.empty();
+        if (applicationSink && (sink.isPresent() || sinkParameters.isPresent())) {
+            java.util.function.Predicate<MethodRef> sinks = sinkParameters.<java.util.function.Predicate<MethodRef>>map(
+                    listed -> method -> listed.method(method) != Tri.FALSE).orElseGet(() -> method -> sink.get().matches(method) != Tri.FALSE);
+            Set<MethodRef> starts = new TreeSet<>(edges.calling(sinks));
+            if (returns) {
+                edges.methods().stream().filter(sinks).forEach(starts::add);
+            }
+            sinkSide = Optional.of(Chop.backward(edges, starts));
+        }
+        return new Sides(sourceSide, sinkSide);
+    }
+
+    /** Whether every method an endpoint may be is an application class's (so library code can't call it unseen). */
+    private static boolean applicationOnly(FlowDef.Endpoint endpoint, CodeIndex index, FunctionContext context) {
+        List<TypeName> owners = switch (endpoint) {
+            case FlowDef.Ref ref -> ref.method().owner() instanceof TypeSym symbol
+                    ? context.scan().vocabulary().resolve(symbol).names().stream().map(TypeName::of).toList() : List.of();
+            case FlowDef.Methods listed -> listed.methods().stream().map(fact -> ((MethodRef) fact.value()).owner()).toList();
+            case FlowDef.Parameters listed -> listed.parameters().stream().map(fact -> ((Parameter) fact.value()).method().owner()).toList();
+        };
+        return !owners.isEmpty() && owners.stream().allMatch(owner -> index.origin(owner) == Origin.APPLICATION);
+    }
+
+    /**
      * The search with no source, every application method summarised: the one a sink-only flow uses, and whose call-site
      * index {@code targets(c)}, {@code proxied(c)} and {@code advice(c)} read. Built once per scan, version context and
      * {@code callDepth}, on the first use.
@@ -149,21 +227,37 @@ public final class Flows {
 
     /** @param methods the application's methods, or null to list them only if the search isn't built yet */
     private static FlowSearch search(FunctionContext context, CodeIndex index, List<MethodRef> methods, long callDepth, Set<MethodRef> opaque) {
+        return search(context, index, methods, callDepth, opaque, null);
+    }
+
+    /**
+     * @param top the methods analysed as the top level (a chop), or null for every application method: the search
+     *            {@code targets(c)}'s call-site index reads
+     */
+    private static FlowSearch search(FunctionContext context, CodeIndex index, List<MethodRef> methods, long callDepth, Set<MethodRef> opaque,
+            Set<MethodRef> top) {
         // Keyed by the statement's assumptions too: the bean resolution reads them (profiles decide which beans count).
         // And by ignoreDeadCode: a hand-made object counts only in code an entry point reaches, which depends on the
         // domains in scope (LiveCode's contributors).
         LiveCode live = LiveCode.of(context);
-        return context.memo(new SearchKey(callDepth, opaque, List.copyOf(context.assumptions()), live), () -> {
-            Summaries.Options options = Summaries.Options.DEFAULTS.withMaxDepth((int) Math.min(callDepth, Integer.MAX_VALUE))
-                    .summarizing(method -> index.origin(method.owner()) == Origin.APPLICATION && !opaque.contains(method))
-                    // A source may be one of the methods a call may run: such a call stays a value naming the
-                    // call, whichever others it may run, so FlowSearch finds the source among its targets. Without it,
-                    // feed.read() (FeedA#read or FeedB#read) with source FeedA#read is FeedB#read's summary alone.
-                    .keepingCallsOf(opaque::contains);
-            // A call's dispatch is targets(c)'s answer for it, under this statement's assumptions and ignoreDeadCode,
-            // as the memo's key says; flow has no resolution of its own.
-            TargetsResolver resolver = new TargetsResolver(index, options.maxTargets(), invocation -> Proxies.targets(invocation, context));
-            return new FlowSearch(new Summaries(index, resolver, SpringFlow.models(), options), methods != null ? methods : applicationMethods(index));
+        List<Assumption> assumptions = List.copyOf(context.assumptions());
+        Set<MethodRef> analysed = top == null ? null : Set.copyOf(top);
+        return context.memo(new SearchKey(callDepth, opaque, assumptions, live, analysed), () -> {
+            // The summaries are kept apart from the search, so searches over different chops with the same source share them.
+            Summaries summaries = context.memo(new SummariesKey(callDepth, opaque, assumptions, live), () -> {
+                Summaries.Options options = Summaries.Options.DEFAULTS.withMaxDepth((int) Math.min(callDepth, Integer.MAX_VALUE))
+                        .summarizing(method -> index.origin(method.owner()) == Origin.APPLICATION && !opaque.contains(method))
+                        // A source may be one of the methods a call may run: such a call stays a value naming the
+                        // call, whichever others it may run, so FlowSearch finds the source among its targets. Without it,
+                        // feed.read() (FeedA#read or FeedB#read) with source FeedA#read is FeedB#read's summary alone.
+                        .keepingCallsOf(opaque::contains);
+                // A call's dispatch is targets(c)'s answer for it, under this statement's assumptions and ignoreDeadCode,
+                // as the memo's key says; flow has no resolution of its own.
+                TargetsResolver resolver = new TargetsResolver(index, options.maxTargets(), invocation -> Proxies.targets(invocation, context));
+                return new Summaries(index, resolver, SpringFlow.models(), options);
+            });
+            List<MethodRef> all = methods != null ? methods : applicationMethods(index);
+            return new FlowSearch(summaries, analysed == null ? all : all.stream().filter(analysed::contains).toList());
         });
     }
 

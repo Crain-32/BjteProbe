@@ -229,16 +229,21 @@ public final class FlowSearch {
 
     private final Summaries summaries;
     private final List<MethodRef> methods;
-    private final Map<MethodRef, Summaries.Analysis> analyses = new LinkedHashMap<>();
-    private final Map<MethodRef, List<CallSite>> sites = new LinkedHashMap<>();
-    private final Map<MethodRef, List<CallSite>> callers = new HashMap<>();
+    /**
+     * The methods a search looks for ends in (a sink's calls, a sink's returns, a source's callers): every one of
+     * {@link #methods}, or a chop's ({@link #within}). Calls nothing follows are looked for in all of them.
+     */
+    private final List<MethodRef> ends;
+    private final Map<MethodRef, Summaries.Analysis> analyses;
+    private final Map<MethodRef, List<CallSite>> sites;
+    private final Map<MethodRef, List<CallSite>> callers;
     /** Each call site, by where it is: how a call's value ({@link Val.Call}) finds the methods the call may run. */
-    private final Map<Site, List<CallSite>> bySite = new HashMap<>();
+    private final Map<Site, List<CallSite>> bySite;
     /**
      * Each method a call may run that the class hierarchy gave up listing, with those calls: a value entering it by a
      * parameter may come from one, and is followed up through it, UNKNOWN, with the call's reason.
      */
-    private final Map<MethodRef, List<CallSite>> unlisted = new HashMap<>();
+    private final Map<MethodRef, List<CallSite>> unlisted;
     /**
      * How many of {@link #methods} the index has read, in order: the index is built a method at a time, so a prime
      * ({@link #index(BooleanSupplier)}) can stop between two and the next use carries on where it stopped. Volatile only
@@ -254,6 +259,35 @@ public final class FlowSearch {
     public FlowSearch(Summaries summaries, List<MethodRef> methods) {
         this.summaries = summaries;
         this.methods = methods.stream().distinct().sorted().toList();
+        this.ends = this.methods;
+        this.analyses = new LinkedHashMap<>();
+        this.sites = new LinkedHashMap<>();
+        this.callers = new HashMap<>();
+        this.bySite = new HashMap<>();
+        this.unlisted = new HashMap<>();
+    }
+
+    /** A view of {@code whole}, indexed, whose searches start only in {@code top}: see {@link #within}. */
+    private FlowSearch(FlowSearch whole, java.util.Set<MethodRef> top) {
+        this.summaries = whole.summaries;
+        this.methods = whole.methods;
+        this.ends = whole.methods.stream().filter(top::contains).toList();
+        this.analyses = whole.analyses;
+        this.sites = whole.sites;
+        this.callers = whole.callers;
+        this.bySite = whole.bySite;
+        this.unlisted = whole.unlisted;
+        this.next = whole.next;
+    }
+
+    /**
+     * This search, indexed, looking for ends only in {@code top}'s methods (a chop: a value is still followed up
+     * through every caller, and calls nothing follows are still looked for in every method). For a statement over a
+     * search kept for more methods than its chop.
+     */
+    public FlowSearch within(java.util.Set<MethodRef> top) {
+        index();
+        return new FlowSearch(this, top);
     }
 
     public Summaries summaries() {
@@ -317,7 +351,7 @@ public final class FlowSearch {
         index();
         Search search = new Search(subject, source, parameters, flowDepth);
         Map<MethodRef, Tri> sinks = new HashMap<>();
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             for (CallSite site : sites.getOrDefault(method, List.of())) {
                 List<Val> args = site.invocation().args();
                 List<JvmType> declared = parameters(site.invocation().method());
@@ -370,7 +404,7 @@ public final class FlowSearch {
         }
         index();
         Search search = new Search(subject, source, parameters, flowDepth);
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             Summaries.Analysis analysis = analyses.get(method);
             if (analysis == null || analysis.flow().returned().isEmpty()) {
                 continue;
@@ -393,7 +427,7 @@ public final class FlowSearch {
     public Result fromParameters(Subject subject, Parameters parameters, int flowDepth) {
         index();
         Set<MethodRef> entered = new TreeSet<>();
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             int count = parameters(method).size();
             for (int i = 0; i < count; i++) {
                 if (parameters.matches(method, i) != Tri.FALSE) {
@@ -416,7 +450,7 @@ public final class FlowSearch {
         index();
         Map<MethodRef, Tri> matched = new HashMap<>();
         Set<MethodRef> calling = new TreeSet<>();
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             if (sites.getOrDefault(method, List.of()).stream().anyMatch(site -> !matching(site, source, matched).isEmpty())) {
                 calling.add(method);
             }
