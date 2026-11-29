@@ -40,7 +40,8 @@ Everything else goes under a domain: `schema.domain("spring.beans")` returns a `
 - `navigation(MultiAttr)`: an attribute added to a type the domain doesn't own (`t.annotation` on `Type`);
 - `variant(Variant)` and `family(Family)`: variants of an entity type (the grammars of `trace`);
 - `word(SettingDef, String)`: a word for another's setting (`Beans` for `scope`);
-- `implies(MultiAttr, MultiAttr)`: what a built-in navigation means where this domain is in scope (`m.callers` following `targets(c)`);
+- `implies(MultiAttr, MultiAttr)`: what a built-in navigation means where this domain is in scope, read by a getter of the domain's own;
+- `shapes(MultiAttr)`: that the domain shapes a built-in navigation through an SPI, not a getter (`m.callers`, the call graph reversed, follows the domain's `DispatchContributor`), so a print of a query that uses it names the domain;
 - `reads(..)`: which partitioned relations the name registered just before reads, so a statement shows their problems (the test build sets `bjteprobe.checkReads` and fails on an undeclared read);
 - `includes(String... paths)`: the domains this one brings in for `ignoreDeadCode` (`schema.domain("spring") .includes("jackson", …)`);
 - `symbols(..)`, `attributes(..)`, `matcher(..)` and `component(..)`, which belong to no domain.

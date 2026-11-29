@@ -191,38 +191,34 @@ GLOBAL_METHOD_SECURITY | jakarta.annotation.security.DenyAll | org.springframewo
 from method m, m.callers c
 where m == fixture.proxies.AuditHandler#invoke(..) or m == fixture.proxies.MailChannel#send(..) or m == fixture.proxies.OrderService#place(..)
 select m, c.method, c.target
--- 5 rows, partial, under callDepth 8, scope App: m | c.method | c.target
+-- 5 rows, complete, under callDepth 8, scope App: m | c.method | c.target
 fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) | fixture.proxies.OrderService#place(fixture.proxies.Order) | fixture.proxies.AuditPort#record(java.lang.String)
 fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String)
 fixture.proxies.MailChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String) | fixture.proxies.Channel#send(java.lang.String)  [AMBIGUOUS]
     because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
 fixture.proxies.OrderService#place(fixture.proxies.Order) | fixture.proxies.OrderController#place(fixture.proxies.Order) | fixture.proxies.OrderService#place(fixture.proxies.Order)
 fixture.proxies.OrderService#place(fixture.proxies.Order) | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.OrderService#place(fixture.proxies.Order)
-diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
 
 from method m, m.callers c
 where m == fixture.proxies.MailChannel#send(..)
 select m, c.method, c.target
 assuming profiles("mail")
--- 1 row, partial, under callDepth 8, scope App: m | c.method | c.target
+-- 1 row, complete, under callDepth 8, scope App: m | c.method | c.target
 fixture.proxies.MailChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String) | fixture.proxies.Channel#send(java.lang.String)
-diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
 
 from method m, m.callers c
 where m == fixture.proxies.Channel#send(..)
 select m, c.method
--- 2 rows, partial, under callDepth 8, scope App: m | c.method
+-- 2 rows, complete, under callDepth 8, scope App: m | c.method
 fixture.proxies.MailChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String)  [AMBIGUOUS]
     because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
 fixture.proxies.SmsChannel#send(java.lang.String) | fixture.proxies.OrderService#announce(java.lang.String)  [AMBIGUOUS]
     because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
-diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
 
 from method m, m.callers c
 where m === fixture.proxies.Channel#send(..)
 select m, c.method
--- 0 rows, partial, under callDepth 8, scope App: m | c.method
-diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
+-- 0 rows, complete, under callDepth 8, scope App: m | c.method
 
 from method m, m.callers c
 where m == fixture.proxies.AuditHandler#invoke(..) or m == fixture.proxies.MailChannel#send(..)
@@ -270,7 +266,7 @@ fixture.beanfields.Standby#cover(java.lang.String) | [fixture.beanfields.LocalCo
 from method m, m.callers c
 where m.owner.package == "fixture.beanfields" and m.name == "deliver"
 select m, c.method
--- 11 rows, partial, under callDepth 8, scope App: m | c.method
+-- 11 rows, complete, under callDepth 8, scope App: m | c.method
 fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Forwarder#forward(java.lang.String)
 fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaInjected(java.lang.String)
 fixture.beanfields.ExpressCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaShared(java.lang.String)  [UNKNOWN]
@@ -288,7 +284,6 @@ fixture.beanfields.SpareCourier#deliver(java.lang.String) | fixture.beanfields.S
     because Shipments.shared is assigned Couriers.fallback in fixture.beanfields.Shipments#new(fixture.beanfields.Courier), which the analysis doesn't follow to a class @ fixture.beanfields.Shipments#viaShared(Ljava/lang/String;)V:36@5
 fixture.beanfields.SpareCourier#deliver(java.lang.String) | fixture.beanfields.Shipments#viaCurrent(java.lang.String)  [UNKNOWN]
     because Shipments.current is written outside the constructor, in fixture.beanfields.Shipments#use(fixture.beanfields.Courier), so what it holds when the call runs isn't known @ fixture.beanfields.Shipments#viaCurrent(Ljava/lang/String;)V:40@5
-diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
 
 from method m, m.calls c
 where m.owner.package == "fixture.handmade" and c.target.name == "carry"
@@ -308,7 +303,7 @@ fixture.handmade.ParcelRelay#pass(java.lang.String) | [fixture.handmade.BikeCarr
 from method m, m.callers c
 where m.owner.package == "fixture.handmade" and m.name == "carry"
 select m, c.method
--- 6 rows, partial, under callDepth 8, scope App: m | c.method
+-- 6 rows, complete, under callDepth 8, scope App: m | c.method
 fixture.handmade.BikeCarrier#carry(java.lang.String) | fixture.handmade.ParcelDispatch#send(java.lang.String)
 fixture.handmade.BikeCarrier#carry(java.lang.String) | fixture.handmade.ParcelRelay#pass(java.lang.String)  [UNKNOWN]
     because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
@@ -318,7 +313,6 @@ fixture.handmade.TruckCarrier#carry(java.lang.String) | fixture.handmade.ParcelR
     because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
 fixture.handmade.VanCarrier#carry(java.lang.String) | fixture.handmade.ParcelRelay#pass(java.lang.String)  [UNKNOWN]
     because ParcelRelay.carrier is assigned parameter 0 of fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers pass isn't followed @ fixture.handmade.ParcelRelay#pass(Ljava/lang/String;)V:18@5
-diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
 
 from method m, m.calls c
 where m.owner.package == "fixture.qualified" and c.target.owner.package == "fixture.qualified" and c.kind != "NEW"
@@ -355,10 +349,9 @@ fixture.qualified.Well#draw(java.lang.String) | [fixture.qualified.QuietPump#pum
 from method m, m.callers c
 where m.owner.package == "fixture.qualified" and m.name == "carry"
 select m, c.method
--- 2 rows, partial, under callDepth 8, scope App: m | c.method
+-- 2 rows, complete, under callDepth 8, scope App: m | c.method
 fixture.qualified.DroneHauler#carry(java.lang.String) | fixture.qualified.HaulEscort#guard(java.lang.String)
 fixture.qualified.TruckHauler#carry(java.lang.String) | fixture.qualified.HaulEscort#guard(java.lang.String)
-diagnostic WARNING UNRESOLVED_CALLS: 3 of the application's calls name a method with more application overrides than the call resolution lists, so the overrides' callers may be missing; the first is fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4 -> fixture.flowdispatch.GuShape#name() @ fixture.flowdispatch.GuPainter#paint(Lfixture/flowdispatch/GuShape;)V:66@4
 
 from method m, m.calls c
 where m.owner.package == "fixture.reflective" and c.target.name == "use"

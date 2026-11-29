@@ -373,7 +373,6 @@ Details and figures are in [performance](performance.md).
   A library calling back through a parameter declared `Object`, through reflection (Spring calling a handler, an event listener, a `@Scheduled` method), or through an object it holds from earlier (a listener registered elsewhere) isn't read, so `reaches` can answer FALSE where such a callback reaches `b`.
 - `reaches` reads no method model, so a function object a JDK or Reactor call is known to call (`list.forEach(x -> ..)`) is UNKNOWN through the lambda, not TRUE, and every lambda of a functional interface a library method takes is a possible callback, whether or not it is the one given.
 - `reaches` treats every call in reached code as made: a call behind a branch that can't be taken still counts.
-- Under the spring domain `m.callers` still follows `targets(c)` through its own index, not the `DispatchContributor` that `reaches` uses.
 
 ### Autowiring and generics
 

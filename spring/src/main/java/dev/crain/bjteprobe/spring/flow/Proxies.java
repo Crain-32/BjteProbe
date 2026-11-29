@@ -120,21 +120,10 @@ public final class Proxies {
     public static final Fn1<CallSite, List<Advice>> ADVICE = Fn1.of("advice", ListType.of(Advice.TYPE), "call", CodeTypes.CALL_SITE,
             (call, context) -> resolve(call, context).advice());
 
-    /**
-     * {@code m.callers} where the spring domain is in scope: the call sites in the application's code whose
-     * {@code targets(c)} reach {@code m}, each as sure as {@code targets(c)} is (TRUE, "may run", with its
-     * {@code AMBIGUOUS} note, where several beans could serve the call). So a JDK proxy's
-     * {@code InvocationHandler#invoke} has the callers of the proxy's methods, and a bean's implementation the calls on
-     * the interface it is injected as. Outside the domain {@code m.callers} is the code built-in's: the sites whose
-     * instruction names {@code m}. Registered with {@code Schema.Area#implies}.
-     */
-    public static final MultiAttr<MethodRef, CallSite> CALLERS = CodeTypes.CALLERS.readBy(Proxies::callers);
-
     /** How {@code targets(c)}'s reason starts where the class hierarchy gave up listing what the call may run. */
     private static final String GAVE_UP = "the class hierarchy gave up: ";
 
     private static final Object MODEL = new Object();
-    private static final Object CALLERS_INDEX = new Object();
 
     private Proxies() {
     }
@@ -187,25 +176,6 @@ public final class Proxies {
         return context.memo(List.of(MODEL, callDepth, List.copyOf(context.assumptions()), live), () -> new Model(context, live));
     }
 
-    /** The call sites that reach each method, by {@code targets(c)}, and why some may be missing. */
-    private record Reaching(Map<MethodRef, List<Fact<CallSite>>> callers, Completeness completeness, List<Diagnostic> problems) {
-    }
-
-    private static Rows<CallSite> callers(MethodRef method, FactAccess facts) {
-        if (!(facts instanceof FunctionContext context)) {
-            throw new IllegalStateException("m.callers under the spring domain is read by a statement");
-        }
-        Reaching reaching = memoisedReaching(context);
-        return new Rows<>(reaching.callers().getOrDefault(method, List.of()), reaching.completeness(), reaching.problems(), List.of());
-    }
-
-    /** {@code m.callers}' index under the spring domain, as a statement in {@code context} reads it: built on first use. */
-    private static Reaching memoisedReaching(FunctionContext context) {
-        long callDepth = context.setting(CodeSchema.CALL_DEPTH);
-        LiveCode live = LiveCode.of(context);
-        return context.memo(List.of(CALLERS_INDEX, callDepth, List.copyOf(context.assumptions()), live), () -> reaching(context));
-    }
-
     /**
      * For {@link CallSiteIndex}: what a statement in {@code context} that reads {@code targets(c)} builds first (the
      * model, with the call-site index's search, and the setup for its assumptions), as it builds them; the search's index
@@ -215,49 +185,6 @@ public final class Proxies {
         Model model = model(context);
         model.setup(context);
         return model.search;
-    }
-
-    /** For {@link CallSiteIndex}: builds {@code m.callers}' index as a statement in {@code context} would. */
-    static void primeCallers(FunctionContext context) {
-        memoisedReaching(context);
-    }
-
-    /** Every application call site's {@code targets(c)}, reversed: built once per scan, version context, callDepth and assumptions. */
-    private static Reaching reaching(FunctionContext context) {
-        Rows<CallSite> sites = CodeUses.applicationCalls(context);
-        Model model = model(context);
-        Map<MethodRef, List<Fact<CallSite>>> callers = new HashMap<>();
-        List<CallSite> unresolved = new ArrayList<>();
-        for (Fact<CallSite> site : sites.facts()) {
-            if (model.unresolved(site.value())) {
-                unresolved.add(site.value());
-            }
-            Fact<List<MethodRef>> targets = resolve(site.value(), context).targets();
-            // TRUE targets add only their AMBIGUOUS note (an ambiguous call is a branch, so each candidate's method has
-            // the site as a caller that may run it); others their reasons too.
-            Fact<CallSite> row = site;
-            if (targets.truth() != Tri.TRUE) {
-                row = targets.withValue(site.value()).and(site);
-            } else {
-                for (Evidence note : targets.ambiguities()) {
-                    row = row.because(note);
-                }
-            }
-            for (MethodRef target : new LinkedHashSet<>(targets.value())) {
-                callers.computeIfAbsent(target, key -> new ArrayList<>()).add(row);
-            }
-        }
-        callers.replaceAll((target, list) -> List.copyOf(list));
-        List<Diagnostic> problems = new ArrayList<>(sites.diagnostics());
-        Completeness completeness = sites.completeness();
-        if (!unresolved.isEmpty()) {
-            // The class hierarchy lists no targets past its bound: such a call may run an override it didn't list.
-            completeness = Completeness.PARTIAL;
-            problems.add(Diagnostic.warning("UNRESOLVED_CALLS", unresolved.size() + " of the application's calls name a method with more "
-                    + "application overrides than the call resolution lists, so the overrides' callers may be missing; the first is "
-                    + unresolved.getFirst().render(), unresolved.getFirst().location()));
-        }
-        return new Reaching(callers, completeness, problems);
     }
 
     // ---- The per-scan model ----
@@ -338,20 +265,6 @@ public final class Proxies {
                 return map;
             });
             return Optional.ofNullable(byOffset.get(code.offset()));
-        }
-
-        /**
-         * Whether a virtual or interface call was left unresolved by the class hierarchy (no targets, past its bound)
-         * while the method it names has application overrides it may run.
-         */
-        boolean unresolved(CallSite call) {
-            if (call.kind() != CallSite.CallKind.VIRTUAL && call.kind() != CallSite.CallKind.INTERFACE) {
-                return false;
-            }
-            Optional<FlowSearch.CallSite> found = site(call);
-            // A call Spring injects nothing for (its empty mark) runs nothing: it isn't unresolved.
-            return found.isPresent() && found.get().targets().isEmpty() && found.get().handlers().isEmpty() && found.get().empty().isEmpty()
-                    && !index.hierarchy().applicationSubtypes(call.target().owner()).isEmpty();
         }
 
         boolean isProxyCreation(Val value) {

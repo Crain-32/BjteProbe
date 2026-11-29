@@ -185,7 +185,7 @@ The table lists the relations and functions; it is the full set the installed sc
 | `spring.grammar` | `trace`, `matcherWriter`, `chainlessCallback` | | the grammars of `trace`'s rows (`httpSecurity`, `serverHttpSecurity`, `authority`, `webMvcFn`, `webFluxFn`, `httpClient`) and the families `WebSecurityEffect` and `RouterEffect` |
 | `spring.security` | `requestMatcherDefault`, `authorizationDispatcherTypes`, `methodSecurityDefault`, `methodSecurityTemplates`, `reactiveMethodSecurityDefault`, `rolePrefix`, `bootDefaultChain`, `jwtAuthorityDefault`, `resourceServerProperty`, `adapterChainConflict`, `chainValidation`, `mvcMatcherFallback` | `role`, `authority` | navigations `s.edge` (role hierarchy steps) and `m.customizerBean` |
 | `spring.web` | `handler`, `handlerDetection`, `pathPrefix`, `mvcPathMatching`, `antPathMatching`, `webfluxPathMatching`, `routerFunctionsMatchable`, `parameterAnnotationInheritance`, `parameterNameDiscovery`, `simpleValueType`, `responseWrapper` | `covers`, `overlaps`, `moreSpecific`, `isHandler`, `resolvePlaceholders`, `binding`, `writesBody`, `responseType` | types `RequestPattern`, `PathDialect`, `Handler` |
-| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | what `flow` means; under this area `m.callers` follows `targets(c)` |
+| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | what `flow` means; under this area the engine's call graph (`reaches`, `m.callers`) follows `targets(c)` |
 
 Many relations in `spring.security`, `spring.web` and `spring.dataflow` are **version facts**: what Spring decides by default at the scan's versions, with the Spring class and member that decide it as evidence.
 The query files under `spring/src/test/resources/queries/` use every area; [writing-queries.md](writing-queries.md) walks through them.
@@ -383,6 +383,8 @@ Under `with domain spring`, three functions of a call site say what a call runs:
   Under CGLIB a final method isn't advised; under a JDK proxy, a method no proxied interface declares isn't.
 
 Under the domain, `m.callers` follows `targets(c)` too, so one text means different things inside and outside the domain; `m.calls` is the same in both.
+`m.callers` is the engine's call graph reversed, the graph `reaches` walks: the domain shapes it only through its dispatch (below), so the two agree by construction.
+Where `targets(c)` gave up (more implementations than its bound), the class hierarchy lists every implementation, so each is a callee of the call, UNKNOWN, and the result stays complete.
 
 The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as well: the spring domain contributes its dispatch through the engine's `DispatchContributor` SPI (`SpringDispatch`, registered for `spring.dataflow`), and the walk is the engine's.
 Outside the domain a call on an injected interface runs every implementation the class hierarchy lists, each UNKNOWN; under it, the beans Spring may inject (each TRUE with the `AMBIGUOUS` note where several may), a JDK proxy's `InvocationHandler`, the class hierarchy's list UNKNOWN where how the field is set isn't known, and nothing, UNKNOWN, where Spring injects nothing.
@@ -470,7 +472,6 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `HIERARCHY_UNREAD` | warning | A role hierarchy's text isn't a constant |
 | `CUSTOMIZER_UNREAD` | info | `m.customizerBean` may be missing a bean whose object can't be read |
 | `ROUTER_UNREAD`, `PATH_PREFIX_UNREAD` | warning | A router function or path-prefix configurer can't be read; `handler`/`pathPrefix` are partial |
-| `UNRESOLVED_CALLS` | warning | `m.callers` under the domain may miss callers of an override past the resolution bound |
 | `UNREADABLE_ANNOTATIONS` | warning | An annotation's class is missing |
 | `MALFORMED_SPEL`, `IGNORED_SPEL` | warning | SpEL Spring rejects, or a part of it Spring ignores |
 | `REJECTED_ACTIVATION_KEY` | error, or warning where it depends on what is assumed | A configuration document uses an activation key that stops this Boot from starting |

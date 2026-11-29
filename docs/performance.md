@@ -193,7 +193,7 @@ What keeps this cheap:
   The TUI calls it on its loader thread after each scan loads, before priming.
 - **`Queries.prime(scan)`** builds ahead of time what a statement would build on first use, through each domain's `Primer`.
   The spring domain's primer, `CallSiteIndex`, has two parts:
-  - **Indexing.** It builds the call-site index that the first `targets(c)`, `proxied(c)`, `advice(c)` or sink-only `flow` needs, one application method at a time, and then `m.callers`' index (the call-site index reversed).
+  - **Indexing.** It builds the call-site index that the first `targets(c)`, `proxied(c)`, `advice(c)` or sink-only `flow` needs, one application method at a time, and then `m.callers`' index (the call graph reversed).
     A statement that arrives meanwhile gets the scan after the current method, builds whatever it still needs, and then the prime carries on.
   - **Warming.** It runs `from method m, m.calls c select targets(c)` once and drops the result.
     If a user statement starts on the scan, the warming is dropped for good.

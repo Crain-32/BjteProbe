@@ -990,6 +990,16 @@ public final class Schema {
             return this;
         }
 
+        /**
+         * That this domain shapes what another's navigation reads where it is in scope, through an SPI rather than a
+         * getter of its own ({@code m.callers} follows the call graph, whose dispatch the spring domain contributes):
+         * the navigation is read as it is, and a print of a query that uses it names this domain, so the text runs
+         * with the same domains as the query.
+         */
+        public <T, E> Area shapes(MultiAttr<T, E> attribute) {
+            return implies(attribute, attribute);
+        }
+
         /** A word this domain predefines as a value of another's {@code setting} ({@code Beans} for {@code scope}). */
         public Area word(SettingDef<?> setting, String word) {
             builder.word(setting, word, domain);

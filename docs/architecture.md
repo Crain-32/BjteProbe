@@ -377,7 +377,7 @@ The engine keeps them:
 - **Per JVM:** the installed schema, built once from every provider.
   `Queries.warmUp()` loads it, the parser and the checker ahead of the first statement.
 - **Per scan:** the class index (classes are read lazily and kept), the facts of each version context, method bodies and their dataflow, summaries, the `flow` search, the bean and advice model behind `targets(c)`, `proxied(c)` and `advice(c)`, and the **call-site index**: for every application method, the calls it makes (call instructions, the functions models applied, allocations), resolved through the class hierarchy and the beans.
-  `m.callers` reads the same index reversed.
+  `m.callers` under a domain reads the call graph reversed, built once per scan and dispatch key.
 - **Per scan and assumptions:** function answers memoised for an entity (`ReadMemo`), each kept with the relation rows and settings it read, and reused only when those read the same in the new context.
 - **Per scan, start and dispatch:** what `reaches` walked from a method, kept with each dispatch's key.
 - **Per statement:** definition calls and subqueries; `exists` stops at its first TRUE row.

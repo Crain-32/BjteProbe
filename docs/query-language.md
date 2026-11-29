@@ -1104,7 +1104,7 @@ Code is read in an SSA IR that class files are lifted into, where a phi merges a
   Unreachable code has no sites.
   None for a method without code; partial (`UNREADABLE_CLASSES`, `UNREADABLE_CODE`) when its class or code can't be read.
 - `m.callers`, outside `with domain spring`, is the call sites in the application's code whose instruction names `m`, or names it through a subtype that inherits it (a call naming an override isn't one: only dispatch reaches that), constructors only by their own class, lambda bodies' and bridges' code included, whatever the `scope`.
-  Under `with domain spring` it also follows Spring's dispatch (see [domains](domains.md)).
+  Under a domain that contributes a dispatch (`with domain spring`) it is instead the call sites whose call may run `m`, as the dispatch says: the call graph `reaches` walks, reversed, so `m.callers` and `reaches` agree (see [domains](domains.md)).
   Partial where a method's code, or a supertype a reference is resolved through, can't be read.
 
 **`FieldAccess`** (`a`): `method` (`Method`), `field` (`Field`: as the instruction names it), `kind` (`READ` or `WRITE`) and `location` (`Location`).
@@ -1292,7 +1292,7 @@ The code built-in's and `flow`'s:
 | `NO_CODE_INDEX` | The scan has no index of the application's code to read call sites from. |
 | `FLOW_CUT`, `FLOW_DEPTH`, `FLOW_UNMODELLED`, `FLOW_BUDGET` | Why a `flow` result is partial (see [`flow`](#flow)). |
 
-The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `UNRESOLVED_CALLS` from `m.callers` under the domain; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
+The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
 They are explained with the relations that report them in [domains](domains.md).
 
 ### Loading a scan
