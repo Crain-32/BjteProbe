@@ -10,6 +10,9 @@ from field f where f === com.acme.Orders#lines or f == Repository#id select f.na
 
 // A flow: from a field, out of a method's return, into a method's parameters.
 flow com.acme.Orders#total source com.acme.Repo#find(..) sink RestTemplate#exchange(..) param 1
+// Waypoints between them, in order: a method reference, a definition call, a subquery.
+flow com.acme.Orders#total source com.acme.Repo#find(..) through com.acme.Cache#get(..) through cached() through (from method m select m)
+    sink RestTemplate#exchange(..) param 1
 
 flow com.acme.Orders sink (from method m where m == RestTemplate#exchange(..) select m)
 

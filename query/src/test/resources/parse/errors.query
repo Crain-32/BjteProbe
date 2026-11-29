@@ -65,3 +65,5 @@ exists bean b where "a" in b.x in b.y
 from bean in select in
 
 exists bean b where b.name == "still parsed"
+// A waypoint is an endpoint: a method, a definition call or a subquery.
+flow B#foo source A#x(..) through C#y sink D#z(..)

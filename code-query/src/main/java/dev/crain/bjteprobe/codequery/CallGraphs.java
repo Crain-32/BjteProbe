@@ -4,6 +4,7 @@ import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.calls.CallGraph;
 import dev.crain.bjteprobe.code.calls.Dispatch;
+import dev.crain.bjteprobe.code.calls.Components;
 import dev.crain.bjteprobe.code.calls.Edges;
 import dev.crain.bjteprobe.code.calls.Made;
 import dev.crain.bjteprobe.code.calls.Uses;
@@ -35,6 +36,7 @@ import java.util.Set;
 public final class CallGraphs {
     private static final Object CALLERS = new Object();
     private static final Object EDGES = new Object();
+    private static final Object COMPONENTS = new Object();
 
     private CallGraphs() {
     }
@@ -67,6 +69,14 @@ public final class CallGraphs {
         key.add(EDGES);
         key.addAll(key(context));
         return context.memo(List.copyOf(key), () -> Edges.of(of(context, index), applicationMethods(index)));
+    }
+
+    /** The graph's recursion cycles ({@link Components}), under the dispatches {@code context} has in scope, kept as {@link #edges} is. */
+    public static Components components(FunctionContext context, CodeIndex index) {
+        List<Object> key = new ArrayList<>();
+        key.add(COMPONENTS);
+        key.addAll(key(context));
+        return context.memo(List.copyOf(key), () -> Components.of(edges(context, index)));
     }
 
     /** Every application method with code, class by class in the index's order. */

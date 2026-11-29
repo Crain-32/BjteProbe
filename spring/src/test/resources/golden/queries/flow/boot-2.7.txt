@@ -126,25 +126,25 @@ fixture.handlers.WarehouseController#remove(java.lang.String) | fixture.handlers
 fixture.proxies.OrderController#search(java.lang.String) | fixture.proxies.OrderController#search(java.lang.String) | "return" | "DERIVED" | "p0(name)"
     because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
     because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
-fixture.proxies.OrderController#search(java.lang.String) | org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) | "arg0" | "DERIVED" | "p0(name)"
-    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderRepository#search(Ljava/lang/String;)Ljava/util/List;:23@10
-    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
-fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@RoutedOrderHandler#create@L26"  [UNKNOWN]
-    because the value read from ServerRequest#pathVariable()@RoutedOrderHandler#create@L26 in RoutedOrderHandler#create @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:28@30
-    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
-    because a functional handler isn't invoked through argument resolvers: fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
 fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | "return" | "DERIVED" | "ServerRequest#pathVariable()@OrderHandler#get@L15"  [UNKNOWN]
     because the value read from ServerRequest#pathVariable()@OrderHandler#get@L15 in OrderHandler#get @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
-    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
-    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
-fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | org.springframework.web.servlet.function.ServerResponse$BodyBuilder#body(java.lang.Object) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@OrderHandler#get@L15"  [UNKNOWN]
-    because the value read from ServerRequest#pathVariable()@OrderHandler#get@L15 in OrderHandler#get @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:15@11
     because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
     because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
 fixture.web.NamedController#create(java.lang.String) | fixture.web.NamedController#create(java.lang.String) | "return" | "DIRECT" | "p0(body)"
     because the value read from p0(body) in NamedController#create @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
     because String is a simple value type: BeanUtils.isSimpleValueType lists it (5.3.31, 6.0.23) @ org.springframework.beans.BeanUtils#isSimpleValueType
     because fixture.web.NamedController#create(java.lang.String) param 0 is a String, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
+fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | org.springframework.web.servlet.function.ServerResponse$BodyBuilder#body(java.lang.Object) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@OrderHandler#get@L15"  [UNKNOWN]
+    because the value read from ServerRequest#pathVariable()@OrderHandler#get@L15 in OrderHandler#get @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:15@11
+    because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ fixture.routers.RouterConfig#lambda$orderRoutes$0(Lfixture/routers/OrderHandler;Lorg/springframework/web/servlet/function/RouterFunctions$Builder;)V:33@14
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routers.OrderHandler#get(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@RoutedOrderHandler#create@L26"  [UNKNOWN]
+    because the value read from ServerRequest#pathVariable()@RoutedOrderHandler#create@L26 in RoutedOrderHandler#create @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;:28@30
+    because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:16@16
+    because a functional handler isn't invoked through argument resolvers: fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.routedcalls.RoutedOrderHandler#create(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
+fixture.proxies.OrderController#search(java.lang.String) | org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) | "arg0" | "DERIVED" | "p0(name)"
+    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderRepository#search(Ljava/lang/String;)Ljava/util/List;:23@10
+    because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ fixture.proxies.OrderController#search(Ljava/lang/String;)Ljava/util/List;
 
 flow String
 source (from handler h, h.method.parameters p where h.kind == "ANNOTATED" and (binding(p) == "REQUEST_PARAM" or binding(p) == "PATH_VARIABLE" or binding(p) == "REQUEST_HEADER") select p)
@@ -359,11 +359,11 @@ flow String
 source (from method m, m.parameters p where m.name == "announce" or m.name == "guard" select p)
 sink (from method m where m == fixture.proxies.SmsChannel#send(..) or m == fixture.handmade.TruckCarrier#carry(..) select m)
 -- 2 rows, complete, under flowDepth 16, scope App: flow
-fixture.handmade.ParcelEscort#guard(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
-    because the value read from p0(parcel) in ParcelEscort#guard @ fixture.handmade.ParcelEscort#guard(Ljava/lang/String;)V:18@5
 fixture.proxies.OrderService#announce(java.lang.String) -> fixture.proxies.SmsChannel#send(java.lang.String) param 0 at arg0 DIRECT  [AMBIGUOUS]
     because the value read from p0(message) in OrderService#announce @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
     because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+fixture.handmade.ParcelEscort#guard(java.lang.String) -> fixture.handmade.TruckCarrier#carry(java.lang.String) param 0 at arg0 DIRECT
+    because the value read from p0(parcel) in ParcelEscort#guard @ fixture.handmade.ParcelEscort#guard(Ljava/lang/String;)V:18@5
 
 flow String
 source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
@@ -666,10 +666,10 @@ sink fixture.flowdispatch.TwOut#take(..)
 -- 4 rows, complete, under flowDepth 16, scope App: flow
 fixture.flowdispatch.TwA#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DIRECT
     because the value read from TwA#get()@TwMixer#either@L44 in TwMixer#either @ fixture.flowdispatch.TwMixer#either(Z)V:44@25
-fixture.flowdispatch.TwA#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DERIVED
-    because the value read from TwA#get()@TwMixer#mix@L40 in TwMixer#mix @ fixture.flowdispatch.TwMixer#mix()V:40@23
 fixture.flowdispatch.TwB#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DIRECT
     because the value read from TwB#get()@TwMixer#either@L44 in TwMixer#either @ fixture.flowdispatch.TwMixer#either(Z)V:44@25
+fixture.flowdispatch.TwA#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DERIVED
+    because the value read from TwA#get()@TwMixer#mix@L40 in TwMixer#mix @ fixture.flowdispatch.TwMixer#mix()V:40@23
 fixture.flowdispatch.TwB#get() -> fixture.flowdispatch.TwOut#take(java.lang.String) param 0 at arg0 DERIVED
     because the value read from TwB#get()@TwMixer#mix@L40 in TwMixer#mix @ fixture.flowdispatch.TwMixer#mix()V:40@23
 
@@ -719,8 +719,11 @@ fixture.flowdispatch.NbUser#any(fixture.flowdispatch.NbBase, java.lang.String) |
 flow String
 source fixture.flowdispatch.EfPort#get(..)
 sink java.io.PrintStream#println(..)
--- 2 rows, complete, under flowDepth 16: flow
+-- 3 rows, complete, under flowDepth 16: flow
 fixture.flowdispatch.EfA#get() -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED
     because the value read from EfPort#get()@EfUser#emptyFirst@L30 in EfUser#emptyFirst @ fixture.flowdispatch.EfUser#emptyFirst()V:30@26
 fixture.flowdispatch.EfPort#get() -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED
     because the value read from EfPort#get()@EfUser#emptyFirst@L30 in EfUser#emptyFirst @ fixture.flowdispatch.EfUser#emptyFirst()V:30@26
+fixture.flowdispatch.EfPort#get() -> java.io.PrintStream#println(java.lang.String) param 0 at arg0 DERIVED  [UNKNOWN]
+    because the value read from EfPort#get()@EfUser#emptyFirst@L30 in EfUser#emptyFirst @ fixture.flowdispatch.EfUser#emptyFirst()V:30@26
+    because Spring injects nothing into EfUser.empty: it is qualified @Qualifier("nobody"): no bean matches; the field stays null, so the call runs nothing, unless a bean the scan doesn't read (a library's) fits @ fixture.flowdispatch.EfUser#emptyFirst()V:30@7

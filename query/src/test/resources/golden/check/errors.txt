@@ -316,3 +316,6 @@ errors.query:107:35: error INVALID_REGEX: "[a-" isn't a Java regular expression:
 errors.query:108:6: error SETTING_VALUE: maxDepth needs a value, an Int: with maxDepth 8 { ... }. Only a Bool setting, such as ignoreDeadCode, is written bare, which switches it on
   with maxDepth { exists item i }
        ^^^^^^^^
+errors.query:110:45: error TYPE_MISMATCH: A flow's waypoint is Klass or Int values, not String values
+  flow Base#name source Base#load(..) through (from klass k select k.name) sink Base#save(..)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

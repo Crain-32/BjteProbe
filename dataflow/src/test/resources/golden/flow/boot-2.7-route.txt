@@ -1,0 +1,81 @@
+fixture.route.Order#<init>(Ljava/lang/Long;J)V
+  call L8 this.Object#<init>()
+  write L9 this.id = p0(id)
+  write L10 this.total = p1(total)
+
+fixture.route.Order#getId()Ljava/lang/Long;
+  returns this.id
+
+fixture.route.Order#getTotal()J
+  returns this.total
+
+fixture.route.OrderController#<init>(Lfixture/route/OrderService;)V
+  call L13 this.Object#<init>()
+  write L14 this.service = p0(service)
+
+fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;
+  call L20 this.service.OrderService#cached(p0(id))
+  returns this.service.OrderService#cached(p0(id))
+
+fixture.route.OrderController#fresh(Ljava/lang/Long;)Lfixture/route/Order;
+  call L26 this.service.OrderService#uncached(p0(id))
+  returns this.service.OrderService#uncached(p0(id))
+
+fixture.route.OrderController#self(Ljava/lang/Long;)Lfixture/route/Order;
+  call L32 this.service.OrderService#viaSelf(p0(id))
+  returns this.service.OrderService#viaSelf(p0(id))
+
+fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;
+  call L38 p1(code).String#isEmpty()
+  call L39 this.service.OrderService#cached(p0(id))
+  call L41 this.service.OrderService#cachedByCode(p1(code))
+  returns oneof(this.service.OrderService#cached(p0(id)) | this.service.OrderService#cachedByCode(p1(code)))
+
+fixture.route.OrderController#walk(Ljava/lang/Long;)Lfixture/route/Order;
+  call L47 this.service.OrderService#walk(p0(id), 3)
+  returns this.service.OrderService#walk(p0(id), 3)
+
+fixture.route.OrderController#ping(Ljava/lang/Long;)Lfixture/route/Order;
+  call L53 this.service.OrderService#ping(p0(id), 2)
+  returns this.service.OrderService#ping(p0(id), 2)
+
+fixture.route.OrderService#<init>(Lfixture/route/OrderRepository;)V
+  call L11 this.Object#<init>()
+  write L12 this.orders = p0(orders)
+
+fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;
+  call L18 this.orders.OrderRepository#findById(p0(id))
+  returns this.orders.OrderRepository#findById(p0(id))
+
+fixture.route.OrderService#cachedByCode(Ljava/lang/String;)Lfixture/route/Order;
+  call L24 this.orders.OrderRepository#findByCode(p0(code))
+  returns this.orders.OrderRepository#findByCode(p0(code))
+
+fixture.route.OrderService#uncached(Ljava/lang/Long;)Lfixture/route/Order;
+  call L29 this.orders.OrderRepository#findById(p0(id))
+  returns this.orders.OrderRepository#findById(p0(id))
+
+fixture.route.OrderService#viaSelf(Ljava/lang/Long;)Lfixture/route/Order;
+  call L34 this.OrderService#cached(p0(id))
+  returns this.OrderService#cached(p0(id))
+
+fixture.route.OrderService#walk(Ljava/lang/Long;I)Lfixture/route/Order;
+  call L40 this.orders.OrderRepository#findById(p0(id))
+  call L42 this.OrderService#walk(p0(id), opaque(isub){p1(depth)})
+  returns oneof(this.OrderService#walk(p0(id), opaque(isub){p1(depth)}) | this.orders.OrderRepository#findById(p0(id)))
+
+fixture.route.OrderService#ping(Ljava/lang/Long;I)Lfixture/route/Order;
+  call L48 this.orders.OrderRepository#findById(p0(id))
+  call L50 this.OrderService#pong(p0(id), opaque(isub){p1(n)})
+  returns oneof(this.OrderService#pong(p0(id), opaque(isub){p1(n)}) | this.orders.OrderRepository#findById(p0(id)))
+
+fixture.route.OrderService#pong(Ljava/lang/Long;I)Lfixture/route/Order;
+  call L55 this.OrderService#ping(p0(id), p1(n))
+  returns this.OrderService#ping(p0(id), p1(n))
+
+fixture.route.RouteApplication#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.route.RouteApplication#main([Ljava/lang/String;)V
+  call L12 SpringApplication#run(RouteApplication.class, p0(args))
+

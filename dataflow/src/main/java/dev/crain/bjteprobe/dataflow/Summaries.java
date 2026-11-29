@@ -57,16 +57,25 @@ public final class Summaries implements Calls, MethodModel.Context {
      * may run one of stays a {@link Val.Call}, unanswered, whichever other methods it may run (a flow's source among
      * a call's targets); none by default.
      */
-    public record Options(int maxTargets, Optional<Predicate<MethodRef>> summarize, Optional<Predicate<MethodRef>> visible) {
-        public static final Options DEFAULTS = new Options(4, Optional.empty(), Optional.empty());
+    public record Options(int maxTargets, Optional<Predicate<MethodRef>> summarize, Optional<Predicate<MethodRef>> visible,
+            Optional<Predicate<MethodRef>> tracked) {
+        public static final Options DEFAULTS = new Options(4, Optional.empty(), Optional.empty(), Optional.empty());
 
         public Options summarizing(Predicate<MethodRef> which) {
-            return new Options(maxTargets, Optional.of(which), visible);
+            return new Options(maxTargets, Optional.of(which), visible, tracked);
         }
 
         /** Calls that may run one of {@code which} stay visible as calls. */
         public Options keepingCallsOf(Predicate<MethodRef> which) {
-            return new Options(maxTargets, summarize, Optional.of(which));
+            return new Options(maxTargets, summarize, Optional.of(which), tracked);
+        }
+
+        /**
+         * The results of calls naming one of {@code which} (a flow's sources) record each call they are returned across
+         * ({@link Val.Call#through}): the route a flow reports.
+         */
+        public Options tracking(Predicate<MethodRef> which) {
+            return new Options(maxTargets, summarize, visible, Optional.of(which));
         }
     }
 
@@ -836,7 +845,9 @@ public final class Summaries implements Calls, MethodModel.Context {
         Val result = modelled.flatMap(CallEffect::result).orElse(null);
         List<CallEffect.Write> writes = new ArrayList<>(modelled.map(CallEffect::writes).orElse(List.of()));
         List<CallEffect.Escape> escapes = new ArrayList<>(modelled.map(CallEffect::escapes).orElse(List.of()));
-        Substitution substitution = new Substitution(invocation.receiver(), invocation.args(), this);
+        // A visible call's result (a flow's source) coming back across this call records it: its route.
+        Substitution substitution = new Substitution(invocation.receiver(), invocation.args(), this, Optional.of(invocation.site()),
+                method -> options.tracked().isPresent() && options.tracked().get().test(method));
         boolean known = modelled.isPresent();
         for (MethodRef target : targets) {
             Optional<Summary> summary = summary(new Key(target, Context.NONE));

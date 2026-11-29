@@ -18,7 +18,7 @@ import java.util.Optional;
  */
 public final class FlowDef<R> {
     /** A source or sink as the statement gives it. */
-    public sealed interface Endpoint permits Ref, Methods, Parameters {
+    public sealed interface Endpoint permits Ref, Methods, Parameters, Calls {
     }
 
     /** {@code A#x(..)}: the methods the reference matches, as the schema's matcher for it says. */
@@ -42,14 +42,32 @@ public final class FlowDef<R> {
         }
     }
 
+    /** A waypoint's rows: call sites ({@link #calls()}), each with what decided it; the value crosses one of them. */
+    public record Calls(List<Fact<?>> calls) implements Endpoint {
+        public Calls {
+            calls = List.copyOf(calls);
+        }
+    }
+
     /**
      * One flow to evaluate.
      *
      * @param subject a {@link MemberRef.Field}, or a type symbol for every field of the class
+     * @param through the waypoints, in order: methods (a call of one) or call sites the value must cross between the
+     *                source and the sink
      * @param param   the sink's parameter, when the statement pins one
      * @param returns whether the sink is its methods' returns rather than their parameters
      */
-    public record Request(Object subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Integer> param, boolean returns) {
+    public record Request(Object subject, Optional<Endpoint> source, List<Endpoint> through, Optional<Endpoint> sink, Optional<Integer> param,
+            boolean returns) {
+        public Request {
+            through = List.copyOf(through);
+        }
+
+        public Request(Object subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Integer> param, boolean returns) {
+            this(subject, source, List.of(), sink, param, returns);
+        }
+
         public Request(Object subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Integer> param) {
             this(subject, source, sink, param, false);
         }
@@ -68,12 +86,14 @@ public final class FlowDef<R> {
     private final EntityType<R> row;
     private final QType<?> methods;
     private final Optional<QType<?>> parameters;
+    private final Optional<QType<?>> calls;
     private final Impl<R> impl;
 
-    private FlowDef(EntityType<R> row, QType<?> methods, Optional<QType<?>> parameters, Impl<R> impl) {
+    private FlowDef(EntityType<R> row, QType<?> methods, Optional<QType<?>> parameters, Optional<QType<?>> calls, Impl<R> impl) {
         this.row = row;
         this.methods = methods;
         this.parameters = parameters;
+        this.calls = calls;
         this.impl = impl;
     }
 
@@ -82,12 +102,22 @@ public final class FlowDef<R> {
      * @param methods the type of the values a definition or subquery endpoint must select
      */
     public static <R> FlowDef<R> of(EntityType<R> row, QType<?> methods, Impl<R> impl) {
-        return new FlowDef<>(row, methods, Optional.empty(), impl);
+        return new FlowDef<>(row, methods, Optional.empty(), Optional.empty(), impl);
     }
 
     /** The same flow, whose sources may also be rows of {@code parameters}: values entering their methods. */
     public FlowDef<R> withParameters(QType<?> parameters) {
-        return new FlowDef<>(row, methods, Optional.of(parameters), impl);
+        return new FlowDef<>(row, methods, Optional.of(parameters), calls, impl);
+    }
+
+    /** The same flow, whose waypoints ({@code through}) may also be rows of {@code calls}: call sites the value crosses. */
+    public FlowDef<R> withCalls(QType<?> calls) {
+        return new FlowDef<>(row, methods, parameters, Optional.of(calls), impl);
+    }
+
+    /** The type of the values a waypoint's rows may select instead of methods, if the schema has one. */
+    public Optional<QType<?>> calls() {
+        return calls;
     }
 
     public EntityType<R> row() {

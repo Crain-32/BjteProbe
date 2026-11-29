@@ -1,0 +1,41 @@
+routes.query:8:22: warning LITERAL_CLASS_ABSENT: org.springframework.data.repository.Repository is no vocabulary symbol, and the scan has no class org.springframework.data.repository.Repository
+routes.query:23:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:31:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:36:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:36:71: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
+routes.query:40:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:44:6: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:44:87: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
+routes.query:48:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:52:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
+select f.end, f.legs[0], f.legs[1]
+-- 0 rows, complete, under flowDepth 16, scope App: f.end | f.legs[0] | f.legs[1]
+
+from (flow fixture.route.Order#total source repositoryReads() sink bodies() return) f
+select f.end, f.route
+-- 0 rows, complete, under flowDepth 16, scope App: f.end | f.route
+
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#viaSelf(..) sink bodies() return) f
+select f.end, f.legs
+-- 0 rows, complete, under flowDepth 16, scope App: f.end | f.legs
+
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() through cachedCalls() sink bodies() return) f
+select f.end, f.legs
+-- 0 rows, complete, under flowDepth 16, scope App: f.end | f.legs
+
+flow fixture.route.Order#total
+source repositoryReads()
+through cachedCalls()
+through fixture.route.OrderService#uncached(..)
+sink bodies() return
+-- 0 rows, complete, under flowDepth 16, scope App: flow
+
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls()) f
+select f.end, f.route
+-- 0 rows, complete, under flowDepth 16, scope App: f.end | f.route
+
+from (flow fixture.route.Order#total sink bodies() return) f
+select f.start, f.end, f.route
+-- 0 rows, complete, under flowDepth 16: f.start | f.end | f.route

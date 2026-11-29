@@ -27,6 +27,9 @@ fixture {
     // Call paths for the code built-in's reaches(a, b) (fixture.reach): its own scan, read by ReachesTest only, so the
     // main application's answers don't move.
     sourceSet("reach", release = 21, standalone = true)
+    // Flow paths from endpoints to a repository through a cache (fixture.route): its own scan, so the main
+    // application's answers don't move.
+    sourceSet("route", release = 21, standalone = true)
 }
 
 dependencies {
@@ -67,4 +70,7 @@ dependencies {
     // The reach application (fixture.reach): MVC, and a RestClient for its outbound call.
     "reachImplementation"("org.springframework.boot:spring-boot-starter-webmvc")
     "reachImplementation"("org.springframework.boot:spring-boot-starter-restclient")
+    // The route application (fixture.route): MVC, Spring Data Commons for Repository; caching is in spring-context.
+    "routeImplementation"("org.springframework.boot:spring-boot-starter-webmvc")
+    "routeImplementation"("org.springframework.data:spring-data-commons")
 }

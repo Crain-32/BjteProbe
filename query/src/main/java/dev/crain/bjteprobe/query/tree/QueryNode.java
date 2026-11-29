@@ -76,13 +76,23 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
      * @param param   the sink's parameter, when pinned
      * @param returns whether the sink is its methods' returns ({@code sink ... return}); never with {@code param}
      */
-    record Flow(Expr subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Long> param, boolean returns, List<Assume> assuming)
-            implements QueryNode {
+    /**
+     * {@code flow subject [source e] {through e} [sink e [param n | return]]}: {@code through} are the waypoints between
+     * the source and the sink, in order.
+     */
+    record Flow(Expr subject, Optional<Endpoint> source, List<Endpoint> through, Optional<Endpoint> sink, Optional<Long> param, boolean returns,
+            List<Assume> assuming) implements QueryNode {
         public Flow {
+            through = List.copyOf(through);
             assuming = List.copyOf(assuming);
             if (returns && (param.isPresent() || sink.isEmpty())) {
                 throw new IllegalArgumentException("'return' is a sink's, and never with 'param'");
             }
+        }
+
+        /** A flow with no waypoints. */
+        public Flow(Expr subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Long> param, boolean returns, List<Assume> assuming) {
+            this(subject, source, List.of(), sink, param, returns, assuming);
         }
 
         /** A flow whose sink, if any, is its methods' parameters. */
@@ -92,7 +102,7 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
 
         @Override
         public Flow assuming(List<Assume> assumptions) {
-            return new Flow(subject, source, sink, param, returns, assumptions);
+            return new Flow(subject, source, through, sink, param, returns, assumptions);
         }
     }
 

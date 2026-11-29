@@ -21,7 +21,7 @@ final class Vals {
                 yield new Val.ArrayOf(array.component(), array.site(), elements, array.anyIndex().map(any -> transform(any, step)));
             }
             case Val.Call call -> new Val.Call(call.method(), call.receiver().map(receiver -> transform(receiver, step)),
-                    all(call.args(), step), call.site());
+                    all(call.args(), step), call.site(), call.through());
             case Val.Fn fn -> new Val.Fn(fn.iface(), fn.method(), fn.impl(), fn.kind(), all(fn.captured(), step));
             case Val.Concat concat -> concat(concat.parts().stream().map(part -> switch (part) {
                 case Val.Concat.Text text -> (Val.Concat.Part) text;
@@ -131,7 +131,7 @@ final class Vals {
                 yield new Val.ArrayOf(array.component(), array.site(), elements, array.anyIndex().map(any -> truncate(any, below)));
             }
             case Val.Call call -> new Val.Call(call.method(), call.receiver().map(receiver -> truncate(receiver, below)),
-                    all(call.args(), below), call.site());
+                    all(call.args(), below), call.site(), call.through());
             case Val.Fn fn -> new Val.Fn(fn.iface(), fn.method(), fn.impl(), fn.kind(), all(fn.captured(), below));
             case Val.Concat concat -> new Val.Concat(concat.parts().stream().map(part -> switch (part) {
                 case Val.Concat.Text text -> (Val.Concat.Part) text;

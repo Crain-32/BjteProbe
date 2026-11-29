@@ -360,11 +360,14 @@ class FlowSearchTest {
                 + " " + hit.field()).containsExactly("entry arg0 DERIVED entry p1(q) null");
         FlowSearch.Parameters db = (method, index) -> Tri.of(method.name().equals("entry") && index == 0);
         assertThat(searcher().toSink(STRING, QUERY, Optional.empty(), db, FlowSearch.FLOW_DEPTH).hits()).isEmpty();
-        // A source alone: where the second and third parameters go, up to where they leave analysed code.
+        // A source alone: where the second and third parameters go, up to where they leave analysed code; shorter routes
+        // first.
         FlowSearch.Parameters both = (method, index) -> Tri.of(method.name().equals("entry") && index >= 1);
         assertThat(searcher().fromParameters(STRING, both, FlowSearch.FLOW_DEPTH).hits())
                 .extracting(hit -> hit.end().owner().simpleName() + "#" + hit.end().name() + " " + hit.at() + " " + hit.origin())
-                .containsExactly("Db#query arg0 p1(q)", "Db#save arg0 p2(other)");
+                .containsExactlyInAnyOrder("Db#query arg0 p1(q)", "Db#save arg0 p2(other)");
+        assertThat(searcher().fromParameters(STRING, both, FlowSearch.FLOW_DEPTH).hits()).extracting(hit -> hit.route().size())
+                .isSorted();
     }
 
     /**

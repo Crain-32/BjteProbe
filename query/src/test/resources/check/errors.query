@@ -106,3 +106,5 @@ from item i where startsWith(i.size, "1") select i
 from item i where endsWith(i.name) select i
 from item i where matches(i.name, "[a-") select i
 with maxDepth { exists item i }
+// A waypoint is methods or call sites, not parameters (Strings, in this toy flow).
+flow Base#name source Base#load(..) through (from klass k select k.name) sink Base#save(..)

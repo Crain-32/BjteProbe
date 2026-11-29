@@ -136,7 +136,8 @@ public sealed interface Result permits Result.Table, Result.Truth {
 
     /**
      * After a row: its truth when not TRUE, whether it rests on an ambiguous choice ({@code [AMBIGUOUS]}: TRUE then
-     * reads "may", one branch of several), whether it is partial (unless the summary said so), and what it assumes.
+     * reads "may", one branch of several), each recursion cycle it goes round once ({@code [RECURSIVE: a ↔ b]}),
+     * whether it is partial (unless the summary said so), and what it assumes.
      */
     private static String label(Fact<?> fact, boolean showPartial) {
         StringBuilder out = new StringBuilder();
@@ -146,6 +147,7 @@ public sealed interface Result permits Result.Table, Result.Truth {
         if (fact.ambiguous()) {
             out.append("  [AMBIGUOUS]");
         }
+        fact.recursions().stream().map(Evidence::cycle).distinct().forEach(cycle -> out.append("  [RECURSIVE: ").append(cycle).append(']'));
         if (showPartial && fact.completeness() == Completeness.PARTIAL) {
             out.append("  [partial]");
         }

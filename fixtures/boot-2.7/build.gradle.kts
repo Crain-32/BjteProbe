@@ -29,6 +29,9 @@ fixture {
     // Call paths for the code built-in's reaches(a, b) (fixture.reach): its own scan, read by ReachesTest only, so the
     // main application's answers don't move.
     sourceSet("reach", release = 11, standalone = true)
+    // Flow paths from endpoints to a repository through a cache (fixture.route): its own scan, so the main
+    // application's answers don't move.
+    sourceSet("route", release = 11, standalone = true)
 }
 
 dependencies {
@@ -74,4 +77,7 @@ dependencies {
     "beanparityImplementation"("jakarta.inject:jakarta.inject-api:2.0.1")
     // The reach application (fixture.reach): MVC, and a RestTemplate for its outbound call.
     "reachImplementation"("org.springframework.boot:spring-boot-starter-web")
+    // The route application (fixture.route): MVC, Spring Data Commons for Repository; caching is in spring-context.
+    "routeImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "routeImplementation"("org.springframework.data:spring-data-commons")
 }

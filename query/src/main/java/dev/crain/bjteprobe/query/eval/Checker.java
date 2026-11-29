@@ -1025,6 +1025,7 @@ public final class Checker {
             valid = false;
         }
         Optional<Plan.Endpoint> source = flow.source().map(endpoint -> endpoint(endpoint, def.get(), "source", scope));
+        List<Plan.Endpoint> through = flow.through().stream().map(endpoint -> endpoint(endpoint, def.get(), "waypoint", scope)).toList();
         Optional<Plan.Endpoint> sink = flow.sink().map(endpoint -> endpoint(endpoint, def.get(), "sink", scope));
         Optional<Integer> param = Optional.empty();
         if (flow.param().isPresent()) {
@@ -1041,10 +1042,11 @@ public final class Checker {
                     flow);
             valid = false;
         }
-        if (!valid || source.filter(Checker::invalid).isPresent() || sink.filter(Checker::invalid).isPresent()) {
+        if (!valid || source.filter(Checker::invalid).isPresent() || sink.filter(Checker::invalid).isPresent()
+                || through.stream().anyMatch(Checker::invalid)) {
             return new Plan.Invalid();
         }
-        return new Plan.FlowRows(def.get(), subject, source, sink, param, flow.returns());
+        return new Plan.FlowRows(def.get(), subject, source, through, sink, param, flow.returns());
     }
 
     private Plan.Endpoint endpoint(QueryNode.Endpoint endpoint, FlowDef<?> flow, String role, Scope scope) {
@@ -1063,10 +1065,14 @@ public final class Checker {
         if (rows.element() == Prim.ERROR || rows.element() == flow.methods()) {
             return new Plan.MethodRows(rows);
         }
-        if (flow.parameters().filter(type -> type == rows.element()).isPresent()) {
+        boolean waypoint = role.equals("waypoint");
+        if (!waypoint && flow.parameters().filter(type -> type == rows.element()).isPresent()) {
             return new Plan.ParameterRows(rows);
         }
-        String expected = flow.methods().name() + flow.parameters().map(type -> " or " + type.name()).orElse("");
+        if (waypoint && flow.calls().filter(type -> type == rows.element()).isPresent()) {
+            return new Plan.CallRows(rows);
+        }
+        String expected = flow.methods().name() + (waypoint ? flow.calls() : flow.parameters()).map(type -> " or " + type.name()).orElse("");
         error("TYPE_MISMATCH", "A flow's " + role + " is " + expected + " values, not " + rows.element().name() + " values", at);
         return new Plan.MethodRows(new Plan.Invalid());
     }
@@ -1076,6 +1082,7 @@ public final class Checker {
             case Plan.MethodReference reference -> reference.method().type() == Prim.ERROR;
             case Plan.MethodRows rows -> rows.methods() instanceof Plan.Invalid;
             case Plan.ParameterRows rows -> rows.parameters() instanceof Plan.Invalid;
+            case Plan.CallRows rows -> rows.calls() instanceof Plan.Invalid;
         };
     }
 

@@ -401,6 +401,8 @@ with timeout 600 {
 The deadline is armed when the statement runs, not when it is built; what a timed-out statement returns is in [the query language](query-language.md#settings).
 
 `Flow.of(...)` (spring's `dev.crain.bjteprobe.spring.flow.Flow`) builds a `flow`: `source`, `sink` (optionally with a parameter index), `sourceParameters`, `sinkParameters` and `sinkReturn` take a method term (`TypeRef.method`, `TypeRef.constructors()`), a definition's call or a one-column query of methods.
+`through` adds a waypoint between the source and the sink, as text's `through`; several are crossed in order.
+`through(...)` takes a method term (`TypeRef.method`), a definition's call (`Source<MethodRef>`) or a one-column query of methods, crossed by a call that runs one of them; `throughCalls(...)` takes a definition's call (`Source<CallSite>`) or a one-column query of `CallSite`s, crossed by that call.
 `.query()` is the flow on its own; `.as("f")` binds it like a relation:
 
 ```java
@@ -413,6 +415,20 @@ with domain spring {
     from (flow fixture.lineage.PayEntry#salary sink fixture.lineage.LedgerDto#new(..)) f
     where f.kind == "DIRECT"
     select f.start, f.at
+}
+```
+
+A waypoint with the route's calls read back (`repositoryReads`, `cachedCalls` and `bodies` are definitions, as the text's):
+
+```java
+Var<FlowRow> f = Flow.of(TypeRef.named("fixture.route.Order").field("total"))
+        .source(repositoryReads.call()).throughCalls(cachedCalls.call()).sinkReturn(bodies.call()).as("f");
+Query<Row2<MethodRef, List<CallSite>>> firstLeg = from(f).select(f.get(FlowRow.END), Dsl.at(f.get(FlowRow.LEGS), 0));
+```
+```
+with domain spring {
+    from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
+    select f.end, f.legs[0]
 }
 ```
 
@@ -510,4 +526,8 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() -> ...)` |
 | `reaches(m, A#x(..))`, `reaches(m, n)` | `CodeFunctions.REACHES.call(m, A.method("x"))`, `CodeFunctions.REACHES.call(m, n)` |
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |
+| `flow B#foo source A#x(..) through D#z(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).through(D.method("z")).sink(C.method("y"))` |
+| `flow o source reads() through cachedCalls() sink bodies() return` | `Flow.of(o).source(reads.call()).throughCalls(cachedCalls.call()).sinkReturn(bodies.call())` |
+| `f.route`, `f.legs` | `f.get(FlowRow.ROUTE)`, `f.get(FlowRow.LEGS)` |
+| `f.legs[0]` | `Dsl.at(f.get(FlowRow.LEGS), 0)` |
 | `where s.grammar == "httpSecurity"` | `TRACE.of(HttpSecurityGrammar.GRAMMAR)` |

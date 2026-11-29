@@ -485,6 +485,7 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `VERSION_INFERRED` | info | A component's version was inferred from what the code references |
 | `NO_BODY`, `LIBRARY_ABSENT` | warning | See [Versions bind late](#versions-bind-late) |
 | `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | info | `flow` stopped at `flowDepth` or a value bound, at a call nothing models, or at a value going round a recursive method a fourth time; the result is partial |
+| `TIMEOUT` | warning | `flow` reached the statement's `timeout` while following values: the routes found before it, shortest first, are the result, partial; longer ones weren't followed |
 | `SUMMARY_CYCLE` | info | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered |
 
 ## The library domains

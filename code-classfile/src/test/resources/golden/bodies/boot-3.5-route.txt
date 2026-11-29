@@ -1,0 +1,159 @@
+fixture.route.Order#<init>(Ljava/lang/Long;J)V
+  params v0(this) v1(id) v2(total)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.route.Order#id = v1
+    v0.fixture.route.Order#total = v2
+    return
+
+fixture.route.Order#getId()Ljava/lang/Long;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.route.Order#id
+    return v1
+
+fixture.route.Order#getTotal()J
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.route.Order#total
+    return v1
+
+fixture.route.OrderController#<init>(Lfixture/route/OrderService;)V
+  params v0(this) v1(service)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.route.OrderController#service = v1
+    return
+
+fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderController#service
+    v3 = virtual fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order; on v2(v1)
+    return v3
+
+fixture.route.OrderController#fresh(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderController#service
+    v3 = virtual fixture.route.OrderService#uncached(Ljava/lang/Long;)Lfixture/route/Order; on v2(v1)
+    return v3
+
+fixture.route.OrderController#self(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderController#service
+    v3 = virtual fixture.route.OrderService#viaSelf(Ljava/lang/Long;)Lfixture/route/Order; on v2(v1)
+    return v3
+
+fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;
+  params v0(this) v1(id) v2(code)
+  b0:
+    v3 = virtual java.lang.String#isEmpty()Z on v2()
+    if v3 eq 0/null then b2 else b1
+  b1:
+    v4 = getfield v0.fixture.route.OrderController#service
+    v5 = virtual fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order; on v4(v1)
+    return v5
+  b2:
+    v6 = getfield v0.fixture.route.OrderController#service
+    v7 = virtual fixture.route.OrderService#cachedByCode(Ljava/lang/String;)Lfixture/route/Order; on v6(v2)
+    return v7
+
+fixture.route.OrderController#walk(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderController#service
+    v3 = 3
+    v4 = virtual fixture.route.OrderService#walk(Ljava/lang/Long;I)Lfixture/route/Order; on v2(v1, v3)
+    return v4
+
+fixture.route.OrderController#ping(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderController#service
+    v3 = 2
+    v4 = virtual fixture.route.OrderService#ping(Ljava/lang/Long;I)Lfixture/route/Order; on v2(v1, v3)
+    return v4
+
+fixture.route.OrderService#<init>(Lfixture/route/OrderRepository;)V
+  params v0(this) v1(orders)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.route.OrderService#orders = v1
+    return
+
+fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderService#orders
+    v3 = interface fixture.route.OrderRepository#findById(Ljava/lang/Long;)Lfixture/route/Order; on v2(v1)
+    return v3
+
+fixture.route.OrderService#cachedByCode(Ljava/lang/String;)Lfixture/route/Order;
+  params v0(this) v1(code)
+  b0:
+    v2 = getfield v0.fixture.route.OrderService#orders
+    v3 = interface fixture.route.OrderRepository#findByCode(Ljava/lang/String;)Lfixture/route/Order; on v2(v1)
+    return v3
+
+fixture.route.OrderService#uncached(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderService#orders
+    v3 = interface fixture.route.OrderRepository#findById(Ljava/lang/Long;)Lfixture/route/Order; on v2(v1)
+    return v3
+
+fixture.route.OrderService#viaSelf(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = virtual fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order; on v0(v1)
+    return v2
+
+fixture.route.OrderService#walk(Ljava/lang/Long;I)Lfixture/route/Order;
+  params v0(this) v1(id) v2(depth)
+  b0:
+    if v2 ne 0/null then b2 else b1
+  b1:
+    v3 = getfield v0.fixture.route.OrderService#orders
+    v4 = interface fixture.route.OrderRepository#findById(Ljava/lang/Long;)Lfixture/route/Order; on v3(v1)
+    return v4
+  b2:
+    v5 = 1
+    v6 = isub(v2, v5)
+    v7 = virtual fixture.route.OrderService#walk(Ljava/lang/Long;I)Lfixture/route/Order; on v0(v1, v6)
+    return v7
+
+fixture.route.OrderService#ping(Ljava/lang/Long;I)Lfixture/route/Order;
+  params v0(this) v1(id) v2(n)
+  b0:
+    if v2 ne 0/null then b2 else b1
+  b1:
+    v3 = getfield v0.fixture.route.OrderService#orders
+    v4 = interface fixture.route.OrderRepository#findById(Ljava/lang/Long;)Lfixture/route/Order; on v3(v1)
+    return v4
+  b2:
+    v5 = 1
+    v6 = isub(v2, v5)
+    v7 = virtual fixture.route.OrderService#pong(Ljava/lang/Long;I)Lfixture/route/Order; on v0(v1, v6)
+    return v7
+
+fixture.route.OrderService#pong(Ljava/lang/Long;I)Lfixture/route/Order;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.route.OrderService#ping(Ljava/lang/Long;I)Lfixture/route/Order; on v0(v1, v2)
+    return v3
+
+fixture.route.RouteApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.route.RouteApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.route.RouteApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+

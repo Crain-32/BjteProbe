@@ -392,7 +392,10 @@ public final class Parser {
         return key;
     }
 
-    /** {@code flow subject (source endpoint [sink endpoint [param n | return]] | sink endpoint [param n | return])}. */
+    /**
+     * {@code flow subject [source endpoint] {through endpoint} [sink endpoint [param n | return]]}, with a source or a
+     * sink.
+     */
     private QueryNode.Flow flow() {
         Token<Kind> start = expectWord("flow");
         Expr subject = unary();
@@ -403,6 +406,11 @@ public final class Parser {
         if (isWord(peek(), "source")) {
             advance();
             source = Optional.of(endpoint());
+        }
+        List<QueryNode.Endpoint> through = new java.util.ArrayList<>();
+        while (isWord(peek(), "through")) {
+            advance();
+            through.add(endpoint());
         }
         if (isWord(peek(), "sink")) {
             advance();
@@ -429,7 +437,7 @@ public final class Parser {
         } else if (isWord(peek(), "return")) {
             throw error("EXPECTED_SINK", "'return' makes a sink its methods' returns; write 'sink ...' before it", peek().span());
         }
-        return node(new QueryNode.Flow(subject, source, sink, param, returns, assuming()), start);
+        return node(new QueryNode.Flow(subject, source, through, sink, param, returns, assuming()), start);
     }
 
     /** A method reference, a definition call, or a parenthesised query. */

@@ -13,6 +13,8 @@ import java.util.Comparator;
 public record Evidence(String fact, Location at) implements Comparable<Evidence> {
     /** What an ambiguity note's text starts with. */
     public static final String AMBIGUOUS = "AMBIGUOUS: ";
+    /** What a recursion note's text starts with. */
+    public static final String RECURSIVE = "RECURSIVE: ";
 
     private static final Comparator<Evidence> ORDER = Comparator.comparing(Evidence::at).thenComparing(Evidence::fact);
 
@@ -24,6 +26,29 @@ public record Evidence(String fact, Location at) implements Comparable<Evidence>
      */
     public static Evidence ambiguous(String detail, Location at) {
         return new Evidence(AMBIGUOUS + detail, at);
+    }
+
+    /**
+     * A recursion note: what the fact rests on goes through methods that call each other (a recursion cycle), which it
+     * could go round again; it is read going round once. Results label a row carrying one {@code [RECURSIVE: a ↔ b]}.
+     *
+     * @param cycle the cycle's methods as the label names them ({@code OrderService#ping ↔ OrderService#pong})
+     * @param why   what the note says past the label
+     */
+    public static Evidence recursive(String cycle, String why, Location at) {
+        return new Evidence(RECURSIVE + cycle + ": " + why, at);
+    }
+
+    /** Whether this is a {@linkplain #recursive recursion note}. */
+    public boolean isRecursion() {
+        return fact.startsWith(RECURSIVE);
+    }
+
+    /** A recursion note's cycle, as its label names it. */
+    public String cycle() {
+        String rest = fact.substring(RECURSIVE.length());
+        int end = rest.indexOf(": ");
+        return end < 0 ? rest : rest.substring(0, end);
     }
 
     /** Whether this is an {@linkplain #ambiguous ambiguity note}. */

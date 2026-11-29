@@ -215,9 +215,19 @@ public sealed interface Val extends Comparable<Val> {
     }
 
     /** The result of a call nothing models: the method, what it was called on and with. */
-    record Call(MethodRef method, Optional<Val> receiver, List<Val> args, Site site) implements Val {
+    /**
+     * A call's result nothing answered. {@code through}: for a call a flow keeps visible (its source), the calls its
+     * result was returned across on the way here, nearest the call first, each once: the route a flow reports. Not
+     * rendered.
+     */
+    record Call(MethodRef method, Optional<Val> receiver, List<Val> args, Site site, List<Site> through) implements Val {
         public Call {
             args = List.copyOf(args);
+            through = List.copyOf(through);
+        }
+
+        public Call(MethodRef method, Optional<Val> receiver, List<Val> args, Site site) {
+            this(method, receiver, args, site, List.of());
         }
 
         @Override
@@ -227,7 +237,7 @@ public sealed interface Val extends Comparable<Val> {
 
         @Override
         public SortedSet<Source> sources() {
-            SortedSet<Source> all = union(set(new Source.Result(method, site)), args);
+            SortedSet<Source> all = union(set(new Source.Result(method, site, through)), args);
             receiver.ifPresent(value -> all.addAll(value.sources()));
             return all;
         }
@@ -406,7 +416,7 @@ public sealed interface Val extends Comparable<Val> {
             case Param param -> Optional.of(new Source.Param(param.index(), param.name()));
             case This ignored -> Optional.of(new Source.This());
             case Static field -> Optional.of(new Source.Static(field.field()));
-            case Call call -> Optional.of(new Source.Result(call.method(), call.site()));
+            case Call call -> Optional.of(new Source.Result(call.method(), call.site(), call.through()));
             case Obj obj -> Optional.of(new Source.Alloc(obj.type(), obj.site()));
             case Field field -> path(field.base()).map(base -> switch (base) {
                 case Source.Path existing -> existing.fields().size() >= Source.MAX_PATH

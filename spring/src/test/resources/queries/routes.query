@@ -1,0 +1,54 @@
+with domain spring { // every relation and function below is the spring domain's
+// Routes and waypoints, on each fixture's route application (fixture.route): handlers whose repository data comes back
+// through a @Cacheable service method, through an uncached one, through a self-call the cache proxy doesn't advise,
+// two ways out of one handler, and recursion (OrderService#walk calls itself; #ping and #pong call each other).
+
+def repositoryReads() =
+    from method m
+    where m.owner == org.springframework.data.repository.Repository and startsWith(m.name, "find")
+    select m
+
+def bodies() =
+    from handler h
+    where writesBody(h)
+    select h.method
+
+def cachedCalls() =
+    from method m, m.calls c, advice(c)* a
+    where a.family == "CACHE"
+    select c
+
+// Every endpoint that reads from a repository and uses a cache: a row per route through a cached call, the call that
+// reaches the cache closing the first leg. OrderController#either has two routes, so two rows.
+from (flow fixture.route.Order#total
+      source repositoryReads()
+      through cachedCalls()
+      sink bodies() return) f
+select f.end, f.legs[0], f.legs[1]
+
+// Without the waypoint, every route, shortest first: the uncached one, the self-call, and the recursive ones, read
+// going round their cycle once.
+from (flow fixture.route.Order#total source repositoryReads() sink bodies() return) f
+select f.end, f.route
+
+// A method as a waypoint: a call that runs it. The self-call through OrderService#viaSelf reaches OrderService#cached
+// without the proxy, so it isn't a cached call.
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#viaSelf(..) sink bodies() return) f
+select f.end, f.legs
+
+// Waypoints in order; the same call for two of them leaves the leg between them empty.
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() through cachedCalls() sink bodies() return) f
+select f.end, f.legs
+
+// A waypoint no route crosses before another: no flow, complete.
+flow fixture.route.Order#total source repositoryReads() through cachedCalls() through fixture.route.OrderService#uncached(..) sink bodies() return
+
+// A source alone, with a waypoint: where a repository read leaves analysed code (a handler's return, which nothing
+// here calls) through a cached call.
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls()) f
+select f.end, f.route
+
+// With a sink alone the route starts where the value is first seen: a repository read's crossings are a source's only.
+from (flow fixture.route.Order#total sink bodies() return) f
+select f.start, f.end, f.route
+}

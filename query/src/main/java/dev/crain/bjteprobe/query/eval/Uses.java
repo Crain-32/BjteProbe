@@ -74,6 +74,7 @@ final class Uses {
                 handle(flow.flow());
                 value(flow.subject());
                 flow.source().ifPresent(this::endpoint);
+                flow.through().forEach(this::endpoint);
                 flow.sink().ifPresent(this::endpoint);
             }
             case Plan.Navigate navigate -> {
@@ -95,6 +96,7 @@ final class Uses {
             case Plan.MethodReference reference -> value(reference.method());
             case Plan.MethodRows methods -> source(methods.methods());
             case Plan.ParameterRows parameters -> source(parameters.parameters());
+            case Plan.CallRows calls -> source(calls.calls());
         }
     }
 

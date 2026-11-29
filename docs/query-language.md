@@ -76,13 +76,13 @@ select      = "from" bindings [ "where" expr ] "select" expr { "," expr }
 orderKey    = keyExpr { "and" keyExpr } ;           (* keys merged into one order; left-associative *)
 keyExpr     = expr binding at least as tightly as "not" ;   (* a boolean and/or key is parenthesised *)
 exists      = "exists" bindings [ "where" expr ] ;
-flow        = "flow" subject ( "source" endpoint [ "sink" endpoint [ pin ] ]
-                             | "sink" endpoint [ pin ] ) ;
+flow        = "flow" subject ( "source" endpoint { "through" endpoint } [ "sink" endpoint [ pin ] ]
+                             | { "through" endpoint } "sink" endpoint [ pin ] ) ;
 pin         = "param" integer | "return" ;
 subject     = typeName [ "#" name ] ;               (* parsed as an expression; checked to be one of these *)
 endpoint    = methodRef                             (* A#x(..) *)
-            | qname "(" [ expr { "," expr } ] ")"   (* a definition returning methods or parameters *)
-            | "(" query ")" ;                       (* a subquery selecting methods or parameters *)
+            | qname "(" [ expr { "," expr } ] ")"   (* a definition returning methods, call sites or parameters *)
+            | "(" query ")" ;                       (* a subquery selecting methods, call sites or parameters *)
 bindings    = binding { "," binding } ;
 binding     = source name ;
 source      = name                                  (* a relation *)
@@ -325,7 +325,7 @@ Both parse back to the tree they print and run alike.
 
 ## Types
 
-`String`, `Int` (64-bit), `Bool` (TRUE, FALSE or UNKNOWN), `Location`, lists (`List<String>`), enums, and the entity types the schema registers (`Type`, `Method`, `Bean`, `Property`, ...).
+`String`, `Int` (64-bit), `Bool` (TRUE, FALSE or UNKNOWN), `Location`, lists (`List<String>`, and lists of lists: a flow row's `legs` is a `List<List<CallSite>>`), enums, and the entity types the schema registers (`Type`, `Method`, `Bean`, `Property`, ...).
 Entity types have attributes, read with `.name`.
 The language's own references:
 
@@ -345,6 +345,7 @@ A definition's parameter may name an enum type that a domain in scope registers 
 The same holds for a Java function's enum-typed parameter.
 
 **Lists.** A `List<E>` holds values of one type, as a `String[]` annotation element does, and prints as JSON writes an array (`["a", "b"]`).
+An element may itself be a list: `f.legs[0]` is the `List<CallSite>` that is the first element of `f.legs`.
 Selecting from a list works as in JSON paths and SpEL:
 
 - `x[0]` is the element at 0.
@@ -803,6 +804,11 @@ A class that isn't the application's (`String`, `UUID`: a library's or the JDK's
 A **source** is where a value comes out of a method (its return), a **sink** where it goes into one (its parameters).
 An endpoint is a method reference, matched as `m == A#x(..)` matches (that method on the type or a subtype: overrides, implementations, `new` for constructors), or a definition call or subquery selecting methods (`Method`; anything else is `TYPE_MISMATCH`).
 `param n` pins the sink's parameter.
+`through` adds **waypoints** between the source and the sink (below):
+
+```
+flow subject [source e] {through e} [sink e [param n | return]]
+```
 
 - **A source of parameters:** a definition call or subquery selecting `Parameter`s (`m.parameters p`) is where values **enter** those methods.
   A value is followed up from where it ends, through callers, until it is one of those parameters; `start` is the parameter's method.
@@ -820,7 +826,66 @@ An endpoint is a method reference, matched as `m == A#x(..)` matches (that metho
   Where Spring injects nothing into the receiver, `targets(c)` is `[]`, UNKNOWN, since only a bean the scan doesn't read (a library's) could fill it: the call matches none of the application's methods, and the method it names is a row only as UNKNOWN.
   The dispatch rules are in [domains](domains.md).
 
-A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1 for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via` (`Method`: whose code connects them) and `origin` (`String`: what the subject was read from).
+### Routes and waypoints
+
+A row is one **route**: the calls the value crossed from the source to the sink, in order.
+These are the source's call, each call its result was returned across, each call it was passed down through, and the sink's call (a `return` sink has no sink call).
+Two routes between the same ends are two rows.
+Rows are listed shortest route first, then by the calls' places.
+A route visits each method at most once, and a row is only for a route the value really crossed.
+
+A route through methods that call each other (a recursion cycle) is read going round the cycle once.
+Its row carries the label `[RECURSIVE: OrderService#ping ↔ OrderService#pong]`, naming the methods of the cycle (`Class#method`, ` ↔ ` between them), and an evidence line saying the route is read going round them once.
+
+A `through` waypoint is an endpoint written like a source or sink: a method reference `A#x(..)`, a definition call or a parenthesised subquery.
+It selects `Method`s, which a call that runs one of them crosses, or `CallSite`s, which that call crosses.
+Anything else is `TYPE_MISMATCH` ("A flow's waypoint is Method or CallSite values, not …"), and parameters can't be waypoints.
+Several `through`s are crossed in order.
+A route that doesn't cross every waypoint in order is no row.
+A waypoint no call crosses is a complete "no flow".
+
+`legs` cuts the route at its ends and waypoints.
+`legs[i]` is the calls from end i to end i+1, and the call that reaches a waypoint closes its leg.
+With no waypoint there is one leg, the whole route; two waypoints matched by the same call leave an empty leg between them; the legs together are the route.
+
+"Every endpoint that reads from a repository and uses a cache": the repository's `find` methods are the source, the calls the cache advises the waypoint, and the handlers that write their return as the body the sink.
+A bare `Repository` names Spring's stereotype annotation, so the repository type is written in full.
+
+```
+with domain spring {
+    def repositoryReads() = from method m where m.owner == org.springframework.data.repository.Repository and startsWith(m.name, "find") select m
+    def bodies() = from handler h where writesBody(h) select h.method
+    def cachedCalls() = from method m, m.calls c, advice(c)* a where a.family == "CACHE" select c
+    from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
+    select f.end, f.legs[0], f.legs[1]
+}
+```
+
+```
+-- 3 rows, complete, under flowDepth 16, scope App: f.end | f.legs[0] | f.legs[1]
+fixture.route.OrderController#cached(java.lang.Long) | [fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;:18@5 -> fixture.route.OrderRepository#findById(java.lang.Long), fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;:20@5 -> fixture.route.OrderService#cached(java.lang.Long)] | []
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;:20@5
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;:18@5 -> fixture.route.OrderRepository#findById(java.lang.Long), fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;:39@12 -> fixture.route.OrderService#cached(java.lang.Long)] | []
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#either @ fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;
+    …
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [fixture.route.OrderService#cachedByCode(Ljava/lang/String;)Lfixture/route/Order;:24@5 -> fixture.route.OrderRepository#findByCode(java.lang.String), fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;:41@21 -> fixture.route.OrderService#cachedByCode(java.lang.String)] | []
+    because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;
+    …
+```
+
+`either` has two routes, so two rows.
+The cached call closes the first leg, so `legs[1]`, the calls after it to the handler's return, is empty here.
+
+When a `flow` reaches the statement's `timeout` while following values, it keeps the routes found so far, found breadth first so shorter ones come first.
+The result is partial, never complete, with the warning `TIMEOUT` ("flow stopped at the statement's timeout: these are the routes found before it, shortest first; longer ones weren't followed").
+
+### The rows
+
+A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1 for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via` (`Method`: whose code connects them), `origin` (`String`: what the subject was read from), `route` (`List<CallSite>`: the calls the value crossed, in order) and `legs` (`List<List<CallSite>>`: the route cut at the ends and waypoints), both [above](#routes-and-waypoints).
 A bare `flow` statement lists its rows in one column, `flow`; a definition may return them; `from (flow ...) f` binds them.
 
 A row is a flow that **may** happen.
@@ -1262,6 +1327,7 @@ le.query:1:30: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a 
 | `RECURSION_NOT_SUPPORTED` | A definition that calls itself. |
 | `NO_FLOW` | No domain in scope says what `flow` means. |
 | `FLOW_SUBJECT`, `FLOW_PARAM` | A subject that is neither a field nor a class; `param n` or `return` on a sink of parameters. |
+| `TYPE_MISMATCH` (waypoint) | A `through` that selects neither `Method`s nor `CallSite`s (parameters included). |
 | `UNKNOWN_FILE`, `UNKNOWN_DEFINITION`, `IMPORTED_ERRORS`, `IMPORT_CYCLE` | `import def` problems (see [Importing definitions](#importing-definitions-from-another-file)). |
 | `INVALID_REGEX` | A literal pattern given to `matches` that isn't a Java regular expression. |
 | `LITERAL_CLASS_ABSENT` (warning) | A literal class name the scan has no class for. |
@@ -1292,6 +1358,7 @@ The code built-in's and `flow`'s:
 | `UNREADABLE_CLASSES`, `UNREADABLE_CODE` | A class, or a method's code, can't be read or lifted; what depends on it is partial. |
 | `NO_CODE_INDEX` | The scan has no index of the application's code to read call sites from. |
 | `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | Why a `flow` result is partial (see [`flow`](#flow)). |
+| `TIMEOUT` (warning, from `flow`) | A `flow` reached the statement's `timeout`: the routes found before it, shortest first, are the result, partial (see [Routes and waypoints](#routes-and-waypoints)). |
 | `SUMMARY_CYCLE` | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered (info; see [`flow`](#flow)). |
 
 The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.

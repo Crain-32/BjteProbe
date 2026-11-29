@@ -70,6 +70,10 @@ from (flow Base#name sink Base#save(..)) f select f.text
 flow Base#name sink Base#load(..) return
 flow Base#name source (from klass k select k.name) sink Base#load(..) return
 flow Base#name source Base#load(..) sink (from klass k select k.name)
+// Waypoints between the source and the sink, in order: methods (a reference, rows of klasses) or call sites (Ints, in
+// this toy flow).
+flow Base#name source Base#load(..) through Base#save(..) through (from klass k where k == Base select k) sink Base#save(String) param 0
+flow Base#name through (from klass k select 7) sink Base#load(..) return
 
 // Comparing a variable with an annotation symbol in a where clause narrows it, for the rest of its and chain and for
 // select, so the annotation's typed attributes can be read: == matches the annotation written directly or through a

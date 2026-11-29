@@ -1141,7 +1141,8 @@ public final class Evaluator {
                 case Plan.FlowRows flow -> {
                     Fact<?> subject = value(flow.subject(), env);
                     FlowDef.Request request = new FlowDef.Request(subject.value(), flow.source().map(endpoint -> endpoint(endpoint, env)),
-                            flow.sink().map(endpoint -> endpoint(endpoint, env)), flow.param(), flow.returns());
+                            flow.through().stream().map(endpoint -> endpoint(endpoint, env)).toList(), flow.sink().map(endpoint -> endpoint(endpoint, env)),
+                            flow.param(), flow.returns());
                     Rows<?> rows = checked(flow.flow(), null, () -> flow.flow().evaluate(request, this));
                     read(rows.completeness());
                     diagnostics.addAll(rows.diagnostics());
@@ -1425,6 +1426,8 @@ public final class Evaluator {
                 case Plan.MethodRows methods -> new FlowDef.Methods(rows(methods.methods(), env).stream()
                         .filter(fact -> fact.truth() != Tri.FALSE).<Fact<?>>map(fact -> fact).toList());
                 case Plan.ParameterRows parameters -> new FlowDef.Parameters(rows(parameters.parameters(), env).stream()
+                        .filter(fact -> fact.truth() != Tri.FALSE).<Fact<?>>map(fact -> fact).toList());
+                case Plan.CallRows calls -> new FlowDef.Calls(rows(calls.calls(), env).stream()
                         .filter(fact -> fact.truth() != Tri.FALSE).<Fact<?>>map(fact -> fact).toList());
             };
         }

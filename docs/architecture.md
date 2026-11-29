@@ -252,6 +252,7 @@ A flow follows a **subject** (a field, `B#foo`, or every field of a class, `B`) 
 flow B#foo source A#x(..)                 // forward: where does foo from A.x's return go?
 flow B#foo sink C#y(..)                   // backward: what reaches C.y's parameters?
 flow B#foo source A#x(..) sink C#y(..)    // both: the paths between them
+flow B#foo source A#x(..) through D#z(..) sink C#y(..)    // only the paths through a call that runs D.z
 ```
 
 With the fixture's own classes, inside `with domain spring { ... }` (`param 1` pins the sink's parameter):
@@ -262,8 +263,8 @@ flow fixture.lineage.PayEntry#salary sink fixture.lineage.LedgerDto#new(..)
 flow fixture.lineage.LedgerRecord#salary source fixture.lineage.LedgerRecord#of(..) sink fixture.lineage.LedgerDto#new(..) param 1
 ```
 
-Rows are `FlowRow`s with `start`, `end`, `param`, `at` (where inside the value, `arg0.amount`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` stopped at a bound), `field`, `site`, `via` and `origin`.
-A row is a flow that *may* happen.
+Rows are `FlowRow`s with `start`, `end`, `param`, `at` (where inside the value, `arg0.amount`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` stopped at a bound), `field`, `site`, `via`, `origin`, `route` (the calls the value crossed, source to sink) and `legs` (the route cut at the ends and waypoints).
+A row is a flow that *may* happen, and one route: two routes between the same ends are two rows.
 The query module checks and binds `flow`; what it means is a `FlowDef` the spring domain registers, over `FlowSearch`:
 
 - **Only the methods between the ends are analysed** as the top level, with calls answered by models and by summaries, and calls resolved knowing the beans.
@@ -271,6 +272,8 @@ The query module checks and binds `flow`; what it means is a `FlowDef` the sprin
   A sourced flow analyses its source side; ends are looked for where both sides meet.
   A sink that may be a library's method has no sink side, since library code nothing follows may call it unseen; calls nothing follows (`FLOW_UNMODELLED`) are still looked for on the whole source side, or everywhere without a source, so the chop changes no answer.
   A source side that is empty (nothing calls the source) is a complete "no flow" with no method analysed.
+  Each `through` waypoint adds a side: the methods a value crossing it may be in (those whose code makes a call that runs the waypoint's methods, or is one of its call sites, and every caller above them).
+  The search is confined to the methods between all the sides, and a waypoint no call crosses gives a complete "no flow".
   Summaries of callees outside the chop are computed where a call needs them.
   A sink-only flow reads the search with every method analysed, which `targets(c)` reads too; a sourced one is kept per scan, version context, source and chop, over summaries kept per source.
 - **Sink only** reads the arguments at each call of a sink for the subject: a read of its field, or an object of its class.
@@ -278,6 +281,9 @@ The query module checks and binds `flow`; what it means is a `FlowDef` the sprin
   Where the walk comes round to a method again (recursion), from the second time the value is followed as an opaque value of its sources, which going round again rarely changes, so the walk meets a value it followed before and ends; where it still changes, a fourth time round isn't followed (`FLOW_CYCLE`).
 - **Source and sink** is the same search, keeping only what came out of a source's return: the source's methods aren't summarised, so their results stay visible.
   It never runs once per (source, sink) pair.
+- **Routes.** The search follows values breadth first and each hit records the calls the value crossed (`FlowSearch.Hit.route`), visiting a method at most once on a route; a route through a recursion cycle is read going round it once and the row is labelled `[RECURSIVE: a ↔ b]`.
+  The spring domain turns each crossing into the code built-in's `CallSite` and cuts the route at the waypoints, matching each at the first call from where the last one was; a route that doesn't cross every waypoint in order is no row.
+  A search that reaches the statement's `timeout` keeps the routes found so far, shortest first, partial, with the warning `TIMEOUT`.
 - **Source only** looks below the source's callers for where its results leave analysed code: arguments of calls nothing answers, returns of methods nothing calls, static fields.
 - **Objects** are read through what their constructor and the method stored in them.
   An object met again inside itself isn't read again (a cycle cuts nothing); objects of one allocation site nested in each other are read at most `flowDepth` deep (default 16).

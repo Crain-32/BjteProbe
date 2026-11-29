@@ -248,6 +248,9 @@ Each is a bug.
 
 - The JDK calling back into application objects is missed: `hashCode`/`equals` in `HashMap.put`, `toString` in `String.valueOf`, a comparator, `String.join` over an application `Iterable`, copy constructors, `addAll`, `List.copyOf`.
   Where the override writes, the answer is `TRUE` and should not be sure.
+- A `flow`'s route, with a sink alone (no source), starts where the value is first seen in the analysed code, so the calls a repository read was returned across before that aren't in it: `route` is `[]` for a handler that reads the repository itself.
+- A `flow`'s route lists the calls a value moved between methods through (returned across, passed down through), not the calls it goes into and comes back out of, such as a helper returning it.
+- A method as a `through` waypoint matches a call that runs that method, not a value merely being in it.
 - `flow` misses an application override of a JDK method that reads its receiver (a `HashMap` subclass whose `values()` reads `get("k")`).
 - A non-bean object's field holding a lambda of an application interface.
 - The grammar tracer follows an application helper by the method named, not its overrides.

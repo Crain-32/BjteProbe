@@ -117,6 +117,7 @@ public final class Printer {
             case QueryNode.Flow flow -> {
                 out.append("flow ").append(expr(flow.subject(), POSTFIX));
                 flow.source().ifPresent(source -> out.append(separator).append("source ").append(endpoint(source)));
+                flow.through().forEach(through -> out.append(separator).append("through ").append(endpoint(through)));
                 flow.sink().ifPresent(sink -> out.append(separator).append("sink ").append(endpoint(sink)));
                 flow.param().ifPresent(param -> out.append(" param ").append(param));
                 if (flow.returns()) {

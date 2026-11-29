@@ -642,13 +642,14 @@ public final class TestSchema implements SchemaProvider {
     public static final FlowDef<Step> FLOW = FlowDef.of(Step.TYPE, Klass.TYPE, (request, context) -> {
         String subject = request.subject() instanceof MemberRef.Field field ? field.render() : ((TypeSym) request.subject()).id();
         String text = subject + request.source().map(endpoint -> " from " + describe(endpoint)).orElse("")
+                + request.through().stream().map(endpoint -> " via " + describe(endpoint)).collect(java.util.stream.Collectors.joining())
                 + request.sink().map(endpoint -> " to " + describe(endpoint)).orElse("")
                 + request.param().map(param -> " param " + param).orElse("") + (request.returns() ? " return" : "") + " depth "
                 + context.setting(MAX_DEPTH);
         boolean empty = java.util.stream.Stream.of(request.source(), request.sink()).flatMap(java.util.Optional::stream)
                 .anyMatch(endpoint -> endpoint instanceof FlowDef.Methods methods && methods.methods().isEmpty());
         return new Rows<>(List.of(Fact.of(new Step(text))), empty ? Completeness.PARTIAL : Completeness.COMPLETE, List.of(), List.of());
-    }).withParameters(Prim.STRING);
+    }).withParameters(Prim.STRING).withCalls(Prim.INT);
 
     private static String describe(FlowDef.Endpoint endpoint) {
         return switch (endpoint) {
@@ -657,6 +658,8 @@ public final class TestSchema implements SchemaProvider {
                     .collect(java.util.stream.Collectors.joining(", ", "[", "]"));
             case FlowDef.Parameters parameters -> parameters.parameters().stream().map(fact -> (String) fact.value())
                     .collect(java.util.stream.Collectors.joining(", ", "params [", "]"));
+            case FlowDef.Calls calls -> calls.calls().stream().map(fact -> String.valueOf(fact.value()))
+                    .collect(java.util.stream.Collectors.joining(", ", "calls [", "]"));
         };
     }
 

@@ -48,12 +48,25 @@ Document imports=[]
       columns[0]: Get attribute="name"
         target: Name name="f"
   statements[3]: Run
-    query: Flow param=1 returns=false assuming=[]
+    query: Flow through=[] param=1 returns=false assuming=[]
       subject: FieldRef type="com.acme.Orders" name="total"
       source: MethodRef type="com.acme.Repo" name="find"
       sink: MethodRef type="RestTemplate" name="exchange"
   statements[4]: Run
-    query: Flow returns=false assuming=[]
+    query: Flow param=1 returns=false assuming=[]
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      through[0]: MethodRef type="com.acme.Cache" name="get"
+      through[1]: Invoke function="cached" args=[]
+      through[2]: Subquery
+        query: Select groupedBy=[] orderedBy=[] assuming=[]
+          from: From
+            bindings[0]: Binding name="m"
+              source: Relation name="method"
+          columns[0]: Name name="m"
+      sink: MethodRef type="RestTemplate" name="exchange"
+  statements[5]: Run
+    query: Flow through=[] returns=false assuming=[]
       subject: Get attribute="Orders"
         target: Get attribute="acme"
           target: Name name="com"
@@ -66,7 +79,7 @@ Document imports=[]
               left: Name name="m"
               right: MethodRef type="RestTemplate" name="exchange"
           columns[0]: Name name="m"
-  statements[5]: Definition name="outbound" params=[]
+  statements[6]: Definition name="outbound" params=[]
     body: Select groupedBy=[] orderedBy=[] assuming=[]
       from: From
         bindings[0]: Binding name="m"
@@ -75,14 +88,14 @@ Document imports=[]
           left: Name name="m"
           right: MethodRef type="RestTemplate" name="exchange"
       columns[0]: Name name="m"
-  statements[6]: Run
-    query: Flow returns=false
+  statements[7]: Run
+    query: Flow through=[] returns=false
       subject: FieldRef type="com.acme.Orders" name="total"
       source: MethodRef type="com.acme.Repo" name="find"
       assuming[0]: AssumeCall name="profiles"
         args[0]: Str value="prod"
-  statements[7]: Run
-    query: Flow returns=true assuming=[]
+  statements[8]: Run
+    query: Flow through=[] returns=true assuming=[]
       subject: FieldRef type="com.acme.Orders" name="total"
       source: MethodRef type="com.acme.Repo" name="find"
       sink: Subquery
@@ -95,8 +108,8 @@ Document imports=[]
                 target: Name name="m"
               right: Str value="get"
           columns[0]: Name name="m"
-  statements[8]: Run
-    query: Flow param=0 returns=false assuming=[]
+  statements[9]: Run
+    query: Flow through=[] param=0 returns=false assuming=[]
       subject: Name name="String"
       source: Subquery
         query: Select groupedBy=[] orderedBy=[] assuming=[]
@@ -112,20 +125,20 @@ Document imports=[]
               right: Int value=0
           columns[0]: Name name="p"
       sink: MethodRef type="com.acme.Db" name="run"
-  statements[9]: Run
-    query: Flow returns=true
+  statements[10]: Run
+    query: Flow through=[] returns=true
       subject: Get attribute="Orders"
         target: Get attribute="acme"
           target: Name name="com"
       sink: MethodRef type="com.acme.Api" name="get"
       assuming[0]: AssumeCall name="profiles"
         args[0]: Str value="prod"
-  statements[10]: Run
+  statements[11]: Run
     query: Select groupedBy=[] orderedBy=[] assuming=[]
       from: From
         bindings[0]: Binding name="f"
           source: Subquery
-            query: Flow returns=false assuming=[]
+            query: Flow through=[] returns=false assuming=[]
               subject: FieldRef type="com.acme.Orders" name="total"
               sink: Invoke function="outbound" args=[]
         where: Binary op=EQ
@@ -136,15 +149,15 @@ Document imports=[]
         target: Name name="f"
       columns[1]: Get attribute="at"
         target: Name name="f"
-  statements[11]: With
+  statements[12]: With
     settings[0]: Setting name="maxDepth"
       value: Int value=12
     body[0]: Run
-      query: Flow param=0 returns=false assuming=[]
+      query: Flow through=[] param=0 returns=false assuming=[]
         subject: FieldRef type="com.acme.Orders" name="total"
         source: MethodRef type="com.acme.Repo" name="find"
         sink: Invoke function="outbound" args=[]
-  statements[12]: With
+  statements[13]: With
     settings[0]: Setting name="scope"
       value: Items
         items[0]: Word word="App"
@@ -178,6 +191,13 @@ select f.name
 
 flow com.acme.Orders#total
 source com.acme.Repo#find(..)
+sink RestTemplate#exchange(..) param 1
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+through com.acme.Cache#get(..)
+through cached()
+through (from method m select m)
 sink RestTemplate#exchange(..) param 1
 
 flow com.acme.Orders

@@ -123,6 +123,11 @@ public record Fact<T>(T value, Tri truth, Completeness completeness, List<Eviden
         return false;
     }
 
+    /** The {@linkplain Evidence#recursive recursion notes} among the evidence: the cycles it goes round once. */
+    public List<Evidence> recursions() {
+        return evidence.stream().filter(Evidence::isRecursion).toList();
+    }
+
     /** The {@linkplain Evidence#ambiguous ambiguity notes} among the evidence: why the fact is only one branch. */
     public List<Evidence> ambiguities() {
         return evidence.stream().filter(Evidence::isAmbiguity).toList();
