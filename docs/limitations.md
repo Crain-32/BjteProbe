@@ -88,6 +88,7 @@ These are constants in the code, most with their reason in the Javadoc beside th
 | Field path in a value's source | 4 fields | The path is kept to 4 and marked `cut` | `Source.MAX_PATH` |
 | Targets of one virtual call (class hierarchy) | 4 | The call is unknown | `Summaries.Options.DEFAULTS`, `ChaResolver` |
 | Rounds to settle one recursion cycle of summaries | 4 widen, 12 give up | From round 4 a call inside the cycle answers with what the callee returns made opaque (keeping its sources); a cycle not settled after 12 rounds leaves its calls unanswered, with `SUMMARY_CYCLE` (info) | `Summaries.WIDEN_AFTER`, `Summaries.MAX_ROUNDS` |
+| Summaries computed one inside another on the stack | 256 | The search starts again from the method it reached, so a chain of any length is read through; only a recursion cycle longer than 256 methods is cut, its calls past the bound unanswered, with `SUMMARY_DEPTH` (info) | `Summaries.MAX_NESTING` |
 | Times `flow` follows a value round one recursive method | 3 | The fourth time round isn't followed, with `FLOW_CYCLE` (info), and the result is `partial` | `FlowSearch` |
 | Helpers and lambdas a grammar trace follows into | 6 deep | A `CUT` step on the trace | `Tracer.MAX_NESTING` |
 | Placeholder keys followed through each other's values | 32 | `PLACEHOLDER_TOO_DEEP`, unresolved | `Environment.MAX_HOPS` |
@@ -260,6 +261,7 @@ Each is a bug.
 - `flow` doesn't follow a value one method stores in the heap (a field, a library's collection) and another reads back, and an object holding the subject counts by its static type only (a parameter declared `Object` doesn't).
 - Summaries are context-insensitive.
   Summaries have no depth bound; those of a recursive cycle are solved together, so a summary is the same whichever method was asked first, but a cycle that doesn't settle (`SUMMARY_CYCLE`) leaves the calls inside it unanswered.
+  A recursion cycle longer than 256 methods is cut where summaries nest 256 deep (`SUMMARY_DEPTH`), and what it answers then depends on which of its methods was asked first.
   `flow` stops following a value round a recursive method after three times (`FLOW_CYCLE`), so a flow only a fourth time round would show is missed, and the result says partial.
 - The heap is flow-insensitive and keyed by allocation site: a field stored twice (two values in one constructor, say) reads as either value, not the last one written.
 - Objects returned by one factory method share its allocation site, so two of them share heap fields.

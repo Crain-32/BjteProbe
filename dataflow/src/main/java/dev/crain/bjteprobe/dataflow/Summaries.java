@@ -342,11 +342,68 @@ public final class Summaries implements Calls, MethodModel.Context {
     }
 
     /**
+     * How many summaries may be computed one inside another on the stack ({@link #nesting}). Past it the search
+     * unwinds, as a cancel does, and starts again from the method it had reached ({@link #summary(Key)}): a chain of
+     * calls of any length is read through, with the Java stack never deeper than this many summaries.
+     */
+    static final int MAX_NESTING = 256;
+
+    /** Summaries being computed one inside another on this search's stack ({@link #compute}). */
+    private int nesting;
+    /** Set while a recursion cycle longer than {@link #MAX_NESTING} is read: past the bound its calls are cut. */
+    private boolean cutting;
+
+    /** Unwinds a search nested {@link #MAX_NESTING} deep, to start again from {@code key} ({@link #summary(Key)}). */
+    private static final class TooDeep extends dev.crain.bjteprobe.core.Cancellation.Cancelled {
+        private final transient Key key;
+
+        private TooDeep(Key key) {
+            this.key = key;
+        }
+    }
+
+    /**
+     * The summary for a call made from the body at the top of {@link #frames} ({@link #summaryAt}). The outermost call
+     * keeps a list of restarts on the heap: where the search got {@link #MAX_NESTING} deep, it unwinds to here, the
+     * method it reached is summarised first, from here, and the search starts again, finding that summary kept. As
+     * summaries don't depend on the order they are computed in, the answer is the same. A method that comes round
+     * again is in a recursion cycle longer than the bound, which no restart can finish: it is read again with the
+     * calls past the bound cut ({@code SUMMARY_DEPTH}).
+     */
+    private Optional<Summary> summary(Key key) {
+        if (nesting > 0) {
+            return summaryAt(key);
+        }
+        Deque<Key> restarts = new ArrayDeque<>();
+        Set<MethodRef> restarted = new HashSet<>();
+        boolean wasCutting = cutting;
+        try {
+            while (true) {
+                Key next = restarts.isEmpty() ? key : restarts.peek();
+                try {
+                    Optional<Summary> summary = summaryAt(next);
+                    if (restarts.isEmpty()) {
+                        return summary;
+                    }
+                    restarts.pop();
+                } catch (TooDeep deep) {
+                    if (!restarted.add(deep.key.method())) {
+                        cutting = true;
+                    }
+                    restarts.push(deep.key);
+                }
+            }
+        } finally {
+            cutting = wasCutting;
+        }
+    }
+
+    /**
      * The summary for a call made from the body at the top of {@link #frames}: final once its cycle is solved; while it
      * is being computed (a call back into a method whose summary is under way, or into the cycle being solved), its
      * current one, or none yet ({@link #BOTTOM}).
      */
-    private Optional<Summary> summary(Key key) {
+    private Optional<Summary> summaryAt(Key key) {
         MethodRef method = key.method();
         Optional<Summary> done = cache.get(key);
         if (done != null) {
@@ -369,6 +426,16 @@ public final class Summaries implements Calls, MethodModel.Context {
         Optional<Body> body = index.body(method).filter(found -> !found.blocks().isEmpty());
         if (body.isEmpty()) {
             cache.put(key, Optional.empty());
+            return Optional.empty();
+        }
+        if (nesting >= MAX_NESTING) {
+            if (!cutting) {
+                // Unwound as a cancel is: what was under way leaves no entry, and is computed again on the restart.
+                throw new TooDeep(key);
+            }
+            diagnostics.add(Diagnostic.info("SUMMARY_DEPTH", "Summaries nest " + MAX_NESTING + " deep in a recursion cycle longer than that, at "
+                    + method.owner().simpleName() + "#" + method.name() + "; the call is left unanswered", Location.member(method.owner().binaryName(),
+                    method.key().render())));
             return Optional.empty();
         }
         int mine = counter++;
@@ -428,10 +495,12 @@ public final class Summaries implements Calls, MethodModel.Context {
     private Optional<Summary> compute(MethodRef method, Body body) {
         Frame frame = new Frame(method);
         frames.push(frame);
+        nesting++;
         Flow flow;
         try {
             flow = Dataflow.analyze(body, Dataflow.entryValues(body), this);
         } finally {
+            nesting--;
             frames.pop();
         }
         List<Gap> gaps = frame.gaps.values().stream()

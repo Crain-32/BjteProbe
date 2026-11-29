@@ -219,6 +219,9 @@ Summaries have no depth bound; they are computed one recursion cycle at a time, 
 Tarjan's algorithm over the calls summaries follow finds the strongly connected components on demand, and the methods of a cycle are solved together: from no summary for any of them, each is computed in turn in a fixed (sorted) order, with calls among them answered by the others' current summaries, until a round changes no summary.
 After 4 rounds (`Summaries.WIDEN_AFTER`) a call inside the cycle answers with what the callee returns made opaque, keeping its sources; a cycle that hasn't settled after 12 rounds (`Summaries.MAX_ROUNDS`) leaves the calls inside it unanswered (gaps), with an info diagnostic `SUMMARY_CYCLE`.
 So a summary is the same whichever method was asked first.
+The Java stack holds at most 256 summaries computed one inside another (`Summaries.MAX_NESTING`): where the search gets that deep, it unwinds as a cancel does, the method it reached is summarised first, from the top, and the search starts again and finds that summary kept.
+A chain of calls of any length is read through this way, at about N²/256 extra steps for a chain of N, and the answer doesn't change.
+A recursion cycle longer than 256 methods can't be solved within the bound: its calls past it are left unanswered, with an info diagnostic `SUMMARY_DEPTH`.
 
 Call resolution starts from class hierarchy analysis (`ChaResolver`): static, special and constructor calls run what they name; a virtual call on an object allocated in view runs that class's method; any other runs the implementations the receiver's type and its application subtypes provide, up to a limit.
 The spring domain narrows it with the bean model.

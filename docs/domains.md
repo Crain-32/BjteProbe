@@ -487,6 +487,7 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | info | `flow` stopped at `flowDepth` or a value bound, at a call nothing models, or at a value going round a recursive method a fourth time; the result is partial |
 | `TIMEOUT` | warning | `flow` reached the statement's `timeout` while following values: the routes found before it, shortest first, are the result, partial; longer ones weren't followed |
 | `SUMMARY_CYCLE` | info | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered |
+| `SUMMARY_DEPTH` | info | A recursion cycle longer than 256 methods: summaries nest 256 deep inside it, so its calls past that are unanswered |
 
 ## The library domains
 
