@@ -1,6 +1,7 @@
 package dev.crain.bjteprobe.spring;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assumptions.assumeThat;
 
 import dev.crain.bjteprobe.codequery.CodeFacts;
@@ -16,6 +17,7 @@ import dev.crain.bjteprobe.query.eval.Result;
 import dev.crain.bjteprobe.query.schema.Schema;
 import dev.crain.bjteprobe.testkit.Fixtures;
 import dev.crain.bjteprobe.code.MethodRef;
+import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -106,11 +108,22 @@ class TimeoutTest {
     @Test
     void javaSetsItAsTextDoes() {
         Var<MethodRef> m = CodeFacts.METHOD.as("m");
-        Query<?> query = Settings.inheritAndOverride().timeout(600).call(() -> Dsl.from(m).where(m.get(dev.crain.bjteprobe.codequery.CodeTypes.METHOD_NAME)
-                .eq("greet")).select(m));
+        Query<?> query = Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() -> Dsl.from(m)
+                .where(m.get(dev.crain.bjteprobe.codequery.CodeTypes.METHOD_NAME).eq("greet")).select(m));
         assertThat(query.toText()).contains("with timeout 600 {");
         assertThat(Queries.parse(query.toText())).isEqualTo(query.document());
         assertThat(Queries.parse(query.toText())).isEqualTo(Queries.parse("with timeout 600 { from method m where m.name == \"greet\" select m }"));
+    }
+
+    /** Text counts whole seconds, so a Java timeout it can't write is refused rather than rounded. */
+    @Test
+    void javaRefusesATimeoutTextCantWrite() {
+        assertThatThrownBy(() -> Settings.inheritAndOverride().timeout(Duration.ofMillis(1500)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("whole number of seconds");
+        assertThatThrownBy(() -> Settings.inheritAndOverride().timeout(Duration.ofSeconds(-1)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(Settings.inheritAndOverride().timeout(Duration.ZERO).call(() -> Dsl.from(CodeFacts.METHOD.as("m"))
+                .select(CodeFacts.METHOD.as("m"))).toText()).contains("with timeout 0 {");
     }
 
     // ---- At a chosen check site (the test build's injection) ----

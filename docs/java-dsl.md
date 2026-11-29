@@ -384,10 +384,10 @@ with domain spring, callDepth 13 {
 
 Building it this way, rather than reading the setting when the query runs, means a query built inside `call(...)` may be run anywhere (only `StructuredTaskScope` forks inherit scoped values), and caches and results know what it was built with.
 Definitions keep no settings; they run under the statement that calls them.
-The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(600)` (`.with(Schema.TIMEOUT, 600L)`, seconds, 0 for no limit), and extra domains `.domain("spring")`.
+The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(Duration.ofMinutes(10))` (`.with(Schema.TIMEOUT, 600L)`, whole seconds, `Duration.ZERO` for no limit), and extra domains `.domain("spring")`.
 
 ```java
-Query<Row1<MethodRef>> patient = Settings.inheritAndOverride().timeout(600).call(() ->
+Query<Row1<MethodRef>> patient = Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() ->
         from(m).where(m.get(CodeTypes.METHOD_NAME).eq("greet")).select(m));
 ```
 ```
@@ -507,7 +507,7 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `from (from bean b select b.name) n` | `Dsl.subquery(query, "n")` |
 | `assuming profiles("prod"), config closed` | `.assuming(profiles("prod"), configClosed())` |
 | `with callDepth 10 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.CALL_DEPTH, 10L).call(() -> ...)` |
-| `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(600).call(() -> ...)` |
+| `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() -> ...)` |
 | `reaches(m, A#x(..))`, `reaches(m, n)` | `CodeFunctions.REACHES.call(m, A.method("x"))`, `CodeFunctions.REACHES.call(m, n)` |
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |
 | `where s.grammar == "httpSecurity"` | `TRACE.of(HttpSecurityGrammar.GRAMMAR)` |

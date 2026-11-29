@@ -83,7 +83,8 @@ public final class Schema {
      * deadline the statement stops at its next cancellation check site and keeps what it finished: the rows it had
      * produced, as a partial result with a {@code TIMEOUT} warning; an {@code exists} with no TRUE row by then is
      * UNKNOWN. It bounds every statement, whatever it reads, so it needs no domain: text {@code with timeout 600 { ... }},
-     * Java {@code Settings.inheritAndOverride().timeout(600)}. A result names it only where it stopped one.
+     * Java {@code Settings.inheritAndOverride().timeout(Duration.ofMinutes(10))}. A result names it only where it
+     * stopped one.
      */
     public static final SettingDef<Long> TIMEOUT = SettingDef.atLeast("timeout", 60, 0);
 

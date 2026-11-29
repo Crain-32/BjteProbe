@@ -4,6 +4,7 @@ import dev.crain.bjteprobe.query.schema.Domains;
 import dev.crain.bjteprobe.query.schema.Schema;
 import dev.crain.bjteprobe.query.schema.SettingDef;
 import dev.crain.bjteprobe.query.tree.Statement;
+import java.time.Duration;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -113,11 +114,18 @@ public final class Settings {
 
     /**
      * These settings, with {@code timeout} set ({@link Schema#TIMEOUT}): the Java side of
-     * {@code with timeout 600 { ... }}, how many seconds each statement built here may run (0: no limit). The same as
-     * {@code with(Schema.TIMEOUT, seconds)}.
+     * {@code with timeout 600 { ... }}, how long each statement built here may run ({@link Duration#ZERO}: no limit).
+     * Text counts whole seconds, so {@code timeout(Duration.ofMinutes(10))} prints {@code with timeout 600}; the same as
+     * {@code with(Schema.TIMEOUT, 600L)}.
+     *
+     * @throws IllegalArgumentException if {@code timeout} is negative or not a whole number of seconds, which text
+     *                                  can't write
      */
-    public Settings timeout(long seconds) {
-        return with(Schema.TIMEOUT, seconds);
+    public Settings timeout(Duration timeout) {
+        if (timeout.isNegative() || timeout.getNano() != 0) {
+            throw new IllegalArgumentException("a timeout is a whole number of seconds, 0 or more: " + timeout);
+        }
+        return with(Schema.TIMEOUT, timeout.toSeconds());
     }
 
     /** These settings, with {@code domains} in scope as well: {@code Settings.inheritAndOverride().domain("spring")}. */
