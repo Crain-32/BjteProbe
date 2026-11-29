@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.query.schema;
 
+import dev.crain.bjteprobe.core.Rendering;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,6 +52,11 @@ public final class ListType<E> implements QType<List<E>> {
     @Override
     public String render(List<E> value) {
         return value.stream().map(element::renderObject).collect(Collectors.joining(", ", "[", "]"));
+    }
+
+    @Override
+    public String display(Object value, Rendering rendering) {
+        return javaType().cast(value).stream().map(each -> element.display(each, rendering)).collect(Collectors.joining(", ", "[", "]"));
     }
 
     @Override

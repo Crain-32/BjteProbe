@@ -188,7 +188,8 @@ public final class Main {
         }
 
         private int run(QueryDocument document, QueryLibrary library, List<Source> sources, Output output) {
-            return ScanRun.run(document, library, sources.stream().map(ScanRun.Target::of).toList(), arguments.format(), output, err);
+            return ScanRun.run(document, library, sources.stream().map(ScanRun.Target::of).toList(), arguments.format(), arguments.verbosity(),
+                    output, err, ScanRun.Listener.NONE);
         }
 
         private String readQuery(Path file, String name) {

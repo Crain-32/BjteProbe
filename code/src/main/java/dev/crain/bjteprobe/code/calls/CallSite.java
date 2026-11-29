@@ -3,6 +3,7 @@ package dev.crain.bjteprobe.code.calls;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.ir.FieldRef;
 import dev.crain.bjteprobe.core.Location;
+import dev.crain.bjteprobe.core.Rendering;
 import java.util.Optional;
 
 /**
@@ -75,6 +76,11 @@ public record CallSite(MethodRef method, int index, CallKind kind, MethodRef tar
     /** {@code fixture.notify.Alerts#alert(Ljava/lang/String;)Ljava/lang/String;:14@5 -> fixture.notify.Notifier#send(java.lang.String)}. */
     public String render() {
         return location.render() + " -> " + Calls.render(target);
+    }
+
+    /** As {@code rendering} shows it: {@code f.n.Alerts#alert:14 -> f.n.Notifier#send(String)} where it is short. */
+    public String render(Rendering rendering) {
+        return rendering.full() ? render() : location.render(rendering) + " -> " + Calls.render(target, rendering);
     }
 
     @Override

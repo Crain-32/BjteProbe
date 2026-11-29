@@ -367,7 +367,7 @@ See [architecture](architecture.md#what-a-result-carries).
 
 ## Settings
 
-Settings (`flowDepth`, `scope`, `ignoreDeadCode`, `timeout`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
+Settings (`flowDepth`, `scope`, `ignoreDeadCode`, `timeout`, `verbosity`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
 A statement reads them **when it is built** and keeps them, printing them as a `with` block:
 
 ```java
@@ -384,7 +384,7 @@ with domain spring, flowDepth 32 {
 
 Building it this way, rather than reading the setting when the query runs, means a query built inside `call(...)` may be run anywhere (only `StructuredTaskScope` forks inherit scoped values), and caches and results know what it was built with.
 Definitions keep no settings; they run under the statement that calls them.
-The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(Duration.ofMinutes(10))` (`.with(Schema.TIMEOUT, 600L)`, whole seconds, `Duration.ZERO` for no limit), and extra domains `.domain("spring")`.
+The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(Duration.ofMinutes(10))` (`.with(Schema.TIMEOUT, 600L)`, whole seconds, `Duration.ZERO` for no limit), how results show call sites and places `.verbosity(Rendering.Verbosity.FULL)` (`.with(Schema.VERBOSITY, Rendering.Verbosity.FULL)`; a front end overrides it with `result.render(Rendering.Verbosity.SHORT)` or `result.withVerbosity(..)`), and extra domains `.domain("spring")`.
 
 ```java
 Query<Row1<MethodRef>> patient = Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() ->
@@ -524,6 +524,7 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `assuming profiles("prod"), config closed` | `.assuming(profiles("prod"), configClosed())` |
 | `with flowDepth 32 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 32L).call(() -> ...)` |
 | `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() -> ...)` |
+| `with verbosity full { ... }` | `Settings.inheritAndOverride().verbosity(Rendering.Verbosity.FULL).call(() -> ...)` |
 | `reaches(m, A#x(..))`, `reaches(m, n)` | `CodeFunctions.REACHES.call(m, A.method("x"))`, `CodeFunctions.REACHES.call(m, n)` |
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |
 | `flow B#foo source A#x(..) through D#z(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).through(D.method("z")).sink(C.method("y"))` |

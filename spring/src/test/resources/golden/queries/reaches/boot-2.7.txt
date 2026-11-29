@@ -3,15 +3,15 @@ where m.owner.simpleName == "OrderController" and m.name == "place" and m.owner.
 select m, reaches(m, port), reaches(m, handler)
 -- 1 row, complete, under scope App: m | reaches(m, port) | reaches(m, handler)
 fixture.proxies.OrderController#place(fixture.proxies.Order) | TRUE | FALSE
-    because reaches fixture.proxies.AuditPort#record(java.lang.String): fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderService#place(fixture.proxies.Order) -> fixture.proxies.AuditPort#record(java.lang.String) @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:43@10
+    because reaches fixture.proxies.AuditPort#record(java.lang.String): fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderService#place(fixture.proxies.Order) -> fixture.proxies.AuditPort#record(java.lang.String) @ f.p.OrderController#place:43
 
 from method m, method port, method handler
 where m.owner.simpleName == "OrderController" and m.name == "place" and m.owner.package == "fixture.proxies" and port.owner.simpleName == "AuditPort" and port.name == "record" and handler.owner.simpleName == "AuditHandler" and handler.name == "invoke"
 select m, reaches(m, port), reaches(m, handler)
 -- 1 row, complete, under scope App: m | reaches(m, port) | reaches(m, handler)
 fixture.proxies.OrderController#place(fixture.proxies.Order) | TRUE | TRUE
-    because reaches fixture.proxies.AuditPort#record(java.lang.String): fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderService#place(fixture.proxies.Order) -> fixture.proxies.AuditPort#record(java.lang.String) @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:43@10
-    because reaches fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]): fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderService#place(fixture.proxies.Order) -> fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) @ fixture.proxies.OrderController#place(Lfixture/proxies/Order;)Ljava/lang/String;:43@10
+    because reaches fixture.proxies.AuditPort#record(java.lang.String): fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderService#place(fixture.proxies.Order) -> fixture.proxies.AuditPort#record(java.lang.String) @ f.p.OrderController#place:43
+    because reaches fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]): fixture.proxies.OrderController#place(fixture.proxies.Order) -> fixture.proxies.OrderService#place(fixture.proxies.Order) -> fixture.proxies.AuditHandler#invoke(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) @ f.p.OrderController#place:43
 
 from inReach("ReachController") m
 where m.name != "new"

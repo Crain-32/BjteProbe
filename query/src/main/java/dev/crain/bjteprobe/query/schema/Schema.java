@@ -2,6 +2,7 @@ package dev.crain.bjteprobe.query.schema;
 
 import dev.crain.bjteprobe.core.Applicability;
 import dev.crain.bjteprobe.core.Component;
+import dev.crain.bjteprobe.core.Rendering;
 import dev.crain.bjteprobe.core.Symbol;
 import dev.crain.bjteprobe.core.Symbol.TypeSym;
 import dev.crain.bjteprobe.core.Version;
@@ -24,6 +25,8 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import dev.crain.bjteprobe.query.dsl.Def;
+import dev.crain.bjteprobe.query.text.Printer;
+import dev.crain.bjteprobe.query.tree.Statement;
 
 /**
  * Everything a query can name: relations and the strategies that extract them, functions, assumptions, settings,
@@ -87,6 +90,31 @@ public final class Schema {
      * stopped one.
      */
     public static final SettingDef<Long> TIMEOUT = SettingDef.atLeast("timeout", 60, 0);
+
+    /** The {@code verbosity} setting's values, as text writes them: {@code short}, {@code full}. */
+    public static final EntityType<Rendering.Verbosity> VERBOSITY_TYPE = EntityType.of("Verbosity", Rendering.Verbosity.class,
+            Rendering.Verbosity::word);
+
+    /**
+     * The built-in setting {@code verbosity}: how a result shows call sites and the places evidence names, {@code short}
+     * by default ({@code f.r.OrderService#cached:18}, packages abbreviated as far as the result's classes allow) or
+     * {@code full} (binary names and JVM descriptors). Display only: it changes no answer, and no result header names
+     * it. Text {@code with verbosity full { ... }}, Java {@code Settings.inheritAndOverride().verbosity(Verbosity.FULL)};
+     * a front end's own option ({@code bprobe --verbosity}) overrides it.
+     */
+    public static final SettingDef<Rendering.Verbosity> VERBOSITY = SettingDef.of("verbosity", VERBOSITY_TYPE,
+            Rendering.Verbosity.SHORT, Schema::readVerbosity, verbosity -> new Statement.Word(verbosity.word()));
+
+    private static Rendering.Verbosity readVerbosity(Statement.SettingValue written) {
+        if (written instanceof Statement.Word word) {
+            for (Rendering.Verbosity verbosity : Rendering.Verbosity.values()) {
+                if (verbosity.word().equals(word.word())) {
+                    return verbosity;
+                }
+            }
+        }
+        throw new IllegalArgumentException("verbosity is short or full, not " + Printer.print(written));
+    }
 
     private static volatile Schema installed;
 
@@ -576,6 +604,7 @@ public final class Schema {
             type(Builtins.LOCATION);
             // Built in, but no query names its type.
             settings.put(DOMAIN.name(), DOMAIN);
+            settings.put(VERBOSITY.name(), VERBOSITY);
             setting(TIMEOUT);
         }
 

@@ -6,6 +6,7 @@ import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.TypeInfo;
 import dev.crain.bjteprobe.code.TypeName;
 import dev.crain.bjteprobe.code.ir.FieldRef;
+import dev.crain.bjteprobe.core.Rendering;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,24 @@ public final class Calls {
     public static String render(MethodRef method) {
         return method.owner().binaryName() + "#" + name(method)
                 + JvmType.parameters(method.descriptor()).stream().map(JvmType::render).collect(Collectors.joining(", ", "(", ")"));
+    }
+
+    /**
+     * As {@code rendering} shows a method: {@link #render(MethodRef)} in full; short, its class as the rendering names
+     * it and its parameter types by their simple names ({@code f.r.Orders#find(String)}).
+     */
+    public static String render(MethodRef method, Rendering rendering) {
+        if (rendering.full()) {
+            return render(method);
+        }
+        return rendering.className(method.owner().binaryName()) + "#" + name(method)
+                + JvmType.parameters(method.descriptor()).stream().map(type -> simple(type.render()))
+                        .collect(Collectors.joining(", ", "(", ")"));
+    }
+
+    /** {@code java.lang.String[]} as {@code String[]}, {@code a.b.Outer$Inner} as {@code Outer$Inner}. */
+    private static String simple(String type) {
+        return type.substring(type.lastIndexOf('.') + 1);
     }
 
     /** A method's name as queries write it: {@code new} for a constructor. */

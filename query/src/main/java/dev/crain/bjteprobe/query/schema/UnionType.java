@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.query.schema;
 
+import dev.crain.bjteprobe.core.Rendering;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -91,6 +92,16 @@ public final class UnionType implements QType<Object> {
         for (QType<?> member : members) {
             if (member.javaType().isInstance(value)) {
                 return member.renderObject(value);
+            }
+        }
+        return String.valueOf(value);
+    }
+
+    @Override
+    public String display(Object value, Rendering rendering) {
+        for (QType<?> member : members) {
+            if (member.javaType().isInstance(value)) {
+                return member.display(value, rendering);
             }
         }
         return String.valueOf(value);

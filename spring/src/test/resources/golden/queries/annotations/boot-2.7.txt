@@ -7,8 +7,8 @@ select a.element, a.kind, a.annotation, a.direct, a.root, a.source
 "fixture.methodsecurity.TenantService" | "TYPE" | org.springframework.stereotype.Indexed | FALSE | org.springframework.stereotype.Service | org.springframework.stereotype.Component
 "fixture.methodsecurity.TenantService#purge(java.lang.String)" | "METHOD" | fixture.methodsecurity.IsTenantAdmin | TRUE | fixture.methodsecurity.IsTenantAdmin | fixture.methodsecurity.TenantService#purge(Ljava/lang/String;)Ljava/lang/String;
 "fixture.methodsecurity.TenantService#purge(java.lang.String)" | "METHOD" | org.springframework.security.access.prepost.PreAuthorize | FALSE | fixture.methodsecurity.IsTenantAdmin | fixture.methodsecurity.IsTenantAdmin
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @PreAuthorize
@@ -24,8 +24,8 @@ select a.element, a.direct, a.value.text
 "fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | TRUE | "hasRole('ACCOUNTS') or #id == authentication.name"
 "fixture.methodsecurity.families.LedgerService#close()" | TRUE | "hasRole('ADMIN')"
 "fixture.reactive.ReactiveReportService#report(java.lang.String)" | TRUE | "hasRole('ADMIN')"
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a === @PreAuthorize
@@ -39,8 +39,8 @@ select a.element, a.value.text
 "fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | "hasRole('ACCOUNTS') or #id == authentication.name"
 "fixture.methodsecurity.families.LedgerService#close()" | "hasRole('ADMIN')"
 "fixture.reactive.ReactiveReportService#report(java.lang.String)" | "hasRole('ADMIN')"
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @PreAuthorize and a !== @PreAuthorize
@@ -48,24 +48,24 @@ select a.element, a.root, a.source, a.value.text
 -- 2 rows, complete, under scope App: a.element | a.root | a.source | a.value.text
 "fixture.methodsecurity.ReportService#audit(java.lang.String)" | fixture.methodsecurity.IsAuditor | fixture.methodsecurity.IsAuditor | "hasRole('AUDITOR') and"
 "fixture.methodsecurity.TenantService#purge(java.lang.String)" | fixture.methodsecurity.IsTenantAdmin | fixture.methodsecurity.IsTenantAdmin | "hasRole('ADMIN') and #tenant == authentication.name"
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a.element == "fixture.methodsecurity.TenantService#purge(java.lang.String)" and a != @PreAuthorize
 select a.annotation
 -- 1 row, complete, under scope App: a.annotation
 fixture.methodsecurity.IsTenantAdmin
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a.class == fixture.FixtureApplication and a.annotation.simpleName == "Indexed"
 select a.direct, a.root, a.source
 -- 1 row, complete, under scope App: a.direct | a.root | a.source
 FALSE | org.springframework.boot.autoconfigure.SpringBootApplication | org.springframework.boot.SpringBootConfiguration
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @PreAuthorize or a == @PostAuthorize
@@ -83,8 +83,8 @@ org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecuri
 org.springframework.security.access.prepost.PostAuthorize | "fixture.methodsecurity.families.FamiliesService#summary()" | "EXPRESSION" | FALSE
 org.springframework.security.access.prepost.PreAuthorize | "fixture.methodsecurity.families.LedgerService#close()" | "EXPRESSION" | FALSE
 org.springframework.security.access.prepost.PreAuthorize | "fixture.reactive.ReactiveReportService#report(java.lang.String)" | "EXPRESSION" | FALSE
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @PreAuthorize or a == @PostAuthorize
@@ -102,8 +102,8 @@ select a.element, a.@PostAuthorize.value.text, a.value.text
 "fixture.methodsecurity.families.FamiliesService#summary()" | "returnObject.length() < 100" | "returnObject.length() < 100"
 "fixture.methodsecurity.families.LedgerService#close()" | UNKNOWN | "hasRole('ADMIN')"
 "fixture.reactive.ReactiveReportService#report(java.lang.String)" | UNKNOWN | "hasRole('ADMIN')"
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @PreAuthorize
@@ -119,8 +119,8 @@ select a.element, a.text, a.malformed
 "fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | "hasRole('ACCOUNTS') or #id == authentication.name" | FALSE
 "fixture.methodsecurity.families.LedgerService#close()" | "hasRole('ADMIN')" | FALSE
 "fixture.reactive.ReactiveReportService#report(java.lang.String)" | "hasRole('ADMIN')" | FALSE
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where (a == @PreAuthorize or a == @PostAuthorize) and a.value.malformed
@@ -129,35 +129,35 @@ select a.element, a.value.problems
 "fixture.methodsecurity.IsAuditor" | "error MALFORMED_SPEL at 20: 'and' has no right operand"
 "fixture.methodsecurity.ReportService#export()" | "error MALFORMED_SPEL at 16: The expression ends without ')' to close the arguments"
 "fixture.methodsecurity.ReportService#audit(java.lang.String)" | "error MALFORMED_SPEL at 20: 'and' has no right operand"
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @PreAuthorize
 select a.element, evaluate(a.value)
 -- 10 rows, complete, under scope App: a.element | evaluate(a.value)
 "fixture.methodsecurity.AdminService#resetAll()" | UNKNOWN  [UNKNOWN]
-    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.AdminService#resetAll()Ljava/lang/String;
+    because hasRole(...) is a method of the evaluation context, which the running application has @ f.m.AdminService#resetAll
 "fixture.methodsecurity.IsAuditor" | UNKNOWN  [UNKNOWN]
-    because hasRole('AUDITOR') and is malformed SpEL, so Spring rejects it: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+    because hasRole('AUDITOR') and is malformed SpEL, so Spring rejects it: 'and' has no right operand @ f.m.IsAuditor
 "fixture.methodsecurity.IsTenantAdmin" | UNKNOWN  [UNKNOWN]
-    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.IsTenantAdmin
+    because hasRole(...) is a method of the evaluation context, which the running application has @ f.m.IsTenantAdmin
 "fixture.methodsecurity.ReportService#export()" | UNKNOWN  [UNKNOWN]
-    because hasRole('ADMIN' is malformed SpEL, so Spring rejects it: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+    because hasRole('ADMIN' is malformed SpEL, so Spring rejects it: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 "fixture.methodsecurity.ReportService#audit(java.lang.String)" | UNKNOWN  [UNKNOWN]
-    because hasRole('AUDITOR') and is malformed SpEL, so Spring rejects it: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
+    because hasRole('AUDITOR') and is malformed SpEL, so Spring rejects it: 'and' has no right operand @ f.m.IsAuditor
 "fixture.methodsecurity.TenantService#purge(java.lang.String)" | UNKNOWN  [UNKNOWN]
-    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.IsTenantAdmin
+    because hasRole(...) is a method of the evaluation context, which the running application has @ f.m.IsTenantAdmin
 "fixture.methodsecurity.families.AccountApi" | UNKNOWN  [UNKNOWN]
-    because isAuthenticated(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.families.AccountApi
+    because isAuthenticated(...) is a method of the evaluation context, which the running application has @ f.m.f.AccountApi
 "fixture.methodsecurity.families.AccountApi#account(java.lang.String)" | UNKNOWN  [UNKNOWN]
-    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.families.AccountApi#account(Ljava/lang/String;)Ljava/lang/String;
+    because hasRole(...) is a method of the evaluation context, which the running application has @ f.m.f.AccountApi#account
 "fixture.methodsecurity.families.LedgerService#close()" | UNKNOWN  [UNKNOWN]
-    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.methodsecurity.families.LedgerService#close()Ljava/lang/String;
+    because hasRole(...) is a method of the evaluation context, which the running application has @ f.m.f.LedgerService#close
 "fixture.reactive.ReactiveReportService#report(java.lang.String)" | UNKNOWN  [UNKNOWN]
-    because hasRole(...) is a method of the evaluation context, which the running application has @ fixture.reactive.ReactiveReportService#report(Ljava/lang/String;)Lreactor/core/publisher/Mono;
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+    because hasRole(...) is a method of the evaluation context, which the running application has @ f.r.ReactiveReportService#report
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @ConditionalOnExpression or a == @Value
@@ -165,18 +165,18 @@ select a.element, a.value.text, a.value.reading, a.value.problems, evaluate(a.va
 -- 7 rows, complete, under scope App: a.element | a.value.text | a.value.reading | a.value.problems | evaluate(a.value)
 "fixture.config.ExpressionConfig#retryingClient()" | "${fixture.retry.max-attempts} > 3" | "CONDITION" | UNKNOWN | "true"
 "fixture.config.ExpressionConfig#pdfReports()" | "${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'" | "CONDITION" | UNKNOWN | "false"
-    because #{${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'} uses the default for fixture.reports.enabled, fixture.reports.format, which the config files don't set @ fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
+    because #{${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'} uses the default for fixture.reports.enabled, fixture.reports.format, which the config files don't set @ f.c.ExpressionConfig#pdfReports
 "fixture.config.LimitsSettings#maxRequests" | "#{${fixture.retry.max-attempts:1} * 2}" | "TEMPLATE" | UNKNOWN | "10"
 "fixture.config.LimitsSettings#region" | "#{systemProperties['fixture.region'] ?: '${fixture.region:eu}'}" | "TEMPLATE" | UNKNOWN | UNKNOWN  [UNKNOWN]
-    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
-    because systemProperties is a bean or a property of the evaluation context, which the running application has @ fixture.config.LimitsSettings#region
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ f.c.LimitsSettings#region
+    because systemProperties is a bean or a property of the evaluation context, which the running application has @ f.c.LimitsSettings#region
 "fixture.config.UsersSettings#endpoint" | "${fixture.users-endpoint}" | "TEMPLATE" | UNKNOWN | "http://users-service/users"  [UNKNOWN]
-    because ${fixture.users-endpoint} reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ fixture.config.UsersSettings#endpoint
+    because ${fixture.users-endpoint} reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ f.c.UsersSettings#endpoint
 "fixture.config.UsersSettings#maxAttempts" | "${fixture.retry.max-attempts:1}" | "TEMPLATE" | UNKNOWN | "5"
 "fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 2" | "${fixture.feature}" | "TEMPLATE" | UNKNOWN | "off"  [UNKNOWN]
-    because ${fixture.feature} is set by a profile-specific document, and the runtime decides which profiles are active @ fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+    because ${fixture.feature} is set by a profile-specific document, and the runtime decides which profiles are active @ f.h.BindingController#attributes
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a == @Value
@@ -185,13 +185,13 @@ assuming profiles("staging")
 -- 5 rows, complete, under scope App: a.element | evaluate(a.value)
 "fixture.config.LimitsSettings#maxRequests" | "10"
 "fixture.config.LimitsSettings#region" | UNKNOWN  [UNKNOWN]
-    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
-    because systemProperties is a bean or a property of the evaluation context, which the running application has @ fixture.config.LimitsSettings#region
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ f.c.LimitsSettings#region
+    because systemProperties is a bean or a property of the evaluation context, which the running application has @ f.c.LimitsSettings#region
 "fixture.config.UsersSettings#endpoint" | "http://users-service.staging/users"  assuming profiles("staging")
 "fixture.config.UsersSettings#maxAttempts" | "5"
 "fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 2" | "off"  assuming profiles("staging")
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a.class == fixture.config.PropertiesConfig
@@ -203,8 +203,8 @@ org.springframework.context.annotation.PropertySource | TRUE | org.springframewo
 org.springframework.context.annotation.PropertySource | TRUE | org.springframework.context.annotation.PropertySource | "encoding=\"\", factory=org.springframework.core.io.support.PropertySourceFactory.class, ignoreResourceNotFound=false, name=\"\", value={\"classpath:b.properties\"}"
 org.springframework.stereotype.Component | FALSE | org.springframework.context.annotation.Configuration | "value=\"\""
 org.springframework.stereotype.Indexed | FALSE | org.springframework.context.annotation.Configuration | ""
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a.kind == "FIELD" or a.kind == "PARAMETER"
@@ -285,8 +285,8 @@ select a.element, a.annotation
 "fixture.web.GreetingController#greet(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
 "fixture.web.GreetingController#create(fixture.web.Greeting) param 0" | javax.validation.Valid
 "fixture.web.GreetingController#create(fixture.web.Greeting) param 0" | org.springframework.web.bind.annotation.RequestBody
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ fixture.methodsecurity.IsAuditor
-diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ fixture.methodsecurity.ReportService#export()Ljava/lang/String;
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('AUDITOR') and") is malformed SpEL, which Spring rejects: 'and' has no right operand @ f.m.IsAuditor
+diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed SpEL, which Spring rejects: The expression ends without ')' to close the arguments @ f.m.ReportService#export
 
 from annotation a
 where a.class.simpleName == "Service"

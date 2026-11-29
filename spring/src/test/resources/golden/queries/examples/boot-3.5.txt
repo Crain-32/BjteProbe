@@ -63,17 +63,17 @@ select b.name
 -- 10 rows, complete: b.name
 "auditConfig"
 "cloudOnlyService"  [UNKNOWN]
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 "expressionConfig"
 "featureConfig"
 "limitsSettings"
 "propertiesConfig"
 "retryingClient"
-    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ f.c.ExpressionConfig#retryingClient
 "stagingBanner"  [UNKNOWN]
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig#stagingBanner
 "stagingOnlyConfig"  [UNKNOWN]
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig
 "usersSettings"
 
 from configBeans() b
@@ -83,13 +83,13 @@ assuming config closed
 -- 8 rows, complete: b.name
 "auditConfig"
 "cloudOnlyService"  [UNKNOWN]
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 "expressionConfig"
 "featureConfig"
 "limitsSettings"
 "propertiesConfig"
 "retryingClient"
-    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ f.c.ExpressionConfig#retryingClient
 "usersSettings"
 
 from configBeans() b
@@ -99,17 +99,17 @@ assuming profiles("staging")
 -- 10 rows, complete: b.name
 "auditConfig"
 "cloudOnlyService"  [UNKNOWN]
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 "expressionConfig"
 "featureConfig"
 "limitsSettings"
 "propertiesConfig"
 "retryingClient"
-    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ f.c.ExpressionConfig#retryingClient
 "stagingBanner"  assuming profiles("staging")
-    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy") matches active profiles [staging] @ f.c.StagingOnlyConfig#stagingBanner
 "stagingOnlyConfig"  assuming profiles("staging")
-    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig
+    because @Profile("staging & !legacy") matches active profiles [staging] @ f.c.StagingOnlyConfig
 "usersSettings"
 
 from configBeans() b
@@ -119,13 +119,13 @@ assuming profiles("legacy"), config closed
 -- 8 rows, complete: b.name
 "auditConfig"
 "cloudOnlyService"  [UNKNOWN]
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 "expressionConfig"
 "featureConfig"
 "limitsSettings"
 "propertiesConfig"
 "retryingClient"
-    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ f.c.ExpressionConfig#retryingClient
 "usersSettings"
 
 from bean b
@@ -133,13 +133,13 @@ where b.name == "featureGreeting" or b.name == "stagingBanner" or b.name == "aud
 select b.name, enabled(b)
 -- 4 rows, complete: b.name | enabled(b)
 "auditTrail" | FALSE
-    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ fixture.config.AuditConfig#auditTrail()Ljava/lang/String;
+    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ f.c.AuditConfig#auditTrail
 "featureGreeting" | FALSE
-    because fixture.feature=off, not on @ fixture.config.FeatureConfig#featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting;
+    because fixture.feature=off, not on @ f.c.FeatureConfig#featureGreeting
 "fixtureClock" | UNKNOWN
-    because @ConditionalOnMissingBean is decided by the running application @ fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()Ljava/time/Clock;
+    because @ConditionalOnMissingBean is decided by the running application @ f.a.FixtureAutoConfiguration#fixtureClock
 "stagingBanner" | UNKNOWN
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig#stagingBanner
 
 from property p
 where p.key == "fixture.feature" or p.key == "spring.profiles"

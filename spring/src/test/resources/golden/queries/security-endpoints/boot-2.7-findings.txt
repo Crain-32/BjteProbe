@@ -112,7 +112,7 @@ orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
 "httpSecurity" | "auditChain" | /** (PATH_PATTERN) | "Access(hasRole, [\"AUDITOR\"])"
 "httpSecurity" | "reportsAgainChain" | /** (PATH_PATTERN) | "Access(permitAll)"
 "httpSecurity" | "loneChain" | /** (PATH_PATTERN) | "Access(authenticated)"  [UNKNOWN]
-    because @Profile("dev"): the config files activate no profiles, so the runtime decides which are active @ fixture.findings.loneconditional.LoneConditionalConfig#loneChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Profile("dev"): the config files activate no profiles, so the runtime decides which are active @ f.f.l.LoneConditionalConfig#loneChain
 diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -

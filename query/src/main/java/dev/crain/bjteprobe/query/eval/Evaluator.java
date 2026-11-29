@@ -459,7 +459,8 @@ public final class Evaluator {
                         rows = run.timedOut(select, timedOut);
                     }
                     yield new Result.Table(statement.text(), select.columnNames(), select.columns().stream().<QType<?>>map(Plan.Value::type).toList(),
-                            rows, run.completeness, run.diagnostics, run.read, statement.configurations());
+                            rows, run.completeness, run.diagnostics, run.read, statement.configurations(),
+                            FactStore.value(Schema.VERBOSITY, statement.settings()));
                 }
                 case Plan.Exists exists -> {
                     Fact<Tri> answer;
@@ -472,7 +473,8 @@ public final class Evaluator {
                         }
                         answer = run.timedOut(timedOut);
                     }
-                    yield new Result.Truth(statement.text(), answer, run.completeness, run.diagnostics, run.read, statement.configurations());
+                    yield new Result.Truth(statement.text(), answer, run.completeness, run.diagnostics, run.read, statement.configurations(),
+                            FactStore.value(Schema.VERBOSITY, statement.settings()));
                 }
             };
         }

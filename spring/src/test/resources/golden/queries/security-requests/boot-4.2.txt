@@ -62,7 +62,7 @@ orderedBy s.grammar, s.root, s.index
 "serverHttpSecurity" | fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 1 | "SecurityMatcher" | PATH_PATTERN | ["/web/**"] | /web/** (PATH_PATTERN)
 "serverHttpSecurity" | fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 3 | "AnyRequest" | UNKNOWN | UNKNOWN | /** (PATH_PATTERN)
 "serverHttpSecurity" | fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | 5 | "Match" | PATH_PATTERN | ["/web/admin/**"] | /web/admin/** (PATH_PATTERN)
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace s
 where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.kind == "SecurityMatcher" or s.kind == "Match" or s.kind == "Ignore") and not s.request.exact
@@ -71,19 +71,19 @@ orderedBy s.grammar, s.root, s.index
 -- 2 rows, partial: s.grammar | s.method | s.kind | s.matcherKind | s.request.dialect.kind | s.request.holes
 "httpSecurity" | fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | "Match" | CUSTOM | UNKNOWN | ["PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations()"]
 "serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match" | CUSTOM | UNKNOWN | ["new InternalNetworkMatcher()"]
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace p, trace m
 where p.grammar == "httpSecurity" and p.kind == "ServletPath" and m.grammar == "httpSecurity" and m.root == p.root and m.index == p.receiver
 select m.effect, p.servletPath, m.request
 -- 0 rows, partial: m.effect | p.servletPath | m.request
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace r, trace m
 where r.grammar == "httpSecurity" and (r.kind == "Access" or r.kind == "Not") and m.grammar == "httpSecurity" and m.root == r.root and m.index == r.matcher and m.kind == "Match" and m.matcherKind == "MVC"
 select m.effect, r.effect, r.skipped, m.request
 -- 0 rows, partial: m.effect | r.effect | r.skipped | m.request
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace c, trace m
 where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity") and c.kind == "SecurityMatcher" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == c.root and m.kind == "Match"
@@ -99,8 +99,8 @@ orderedBy c.grammar, c.root, m.index
 "httpSecurity" | /legacy-api/** (PATH_PATTERN) | /legacy-api/v[0-9]+/.* (REGEX) | TRUE | TRUE
 "httpSecurity" | /legacy-api/** (PATH_PATTERN) | GET /legacy-api/health (REGEX) | TRUE | TRUE
 "httpSecurity" | /legacy-api/** (PATH_PATTERN) | <?> (UNKNOWN) | UNKNOWN | UNKNOWN
-    because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether every request <?> (UNKNOWN) matches, /legacy-api/** (PATH_PATTERN) matches too isn't known @ fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:33@91
-    because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether some request matches both /legacy-api/** (PATH_PATTERN) and <?> (UNKNOWN) isn't known @ fixture.security.matchers.MatcherObjectsConfig#lambda$matcherChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:33@91
+    because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether every request <?> (UNKNOWN) matches, /legacy-api/** (PATH_PATTERN) matches too isn't known @ f.s.m.MatcherObjectsConfig#lambda$matcherChain$0:33
+    because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether some request matches both /legacy-api/** (PATH_PATTERN) and <?> (UNKNOWN) isn't known @ f.s.m.MatcherObjectsConfig#lambda$matcherChain$0:33
 "httpSecurity" | /legacy-api/** (PATH_PATTERN) | /legacy-api/ops/** (PATH_PATTERN) | TRUE | TRUE
 "httpSecurity" | /legacy-api/** (PATH_PATTERN) | /legacy-api/expr/** (PATH_PATTERN) | TRUE | TRUE
 "httpSecurity" | /accounts/** (PATH_PATTERN) | /accounts/signup/** (PATH_PATTERN) | TRUE | TRUE
@@ -112,12 +112,12 @@ orderedBy c.grammar, c.root, m.index
 "serverHttpSecurity" | /api/** (PATH_PATTERN) | /api/admin/**, /api/ops/** (PATH_PATTERN) | TRUE | TRUE
 "serverHttpSecurity" | /api/** (PATH_PATTERN) | DELETE /api/** (PATH_PATTERN) | TRUE | TRUE
 "serverHttpSecurity" | /api/** (PATH_PATTERN) | <?> (UNKNOWN) | UNKNOWN | UNKNOWN
-    because new InternalNetworkMatcher() isn't known, so whether every request <?> (UNKNOWN) matches, /api/** (PATH_PATTERN) matches too isn't known @ fixture.reactive.ReactiveSecurityConfig#lambda$apiChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V:39@96
-    because new InternalNetworkMatcher() isn't known, so whether some request matches both /api/** (PATH_PATTERN) and <?> (UNKNOWN) isn't known @ fixture.reactive.ReactiveSecurityConfig#lambda$apiChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V:39@96
+    because new InternalNetworkMatcher() isn't known, so whether every request <?> (UNKNOWN) matches, /api/** (PATH_PATTERN) matches too isn't known @ f.r.ReactiveSecurityConfig#lambda$apiChain$0:39
+    because new InternalNetworkMatcher() isn't known, so whether some request matches both /api/** (PATH_PATTERN) and <?> (UNKNOWN) isn't known @ f.r.ReactiveSecurityConfig#lambda$apiChain$0:39
 "serverHttpSecurity" | /api/** (PATH_PATTERN) | /api/audit/** (PATH_PATTERN) | TRUE | TRUE
 "serverHttpSecurity" | /web/** (PATH_PATTERN) | /web/login, /web/public/** (PATH_PATTERN) | TRUE | TRUE
 "serverHttpSecurity" | /web/** (PATH_PATTERN) | /web/admin/** (PATH_PATTERN) | TRUE | TRUE
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace a, trace b
 where a.grammar == "httpSecurity" and b.grammar == "httpSecurity" and a.kind == "Match" and a.matcherKind == "REQUEST" and "/accounts/{username}/**" in a.patterns and b.kind == "Match" and b.root == a.root and a.index < b.index
@@ -126,7 +126,7 @@ orderedBy b.index
 -- 2 rows, partial: a.request | b.request | covers(a.request, b.request) | overlaps(a.request, b.request)
 /accounts/{username}/** (PATH_PATTERN) | /accounts/billing/** (PATH_PATTERN) | TRUE | TRUE
 /accounts/{username}/** (PATH_PATTERN) | /accounts/audit/** (PATH_PATTERN) | TRUE | TRUE
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace i, trace a
 where i.grammar == "httpSecurity" and i.kind == "Ignore" and a.grammar == "httpSecurity" and a.kind == "AnyRequest"
@@ -134,4 +134,4 @@ select i.request, a.request, covers(a.request, i.request), covers(i.request, a.r
 groupedBy i.request, a.request, covers(a.request, i.request), covers(i.request, a.request), overlaps(i.request, a.request)
 -- 1 row, partial: i.request | a.request | covers(a.request, i.request) | covers(i.request, a.request) | overlaps(i.request, a.request) | count()
 GET /ignored-union/status (PATH_PATTERN); HEAD /ignored-union/status (PATH_PATTERN); /static/** (PATH_PATTERN); /favicon.ico (PATH_PATTERN); GET /status (PATH_PATTERN) | /** (PATH_PATTERN) | TRUE | FALSE | TRUE | 48  [partial]
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21

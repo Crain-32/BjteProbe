@@ -124,7 +124,7 @@ select b.name, enabled(b)
 ```
 -- 1 row, complete: b.name | enabled(b)
 "stagingBanner" | UNKNOWN
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig#stagingBanner
 ```
 
 A value BjteProbe can't give (an attribute the step doesn't have, a property the files don't set) also prints `UNKNOWN`, unquoted, so it stays distinct from the string `"UNKNOWN"`.
@@ -138,9 +138,9 @@ Read them before trusting or acting on an answer:
 
 ```
 fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRUE | [@Transactional REQUIRED]
-    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ fixture.proxies.OrderService#place(Lfixture/proxies/Order;)V:32@16
-    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
-    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; … @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ f.p.OrderService#place:32
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; … @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor
 ```
 
 Other row labels: `[AMBIGUOUS]` (several beans could be injected, and the answer is read for each, as a branch), `[partial]`, and `assuming …` (the premises the row rests on; see [Assumptions](#assumptions)).
@@ -311,7 +311,7 @@ bprobe --sources build/boot-4.2.classpath --path spring/src/test/resources/queri
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
 …
 "apiChain" | FALSE | 1 | TRUE
-    because Boot deduces SERVLET from the classpath (Servlet present, …) @ org.springframework.boot.WebApplicationType#deduce()
+    because Boot deduces SERVLET from the classpath (Servlet present, …) @ o.s.b.WebApplicationType#deduce
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ …
 …
 ```
@@ -335,7 +335,7 @@ select b.name, enabled(b), c.method
 == boot-2.7 ==
 -- 2 rows, complete: b.name | enabled(b) | c.method
 "adapterSecurityConfig" | FALSE | fixture.security.adapter.AdapterSecurityConfig#configure(org.springframework.security.config.annotation.web.builders.HttpSecurity)
-    because fixture.security.adapters is not set in the config files, and matchIfMissing is false @ fixture.security.adapter.AdapterSecurityConfig
+    because fixture.security.adapters is not set in the config files, and matchIfMissing is false @ f.s.a.AdapterSecurityConfig
 "adminAdapterConfig" | FALSE | …
 
 == boot-4.2 ==
@@ -458,7 +458,7 @@ select m, a.annotation, a.root, d.attribute
 ```
 -- 5 rows, complete, under scope App: m | a.annotation | a.root | d.attribute
 fixture.methodsecurity.families.FamiliesService#rotateKeys() | org.springframework.security.access.annotation.Secured | org.springframework.security.access.annotation.Secured | "securedEnabled"
-    because securedEnabled() defaults to false @ org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity#securedEnabled()
+    because securedEnabled() defaults to false @ o.s.s.c.a.m.c.EnableMethodSecurity#securedEnabled
 fixture.methodsecurity.families.FamiliesService#auditLog() | jakarta.annotation.security.RolesAllowed | jakarta.annotation.security.RolesAllowed | "jsr250Enabled"
     because jsr250Enabled() defaults to false @ …
 …
@@ -518,7 +518,7 @@ orderedBy h.method
 -- 6 rows, complete: h.method | h.request | ignoredAll(h.request)
 fixture.annotations.ConventionController#status() | GET,HEAD /status (PATH_PATTERN) | FALSE
 fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTERN) | UNKNOWN  [UNKNOWN]
-    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET /ignored-union/status (PATH_PATTERN); …; GET /status (PATH_PATTERN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ fixture.handlers.PlaceholderController#items()Ljava/lang/String;
+    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET /ignored-union/status (PATH_PATTERN); …; GET /status (PATH_PATTERN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
 …
 fixture.handlers.SecuredPathsController#status() | GET,HEAD /status (PATH_PATTERN) | FALSE
 fixture.security.ignoredunion.IgnoredUnionController#status() | GET,HEAD /ignored-union/status (PATH_PATTERN) | TRUE
@@ -539,7 +539,7 @@ flow fixture.lineage.Employee#salary sink fixture.lineage.SalaryMessage#new(..)
 ```
 -- 1 row, complete, under flowDepth 16: flow
 fixture.lineage.Salaries#raise(fixture.lineage.Employee) -> fixture.lineage.SalaryMessage#new(java.lang.String, java.math.BigDecimal) param 1 at arg1 DIRECT
-    because Employee.salary read from p0(employee) in Salaries#raise @ fixture.lineage.Salaries#publish(Lfixture/lineage/SalaryRaised;)Lfixture/lineage/SalaryMessage;:15@12
+    because Employee.salary read from p0(employee) in Salaries#raise @ f.l.Salaries#publish:15
 ```
 
 Sources and sinks can be queries.
@@ -553,7 +553,7 @@ flow String
 ```
 -- 1 row, complete, under flowDepth 16: flow
 fixture.proxies.OrderController#search(java.lang.String) -> org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) param 0 at arg0 DERIVED
-    because the value read from p0(name) in OrderController#search @ fixture.proxies.OrderRepository#search(Ljava/lang/String;)Ljava/util/List;:23@10
+    because the value read from p0(name) in OrderController#search @ f.p.OrderRepository#search:23
     because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ …
 ```
 
@@ -593,7 +593,7 @@ bprobe --sources build/boot-4.2.classpath --with 'domain spring' --assume 'profi
 ```
 -- 1 row, complete, assumptions <cli> = profiles("staging"): b.name | enabled(b)
 "stagingBanner" | TRUE  assuming profiles("staging")
-    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy") matches active profiles [staging] @ f.c.StagingOnlyConfig#stagingBanner
 ```
 ```sh
 bprobe --sources build/boot-4.2.classpath --with 'domain spring' --assume 'config closed' --query-file staging.query
@@ -601,7 +601,7 @@ bprobe --sources build/boot-4.2.classpath --with 'domain spring' --assume 'confi
 ```
 -- 1 row, complete, assumptions <cli> = config closed: b.name | enabled(b)
 "stagingBanner" | FALSE  assuming config closed
-    because @Profile("staging & !legacy") doesn't match active profiles [default] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy") doesn't match active profiles [default] @ f.c.StagingOnlyConfig#stagingBanner
 ```
 
 - `profiles("a", "b")`: exactly these profiles are active.
@@ -620,10 +620,10 @@ from configBeans() b where enabled(b) select b.name assuming profiles("staging")
 -- 10 rows, complete: b.name
 "auditConfig"
 "cloudOnlyService"  [UNKNOWN]
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 …
 "stagingBanner"  assuming profiles("staging")
-    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy") matches active profiles [staging] @ f.c.StagingOnlyConfig#stagingBanner
 …
 ```
 
@@ -669,11 +669,11 @@ with domain spring, assumptions staging {
 ```
 -- 3 rows, complete, assumptions staging = profiles("staging"): b.name | enabled(b)
 "auditTrail" | FALSE
-    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ fixture.config.AuditConfig#auditTrail()Ljava/lang/String;
+    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ f.c.AuditConfig#auditTrail
 "cloudOnlyService" | UNKNOWN
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 "stagingBanner" | TRUE  assuming profiles("staging")
-    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy") matches active profiles [staging] @ f.c.StagingOnlyConfig#stagingBanner
 ```
 
 The nearest premise wins: a nested block's configuration, or a statement's own `assuming`, replaces one about the same thing (the active profiles, one auto-configuration) and adds to the rest.

@@ -1,5 +1,7 @@
 package dev.crain.bjteprobe.cli;
 
+import dev.crain.bjteprobe.core.Cancellation;
+import dev.crain.bjteprobe.core.Rendering;
 import dev.crain.bjteprobe.query.eval.Checker;
 import dev.crain.bjteprobe.query.syntax.Problem;
 import dev.crain.bjteprobe.query.syntax.SourceText;
@@ -7,7 +9,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import dev.crain.bjteprobe.core.Cancellation;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -93,6 +94,7 @@ final class TuiRunner {
 
     private final Optional<String> with;
     private final Optional<String> assume;
+    private final Optional<Rendering.Verbosity> verbosity;
     private final Consumer<Outcome> done;
     private final ExecutorService thread = Executors.newSingleThreadExecutor(TuiScans.daemon("bprobe statements"));
     /** Guards {@link #queue}, {@link #current} and {@link #closed}; the interrupt that cancels is sent holding it. */
@@ -107,10 +109,15 @@ final class TuiRunner {
     /** Tests only: run first in each request, to stand for a failure anywhere in it. */
     volatile Runnable beforeRun;
 
-    TuiRunner(Optional<String> with, Optional<String> assume, Consumer<Outcome> done) {
+    TuiRunner(Optional<String> with, Optional<String> assume, Optional<Rendering.Verbosity> verbosity, Consumer<Outcome> done) {
         this.with = with;
         this.assume = assume;
+        this.verbosity = verbosity;
         this.done = done;
+    }
+
+    TuiRunner(Optional<String> with, Optional<String> assume, Consumer<Outcome> done) {
+        this(with, assume, Optional.empty(), done);
     }
 
     /** Queues {@code request} after those asked for before it. */
@@ -310,7 +317,7 @@ final class TuiRunner {
         }
         QueryDocument whole = QueryDocument.of(request.buffer(), with, assume);
         if (request.kind() != Kind.CURSOR) {
-            return ScanRun.run(whole, request.library(), targets, request.format(), output, err, listener);
+            return ScanRun.run(whole, request.library(), targets, request.format(), verbosity, output, err, listener);
         }
         TuiStatement.Found found = TuiStatement.at(whole.parsed(), request.cursor());
         if (found instanceof TuiStatement.None none) {
@@ -346,7 +353,7 @@ final class TuiRunner {
                     + " that the statement at the cursor doesn't depend on, which don't stop it:");
             elsewhere.forEach(problem -> err.println(whole.render(problem)));
         }
-        return ScanRun.run(alone, request.library(), targets, request.format(), output, err, listener);
+        return ScanRun.run(alone, request.library(), targets, request.format(), verbosity, output, err, listener);
     }
 
     /** {@code scan}, marked as the one the request is on while it is used, for the waiting status. */

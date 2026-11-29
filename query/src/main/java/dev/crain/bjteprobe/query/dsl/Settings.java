@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.query.dsl;
 
+import dev.crain.bjteprobe.core.Rendering;
 import dev.crain.bjteprobe.query.schema.Domains;
 import dev.crain.bjteprobe.query.schema.Schema;
 import dev.crain.bjteprobe.query.schema.SettingDef;
@@ -126,6 +127,15 @@ public final class Settings {
             throw new IllegalArgumentException("a timeout is a whole number of seconds, 0 or more: " + timeout);
         }
         return with(Schema.TIMEOUT, timeout.toSeconds());
+    }
+
+    /**
+     * These settings, with {@code verbosity} set ({@link Schema#VERBOSITY}): the Java side of
+     * {@code with verbosity full { ... }}, how results of statements built here show call sites and places. The same
+     * as {@code with(Schema.VERBOSITY, verbosity)}.
+     */
+    public Settings verbosity(Rendering.Verbosity verbosity) {
+        return with(Schema.VERBOSITY, verbosity);
     }
 
     /** These settings, with {@code domains} in scope as well: {@code Settings.inheritAndOverride().domain("spring")}. */

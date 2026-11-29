@@ -88,10 +88,10 @@ select b.name
 -- 10 rows, complete: b.name
 "auditConfig"
 "cloudOnlyService"  [UNKNOWN]
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 …
 "stagingBanner"  [UNKNOWN]
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig#stagingBanner
 …
 ```
 
@@ -339,6 +339,7 @@ Text uses `with` blocks, Java a `ScopedValue` (see [the Java DSL](java-dsl.md#se
 | `flowDepth` | 16 | How deeply `flow` reads objects of one allocation site nested in each other |
 | `ignoreDeadCode` | off | Code no entry point is known to reach contributes nothing (see [domains](domains.md)) |
 | `timeout` | 60 | How many seconds a statement may run before it stops, keeping what it finished (0: no limit); the only cost bound on summaries and on `flow`'s walk up through callers |
+| `verbosity` | `short` | How a result shows call sites and places: short names or binary names and descriptors; display only |
 | `assumptions` | none | Switches on named assumption configurations (`assumptions noTx = ...`) |
 
 A statement reads its settings **when it is built** and keeps them: a Java statement may be built in one place and run in another, only `StructuredTaskScope` forks inherit scoped values, and caches key on the settings.

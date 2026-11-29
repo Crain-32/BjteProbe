@@ -185,28 +185,28 @@ from (flow String source (from handler h, h.method.parameters p where binding(p)
 select f.start, f.end, f.at, f.kind, f.origin
 -- 2 rows, complete, under flowDepth 16: f.start | f.end | f.at | f.kind | f.origin
 fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | "return" | "DERIVED" | "ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16"  [UNKNOWN]
-    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
-    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:28@14
-    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
+    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ f.w.r.ReactiveOrderHandler#get
+    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
+    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ f.w.r.ReactiveOrderHandler#get
 fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | org.springframework.web.reactive.function.server.ServerResponse$BodyBuilder#bodyValue(java.lang.Object) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16"  [UNKNOWN]
-    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;:16@11
-    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:28@14
-    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
+    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ f.w.r.ReactiveOrderHandler#get:16
+    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
+    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ f.w.r.ReactiveOrderHandler#get
 
 flow String
 source (from handler h, h.method.parameters p where h.kind == "ANNOTATED" and (binding(p) == "REQUEST_PARAM" or binding(p) == "PATH_VARIABLE" or binding(p) == "REQUEST_HEADER") select p)
 sink (from handler h where writesBody(h) select h.method) return
 -- 2 rows, complete, under flowDepth 16: flow
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) -> fixture.webflux.ReactiveGreetingController#greet(java.lang.String) at return[].message DERIVED
-    because the value read from p0(name) in ReactiveGreetingController#greet @ fixture.webflux.ReactiveGreetingController#greet(Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because reactor.core.publisher.Mono<fixture.webflux.Greeting> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ org.springframework.core.ReactiveAdapterRegistry#<init>
-    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ fixture.webflux.ReactiveGreetingController#greet(Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because fixture.webflux.ReactiveGreetingController#greet(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.webflux.ReactiveGreetingController#greet(Ljava/lang/String;)Lreactor/core/publisher/Mono;
+    because the value read from p0(name) in ReactiveGreetingController#greet @ f.w.ReactiveGreetingController#greet
+    because reactor.core.publisher.Mono<fixture.webflux.Greeting> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
+    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#greet
+    because fixture.webflux.ReactiveGreetingController#greet(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ f.w.ReactiveGreetingController#greet
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) -> fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) at return[] DERIVED
-    because the value read from p1(trace) in ReactiveGreetingController#trace @ fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server/ServerWebExchange;Ljava/lang/String;Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ org.springframework.core.ReactiveAdapterRegistry#<init>
-    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server/ServerWebExchange;Ljava/lang/String;Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) param 1 has @RequestHeader: REQUEST_HEADER @ fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server/ServerWebExchange;Ljava/lang/String;Ljava/lang/String;)Lreactor/core/publisher/Mono;
+    because the value read from p1(trace) in ReactiveGreetingController#trace @ f.w.ReactiveGreetingController#trace
+    because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
+    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#trace
+    because fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) param 1 has @RequestHeader: REQUEST_HEADER @ f.w.ReactiveGreetingController#trace
 
 flow String
 sink fixture.proxies.AuditHandler#invoke(..)

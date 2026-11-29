@@ -29,6 +29,11 @@ public record Diagnostic(String code, Severity severity, String message, Locatio
         return severity + " " + code + ": " + message + " @ " + at.render();
     }
 
+    /** As {@code rendering} shows it: the place short where it is short. */
+    public String render(Rendering rendering) {
+        return severity + " " + code + ": " + message + " @ " + at.render(rendering);
+    }
+
     @Override
     public int compareTo(Diagnostic other) {
         return ORDER.compare(this, other);

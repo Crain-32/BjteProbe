@@ -9,6 +9,11 @@ public sealed interface Location extends Comparable<Location> permits Location.N
 
     String render();
 
+    /** As {@code rendering} shows it: {@link #render()} in full, shorter where it is short ({@link Rendering}). */
+    default String render(Rendering rendering) {
+        return render();
+    }
+
     @Override
     default int compareTo(Location other) {
         return render().compareTo(other.render());
@@ -66,6 +71,29 @@ public sealed interface Location extends Comparable<Location> permits Location.N
                 out.append(':').append(line);
             }
             if (offset >= 0) {
+                out.append('@').append(offset);
+            }
+            return out.toString();
+        }
+
+        /**
+         * Short: {@code f.r.OrderService#cached:18}, the class as {@code rendering} names it, the member's name without
+         * its descriptor ({@code new} for a constructor), and the line, or the offset where the line isn't known.
+         */
+        @Override
+        public String render(Rendering rendering) {
+            if (rendering.full()) {
+                return render();
+            }
+            StringBuilder out = new StringBuilder(rendering.className(className));
+            if (!member.isEmpty()) {
+                int paren = member.indexOf('(');
+                String name = paren < 0 ? member : member.substring(0, paren);
+                out.append('#').append(name.equals("<init>") ? "new" : name);
+            }
+            if (line > 0) {
+                out.append(':').append(line);
+            } else if (offset >= 0) {
                 out.append('@').append(offset);
             }
             return out.toString();

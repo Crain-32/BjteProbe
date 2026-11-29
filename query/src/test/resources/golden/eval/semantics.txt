@@ -159,7 +159,7 @@ select k.name
 -- 3 rows, partial: k.name
 "A"
 "B"  [UNKNOWN]
-    because B's supertypes are incomplete @ com.example.B
+    because B's supertypes are incomplete @ c.e.B
 "Base"
 
 from klass k
@@ -290,7 +290,7 @@ select k.name, m.direct
 "A" | TRUE
 "B" | TRUE
 "B" | FALSE
-diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ c.e.B
 
 from klass k, k.marks m
 where m == @Marker
@@ -298,12 +298,12 @@ select k.name, m.level
 -- 2 rows, partial: k.name | m.level
 "A" | 1
 "B" | 2
-diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ c.e.B
 
 exists klass k, k.marks m
 where m === @Other
 -- TRUE, partial
-diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ c.e.B
 diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 exists klass k, k.marks m

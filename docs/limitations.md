@@ -131,10 +131,10 @@ $ echo 'with domain spring { from condition c select c.bean.name, c.text, holds(
     | bprobe --sources boot-4.2.classpath
 …
 "cloudOnlyService" | "@Conditional(value={fixture.config.OnCloud.class})" | UNKNOWN
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 …
 "fixtureClock" | "@ConditionalOnMissingBean(…)" | UNKNOWN
-    because @ConditionalOnMissingBean is decided by the running application @ fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()…
+    because @ConditionalOnMissingBean is decided by the running application @ f.a.FixtureAutoConfiguration#fixtureClock
 ```
 
 ### Versions the scan can't pin down

@@ -263,7 +263,8 @@ public final class CodeTypes {
             EnumType.of(ParamInfo.NameSource.class), (parameter, facts) -> parameterInfo(parameter, facts).map(ParamInfo::nameSource).orElse(null));
 
     /** A call in a method's code ({@link CallSite}). */
-    public static final EntityType<CallSite> CALL_SITE = EntityType.of("CallSite", CallSite.class, CallSite::render);
+    public static final EntityType<CallSite> CALL_SITE = EntityType.of("CallSite", CallSite.class, CallSite::render)
+            .displayedAs(CallSite::render);
     /** The method whose code makes the call. */
     public static final Attr<CallSite, MethodRef> CALL_METHOD = CALL_SITE.attr("method", METHOD, CallSite::method);
     /**

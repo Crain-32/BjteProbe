@@ -220,12 +220,12 @@ fixture.web.NamedController
 -- 2 rows, complete: i.member | evaluate(i.value)
 "maxRequests" | "10"
 "region" | UNKNOWN  [UNKNOWN]
-    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
-    because systemProperties is a bean or a property of the evaluation context, which the running application has @ fixture.config.LimitsSettings#region
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ f.c.LimitsSettings#region
+    because systemProperties is a bean or a property of the evaluation context, which the running application has @ f.c.LimitsSettings#region
 
 -- 1 row, complete: d
 PATH_PATTERN (VERSION)
-    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ o.s.s.c.a.w.AbstractRequestMatcherRegistry#getRequestMatcherBuilder
 
 -- 5 rows, complete, under scope App: c.target | targets(c) | proxied(c)
 fixture.proxies.OrderController#check(fixture.proxies.Order) | [fixture.proxies.OrderController#check(fixture.proxies.Order)] | FALSE
@@ -404,8 +404,8 @@ with domain spring {
 ```
 -- 2 rows, complete: h.method | reaches(h.method, fixture.reach.MailNotifier#send(..)) | reaches(h.method, fixture.reach.LogNotifier#send(..))
 fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE  [AMBIGUOUS]
-    because reaches fixture.reach.MailNotifier#send(..): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
-    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because reaches fixture.reach.MailNotifier#send(..): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ f.r.ReachController#notify:40
+    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ f.r.ReachController#notify:40
 fixture.reach.ReachController#tools(java.lang.String) | FALSE | FALSE
 ```
 
@@ -581,7 +581,7 @@ with domain spring, ignoreDeadCode { from method m, m.calls c where m == fixture
 ```
 -- 1 row, complete, under ignoreDeadCode, scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
-    because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ fixture.ignores.domains.Target#run()V:15@4
+    because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ f.i.d.Target#run:15
     …
 ```
 

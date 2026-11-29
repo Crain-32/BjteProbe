@@ -863,17 +863,17 @@ with domain spring {
 
 ```
 -- 3 rows, complete, under flowDepth 16, scope App: f.end | f.legs[0] | f.legs[1]
-fixture.route.OrderController#cached(java.lang.Long) | [fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;:18@5 -> fixture.route.OrderRepository#findById(java.lang.Long), fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;:20@5 -> fixture.route.OrderService#cached(java.lang.Long)] | []
-    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;
-    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ org.springframework.cache.annotation.ProxyCachingConfiguration#cacheAdvisor
-    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;:20@5
-    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#<init>
-    because OrderController has @ResponseBody (through @RestController): the return value is the body @ fixture.route.OrderController#cached(Ljava/lang/Long;)Lfixture/route/Order;
-fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;:18@5 -> fixture.route.OrderRepository#findById(java.lang.Long), fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;:39@12 -> fixture.route.OrderService#cached(java.lang.Long)] | []
-    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#either @ fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;
+fixture.route.OrderController#cached(java.lang.Long) | [f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long)] | []
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#cached:20
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cached
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#either:39 -> f.r.OrderService#cached(Long)] | []
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#either @ f.r.OrderController#either
     …
-fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [fixture.route.OrderService#cachedByCode(Ljava/lang/String;)Lfixture/route/Order;:24@5 -> fixture.route.OrderRepository#findByCode(java.lang.String), fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;:41@21 -> fixture.route.OrderService#cachedByCode(java.lang.String)] | []
-    because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ fixture.route.OrderController#either(Ljava/lang/Long;Ljava/lang/String;)Lfixture/route/Order;
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.OrderService#cachedByCode:24 -> f.r.OrderRepository#findByCode(String), f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String)] | []
+    because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ f.r.OrderController#either
     …
 ```
 
@@ -979,10 +979,11 @@ Only a `Bool` setting may be written bare, which switches it on: `with flowDepth
 | `flowDepth` | `Int`, at least 1 | 16 | How deeply `flow` reads objects made at one place nested in each other on a path (a tree a constructor builds); past it the walk stops with a `FLOW_CUT` naming the setting, and the result is partial. A cycle ends whatever the depth. |
 | `ignoreDeadCode` | `Bool` | `false` | Whether code the analysis can't show runs is ignored (below). |
 | `timeout` | `Int` seconds, at least 0 | 60 | How long a statement may run before it stops with what it finished (below); 0 is no limit. It is the only cost bound on summaries and on `flow`'s walk up through callers. |
+| `verbosity` | `short` or `full` | `short` | How a result shows call sites and the places evidence names (below). Display only: it changes no answer. |
 | `assumptions` | a configuration, or a list | none | Switches on [assumption configurations](#assumptions). |
 
 `flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`, which reads them, is still the spring domain's.
-`timeout` is the language's own, as `domain` is.
+`timeout` and `verbosity` are the language's own, as `domain` is.
 The spring domain registers no settings of its own.
 
 **`scope`** is a condition over the classpath's classes, as `select * from <classes> where <condition>` would choose them:
@@ -1059,6 +1060,29 @@ diagnostic WARNING TIMEOUT: exists stopped after 1 s, its timeout, with no TRUE 
 ```
 
 How many rows a timed-out statement has found depends on the machine: the three-way join above finds one row for each method in the time it reads every pair of methods.
+
+**`verbosity`** says how a result shows a call site (a `CallSite` value, in `m.calls`, a flow's `route` and `legs`) and the place after `@` on each `because` and `diagnostic` line.
+`short`, the default, abbreviates each package to its first letter, names a method without its descriptor and a place by its line: `f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long)`.
+Where two classes a result shows would then print alike, the package segment closest to the class name is written out, then the next, until they don't (`f.route.OrderService`, `f.rest.OrderService`).
+`full` prints binary names and JVM descriptors, with the bytecode offset.
+Method, type and field values print in full either way, as a query writes them, and so does the text of evidence itself.
+It is display only: rows, their order, `str()` and JSON output are the same under both, and no result header names it.
+A front end's own option overrides it: `bprobe --verbosity` ([the CLI](cli.md)).
+
+```
+from method m, m.calls c where m.owner == fixture.route.OrderService and m.name == "cached" select c
+with verbosity full {
+    from method m, m.calls c where m.owner == fixture.route.OrderService and m.name == "cached" select c
+}
+```
+
+```
+-- 1 row, complete, under scope App: c
+f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long)
+
+-- 1 row, complete, under scope App: c
+fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;:18@5 -> fixture.route.OrderRepository#findById(java.lang.Long)
+```
 
 **A result says which settings it was computed under**: those the relations and functions it read depend on, after its summary line (`-- 3 rows, complete, under scope App: ...`), so an absence under `App` doesn't read as an absence everywhere.
 A statement that reads no setting says nothing.
@@ -1222,10 +1246,10 @@ select m, reaches(m, RestClient#get(..))
 ```
 -- 3 rows, complete, under scope App: m | reaches(m, RestClient#get(..))
 fixture.reach.ReachController#fetch(java.lang.String) | TRUE
-    because reaches org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
+    because reaches org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ f.r.ReachController#fetch:35
 fixture.reach.ReachController#each(java.util.List) | UNKNOWN
-    because may reach org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#each(java.util.List) -> fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
-    because the step to fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) is unknown: a lambda is made here: its body runs where the function object is called, which isn't read @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+    because may reach org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#each(java.util.List) -> fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ f.r.ReachController#each:57
+    because the step to fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) is unknown: a lambda is made here: its body runs where the function object is called, which isn't read @ f.r.ReachController#each:57
 fixture.reach.ReachController#local(java.lang.String) | FALSE
 ```
 

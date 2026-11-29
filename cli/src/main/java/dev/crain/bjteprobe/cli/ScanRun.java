@@ -1,6 +1,7 @@
 package dev.crain.bjteprobe.cli;
 
 import dev.crain.bjteprobe.core.Cancellation;
+import dev.crain.bjteprobe.core.Rendering;
 import dev.crain.bjteprobe.core.Scan;
 import dev.crain.bjteprobe.query.Queries;
 import dev.crain.bjteprobe.query.eval.Checker;
@@ -117,6 +118,15 @@ public final class ScanRun {
      */
     public static int run(QueryDocument document, Library library, List<? extends Target> targets, Arguments.Format format, Output output,
             PrintStream err, Listener listener) {
+        return run(document, library, targets, format, Optional.empty(), output, err, listener);
+    }
+
+    /**
+     * As {@link #run(QueryDocument, Library, List, Arguments.Format, Output, PrintStream, Listener)}, every result shown
+     * at {@code verbosity} where it is given ({@code --verbosity}), whatever its statement's own setting says.
+     */
+    public static int run(QueryDocument document, Library library, List<? extends Target> targets, Arguments.Format format,
+            Optional<Rendering.Verbosity> verbosity, Output output, PrintStream err, Listener listener) {
         boolean jsonl = format == Arguments.Format.JSONL;
         if (document.hasSyntaxErrors()) {
             return errors(document, document.syntaxProblems(), Optional.empty(), format, output, err);
@@ -141,7 +151,8 @@ public final class ScanRun {
                     // One at a time (the engine's advice), so a cancel keeps the statements before it.
                     for (Plan.Statement statement : checked.statements()) {
                         try {
-                            results.add(evaluator.run(statement));
+                            Result result = evaluator.run(statement);
+                            results.add(verbosity.map(result::withVerbosity).orElse(result));
                         } catch (Cancellation.Cancelled cancelled) {
                             // What the one-shot command prints up to the cancelled statement: the document's warnings (the
                             // check's, whichever statement they are about), then the results before it.

@@ -360,9 +360,9 @@ select i.bean.name, i.member, i.value, resolve(i.value)
 -- 4 rows, complete: i.bean.name | i.member | i.value | resolve(i.value)
 "limitsSettings" | "maxRequests" | "#{${fixture.retry.max-attempts:1} * 2}" | "#{5 * 2}"
 "limitsSettings" | "region" | "#{systemProperties['fixture.region'] ?: '${fixture.region:eu}'}" | "#{systemProperties['fixture.region'] ?: 'eu'}"
-    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ f.c.LimitsSettings#region
 "usersSettings" | "endpoint" | "${fixture.users-endpoint}" | "http://users-service/users"  [UNKNOWN]
-    because ${fixture.users-endpoint} reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ fixture.config.UsersSettings#endpoint
+    because ${fixture.users-endpoint} reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ f.c.UsersSettings#endpoint
 "usersSettings" | "maxAttempts" | "${fixture.retry.max-attempts:1}" | "5"
 
 from injection i
@@ -371,10 +371,10 @@ select i.bean.name, i.member, evaluate(i.value)
 -- 4 rows, complete: i.bean.name | i.member | evaluate(i.value)
 "limitsSettings" | "maxRequests" | "10"
 "limitsSettings" | "region" | UNKNOWN  [UNKNOWN]
-    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
-    because systemProperties is a bean or a property of the evaluation context, which the running application has @ fixture.config.LimitsSettings#region
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ f.c.LimitsSettings#region
+    because systemProperties is a bean or a property of the evaluation context, which the running application has @ f.c.LimitsSettings#region
 "usersSettings" | "endpoint" | "http://users-service/users"  [UNKNOWN]
-    because ${fixture.users-endpoint} reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ fixture.config.UsersSettings#endpoint
+    because ${fixture.users-endpoint} reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ f.c.UsersSettings#endpoint
 "usersSettings" | "maxAttempts" | "5"
 
 from libraryImport l
@@ -396,104 +396,104 @@ from condition c
 select c.bean.name, c.text, holds(c)
 -- 20 rows, complete: c.bean.name | c.text | holds(c)
 "apiChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#apiChain
 "auditTrail" | "@ConditionalOnProperty(havingValue=\"true\", matchIfMissing=false, name={\"fixture.audit.enabled\"}, prefix=\"\", value={})" | FALSE
-    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ fixture.config.AuditConfig#auditTrail()Ljava/lang/String;
+    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ f.c.AuditConfig#auditTrail
 "brightLamp" | "@Profile(value={\"bright\"})" | UNKNOWN
-    because @Profile("bright"): the config files activate no profiles, so the runtime decides which are active @ fixture.sinkset.BrightLamp
+    because @Profile("bright"): the config files activate no profiles, so the runtime decides which are active @ f.s.BrightLamp
 "cloudOnlyService" | "@Conditional(value={fixture.config.OnCloud.class})" | UNKNOWN
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 "featureGreeting" | "@ConditionalOnProperty(havingValue=\"on\", matchIfMissing=false, name={\"feature\"}, prefix=\"fixture\", value={})" | FALSE
-    because fixture.feature=off, not on @ fixture.config.FeatureConfig#featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting;
+    because fixture.feature=off, not on @ f.c.FeatureConfig#featureGreeting
 "feedA" | "@Profile(value={\"a\"})" | UNKNOWN
-    because @Profile("a"): the config files activate no profiles, so the runtime decides which are active @ fixture.feed.FeedA
+    because @Profile("a"): the config files activate no profiles, so the runtime decides which are active @ f.f.FeedA
 "feedB" | "@Profile(value={\"b\"})" | UNKNOWN
-    because @Profile("b"): the config files activate no profiles, so the runtime decides which are active @ fixture.feed.FeedB
+    because @Profile("b"): the config files activate no profiles, so the runtime decides which are active @ f.f.FeedB
 "fixtureClock" | "@ConditionalOnMissingBean(annotation={}, ignored={}, ignoredType={}, name={}, parameterizedContainer={}, search=SearchStrategy.ALL, type={}, value={})" | UNKNOWN
-    because @ConditionalOnMissingBean is decided by the running application @ fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()Ljava/time/Clock;
+    because @ConditionalOnMissingBean is decided by the running application @ f.a.FixtureAutoConfiguration#fixtureClock
 "lamp" | "@Profile(value={\"dim\"})" | UNKNOWN
-    because @Profile("dim"): the config files activate no profiles, so the runtime decides which are active @ fixture.sinkset.Lamp
+    because @Profile("dim"): the config files activate no profiles, so the runtime decides which are active @ f.s.Lamp
 "mailChannel" | "@Profile(value={\"mail\"})" | UNKNOWN
-    because @Profile("mail"): the config files activate no profiles, so the runtime decides which are active @ fixture.proxies.MailChannel
+    because @Profile("mail"): the config files activate no profiles, so the runtime decides which are active @ f.p.MailChannel
 "pdfReports" | "@ConditionalOnExpression(value=\"${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'\")" | FALSE
-    because #{${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'} uses the default for fixture.reports.enabled, fixture.reports.format, which the config files don't set @ fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
-    because @ConditionalOnExpression("${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'") evaluates #{false and 'csv' == 'pdf'} to false @ fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
+    because #{${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'} uses the default for fixture.reports.enabled, fixture.reports.format, which the config files don't set @ f.c.ExpressionConfig#pdfReports
+    because @ConditionalOnExpression("${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'") evaluates #{false and 'csv' == 'pdf'} to false @ f.c.ExpressionConfig#pdfReports
 "reactiveMethodSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveMethodSecurityConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveMethodSecurityConfig
 "reactiveOpenChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
 "reactiveOpenChainConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig
 "reactiveSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig
 "retryingClient" | "@ConditionalOnExpression(value=\"${fixture.retry.max-attempts} > 3\")" | TRUE
-    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ f.c.ExpressionConfig#retryingClient
 "smsChannel" | "@Profile(value={\"sms\"})" | UNKNOWN
-    because @Profile("sms"): the config files activate no profiles, so the runtime decides which are active @ fixture.proxies.SmsChannel
+    because @Profile("sms"): the config files activate no profiles, so the runtime decides which are active @ f.p.SmsChannel
 "stagingBanner" | "@Profile(value={\"staging & !legacy\"})" | UNKNOWN
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig#stagingBanner
 "stagingOnlyConfig" | "@Profile(value={\"staging & !legacy\"})" | UNKNOWN
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig
 "webChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#webChain
 
 from condition c
 select c.bean.name, c.text, holds(c)
 assuming config closed
 -- 20 rows, complete: c.bean.name | c.text | holds(c)
 "apiChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#apiChain
 "auditTrail" | "@ConditionalOnProperty(havingValue=\"true\", matchIfMissing=false, name={\"fixture.audit.enabled\"}, prefix=\"\", value={})" | FALSE
-    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ fixture.config.AuditConfig#auditTrail()Ljava/lang/String;
+    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ f.c.AuditConfig#auditTrail
 "brightLamp" | "@Profile(value={\"bright\"})" | FALSE  assuming config closed
-    because @Profile("bright") doesn't match active profiles [default] @ fixture.sinkset.BrightLamp
+    because @Profile("bright") doesn't match active profiles [default] @ f.s.BrightLamp
 "cloudOnlyService" | "@Conditional(value={fixture.config.OnCloud.class})" | UNKNOWN
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 "featureGreeting" | "@ConditionalOnProperty(havingValue=\"on\", matchIfMissing=false, name={\"feature\"}, prefix=\"fixture\", value={})" | FALSE
-    because fixture.feature=off, not on @ fixture.config.FeatureConfig#featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting;
+    because fixture.feature=off, not on @ f.c.FeatureConfig#featureGreeting
 "feedA" | "@Profile(value={\"a\"})" | FALSE  assuming config closed
-    because @Profile("a") doesn't match active profiles [default] @ fixture.feed.FeedA
+    because @Profile("a") doesn't match active profiles [default] @ f.f.FeedA
 "feedB" | "@Profile(value={\"b\"})" | FALSE  assuming config closed
-    because @Profile("b") doesn't match active profiles [default] @ fixture.feed.FeedB
+    because @Profile("b") doesn't match active profiles [default] @ f.f.FeedB
 "fixtureClock" | "@ConditionalOnMissingBean(annotation={}, ignored={}, ignoredType={}, name={}, parameterizedContainer={}, search=SearchStrategy.ALL, type={}, value={})" | UNKNOWN
-    because @ConditionalOnMissingBean is decided by the running application @ fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()Ljava/time/Clock;
+    because @ConditionalOnMissingBean is decided by the running application @ f.a.FixtureAutoConfiguration#fixtureClock
 "lamp" | "@Profile(value={\"dim\"})" | FALSE  assuming config closed
-    because @Profile("dim") doesn't match active profiles [default] @ fixture.sinkset.Lamp
+    because @Profile("dim") doesn't match active profiles [default] @ f.s.Lamp
 "mailChannel" | "@Profile(value={\"mail\"})" | FALSE  assuming config closed
-    because @Profile("mail") doesn't match active profiles [default] @ fixture.proxies.MailChannel
+    because @Profile("mail") doesn't match active profiles [default] @ f.p.MailChannel
 "pdfReports" | "@ConditionalOnExpression(value=\"${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'\")" | FALSE
-    because #{${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'} uses the default for fixture.reports.enabled, fixture.reports.format, which the config files don't set @ fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
-    because @ConditionalOnExpression("${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'") evaluates #{false and 'csv' == 'pdf'} to false @ fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
+    because #{${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'} uses the default for fixture.reports.enabled, fixture.reports.format, which the config files don't set @ f.c.ExpressionConfig#pdfReports
+    because @ConditionalOnExpression("${fixture.reports.enabled:false} and '${fixture.reports.format:csv}' == 'pdf'") evaluates #{false and 'csv' == 'pdf'} to false @ f.c.ExpressionConfig#pdfReports
 "reactiveMethodSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveMethodSecurityConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveMethodSecurityConfig
 "reactiveOpenChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
 "reactiveOpenChainConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig
 "reactiveSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig
 "retryingClient" | "@ConditionalOnExpression(value=\"${fixture.retry.max-attempts} > 3\")" | TRUE
-    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+    because @ConditionalOnExpression("${fixture.retry.max-attempts} > 3") evaluates #{5 > 3} to true @ f.c.ExpressionConfig#retryingClient
 "smsChannel" | "@Profile(value={\"sms\"})" | FALSE  assuming config closed
-    because @Profile("sms") doesn't match active profiles [default] @ fixture.proxies.SmsChannel
+    because @Profile("sms") doesn't match active profiles [default] @ f.p.SmsChannel
 "stagingBanner" | "@Profile(value={\"staging & !legacy\"})" | FALSE  assuming config closed
-    because @Profile("staging & !legacy") doesn't match active profiles [default] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy") doesn't match active profiles [default] @ f.c.StagingOnlyConfig#stagingBanner
 "stagingOnlyConfig" | "@Profile(value={\"staging & !legacy\"})" | FALSE  assuming config closed
-    because @Profile("staging & !legacy") doesn't match active profiles [default] @ fixture.config.StagingOnlyConfig
+    because @Profile("staging & !legacy") doesn't match active profiles [default] @ f.c.StagingOnlyConfig
 "webChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#webChain
 
 from bean b, b.class.annotation a
 where a == @Order
@@ -537,177 +537,177 @@ from bean b
 select b.name, getOrder(b.class)
 -- 4 rows, complete: b.name | getOrder(b.class)
 "computedOrder" | UNKNOWN  [UNKNOWN]
-    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ fixture.order.ComputedOrder#getOrder()I
+    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ f.o.ComputedOrder#getOrder
 "constantOrder" | 5
-    because ConstantOrder.getOrder() returns 5 @ fixture.order.ConstantOrder#getOrder()I
+    because ConstantOrder.getOrder() returns 5 @ f.o.ConstantOrder#getOrder
 "fieldOrder" | 20
-    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ fixture.order.FieldOrder#getOrder()I
+    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ f.o.FieldOrder#getOrder
 "firstOfAll" | -2147483648
-    because FirstOfAll.getOrder() returns -2147483648 @ fixture.order.FirstOfAll#getOrder()I
+    because FirstOfAll.getOrder() returns -2147483648 @ f.o.FirstOfAll#getOrder
 
 from defaultOrder d
 select d.value, d.constant
 -- 1 row, complete: d.value | d.constant
 2147483647 | "Ordered.LOWEST_PRECEDENCE"
-    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
 
 from bean b
 where b.declaredBy.package == "fixture.order"
 select b.name, !getOrder(b.class)
 -- 11 rows, complete: b.name | !getOrder(b.class)
 "annotatedOrder" | UNKNOWN  [UNKNOWN]
-    because fixture.order.AnnotatedOrder isn't Ordered @ fixture.order.AnnotatedOrder
+    because fixture.order.AnnotatedOrder isn't Ordered @ f.o.AnnotatedOrder
 "computedOrder" | UNKNOWN  [UNKNOWN]
-    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ fixture.order.ComputedOrder#getOrder()I
+    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ f.o.ComputedOrder#getOrder
 "constantOrder" | 5
-    because ConstantOrder.getOrder() returns 5 @ fixture.order.ConstantOrder#getOrder()I
+    because ConstantOrder.getOrder() returns 5 @ f.o.ConstantOrder#getOrder
 "fieldOrder" | 20
-    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ fixture.order.FieldOrder#getOrder()I
+    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ f.o.FieldOrder#getOrder
 "firstOfAll" | -2147483648
-    because FirstOfAll.getOrder() returns -2147483648 @ fixture.order.FirstOfAll#getOrder()I
+    because FirstOfAll.getOrder() returns -2147483648 @ f.o.FirstOfAll#getOrder
 "firstTask" | UNKNOWN  [UNKNOWN]
-    because java.lang.Runnable isn't Ordered @ java.lang.Runnable
+    because java.lang.Runnable isn't Ordered @ j.l.Runnable
 "lambdaTask" | UNKNOWN  [UNKNOWN]
-    because java.lang.Runnable isn't Ordered @ java.lang.Runnable
+    because java.lang.Runnable isn't Ordered @ j.l.Runnable
 "orderConfig" | UNKNOWN  [UNKNOWN]
-    because fixture.order.OrderConfig isn't Ordered @ fixture.order.OrderConfig
+    because fixture.order.OrderConfig isn't Ordered @ f.o.OrderConfig
 "orderedTask" | UNKNOWN  [UNKNOWN]
-    because java.lang.Runnable isn't Ordered @ java.lang.Runnable
+    because java.lang.Runnable isn't Ordered @ j.l.Runnable
 "priorityOrder" | UNKNOWN  [UNKNOWN]
-    because fixture.order.PriorityOrder isn't Ordered @ fixture.order.PriorityOrder
+    because fixture.order.PriorityOrder isn't Ordered @ f.o.PriorityOrder
 "unordered" | UNKNOWN  [UNKNOWN]
-    because fixture.order.Unordered isn't Ordered @ fixture.order.Unordered
+    because fixture.order.Unordered isn't Ordered @ f.o.Unordered
 
 from bean b
 where b.declaredBy.package == "fixture.order"
 select b.name, getOrder(b.class) == 5, getOrder(b.class) != 5, !getOrder(b.class) == 5
 -- 11 rows, complete: b.name | getOrder(b.class) == 5 | getOrder(b.class) != 5 | !getOrder(b.class) == 5
 "annotatedOrder" | FALSE | TRUE | UNKNOWN  [UNKNOWN]
-    because fixture.order.AnnotatedOrder isn't Ordered @ fixture.order.AnnotatedOrder
+    because fixture.order.AnnotatedOrder isn't Ordered @ f.o.AnnotatedOrder
 "computedOrder" | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
-    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ fixture.order.ComputedOrder#getOrder()I
+    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ f.o.ComputedOrder#getOrder
 "constantOrder" | TRUE | FALSE | TRUE
-    because ConstantOrder.getOrder() returns 5 @ fixture.order.ConstantOrder#getOrder()I
+    because ConstantOrder.getOrder() returns 5 @ f.o.ConstantOrder#getOrder
 "fieldOrder" | FALSE | TRUE | FALSE
-    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ fixture.order.FieldOrder#getOrder()I
+    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ f.o.FieldOrder#getOrder
 "firstOfAll" | FALSE | TRUE | FALSE
-    because FirstOfAll.getOrder() returns -2147483648 @ fixture.order.FirstOfAll#getOrder()I
+    because FirstOfAll.getOrder() returns -2147483648 @ f.o.FirstOfAll#getOrder
 "firstTask" | FALSE | TRUE | UNKNOWN  [UNKNOWN]
-    because java.lang.Runnable isn't Ordered @ java.lang.Runnable
+    because java.lang.Runnable isn't Ordered @ j.l.Runnable
 "lambdaTask" | FALSE | TRUE | UNKNOWN  [UNKNOWN]
-    because java.lang.Runnable isn't Ordered @ java.lang.Runnable
+    because java.lang.Runnable isn't Ordered @ j.l.Runnable
 "orderConfig" | FALSE | TRUE | UNKNOWN  [UNKNOWN]
-    because fixture.order.OrderConfig isn't Ordered @ fixture.order.OrderConfig
+    because fixture.order.OrderConfig isn't Ordered @ f.o.OrderConfig
 "orderedTask" | FALSE | TRUE | UNKNOWN  [UNKNOWN]
-    because java.lang.Runnable isn't Ordered @ java.lang.Runnable
+    because java.lang.Runnable isn't Ordered @ j.l.Runnable
 "priorityOrder" | FALSE | TRUE | UNKNOWN  [UNKNOWN]
-    because fixture.order.PriorityOrder isn't Ordered @ fixture.order.PriorityOrder
+    because fixture.order.PriorityOrder isn't Ordered @ f.o.PriorityOrder
 "unordered" | FALSE | TRUE | UNKNOWN  [UNKNOWN]
-    because fixture.order.Unordered isn't Ordered @ fixture.order.Unordered
+    because fixture.order.Unordered isn't Ordered @ f.o.Unordered
 
 from bean b
 where b.kind == "BEAN_METHOD"
 select b.name, b.class, objectClass(b)
 -- 48 rows, complete: b.name | b.class | objectClass(b)
 "accounts" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.n.NegatedSecurityConfig#accounts
 "adminChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.o.OrderedChainsConfig#adminChain
 "api" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.c.FilterChainSecurityConfig#api
 "apiChain" | org.springframework.security.web.server.SecurityWebFilterChain | org.springframework.security.web.server.MatcherSecurityWebFilterChain
-    because the @Bean method returns p0(http).ServerHttpSecurity#build(), which makes a org.springframework.security.web.server.MatcherSecurityWebFilterChain (builtObject) @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-    because ServerHttpSecurity#build() returns a new MatcherSecurityWebFilterChain, though it is declared to return SecurityWebFilterChain @ org.springframework.security.config.web.server.ServerHttpSecurity#build
+    because the @Bean method returns p0(http).ServerHttpSecurity#build(), which makes a org.springframework.security.web.server.MatcherSecurityWebFilterChain (builtObject) @ f.r.ReactiveSecurityConfig#apiChain
+    because ServerHttpSecurity#build() returns a new MatcherSecurityWebFilterChain, though it is declared to return SecurityWebFilterChain @ o.s.s.c.w.s.ServerHttpSecurity#build
 "apiChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.a.AuthChainsConfig#apiChain
 "auditPort" | fixture.proxies.AuditPort | UNKNOWN  [UNKNOWN]
-    because the class of the object the @Bean method returns isn't known: it is declared as fixture.proxies.AuditPort, an interface @ fixture.proxies.ProxyConfig#auditPort()Lfixture/proxies/AuditPort;
+    because the class of the object the @Bean method returns isn't known: it is declared as fixture.proxies.AuditPort, an interface @ f.p.ProxyConfig#auditPort
 "auditTrail" | java.lang.String | java.lang.String
-    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ fixture.config.AuditConfig#auditTrail()Ljava/lang/String;
+    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ f.c.AuditConfig#auditTrail
 "channelChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.d.DslChainsConfig#channelChain
 "closedChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.f.OpenChainsConfig#closedChain
 "dispatch" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.d.DispatcherSecurityConfig#dispatch
 "dslChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.d.DslChainsConfig#dslChain
 "edefcReal" | fixture.flowdispatch.EdefcReal | fixture.flowdispatch.EdefcReal
-    because the @Bean method returns a new fixture.flowdispatch.EdefcReal @ fixture.flowdispatch.EdefcConfig#edefcReal()Lfixture/flowdispatch/EdefcReal;
+    because the @Bean method returns a new fixture.flowdispatch.EdefcReal @ f.f.EdefcConfig#edefcReal
 "enocandReal" | fixture.flowdispatch.EnocandReal | fixture.flowdispatch.EnocandReal
-    because the @Bean method returns a new fixture.flowdispatch.EnocandReal @ fixture.flowdispatch.EnocandConfig#enocandReal()Lfixture/flowdispatch/EnocandReal;
+    because the @Bean method returns a new fixture.flowdispatch.EnocandReal @ f.f.EnocandConfig#enocandReal
 "expressCourier" | fixture.beanfields.Courier | fixture.beanfields.ExpressCourier
-    because the @Bean method returns a new fixture.beanfields.ExpressCourier @ fixture.beanfields.CourierConfig#expressCourier()Lfixture/beanfields/Courier;
+    because the @Bean method returns a new fixture.beanfields.ExpressCourier @ f.b.CourierConfig#expressCourier
 "fallbackChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.f.OpenChainsConfig#fallbackChain
 "featureGreeting" | fixture.web.Greeting | fixture.web.Greeting
-    because the @Bean method returns a new fixture.web.Greeting @ fixture.config.FeatureConfig#featureGreeting(Lfixture/config/UsersSettings;)Lfixture/web/Greeting;
+    because the @Bean method returns a new fixture.web.Greeting @ f.c.FeatureConfig#featureGreeting
 "firstTask" | java.lang.Runnable | java.lang.Runnable
-    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ fixture.order.OrderConfig#firstTask()Ljava/lang/Runnable;
+    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ f.o.OrderConfig#firstTask
 "fixtureClock" | java.time.Clock | UNKNOWN  [UNKNOWN]
-    because the class of the object the @Bean method returns isn't known: it is declared as java.time.Clock, an abstract class @ fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()Ljava/time/Clock;
+    because the class of the object the @Bean method returns isn't known: it is declared as java.time.Clock, an abstract class @ f.a.FixtureAutoConfiguration#fixtureClock
 "grantedAuthorityDefaults" | org.springframework.security.config.core.GrantedAuthorityDefaults | org.springframework.security.config.core.GrantedAuthorityDefaults
-    because the @Bean method returns a new org.springframework.security.config.core.GrantedAuthorityDefaults @ fixture.security.auth.AuthChainsConfig#grantedAuthorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+    because the @Bean method returns a new org.springframework.security.config.core.GrantedAuthorityDefaults @ f.s.a.AuthChainsConfig#grantedAuthorityDefaults
 "hush" | fixture.qualified.Pump | fixture.qualified.QuietPump
-    because the @Bean method returns a new fixture.qualified.QuietPump @ fixture.qualified.PumpConfig#hush()Lfixture/qualified/Pump;
+    because the @Bean method returns a new fixture.qualified.QuietPump @ f.q.PumpConfig#hush
 "ignoreStatic" | org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer | org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
-    because the @Bean method returns a lambda, whose class implements only org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer @ fixture.security.ignoring.IgnoringConfig#ignoreStatic()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+    because the @Bean method returns a lambda, whose class implements only org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer @ f.s.i.IgnoringConfig#ignoreStatic
 "ignoreUnionGet" | org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer | org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
-    because the @Bean method returns a lambda, whose class implements only org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer @ fixture.security.ignoredunion.IgnoredUnionConfig#ignoreUnionGet()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+    because the @Bean method returns a lambda, whose class implements only org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer @ f.s.i.IgnoredUnionConfig#ignoreUnionGet
 "ignoreUnionHead" | org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer | org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
-    because the @Bean method returns a lambda, whose class implements only org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer @ fixture.security.ignoredunion.IgnoredUnionConfig#ignoreUnionHead()Lorg/springframework/security/config/annotation/web/configuration/WebSecurityCustomizer;
+    because the @Bean method returns a lambda, whose class implements only org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer @ f.s.i.IgnoredUnionConfig#ignoreUnionHead
 "jwtAuthenticationConverter" | org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter
-    because the @Bean method returns a new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter @ fixture.security.auth.AuthChainsConfig#jwtAuthenticationConverter()Lorg/springframework/security/oauth2/server/resource/authentication/JwtAuthenticationConverter;
+    because the @Bean method returns a new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter @ f.s.a.AuthChainsConfig#jwtAuthenticationConverter
 "lambdaTask" | java.lang.Runnable | java.lang.Runnable
-    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ fixture.order.OrderConfig#lambdaTask()Ljava/lang/Runnable;
+    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ f.o.OrderConfig#lambdaTask
 "matcherChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.m.MatcherObjectsConfig#matcherChain
 "ncPort" | fixture.flowdispatch.NcPort | UNKNOWN  [UNKNOWN]
-    because the class of the object the @Bean method returns isn't known: it is declared as fixture.flowdispatch.NcPort, an interface @ fixture.flowdispatch.NcConfig#ncPort(Ljava/util/function/Supplier;)Lfixture/flowdispatch/NcPort;
+    because the class of the object the @Bean method returns isn't known: it is declared as fixture.flowdispatch.NcPort, an interface @ f.f.NcConfig#ncPort
 "ncSupplier" | java.util.function.Supplier | java.util.function.Supplier
-    because the @Bean method returns a lambda, whose class implements only java.util.function.Supplier @ fixture.flowdispatch.NcConfig#ncSupplier()Ljava/util/function/Supplier;
+    because the @Bean method returns a lambda, whose class implements only java.util.function.Supplier @ f.f.NcConfig#ncSupplier
 "oneTimeTokenSent" | org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler | org.springframework.security.web.authentication.ott.RedirectOneTimeTokenGenerationSuccessHandler
-    because the @Bean method returns a new org.springframework.security.web.authentication.ott.RedirectOneTimeTokenGenerationSuccessHandler @ fixture.security.users.UsersConfig#oneTimeTokenSent()Lorg/springframework/security/web/authentication/ott/OneTimeTokenGenerationSuccessHandler;
+    because the @Bean method returns a new org.springframework.security.web.authentication.ott.RedirectOneTimeTokenGenerationSuccessHandler @ f.s.u.UsersConfig#oneTimeTokenSent
 "openChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.f.OpenChainsConfig#openChain
 "orderRoutes" | org.springframework.web.servlet.function.RouterFunction | UNKNOWN  [UNKNOWN]
-    because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ fixture.routers.RouterConfig#orderRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
+    because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ f.r.RouterConfig#orderRoutes
 "orderedTask" | java.lang.Runnable | fixture.order.OrderedTask
-    because the @Bean method returns a new fixture.order.OrderedTask @ fixture.order.OrderConfig#orderedTask()Ljava/lang/Runnable;
+    because the @Bean method returns a new fixture.order.OrderedTask @ f.o.OrderConfig#orderedTask
 "pdfReports" | java.lang.String | java.lang.String
-    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ fixture.config.ExpressionConfig#pdfReports()Ljava/lang/String;
+    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ f.c.ExpressionConfig#pdfReports
 "reactiveOpenChain" | org.springframework.security.web.server.SecurityWebFilterChain | org.springframework.security.web.server.MatcherSecurityWebFilterChain
-    because the @Bean method returns p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveOpenChainConfig#lambda$reactiveOpenChain$0).ServerHttpSecurity#build(), which makes a org.springframework.security.web.server.MatcherSecurityWebFilterChain (builtObject) @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-    because ServerHttpSecurity#build() returns a new MatcherSecurityWebFilterChain, though it is declared to return SecurityWebFilterChain @ org.springframework.security.config.web.server.ServerHttpSecurity#build
+    because the @Bean method returns p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/web/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveOpenChainConfig#lambda$reactiveOpenChain$0).ServerHttpSecurity#build(), which makes a org.springframework.security.web.server.MatcherSecurityWebFilterChain (builtObject) @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
+    because ServerHttpSecurity#build() returns a new MatcherSecurityWebFilterChain, though it is declared to return SecurityWebFilterChain @ o.s.s.c.w.s.ServerHttpSecurity#build
 "reportsChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.o.OrderedChainsConfig#reportsChain
 "retryingClient" | java.lang.String | java.lang.String
-    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ fixture.config.ExpressionConfig#retryingClient()Ljava/lang/String;
+    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ f.c.ExpressionConfig#retryingClient
 "roleHierarchy" | org.springframework.security.access.hierarchicalroles.RoleHierarchy | org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl
-    because the @Bean method returns RoleHierarchyImpl#fromHierarchy("ROLE_ADMIN > ROLE_STAFF\nROLE_STAFF > ROLE_USER > ROLE_GUEST\n"), declared to return org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl @ fixture.security.auth.AuthChainsConfig#roleHierarchy()Lorg/springframework/security/access/hierarchicalroles/RoleHierarchy;
+    because the @Bean method returns RoleHierarchyImpl#fromHierarchy("ROLE_ADMIN > ROLE_STAFF\nROLE_STAFF > ROLE_USER > ROLE_GUEST\n"), declared to return org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl @ f.s.a.AuthChainsConfig#roleHierarchy
 "routedOrders" | org.springframework.web.servlet.function.RouterFunction | UNKNOWN  [UNKNOWN]
-    because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ fixture.routedcalls.RoutedOrderRoutes#routedOrders(Lfixture/routedcalls/RoutedOrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
+    because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ f.r.RoutedOrderRoutes#routedOrders
 "stagingBanner" | java.lang.String | java.lang.String
-    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ f.c.StagingOnlyConfig#stagingBanner
 "staticRoutes" | org.springframework.web.servlet.function.RouterFunction | UNKNOWN  [UNKNOWN]
-    because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
+    because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ f.r.RouterConfig#staticRoutes
 "templateDefaults" | org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults | org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults
-    because the @Bean method returns a new org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults @ fixture.methodsecurity.templates.TemplateConfig#templateDefaults()Lorg/springframework/security/core/annotation/AnnotationTemplateExpressionDefaults;
+    because the @Bean method returns a new org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults @ f.m.t.TemplateConfig#templateDefaults
 "tieA" | fixture.beanrules.TieA | fixture.beanrules.TieA
-    because the @Bean method returns a new fixture.beanrules.TieA @ fixture.beanrules.TieConfig#tieA()Lfixture/beanrules/TieA;
+    because the @Bean method returns a new fixture.beanrules.TieA @ f.b.TieConfig#tieA
 "tieB" | fixture.beanrules.TieB | fixture.beanrules.TieB
-    because the @Bean method returns a new fixture.beanrules.TieB @ fixture.beanrules.TieConfig#tieB()Lfixture/beanrules/TieB;
+    because the @Bean method returns a new fixture.beanrules.TieB @ f.b.TieConfig#tieB
 "tieC" | fixture.beanrules.TieC | fixture.beanrules.TieC
-    because the @Bean method returns a new fixture.beanrules.TieC @ fixture.beanrules.TieConfig#tieC()Lfixture/beanrules/TieC;
+    because the @Bean method returns a new fixture.beanrules.TieC @ f.b.TieConfig#tieC
 "users" | org.springframework.security.core.userdetails.UserDetailsService | org.springframework.security.provisioning.InMemoryUserDetailsManager
-    because the @Bean method returns a new org.springframework.security.provisioning.InMemoryUserDetailsManager @ fixture.security.users.UsersConfig#users()Lorg/springframework/security/core/userdetails/UserDetailsService;
+    because the @Bean method returns a new org.springframework.security.provisioning.InMemoryUserDetailsManager @ f.s.u.UsersConfig#users
 "vendorPager" | fixture.notify.Pager | fixture.notify.VendorPager
-    because the @Bean method returns a new fixture.notify.VendorPager @ fixture.notify.PagerConfig#vendorPager()Lfixture/notify/Pager;
+    because the @Bean method returns a new fixture.notify.VendorPager @ f.n.PagerConfig#vendorPager
 "webChain" | org.springframework.security.web.server.SecurityWebFilterChain | org.springframework.security.web.server.MatcherSecurityWebFilterChain
-    because the @Bean method returns p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange(fn ReactiveSecurityConfig#lambda$webChain$0).ServerHttpSecurity#httpBasic(Customizer#withDefaults()).ServerHttpSecurity#formLogin(fn ReactiveSecurityConfig#lambda$webChain$1).ServerHttpSecurity#headers(fn ReactiveSecurityConfig#lambda$webChain$2).ServerHttpSecurity#build(), which makes a org.springframework.security.web.server.MatcherSecurityWebFilterChain (builtObject) @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-    because ServerHttpSecurity#build() returns a new MatcherSecurityWebFilterChain, though it is declared to return SecurityWebFilterChain @ org.springframework.security.config.web.server.ServerHttpSecurity#build
+    because the @Bean method returns p0(http).ServerHttpSecurity#securityMatcher(new PathPatternParserServerWebExchangeMatcher("/web/**")).ServerHttpSecurity#authorizeExchange(fn ReactiveSecurityConfig#lambda$webChain$0).ServerHttpSecurity#httpBasic(Customizer#withDefaults()).ServerHttpSecurity#formLogin(fn ReactiveSecurityConfig#lambda$webChain$1).ServerHttpSecurity#headers(fn ReactiveSecurityConfig#lambda$webChain$2).ServerHttpSecurity#build(), which makes a org.springframework.security.web.server.MatcherSecurityWebFilterChain (builtObject) @ f.r.ReactiveSecurityConfig#webChain
+    because ServerHttpSecurity#build() returns a new MatcherSecurityWebFilterChain, though it is declared to return SecurityWebFilterChain @ o.s.s.c.w.s.ServerHttpSecurity#build
 "webChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.a.AuthChainsConfig#webChain
 
 from bean b
 where b.declaredBy.package == "fixture.order"
@@ -732,46 +732,46 @@ select b.name, !priorityOrdered(b), !order(b)
 orderedBy priorityOrdered(b), order(b)
 -- 11 rows, complete: b.name | !priorityOrdered(b) | !order(b)
 "firstOfAll" | UNKNOWN | UNKNOWN  [UNKNOWN]
-    because FirstOfAll.getOrder() returns -2147483648 @ fixture.order.FirstOfAll#getOrder()I
-    because @Order(50) on fixture.order.FirstOfAll @ fixture.order.FirstOfAll
-    because getOrder() and the annotation disagree: Spring uses getOrder() for the bean itself, the annotation when the bean is proxied, which the runtime decides @ fixture.order.FirstOfAll
-    because fixture.order.FirstOfAll is PriorityOrdered, which priorityOrdered(b) orders @ fixture.order.FirstOfAll
+    because FirstOfAll.getOrder() returns -2147483648 @ f.o.FirstOfAll#getOrder
+    because @Order(50) on fixture.order.FirstOfAll @ f.o.FirstOfAll
+    because getOrder() and the annotation disagree: Spring uses getOrder() for the bean itself, the annotation when the bean is proxied, which the runtime decides @ f.o.FirstOfAll
+    because fixture.order.FirstOfAll is PriorityOrdered, which priorityOrdered(b) orders @ f.o.FirstOfAll
 "firstTask" | UNKNOWN | 1  [UNKNOWN]
-    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ fixture.order.OrderConfig#firstTask()Ljava/lang/Runnable;
-    because java.lang.Runnable isn't PriorityOrdered, which order(b) orders @ java.lang.Runnable
-    because @Order(1) on fixture.order.OrderConfig#firstTask() @ fixture.order.OrderConfig#firstTask()Ljava/lang/Runnable;
+    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ f.o.OrderConfig#firstTask
+    because java.lang.Runnable isn't PriorityOrdered, which order(b) orders @ j.l.Runnable
+    because @Order(1) on fixture.order.OrderConfig#firstTask() @ f.o.OrderConfig#firstTask
 "annotatedOrder" | UNKNOWN | 3  [UNKNOWN]
-    because fixture.order.AnnotatedOrder isn't PriorityOrdered, which order(b) orders @ fixture.order.AnnotatedOrder
-    because @Order(3) on fixture.order.AnnotatedOrder @ fixture.order.AnnotatedOrder
+    because fixture.order.AnnotatedOrder isn't PriorityOrdered, which order(b) orders @ f.o.AnnotatedOrder
+    because @Order(3) on fixture.order.AnnotatedOrder @ f.o.AnnotatedOrder
 "constantOrder" | UNKNOWN | 5  [UNKNOWN]
-    because fixture.order.ConstantOrder isn't PriorityOrdered, which order(b) orders @ fixture.order.ConstantOrder
-    because ConstantOrder.getOrder() returns 5 @ fixture.order.ConstantOrder#getOrder()I
+    because fixture.order.ConstantOrder isn't PriorityOrdered, which order(b) orders @ f.o.ConstantOrder
+    because ConstantOrder.getOrder() returns 5 @ f.o.ConstantOrder#getOrder
 "priorityOrder" | UNKNOWN | 7  [UNKNOWN]
-    because fixture.order.PriorityOrder isn't PriorityOrdered, which order(b) orders @ fixture.order.PriorityOrder
-    because @Priority(7) on fixture.order.PriorityOrder @ fixture.order.PriorityOrder
+    because fixture.order.PriorityOrder isn't PriorityOrdered, which order(b) orders @ f.o.PriorityOrder
+    because @Priority(7) on fixture.order.PriorityOrder @ f.o.PriorityOrder
 "orderedTask" | UNKNOWN | 9  [UNKNOWN]
-    because the @Bean method returns a new fixture.order.OrderedTask @ fixture.order.OrderConfig#orderedTask()Ljava/lang/Runnable;
-    because fixture.order.OrderedTask isn't PriorityOrdered, which order(b) orders @ fixture.order.OrderedTask
-    because OrderedTask.getOrder() returns 9 @ fixture.order.OrderedTask#getOrder()I
+    because the @Bean method returns a new fixture.order.OrderedTask @ f.o.OrderConfig#orderedTask
+    because fixture.order.OrderedTask isn't PriorityOrdered, which order(b) orders @ f.o.OrderedTask
+    because OrderedTask.getOrder() returns 9 @ f.o.OrderedTask#getOrder
 "fieldOrder" | UNKNOWN | 20  [UNKNOWN]
-    because fixture.order.FieldOrder isn't PriorityOrdered, which order(b) orders @ fixture.order.FieldOrder
-    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ fixture.order.FieldOrder#getOrder()I
+    because fixture.order.FieldOrder isn't PriorityOrdered, which order(b) orders @ f.o.FieldOrder
+    because FieldOrder.getOrder() returns 20 (FieldOrder.order, set by every constructor) @ f.o.FieldOrder#getOrder
 "lambdaTask" | UNKNOWN | 2147483647  [UNKNOWN]
-    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ fixture.order.OrderConfig#lambdaTask()Ljava/lang/Runnable;
-    because java.lang.Runnable isn't PriorityOrdered, which order(b) orders @ java.lang.Runnable
-    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.order.OrderConfig#lambdaTask()Ljava/lang/Runnable;
-    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ f.o.OrderConfig#lambdaTask
+    because java.lang.Runnable isn't PriorityOrdered, which order(b) orders @ j.l.Runnable
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ f.o.OrderConfig#lambdaTask
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
 "orderConfig" | UNKNOWN | 2147483647  [UNKNOWN]
-    because fixture.order.OrderConfig isn't PriorityOrdered, which order(b) orders @ fixture.order.OrderConfig
-    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.order.OrderConfig
-    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because fixture.order.OrderConfig isn't PriorityOrdered, which order(b) orders @ f.o.OrderConfig
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ f.o.OrderConfig
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
 "unordered" | UNKNOWN | 2147483647  [UNKNOWN]
-    because fixture.order.Unordered isn't PriorityOrdered, which order(b) orders @ fixture.order.Unordered
-    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.order.Unordered
-    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
+    because fixture.order.Unordered isn't PriorityOrdered, which order(b) orders @ f.o.Unordered
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ f.o.Unordered
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
 "computedOrder" | UNKNOWN | UNKNOWN  [UNKNOWN]
-    because fixture.order.ComputedOrder isn't PriorityOrdered, which order(b) orders @ fixture.order.ComputedOrder
-    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ fixture.order.ComputedOrder#getOrder()I
+    because fixture.order.ComputedOrder isn't PriorityOrdered, which order(b) orders @ f.o.ComputedOrder
+    because ComputedOrder.getOrder() returns Integer#getInteger("fixture.order", 3).Integer#intValue(), which isn't a constant @ f.o.ComputedOrder#getOrder
 
 from bean b
 where b.declaredBy.package == "fixture.order"
@@ -800,36 +800,36 @@ select b.name, b.class, order(b), registered(b)
 orderedBy priorityOrdered(b), order(b), registered(b)
 -- 13 rows, complete: b.name | b.class | order(b) | registered(b)
 "api" | org.springframework.security.web.SecurityFilterChain | 0 | fixture.security.chain.FilterChainSecurityConfig#api
-    because @Order(0) on fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(0) on fixture.security.chain.FilterChainSecurityConfig#api(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.c.FilterChainSecurityConfig#api
 "adminChain" | org.springframework.security.web.SecurityFilterChain | 1 | fixture.security.ordered.OrderedChainsConfig#adminChain
-    because @Order(1) on fixture.security.ordered.OrderedChainsConfig#adminChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.ordered.OrderedChainsConfig#adminChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(1) on fixture.security.ordered.OrderedChainsConfig#adminChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.o.OrderedChainsConfig#adminChain
 "reportsChain" | org.springframework.security.web.SecurityFilterChain | 2 | fixture.security.ordered.OrderedChainsConfig#reportsChain
-    because @Order(2) on fixture.security.ordered.OrderedChainsConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.ordered.OrderedChainsConfig#reportsChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(2) on fixture.security.ordered.OrderedChainsConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.o.OrderedChainsConfig#reportsChain
 "apiChain" | org.springframework.security.web.SecurityFilterChain | 3 | fixture.security.auth.AuthChainsConfig#apiChain
-    because @Order(3) on fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) @ fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(3) on fixture.security.auth.AuthChainsConfig#apiChain(org.springframework.security.config.annotation.web.builders.HttpSecurity, fixture.web.AuditFilter) @ f.s.a.AuthChainsConfig#apiChain
 "matcherChain" | org.springframework.security.web.SecurityFilterChain | 4 | fixture.security.matchers.MatcherObjectsConfig#matcherChain
-    because @Order(4) on fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.matchers.MatcherObjectsConfig#matcherChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(4) on fixture.security.matchers.MatcherObjectsConfig#matcherChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.m.MatcherObjectsConfig#matcherChain
 "webChain" | org.springframework.security.web.SecurityFilterChain | 5 | fixture.security.auth.AuthChainsConfig#webChain
-    because @Order(5) on fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(5) on fixture.security.auth.AuthChainsConfig#webChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.a.AuthChainsConfig#webChain
 "dslChain" | org.springframework.security.web.SecurityFilterChain | 6 | fixture.security.dsl.DslChainsConfig#dslChain
-    because @Order(6) on fixture.security.dsl.DslChainsConfig#dslChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.dsl.DslChainsConfig#dslChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(6) on fixture.security.dsl.DslChainsConfig#dslChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.d.DslChainsConfig#dslChain
 "channelChain" | org.springframework.security.web.SecurityFilterChain | 7 | fixture.security.dsl.DslChainsConfig#channelChain
-    because @Order(7) on fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.dsl.DslChainsConfig#channelChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(7) on fixture.security.dsl.DslChainsConfig#channelChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.d.DslChainsConfig#channelChain
 "openChain" | org.springframework.security.web.SecurityFilterChain | 8 | fixture.security.findings.OpenChainsConfig#openChain
-    because @Order(8) on fixture.security.findings.OpenChainsConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.findings.OpenChainsConfig#openChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(8) on fixture.security.findings.OpenChainsConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.f.OpenChainsConfig#openChain
 "closedChain" | org.springframework.security.web.SecurityFilterChain | 9 | fixture.security.findings.OpenChainsConfig#closedChain
-    because @Order(9) on fixture.security.findings.OpenChainsConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.findings.OpenChainsConfig#closedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(9) on fixture.security.findings.OpenChainsConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.f.OpenChainsConfig#closedChain
 "fallbackChain" | org.springframework.security.web.SecurityFilterChain | 10 | fixture.security.findings.OpenChainsConfig#fallbackChain
-    because @Order(10) on fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ fixture.security.findings.OpenChainsConfig#fallbackChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because @Order(10) on fixture.security.findings.OpenChainsConfig#fallbackChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.s.f.OpenChainsConfig#fallbackChain
 "dispatch" | org.springframework.security.web.SecurityFilterChain | 2147483647 | fixture.security.dispatch.DispatcherSecurityConfig#dispatch  [UNKNOWN]
-    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
-    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.dispatch.DispatcherSecurityConfig#dispatch(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ f.s.d.DispatcherSecurityConfig#dispatch
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.d.DispatcherSecurityConfig#dispatch
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
 "accounts" | org.springframework.security.web.SecurityFilterChain | 2147483647 | fixture.security.negated.NegatedSecurityConfig#accounts  [UNKNOWN]
-    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
-    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ org.springframework.core.OrderComparator#getOrder(Ljava/lang/Object;)I
-    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ fixture.security.negated.NegatedSecurityConfig#accounts(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ f.s.n.NegatedSecurityConfig#accounts
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
+    because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.n.NegatedSecurityConfig#accounts
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
 
 from bean b
@@ -843,30 +843,30 @@ where i.bean.class.package == "fixture.qualified"
 select i.bean.name, i.member, i.index, i.type, candidates(i)
 -- 13 rows, complete: i.bean.name | i.member | i.index | i.type | candidates(i)
 "auditor" | "<init>" | 0 | "fixture.qualified.Ledger" | [mainLedger]
-    because Spring injects mainLedger into parameter 0 of fixture.qualified.Auditor#new(fixture.qualified.Ledger), the @Primary one among backupLedger, mainLedger @ fixture.qualified.Auditor#<init>(Lfixture/qualified/Ledger;)V
+    because Spring injects mainLedger into parameter 0 of fixture.qualified.Auditor#new(fixture.qualified.Ledger), the @Primary one among backupLedger, mainLedger @ f.q.Auditor#new
 "dial" | "<init>" | 0 | "fixture.qualified.Gauge" | [highGauge]
-    because Spring injects highGauge into parameter 0 of fixture.qualified.Dial#new(fixture.qualified.Gauge), the one among highGauge, lowGauge named highGauge as the parameter is @ fixture.qualified.Dial#<init>(Lfixture/qualified/Gauge;)V
+    because Spring injects highGauge into parameter 0 of fixture.qualified.Dial#new(fixture.qualified.Gauge), the one among highGauge, lowGauge named highGauge as the parameter is @ f.q.Dial#new
 "dockMaker" | "<init>" | 0 | "fixture.qualified.Dock" | [beanDock]
-    because parameter 0 of fixture.qualified.DockMaker#new(fixture.qualified.Dock) is qualified @Qualifier("beanDock"): it matches beanDock @ fixture.qualified.DockMaker#<init>(Lfixture/qualified/Dock;)V
+    because parameter 0 of fixture.qualified.DockMaker#new(fixture.qualified.Dock) is qualified @Qualifier("beanDock"): it matches beanDock @ f.q.DockMaker#new
 "haulEscort" | "<init>" | 0 | "fixture.qualified.Hauler" | [truck]
-    because parameter 0 of fixture.qualified.HaulEscort#new(fixture.qualified.Hauler) is qualified @Qualifier("truck"): it matches truck @ fixture.qualified.HaulEscort#<init>(Lfixture/qualified/Hauler;)V
+    because parameter 0 of fixture.qualified.HaulEscort#new(fixture.qualified.Hauler) is qualified @Qualifier("truck"): it matches truck @ f.q.HaulEscort#new
 "junction" | "<init>" | 0 | "fixture.qualified.Lane" | [fastLane]
-    because parameter 0 of fixture.qualified.Junction#new(fixture.qualified.Lane) is qualified @Express: it matches fastLane @ fixture.qualified.Junction#<init>(Lfixture/qualified/Lane;)V
+    because parameter 0 of fixture.qualified.Junction#new(fixture.qualified.Lane) is qualified @Express: it matches fastLane @ f.q.Junction#new
 "lookout" | "<init>" | 0 | "fixture.qualified.Signal" | [flare]
-    because Spring injects flare into parameter 0 of fixture.qualified.Lookout#new(fixture.qualified.Signal), the one among beacon, flare named flare as the parameter is @ fixture.qualified.Lookout#<init>(Lfixture/qualified/Signal;)V
+    because Spring injects flare into parameter 0 of fixture.qualified.Lookout#new(fixture.qualified.Signal), the one among beacon, flare named flare as the parameter is @ f.q.Lookout#new
 "nightDesk" | "<init>" | 0 | "fixture.qualified.Hauler" | [drone]
-    because parameter 0 of fixture.qualified.NightDesk#new(fixture.qualified.Hauler) is qualified @Qualifier("drone"): it matches drone @ fixture.qualified.NightDesk#<init>(Lfixture/qualified/Hauler;)V
+    because parameter 0 of fixture.qualified.NightDesk#new(fixture.qualified.Hauler) is qualified @Qualifier("drone"): it matches drone @ f.q.NightDesk#new
 "panel" | "<init>" | 0 | "fixture.qualified.Gauge" | [lowGauge]
-    because Spring injects lowGauge into parameter 0 of fixture.qualified.Panel#new(fixture.qualified.Gauge), the one among highGauge, lowGauge of highest @Priority (1) @ fixture.qualified.Panel#<init>(Lfixture/qualified/Gauge;)V
+    because Spring injects lowGauge into parameter 0 of fixture.qualified.Panel#new(fixture.qualified.Gauge), the one among highGauge, lowGauge of highest @Priority (1) @ f.q.Panel#new
 "qualDock" | "<init>" | 0 | "fixture.qualified.Dock" | [beanDock]
 "registry" | "<init>" | 0 | "java.util.List<fixture.qualified.Ledger>" | [backupLedger, mainLedger]
 "registry" | "<init>" | 1 | "java.util.Optional<fixture.qualified.Ledger>" | [mainLedger]
-    because Spring injects mainLedger into parameter 1 of fixture.qualified.Registry#new(java.util.List, java.util.Optional, org.springframework.beans.factory.ObjectProvider), the @Primary one among backupLedger, mainLedger @ fixture.qualified.Registry#<init>(Ljava/util/List;Ljava/util/Optional;Lorg/springframework/beans/factory/ObjectProvider;)V
+    because Spring injects mainLedger into parameter 1 of fixture.qualified.Registry#new(java.util.List, java.util.Optional, org.springframework.beans.factory.ObjectProvider), the @Primary one among backupLedger, mainLedger @ f.q.Registry#new
 "registry" | "<init>" | 2 | "org.springframework.beans.factory.ObjectProvider<fixture.qualified.Gauge>" | [highGauge, lowGauge]  [UNKNOWN]
-    because parameter 2 of fixture.qualified.Registry#new(java.util.List, java.util.Optional, org.springframework.beans.factory.ObjectProvider) is a org.springframework.beans.factory.ObjectProvider<fixture.qualified.Gauge>: which beans it gives depends on which of its methods the code calls (one, if unique, or each), which isn't read @ fixture.qualified.Registry#<init>(Ljava/util/List;Ljava/util/Optional;Lorg/springframework/beans/factory/ObjectProvider;)V
+    because parameter 2 of fixture.qualified.Registry#new(java.util.List, java.util.Optional, org.springframework.beans.factory.ObjectProvider) is a org.springframework.beans.factory.ObjectProvider<fixture.qualified.Gauge>: which beans it gives depends on which of its methods the code calls (one, if unique, or each), which isn't read @ f.q.Registry#new
 "well" | "pump" | -1 | "fixture.qualified.Pump" | [hush]  [UNKNOWN]
-    because Well.pump is qualified @Qualifier("quiet"): it may match hush @ fixture.qualified.Well#pump
-    because whether bean hush carries @Qualifier("quiet") depends on whether Spring reads its declared type Pump or its object's class QuietPump, which isn't read @ fixture.qualified.Well#pump
+    because Well.pump is qualified @Qualifier("quiet"): it may match hush @ f.q.Well#pump
+    because whether bean hush carries @Qualifier("quiet") depends on whether Spring reads its declared type Pump or its object's class QuietPump, which isn't read @ f.q.Well#pump
 
 from autowireRule r
 select r.position, r.step, r.reason
@@ -894,29 +894,29 @@ select i.bean.name, i.member, i.index, i.type, candidates(i)
 -- 14 rows, complete: i.bean.name | i.member | i.index | i.type | candidates(i)
 "coUser" | "list" | -1 | "java.util.List<fixture.beanrules.CoFruit>" | [coApple, coBanana]
 "coUser" | "iterable" | -1 | "java.lang.Iterable<fixture.beanrules.CoFruit>" | []
-    because Spring doesn't unwrap CoUser.iterable's type java.lang.Iterable<fixture.beanrules.CoFruit> (resolveMultipleBeans): it injects one bean of that type @ fixture.beanrules.CoUser#iterable
+    because Spring doesn't unwrap CoUser.iterable's type java.lang.Iterable<fixture.beanrules.CoFruit> (resolveMultipleBeans): it injects one bean of that type @ f.b.CoUser#iterable
 "coUser" | "byNumber" | -1 | "java.util.Map<java.lang.Integer, fixture.beanrules.CoFruit>" | []
-    because Spring doesn't unwrap CoUser.byNumber's type java.util.Map<java.lang.Integer, fixture.beanrules.CoFruit> (resolveMultipleBeans): it injects one bean of that type, as its keys aren't Strings @ fixture.beanrules.CoUser#byNumber
+    because Spring doesn't unwrap CoUser.byNumber's type java.util.Map<java.lang.Integer, fixture.beanrules.CoFruit> (resolveMultipleBeans): it injects one bean of that type, as its keys aren't Strings @ f.b.CoUser#byNumber
 "coUser" | "sorted" | -1 | "java.util.SortedMap<java.lang.String, fixture.beanrules.CoFruit>" | [coApple, coBanana]
-    because no bean is of the type java.util.SortedMap itself, so Spring collects every candidate into CoUser.sorted (resolveMultipleBeansFallback) @ fixture.beanrules.CoUser#sorted
+    because no bean is of the type java.util.SortedMap itself, so Spring collects every candidate into CoUser.sorted (resolveMultipleBeansFallback) @ f.b.CoUser#sorted
 "emUser" | "port" | -1 | "fixture.beanrules.EmPort" | []
-    because EmUser.port is qualified @Qualifier("emNone"): no bean matches @ fixture.beanrules.EmUser#port
+    because EmUser.port is qualified @Qualifier("emNone"): no bean matches @ f.b.EmUser#port
 "emUser" | "ghost" | -1 | "fixture.beanrules.EmGhost" | []
 "rawUser" | "box" | -1 | "fixture.beanrules.RawBox<fixture.beanrules.RawApple>" | [rawAppleBox]
-    because bean rawRawBox is a raw fixture.beanrules.RawBox, which Spring matches only in its fallback pass, and its strict pass finds rawAppleBox @ fixture.beanrules.RawUser#box
+    because bean rawRawBox is a raw fixture.beanrules.RawBox, which Spring matches only in its fallback pass, and its strict pass finds rawAppleBox @ f.b.RawUser#box
 "rawUser" | "pearBox" | -1 | "fixture.beanrules.RawBox<fixture.beanrules.RawPear>" | [rawRawBox]
-    because bean rawAppleBox isn't a fixture.beanrules.RawBox<fixture.beanrules.RawPear>: its type arguments differ @ fixture.beanrules.RawUser#pearBox
-    because no bean is a fixture.beanrules.RawBox<fixture.beanrules.RawPear> by its type arguments, so Spring's fallback pass takes rawRawBox, whose type arguments it can't resolve @ fixture.beanrules.RawUser#pearBox
+    because bean rawAppleBox isn't a fixture.beanrules.RawBox<fixture.beanrules.RawPear>: its type arguments differ @ f.b.RawUser#pearBox
+    because no bean is a fixture.beanrules.RawBox<fixture.beanrules.RawPear> by its type arguments, so Spring's fallback pass takes rawRawBox, whose type arguments it can't resolve @ f.b.RawUser#pearBox
 "rsUser" | "rsBeta" | -1 | "fixture.beanrules.RsGate" | [rsBeta]
-    because Spring injects rsBeta into RsUser.rsBeta by name: @Resource looks its name, rsBeta, up as a bean name first @ fixture.beanrules.RsUser#rsBeta
+    because Spring injects rsBeta into RsUser.rsBeta by name: @Resource looks its name, rsBeta, up as a bean name first @ f.b.RsUser#rsBeta
 "rsUser" | "named" | -1 | "fixture.beanrules.RsGate" | [rsBeta]
-    because Spring injects rsBeta into RsUser.named by name: @Resource looks the name it is given, rsBeta, up as a bean name first @ fixture.beanrules.RsUser#named
+    because Spring injects rsBeta into RsUser.named by name: @Resource looks the name it is given, rsBeta, up as a bean name first @ f.b.RsUser#named
 "rsUser" | "other" | -1 | "fixture.beanrules.RsGate" | [rsAlpha]
-    because no bean is named other, so Spring injects RsUser.other by type (@Resource's fallback) @ fixture.beanrules.RsUser#other
-    because Spring injects rsAlpha into RsUser.other, the @Primary one among rsAlpha, rsBeta @ fixture.beanrules.RsUser#other
+    because no bean is named other, so Spring injects RsUser.other by type (@Resource's fallback) @ f.b.RsUser#other
+    because Spring injects rsAlpha into RsUser.other, the @Primary one among rsAlpha, rsBeta @ f.b.RsUser#other
 "rsUser" | "setRsBeta" | 0 | "fixture.beanrules.RsGate" | [rsBeta]
-    because Spring injects rsBeta into parameter 0 of fixture.beanrules.RsUser#setRsBeta(fixture.beanrules.RsGate) by name: @Resource looks its method's property name, rsBeta, up as a bean name first @ fixture.beanrules.RsUser#setRsBeta(Lfixture/beanrules/RsGate;)V
+    because Spring injects rsBeta into parameter 0 of fixture.beanrules.RsUser#setRsBeta(fixture.beanrules.RsGate) by name: @Resource looks its method's property name, rsBeta, up as a bean name first @ f.b.RsUser#setRsBeta
 "tieUser" | "<init>" | 0 | "fixture.beanrules.TiePort" | [tieC]
-    because Spring injects tieC into parameter 0 of fixture.beanrules.TieUser#new(fixture.beanrules.TiePort), the one among tieA, tieB, tieC of highest @Priority (1) @ fixture.beanrules.TieUser#<init>(Lfixture/beanrules/TiePort;)V
+    because Spring injects tieC into parameter 0 of fixture.beanrules.TieUser#new(fixture.beanrules.TiePort), the one among tieA, tieB, tieC of highest @Priority (1) @ f.b.TieUser#new
 "wildUser" | "bin" | -1 | "fixture.beanrules.WildBin<? extends java.lang.Number>" | [wildIntBin]
-    because bean wildStrBin isn't a fixture.beanrules.WildBin<? extends java.lang.Number>: its type arguments differ @ fixture.beanrules.WildUser#bin
+    because bean wildStrBin isn't a fixture.beanrules.WildBin<? extends java.lang.Number>: its type arguments differ @ f.b.WildUser#bin

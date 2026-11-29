@@ -41,6 +41,8 @@ Runs a query file on each source and prints the results.
   --assume '<assumptions>' assumptions for every statement: --assume 'profiles("prod"), config closed'
   --timeout <seconds>      how long each statement may run before it stops with the rows it has
                              (default 60, 0 for no limit); the same as --with 'timeout <seconds>'
+  --verbosity <level>      how call sites and places print: short (the default) or full;
+                             overrides the query's own `with verbosity`
   --tui                    the full-screen front end
   --no-index               with --tui, no background call-site indexing
   --help                   this text
@@ -95,6 +97,9 @@ The flags in detail:
   diagnostic WARNING TIMEOUT: the statement stopped after 2 s, its timeout: the rows after these weren't read, so their completeness and diagnostics aren't in this result @ -
   ```
 
+- **`--verbosity short|full`**: how every result shows call sites and the places evidence names, whatever the query's own `with verbosity` says ([verbosity](query-language.md#settings)); unlike `--timeout`, it isn't a setting given to `--with`, which a query's own block would override.
+  The TUI shows its results the same way.
+  JSON output (`--output-format jsonl`) is always full.
 - **`--tui`**: the full-screen front end ([The TUI](#the-tui)).
   **`--no-index`** turns off its background indexing; the one-shot command accepts it and ignores it.
 - **`--help`** and **`--version`** print and exit 0, whatever else is on the line.
@@ -134,7 +139,7 @@ $ bprobe --sources shop-app.jar boot-4.2.classpath build/classes/java/main --que
 exists webApplicationType w
 where w.type == "SERVLET"
 -- TRUE, complete
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, …) @ org.springframework.boot.WebApplicationType#deduce()
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, …) @ o.s.b.WebApplicationType#deduce
 …
 == boot-4.2 ==
 …
@@ -144,14 +149,14 @@ where w.type == "SERVLET"
 exists webApplicationType w
 where w.type == "SERVLET"
 -- UNKNOWN, complete  assuming version("spring-boot", "[3.0,4.0.1)"), version("spring-boot", "[4.0.1,)")
-    because Boot deduces SERVLET from the classpath (DispatcherHandler maybe present, DispatcherServlet maybe present, …), if what isn't known allows @ org.springframework.boot.WebApplicationType#deduceFromClasspath()
+    because Boot deduces SERVLET from the classpath (DispatcherHandler maybe present, DispatcherServlet maybe present, …), if what isn't known allows @ o.s.b.WebApplicationType#deduceFromClasspath
 …
 diagnostic INFO UNVERIFIED_VERSION: The scan can't tell whether [platform.web-application-type.3.0, platform.web-application-type.4.0.1] apply to webApplicationType, so their rows are UNKNOWN and say what they assume @ -
 $ bprobe --sources shop.war --query-file servlet.query      # a war without the servlet container's jars
 exists webApplicationType w
 where w.type == "SERVLET"
 -- UNKNOWN, complete
-    because Boot deduces SERVLET from the classpath (Servlet maybe present, ConfigurableWebApplicationContext present, …), if what isn't known allows @ org.springframework.boot.WebApplicationType#deduce()
+    because Boot deduces SERVLET from the classpath (Servlet maybe present, ConfigurableWebApplicationContext present, …), if what isn't known allows @ o.s.b.WebApplicationType#deduce
 ```
 
 Details:
@@ -630,7 +635,7 @@ A run shows as one table per statement, so a large result doesn't push the other
  [java.lang.Object#new()]
 
  because invokespecial (super, or a private method in old class files) runs the method
-   itself, never through a proxy @ fixture.web.GreetingController#<init>()V:13@1
+   itself, never through a proxy @ f.w.GreetingController#new:13
 ```
 
 A rerun keeps the statement in view.

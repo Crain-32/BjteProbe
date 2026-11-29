@@ -60,6 +60,11 @@ public record Evidence(String fact, Location at) implements Comparable<Evidence>
         return fact + " @ " + at.render();
     }
 
+    /** As {@code rendering} shows it: the place short where it is short. */
+    public String render(Rendering rendering) {
+        return fact + " @ " + at.render(rendering);
+    }
+
     @Override
     public int compareTo(Evidence other) {
         return ORDER.compare(this, other);
