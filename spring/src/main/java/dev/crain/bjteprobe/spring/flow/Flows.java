@@ -39,6 +39,7 @@ import dev.crain.bjteprobe.query.schema.MemberRef;
 import dev.crain.bjteprobe.query.schema.Rows;
 import java.lang.reflect.AccessFlag;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,7 +70,24 @@ public final class Flows {
     private record SummariesKey(Set<MethodRef> opaque, Optional<FlowDef.Endpoint> tracked, List<Assumption> assumptions, LiveCode live) {
     }
 
+    /** Memo keys of a flow's chop sides: kept per scan, endpoints and dispatch, so a flow asked again reads them once. */
+    private static final Object SIDES = new Object();
+    private static final Object WAYPOINT_SIDE = new Object();
+
     private Flows() {
+    }
+
+    /**
+     * A memo key for a chop side of {@code endpoints}: what matching them reads (the statement's assumptions, which a
+     * version-dependent reference resolves under) and the call graph's own key ({@link CallGraphs#key}).
+     */
+    private static List<Object> sideKey(Object kind, FunctionContext context, Object... endpoints) {
+        List<Object> key = new ArrayList<>();
+        key.add(kind);
+        key.addAll(java.util.Arrays.asList(endpoints));
+        key.add(List.copyOf(context.assumptions()));
+        key.addAll(CallGraphs.key(context));
+        return List.copyOf(key);
     }
 
     private static Rows<FlowRow> evaluate(FlowDef.Request request, FunctionContext context) {
@@ -98,15 +116,21 @@ public final class Flows {
         source.ifPresent(endpoint -> methods.stream().filter(method -> endpoint.matches(method) != Tri.FALSE).forEach(opaque::add));
         // Only the methods between the ends are analysed as the top level (the chop, on the call graph flow's calls are
         // narrowed from); a callee outside it is still summarised where a call needs it.
-        Sides sides = sides(context, index, source, parameters, sink, sinkParameters, request.returns(),
-                request.sink().filter(endpoint -> applicationOnly(endpoint, index, context)).isPresent());
+        boolean applicationSink = request.sink().filter(endpoint -> applicationOnly(endpoint, index, context)).isPresent();
+        Sides sides = context.memo(sideKey(SIDES, context, request.source(), request.sink(), request.returns(), applicationSink),
+                () -> sides(context, index, source, parameters, sink, sinkParameters, request.returns(), applicationSink));
         // Each waypoint: what it holds, and the side of the chop a value crossing it may be on.
         List<Waypoint> waypoints = new ArrayList<>();
         for (FlowDef.Endpoint through : request.through()) {
             waypoints.add(waypoint(through, context));
         }
         Edges edges = CallGraphs.edges(context, index);
-        List<Set<MethodRef>> waypointSides = waypoints.stream().map(waypoint -> Chop.forward(edges, waypoint.in(edges))).toList();
+        List<Set<MethodRef>> waypointSides = new ArrayList<>();
+        for (int i = 0; i < waypoints.size(); i++) {
+            Waypoint waypoint = waypoints.get(i);
+            waypointSides.add(context.memo(sideKey(WAYPOINT_SIDE, context, request.through().get(i)),
+                    () -> Collections.unmodifiableSet(Chop.forward(edges, waypoint.in(edges)))));
+        }
         if (sides.source().isPresent() && sides.source().get().isEmpty() || waypointSides.stream().anyMatch(Set::isEmpty)) {
             // Nothing a source's value can reach, or no call a value could cross at a waypoint: no flow, and nothing that
             // could hide one.
@@ -331,7 +355,7 @@ public final class Flows {
         Edges edges = CallGraphs.edges(context, index);
         Optional<Set<MethodRef>> sourceSide = Optional.empty();
         if (source.isPresent()) {
-            sourceSide = Optional.of(Chop.forward(edges, edges.calling(method -> source.get().matches(method) != Tri.FALSE)));
+            sourceSide = Optional.of(Collections.unmodifiableSet(Chop.forward(edges, edges.calling(method -> source.get().matches(method) != Tri.FALSE))));
         } else if (parameters.isPresent()) {
             Set<MethodRef> entered = new TreeSet<>();
             for (MethodRef method : edges.methods()) {
@@ -343,7 +367,7 @@ public final class Flows {
                     }
                 }
             }
-            sourceSide = Optional.of(Chop.forward(edges, entered));
+            sourceSide = Optional.of(Collections.unmodifiableSet(Chop.forward(edges, entered)));
         }
         Optional<Set<MethodRef>> sinkSide = Optional.empty();
         if (applicationSink && (sink.isPresent() || sinkParameters.isPresent())) {
@@ -353,7 +377,7 @@ public final class Flows {
             if (returns) {
                 edges.methods().stream().filter(sinks).forEach(starts::add);
             }
-            sinkSide = Optional.of(Chop.backward(edges, starts));
+            sinkSide = Optional.of(Collections.unmodifiableSet(Chop.backward(edges, starts)));
         }
         return new Sides(sourceSide, sinkSide);
     }
