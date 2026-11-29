@@ -187,6 +187,22 @@ with domain spring {
 }
 ```
 
+The code built-in's `reaches(a, b)` is `CodeFunctions.REACHES`, an `Fn2` whose second argument is a `Method` term or a method reference (`TypeRef.method`); it needs no domain, and under `with domain spring` it follows `targets(c)`:
+
+```java
+Var<MethodRef> m = CodeFacts.METHOD.as("m");
+Query<Row2<MethodRef, Tri>> outbound = from(m)
+        .where(m.subtypeOf(TypeRef.named("fixture.reach.ReachController").method("fetch")))
+        .select(m, CodeFunctions.REACHES.call(m, TypeRef.of(SpringFramework.REST_TEMPLATE).method("getForObject")));
+```
+```
+from method m
+where m == fixture.reach.ReachController#fetch(..)
+select m, reaches(m, RestTemplate#getForObject(..))
+```
+
+A bound method is a term like any other: `CodeFunctions.REACHES.call(m, n)` for `from method m, method n where ... and reaches(m, n)`.
+
 A named configuration (text's `assumptions staging = ...` and `with assumptions staging { ... }`) is an `Assumptions`, declared once with `Assumptions.named(name, assumed...)` and switched on for the statements built inside `Settings.inheritAndOverride().assumptions(...).call(...)`.
 The printed document declares it before the block:
 
@@ -351,7 +367,7 @@ See [architecture](architecture.md#what-a-result-carries).
 
 ## Settings
 
-Settings (`callDepth`, `flowDepth`, `scope`, `ignoreDeadCode`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
+Settings (`callDepth`, `flowDepth`, `scope`, `ignoreDeadCode`, `timeout`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
 A statement reads them **when it is built** and keeps them, printing them as a `with` block:
 
 ```java
@@ -368,7 +384,21 @@ with domain spring, callDepth 13 {
 
 Building it this way, rather than reading the setting when the query runs, means a query built inside `call(...)` may be run anywhere (only `StructuredTaskScope` forks inherit scoped values), and caches and results know what it was built with.
 Definitions keep no settings; they run under the statement that calls them.
-The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, and extra domains `.domain("spring")`.
+The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(600)` (`.with(Schema.TIMEOUT, 600L)`, seconds, 0 for no limit), and extra domains `.domain("spring")`.
+
+```java
+Query<Row1<MethodRef>> patient = Settings.inheritAndOverride().timeout(600).call(() ->
+        from(m).where(m.get(CodeTypes.METHOD_NAME).eq("greet")).select(m));
+```
+```
+with timeout 600 {
+    from method m
+    where m.name == "greet"
+    select m
+}
+```
+
+The deadline is armed when the statement runs, not when it is built; what a timed-out statement returns is in [the query language](query-language.md#settings).
 
 `Flow.of(...)` (spring's `dev.crain.bjteprobe.spring.flow.Flow`) builds a `flow`: `source`, `sink` (optionally with a parameter index), `sourceParameters`, `sinkParameters` and `sinkReturn` take a method term (`TypeRef.method`, `TypeRef.constructors()`), a definition's call or a one-column query of methods.
 `.query()` is the flow on its own; `.as("f")` binds it like a relation:
@@ -477,5 +507,7 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `from (from bean b select b.name) n` | `Dsl.subquery(query, "n")` |
 | `assuming profiles("prod"), config closed` | `.assuming(profiles("prod"), configClosed())` |
 | `with callDepth 10 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.CALL_DEPTH, 10L).call(() -> ...)` |
+| `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(600).call(() -> ...)` |
+| `reaches(m, A#x(..))`, `reaches(m, n)` | `CodeFunctions.REACHES.call(m, A.method("x"))`, `CodeFunctions.REACHES.call(m, n)` |
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |
 | `where s.grammar == "httpSecurity"` | `TRACE.of(HttpSecurityGrammar.GRAMMAR)` |

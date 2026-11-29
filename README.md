@@ -72,7 +72,7 @@ See [docs/spring-versions.md](docs/spring-versions.md).
 | `core` | Versions and ranges, three-valued logic, locations, evidence and diagnostics, the `Platform` and `Vocabulary` APIs, `Fact`, `Assumption`, `Applicability` |
 | `query` | The query language: parsing toolkit, lexer, parser, printer, type checker, evaluator, Java DSL, and the schema registry that fact strategies and functions register with |
 | `code` | The neutral code model: inputs, the code index and hierarchy, merged annotations, the SSA IR |
-| `code-query` | The code model as queryable relations (`type`, `method`, `field`, call sites, uses), and the live-code SPI behind `ignoreDeadCode` |
+| `code-query` | The code model as queryable relations (`type`, `method`, `field`, call sites, uses), `reaches` with its call-dispatch SPI, and the live-code SPI behind `ignoreDeadCode` |
 | `code-classfile` | Reading class files with the ClassFile API: archives (including Boot jars and wars), the index, the lifter to IR |
 | `dataflow` | Abstract values with provenance, the intraprocedural fixpoint, summaries, call resolution, method models, builder grammars |
 | `jackson`, `servlet`, `validation`, `jpa`, `spring-data` | Library domains, extensions of the engine: each library's vocabulary and what it keeps alive for `ignoreDeadCode` |

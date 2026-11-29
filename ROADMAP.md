@@ -43,7 +43,8 @@ This needs a Kotlin fixture first: the engine's handling of Kotlin lambdas, `Int
 - An optional join, a union of row sources, and a union of queries.
 - A conditional expression, and `exists` usable as an expression.
 - Bool definitions without a binding (`def chainBefore(x, y) = <expr>`).
-- Recursion, for example to walk a whole call graph.
+- General recursion in definitions.
+  Walking a call graph has landed as the code built-in's `reaches(a, b)` (see [docs/query-language.md](docs/query-language.md#reachesa-b)); a definition still may not call itself.
 - A collecting `list(..)` aggregate for `groupedBy`.
 - An order on locations, so a query can list each pair once.
 - Descending order, and `<=` / `>=`.
@@ -52,6 +53,7 @@ This needs a Kotlin fixture first: the engine's handling of Kotlin lambdas, `Int
 
 **The engine**
 
+- `reaches` reading method models, so a function object a JDK or Reactor call is known to call is TRUE through it rather than UNKNOWN, and dataflow narrowing which lambdas reach a library call's argument.
 - A table of what JDK methods call back on their receiver and arguments (`HashMap#put` calling `hashCode`/`equals`, `LinkedHashMap#put` calling `removeEldestEntry`, copy constructors reading `entrySet()`), so `flow` and `targets(c)` see application overrides that the JDK calls.
 - Type annotations in the code model, for JSpecify `@Nullable` and Kotlin nullability.
 - Reading multi-release jar overlays.

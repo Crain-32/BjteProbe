@@ -25,8 +25,11 @@ A result's header names the settings it was computed under.
 | `flowDepth` | 16 (at least 1) | How deeply `flow` reads objects made at one allocation site nested inside each other on a path (a tree a constructor builds). A cycle stops on its own: an object met again inside itself isn't read again | The walk stops there with `FLOW_CUT`, and the result is `partial` |
 | `scope` | `App` | Which classes code relations look at: `App` (the application's classes), `All` (libraries too), a package such as `"com.acme.*"`, or a word a domain defines (`Beans`) | Classes outside the scope aren't read; an absence is stated "under scope App" |
 | `ignoreDeadCode` | off | Off, code the analysis can't show runs still counts as code that may run. On, it contributes nothing | Not a bound; listed because it changes answers |
+| `timeout` | 60 seconds (at least 0; 0 is no limit) | How long one statement may run, whatever it reads | The statement stops at its next cancellation check and keeps what it finished: a `select`'s rows so far, a grouped `select`'s groups so far with each `count()` UNKNOWN, an `exists` with no TRUE row UNKNOWN; the result is `partial`, with `TIMEOUT` |
 
-`callDepth` and `flowDepth` are defined in `CodeSchema`, `scope` in `CodeScope`, `ignoreDeadCode` in `Schema`.
+`callDepth` and `flowDepth` are defined in `CodeSchema`, `scope` in `CodeScope`, `ignoreDeadCode` and `timeout` in `Schema`.
+A timed-out result is the rows found in the time given, not a sample: which rows they are depends on the order the statement reads them, and on how fast the machine is, so the same statement under a short timeout may return different rows on different runs.
+Nothing a timeout stops is ever FALSE.
 
 A chain twelve calls deep, at the default `callDepth` and at 13, in a query:
 
@@ -158,6 +161,10 @@ See [Spring versions](spring-versions.md).
 - **Grammar traces past unrecognised calls.** A security DSL call the grammar doesn't know is a `KEPT`, `OPAQUE` or `DROPPED` step.
   A rule resolved past unrecognised calls lists them (`(resolved past withObjectPostProcessor)`), and a request pattern after them gets a hole, so `covers` and `overlaps` answer `UNKNOWN` on it.
 - **A router function value the trace can't read** (a parameter, a field, a call the grammar doesn't know): the `handler` relation is `partial`, with a `ROUTER_UNREAD` warning.
+
+- **`reaches` past what it can't follow.** `reaches(a, b)` is UNKNOWN rather than FALSE, and partial, where the walk from `a` meets code it can't read (a native method, an unreadable class or method body) or, under the spring domain, a call whose class hierarchy gave up (more than four application implementations).
+  It is UNKNOWN, with the path and its unknown step, where `b` is reached only through a step that may not run: a call with several implementations outside the spring domain, a field whose value isn't known under it, a lambda or method reference made (its body runs where the function object is called, which isn't read), a static initializer, or a library method calling back what an application object or lambda given to it implements.
+  A library method `a` is UNKNOWN: library code isn't read.
 
 ### Questions the query language can't settle
 
@@ -335,6 +342,8 @@ Details and figures are in [performance](performance.md).
 - A domain's `includes(..)` only selects which `ignoreDeadCode` contributors run.
   It brings none of the included domains' names into scope.
 - Recursive definitions aren't supported: a definition can't call itself or a definition declared after it.
+  Walking a call graph is the code built-in's `reaches(a, b)`.
+- `reaches` is a built-in name, so a definition named `reaches` (allowed before) is now `NAME_TAKEN`.
 - Building a schema keeps only type symbols; other kinds of symbol are ignored.
 - The code built-in's modifiers are what the class file records, so a modifier javac doesn't write has no attribute: `non-sealed`, and `strictfp` (implicit since Java 17).
   Another compiler's are as it wrote them: a Kotlin class is final unless `open`, and its `internal` is `public` in the class file.
@@ -360,6 +369,11 @@ Details and figures are in [performance](performance.md).
 - An object made through a constructor reference (`Ref::new`) leaves `targets(c)` on its fields `UNKNOWN`: the reference's arguments aren't read.
 - An object of a bean class made from a method parameter that isn't followed leaves `targets(c)` on its field `UNKNOWN`.
 - `flow` doesn't model Spring writing a handler's return value to the response, so a returned value has no caller beyond the handler.
+- `reaches` doesn't follow library code: what a library method runs of the application is read only from what it is given (an application object of a library type it takes, a lambda of one) and from the overrides a receiver's class has of the library type's other methods.
+  A library calling back through a parameter declared `Object`, through reflection (Spring calling a handler, an event listener, a `@Scheduled` method), or through an object it holds from earlier (a listener registered elsewhere) isn't read, so `reaches` can answer FALSE where such a callback reaches `b`.
+- `reaches` reads no method model, so a function object a JDK or Reactor call is known to call (`list.forEach(x -> ..)`) is UNKNOWN through the lambda, not TRUE, and every lambda of a functional interface a library method takes is a possible callback, whether or not it is the one given.
+- `reaches` treats every call in reached code as made: a call behind a branch that can't be taken still counts.
+- Under the spring domain `m.callers` still follows `targets(c)` through its own index, not the `CallDispatch` that `reaches` uses.
 
 ### Autowiring and generics
 

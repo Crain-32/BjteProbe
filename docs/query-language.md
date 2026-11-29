@@ -123,7 +123,7 @@ Imports come before every statement (`IMPORT_AFTER_STATEMENT` otherwise).
 - The type before `#` is a type name as written (`RestTemplate`, `com.acme.Orders`, `com.acme.Orders$Line`).
   Parameter types are written as Java writes them: simple (`String`), dotted (`java.util.List`), primitive (`int`), arrays with `[]`.
 
-**Not supported:** recursive definitions (`RECURSION_NOT_SUPPORTED`), aggregates other than `count()`, descending order, a `select` with no `from`, and `<=` and `>=` (write `not a > b`; `<=` is a syntax error whose message says so).
+**Not supported:** recursive definitions (`RECURSION_NOT_SUPPORTED`; to walk a call graph, the code built-in has [`reaches`](#reachesa-b)), aggregates other than `count()`, descending order, a `select` with no `from`, and `<=` and `>=` (write `not a > b`; `<=` is a syntax error whose message says so).
 See [the roadmap](../ROADMAP.md).
 
 ### Expressions
@@ -912,9 +912,11 @@ Only a `Bool` setting may be written bare, which switches it on: `with callDepth
 | `callDepth` | `Int`, at least 0 | 8 | How deeply dataflow follows nested calls: summaries nest this deep, and `flow` walks this many callers up. |
 | `flowDepth` | `Int`, at least 1 | 16 | How deeply `flow` reads objects made at one place nested in each other on a path (a tree a constructor builds); past it the walk stops with a `FLOW_CUT` naming the setting, and the result is partial. A cycle ends whatever the depth. |
 | `ignoreDeadCode` | `Bool` | `false` | Whether code the analysis can't show runs is ignored (below). |
+| `timeout` | `Int` seconds, at least 0 | 60 | How long a statement may run before it stops with what it finished (below); 0 is no limit. |
 | `assumptions` | a configuration, or a list | none | Switches on [assumption configurations](#assumptions). |
 
 `callDepth`, `flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`, which reads them, is still the spring domain's.
+`timeout` is the language's own, as `domain` is.
 The spring domain registers no settings of its own.
 
 **`scope`** is a condition over the classpath's classes, as `select * from <classes> where <condition>` would choose them:
@@ -956,8 +958,45 @@ What counts as an entry point:
   With the setting off, none runs.
   The spring domain's (beans, classes Spring makes by name, what Spring binds) and the library domains' (jackson, servlet, validation, jpa, springData) rules are in [domains](domains.md); writing one is in [extending](extending.md).
 
+**`timeout`** bounds every statement, whatever it reads.
+On the deadline the statement stops at its next cancellation check (as a cancel does; see [architecture](architecture.md#evaluation)) and keeps what it finished:
+
+- a `select` returns the rows it had produced, ordered among themselves by its `orderedBy`, and is partial;
+- a grouped `select` returns the groups it had seen: a group is TRUE where a row of it was, and each `count()` is UNKNOWN, since more rows may count;
+- an `exists` with no TRUE row by then is UNKNOWN, never FALSE.
+
+The result has the warning `TIMEOUT`, saying the statement stopped after N s and the rows after these weren't read, and its header names the timeout (`under timeout 1`); a statement that finished in time names no timeout, whatever it was.
+A cancel (Esc in the TUI) still cancels with no rows.
+The bounds of each mechanism (`callDepth`, `flowDepth`, `flow`'s step budget) still apply inside it.
+Priming's warming statements run with no deadline.
+
+```
+with timeout 3 {
+    from method m, method n, method o where n == m and o == m or endsWith(o.name, "#") select m
+}
+with timeout 1 {
+    exists method m, method n, method o where endsWith(o.name, "#")
+}
+```
+
+```
+-- 36 rows, partial, under scope App, timeout 3: m
+fixture.FixtureApplication#new()
+fixture.FixtureApplication#main(java.lang.String[])
+…
+fixture.beanrules.CoFruit#eat(java.lang.String)
+diagnostic WARNING TIMEOUT: the statement stopped after 3 s, its timeout: the rows after these weren't read, so their completeness and diagnostics aren't in this result @ -
+
+-- UNKNOWN, partial, under scope App, timeout 1
+    because exists stopped after 1 s, its timeout, with no TRUE row: the rows after it weren't read @ -
+diagnostic WARNING TIMEOUT: exists stopped after 1 s, its timeout, with no TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+```
+
+How many rows a timed-out statement has found depends on the machine: the three-way join above finds one row for each method in the time it reads every pair of methods.
+
 **A result says which settings it was computed under**: those the relations and functions it read depend on, after its summary line (`-- 3 rows, complete, under callDepth 8, scope App: ...`), so an absence under `App` doesn't read as an absence everywhere.
 A statement that reads no setting says nothing.
+`timeout` is named only where it stopped the statement.
 `--with` on the command line gives settings to every statement (see [the CLI](cli.md)).
 
 ```
@@ -997,7 +1036,7 @@ The rows, truths and completeness are the same however the read is planned.
 ### The code built-in
 
 The code built-in is pure Java, read from class files: none of it knows a library.
-Its relations are `type`, `method` and `field`, which list the classes `scope` chooses and their declared methods and fields.
+Its relations are `type`, `method` and `field`, which list the classes `scope` chooses and their declared methods and fields; its function is `reaches(a, b)` ([below](#reachesa-b)).
 The `method` relation lists no compiler-made method (bridges, lambda bodies, accessors); those show on methods reached otherwise (`c.target`, `c.method`, `m.enclosing`, a trace step's `method`).
 
 **`Type`** (`t`): a class by binary name; as the type a declaration has (`p.type`, `m.returnType`, `f.type`) it may also be a primitive, by its keyword (`int`, `void`), or an array, as Java writes it (`java.lang.String[]`).
@@ -1084,6 +1123,60 @@ orderedBy m.owner.simpleName, m.name
 "AuditWebFilter" | "filter" | reactor.core.publisher.Mono | FALSE
 …
 ```
+
+#### `reaches(a, b)`
+
+`reaches(a, b)` is a `Bool`: whether a path of one or more calls leads from method `a`'s code to `b`.
+`a` is a `Method`; `b` is a `Method` or a method reference, matched as `c.target == A#x(..)` matches a call's target: the method on that type or a subtype, any overload with `(..)`.
+The Java form is `CodeFunctions.REACHES.call(m, ref)` ([Java DSL](java-dsl.md#functions-and-assumptions)).
+
+- **A step** is a call in a method's code to a method it may run, as the dispatch in scope says, and a call reaches the method it names, as `c.target` does.
+  Outside every domain the dispatch is the class hierarchy: a static, special or constructor call runs what it names, TRUE; a virtual or interface call runs that method on each concrete class the receiver may be (the class it names and its application subtypes), a library class's where a library class may be the receiver, and the body of each lambda or method reference the application makes of the interface, TRUE where that is one method and each UNKNOWN where there are several.
+  Under a domain that contributes a dispatch, the domain's: under `with domain spring`, `targets(c)` ([domains](domains.md#calls-through-spring-and-flow)).
+- **Also a step:** `new X(..)` to `X`'s constructor, TRUE; a lambda or method reference to its body or target, UNKNOWN, since the function object is made there and its body runs where it is called, which isn't read; a class's static initializer on its first use (a static call, a `new`, a static field), UNKNOWN, since it runs once.
+- **Library methods are ends**: a path reaches one where application code on it calls it, and the walk doesn't read library code.
+  A library method may still call back what it is given: an application class's overrides of the library type's other methods, which the code it inherits may call (`put` calling `removeEldestEntry`), and, for a parameter of a library interface or class, what an application implementation or a lambda of it runs (`executor.submit(task)` calling `run`); each is an UNKNOWN step.
+  Not read so: a parameter declared `Object`, and reflection.
+- **Truth.** TRUE where a path of TRUE steps leads to `b`, naming the shortest such path; UNKNOWN where only paths with an UNKNOWN step do, naming one and the step that made it unknown, or where the walk can't rule `b` out; FALSE only where the walk from `a` completed without reaching it.
+  The walk can't rule anything out past code it can't read (a native method, an unreadable class) or a call whose dispatch gave up (more implementations than the spring domain's call resolution lists), nor past the statement's `timeout`: such an answer is UNKNOWN and partial.
+  An `AMBIGUOUS` note or an assumption the dispatch gives a step travels with the path that shows the answer.
+- **Recursion** ends: each method is expanded once, and a method met first through an UNKNOWN step and later through TRUE ones is TRUE, whatever order the calls are read in.
+  `reaches(m, m)` is TRUE only through a cycle.
+- **No row source.** Listing what a method reaches is a join, `from method m, method n where m == X and reaches(m, n)`; a start's reach is walked once per scan, dispatch in scope and the settings that dispatch reads, and each `n` tested against it.
+- A library method as `a` is UNKNOWN: its code isn't read.
+
+On the Boot 4.2 fixture's reach application (`fixture.reach`, a scan of its own):
+
+```
+from method m
+where m.owner == fixture.reach.ReachController and (m.name == "fetch" or m.name == "each" or m.name == "local")
+select m, reaches(m, RestClient#get(..))
+```
+
+```
+-- 3 rows, complete, under scope App: m | reaches(m, RestClient#get(..))
+fixture.reach.ReachController#fetch(java.lang.String) | TRUE
+    because reaches org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
+fixture.reach.ReachController#each(java.util.List) | UNKNOWN
+    because may reach org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#each(java.util.List) -> fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+    because the step to fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) is unknown: a lambda is made here: its body runs where the function object is called, which isn't read @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+fixture.reach.ReachController#local(java.lang.String) | FALSE
+```
+
+```
+from method m, method n where m == fixture.reach.ReachController#fetch(..) and reaches(m, n) select n
+```
+
+```
+-- 2 rows, complete, under scope App: n
+fixture.reach.Directory#lookup(java.lang.String)
+    because reaches fixture.reach.Directory#lookup(java.lang.String): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) @ …
+fixture.reach.Gateway#call(java.lang.String)
+    because reaches fixture.reach.Gateway#call(java.lang.String): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) @ …
+```
+
+`reaches` is a built-in function, so no definition may be named `reaches`.
+General recursion stays out of the language: a definition still may not call itself (`RECURSION_NOT_SUPPORTED`).
 
 ### Library domains
 
@@ -1186,6 +1279,7 @@ The engine's own:
 | `HYPOTHETICAL_VERSION` | warning | `assuming version(..)` contradicts the scanned version. |
 | `UNVERIFIED_VERSION` | info | The scan can't tell whether a relation's strategies apply to it. |
 | `STOPPED_AT_MATCH` | info | An `exists` stopped at its first TRUE row. |
+| `TIMEOUT` | warning | The statement stopped at its `timeout`; the rows it finished are its result, partial (see [Settings](#settings)). |
 | `STRATEGY_FAILED` | error | A fact strategy threw; its relation's rows are partial. |
 | `RELATION_CYCLE` | error | Relations whose strategies read each other; the rows are partial. |
 
