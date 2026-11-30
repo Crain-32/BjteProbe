@@ -617,6 +617,17 @@ public final class TestSchema implements SchemaProvider {
                 : Fact.of(item.size() / 2);
     });
 
+    /**
+     * An item's size, from a recursion as deep as it: from size 30 up so deep that it runs out of Java stack, as code
+     * reading a very deep structure may.
+     */
+    public static final Fn1<Item, Long> DEEP = Fn1.of("deep", Prim.INT, "item", Item.TYPE,
+            (item, context) -> Fact.of(item.size() >= 30 ? down(Long.MAX_VALUE) : down(item.size())));
+
+    private static long down(long depth) {
+        return depth == 0 ? 0 : 1 + down(depth - 1);
+    }
+
     /** An item's name, a letter each: a list, undetermined from size 30 up, as {@link #HALF} is. */
     @SuppressWarnings("unchecked")
     public static final Fn1<Item, List<String>> LETTERS = Fn1.of("letters", ListType.of(Prim.STRING), "item", Item.TYPE, (item, context) ->
@@ -811,7 +822,7 @@ public final class TestSchema implements SchemaProvider {
         schema.function(BLUE_PARTS).function(UNDECLARED_PARTS).function(GREEN_PARTS).function(MEMO_BLUE_PARTS)
                 .reads(MEMO_BLUE_PARTS, Reads.of(PART, Part.COLOUR, List.of("blue")))
                 .reads(BLUE_PARTS, Reads.of(PART, Part.COLOUR, List.of("blue"))).reads(GREEN_PARTS, Reads.of(PART, Part.COLOUR, List.of("blue")));
-        schema.component(LIB).function(BIG).function(HAS).function(WITHIN).function(LIVE).function(HALF).function(LETTERS).function(DIVISORS).matcher(KLASS_MATCHER).matcher(MARK_MATCHER)
+        schema.component(LIB).function(BIG).function(HAS).function(WITHIN).function(LIVE).function(HALF).function(DEEP).function(LETTERS).function(DIVISORS).matcher(KLASS_MATCHER).matcher(MARK_MATCHER)
                 .attributes(List.of(MARKER_LEVEL, MARKER_NOTE, MARKER_TAGS, OTHER_LEVEL, LABELLED_VALUE, CAPTIONED_VALUE, CAPTIONED_COLOR))
                 .assumption(AssumptionDef.of("closed", () -> CLOSED, AssumptionDef.Intents.key("closed")))
                 .assumption(AssumptionDef.of(Schema.CONFIG_CLOSED, () -> new Named("config closed"), AssumptionDef.Intents.key(Schema.CONFIG_CLOSED)))

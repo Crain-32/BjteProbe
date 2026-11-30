@@ -88,7 +88,7 @@ These are constants in the code, most with their reason in the Javadoc beside th
 | Field path in a value's source | 4 fields | The path is kept to 4 and marked `cut` | `Source.MAX_PATH` |
 | Targets of one virtual call (class hierarchy) | 4 | The call is unknown | `Summaries.Options.DEFAULTS`, `ChaResolver` |
 | Rounds to settle one recursion cycle of summaries | 4 widen, 12 give up | From round 4 a call inside the cycle answers with what the callee returns made opaque (keeping its sources); a cycle not settled after 12 rounds leaves its calls unanswered, with `SUMMARY_CYCLE` (info) | `Summaries.WIDEN_AFTER`, `Summaries.MAX_ROUNDS` |
-| Summaries computed one inside another on the stack | 256 | The search starts again from the method it reached, so a chain of any length is read through; only a recursion cycle longer than 256 methods is cut, its calls past the bound unanswered, with `SUMMARY_DEPTH` (info) | `Summaries.MAX_NESTING` |
+| Summaries computed one inside another on the stack | 256, or fewer on a thread whose stack can't hold that many | The search starts again from the method it reached, so a chain of any length is read through; only a recursion cycle longer than the bound is cut, its calls past the bound unanswered, with `SUMMARY_DEPTH` (info). `bprobe`, the TUI and primes evaluate on threads with a 32 MiB stack (`EngineThreads`), which holds 256; on a caller's own thread with a smaller stack, where the stack runs out first the search starts again with half the depth it reached as the bound, for that thread from then on | `Summaries.MAX_NESTING`, `EngineThreads.STACK_BYTES` |
 | Times `flow` follows a value round one recursive method | 3 | The fourth time round isn't followed, with `FLOW_CYCLE` (info), and the result is `partial` | `FlowSearch` |
 | Helpers and lambdas a grammar trace follows into | 6 deep | A `CUT` step on the trace | `Tracer.MAX_NESTING` |
 | Placeholder keys followed through each other's values | 32 | `PLACEHOLDER_TOO_DEEP`, unresolved | `Environment.MAX_HOPS` |
@@ -227,6 +227,8 @@ Each is a bug.
 - **Answers are per scan.** Each source is its own scan, and a statement reads one scan; there are no joins across scans.
   Comparing services means comparing the outputs.
 - **A very deeply nested expression** (about 20,000 parentheses) overflows the parser's stack and ends in an internal error (exit 3) rather than a query error.
+- **A statement that runs out of Java stack** while it is evaluated keeps the rows it found before, partial, with the warning `STACK_OVERFLOW`; an `exists` is `UNKNOWN`, and the other statements and scans keep their results.
+  Summaries nested deep never get there (they start again under a lower bound); what does is recursion elsewhere that a very deep structure drives.
 - **Out of memory exits with status 1** ("the query has errors") and a JVM stack trace.
   Nothing is written until every statement finishes, and text output is built as one string, so a very large result needs memory for all of it.
 
@@ -262,6 +264,7 @@ Each is a bug.
 - Summaries are context-insensitive.
   Summaries have no depth bound; those of a recursive cycle are solved together, so a summary is the same whichever method was asked first, but a cycle that doesn't settle (`SUMMARY_CYCLE`) leaves the calls inside it unanswered.
   A recursion cycle longer than 256 methods is cut where summaries nest 256 deep (`SUMMARY_DEPTH`), and what it answers then depends on which of its methods was asked first.
+  On a caller's thread whose stack holds fewer than 256 nested summaries (the Java API on a thread with a small stack), a cycle longer than what the stack holds is cut there too, and the diagnostic says so; what was read with it cut is kept for that statement only, so a thread with a larger stack reads the cycle whole.
   `flow` stops following a value round a recursive method after three times (`FLOW_CYCLE`), so a flow only a fourth time round would show is missed, and the result says partial.
 - The heap is flow-insensitive and keyed by allocation site: a field stored twice (two values in one constructor, say) reads as either value, not the last one written.
 - Objects returned by one factory method share its allocation site, so two of them share heap fields.

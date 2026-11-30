@@ -80,12 +80,17 @@ class FlowGoldenTest {
     /**
      * Summaries are computed one recursion cycle at a time, so neither a method's flow nor its summary depends on which
      * methods were asked about before it, recursive cycles included (the reach source set's {@code Recursion}). Fresh,
-     * forward and reverse must agree, over every source set.
+     * forward and reverse must agree, over every source set but the deep one.
      */
     @ParameterizedTest
     @FixtureSource
     void summariesDontDependOnTheOrderMethodsAreAsked(Fixture fixture) {
         for (Fixture.SourceSet sourceSet : fixture.sourceSets().values()) {
+            if (sourceSet.name().equals("deep")) {
+                // A fresh search per method is quadratic over its chain of 1000: DeepChainTest reads long chains in
+                // either order.
+                continue;
+            }
             CodeIndex index = index(sourceSet);
             List<MethodInfo> methods = index.applicationTypes().stream().flatMap(type -> type.methods().stream()).toList();
             java.util.function.Supplier<Summaries> summaries = () -> new Summaries(index, new ChaResolver(index, Summaries.Options.DEFAULTS.maxTargets()),

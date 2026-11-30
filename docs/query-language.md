@@ -1419,6 +1419,7 @@ The engine's own:
 | `UNVERIFIED_VERSION` | info | The scan can't tell whether a relation's strategies apply to it. |
 | `STOPPED_AT_MATCH` | info | An `exists` stopped at its first TRUE row. |
 | `TIMEOUT` | warning | The statement stopped at its `timeout`; the rows it finished are its result, partial (see [Settings](#settings)). |
+| `STACK_OVERFLOW` | warning | The statement ran out of Java stack; the rows it found before are its result, partial, and an `exists` with no TRUE row is `UNKNOWN`. Other statements are unaffected. |
 | `STRATEGY_FAILED` | error | A fact strategy threw; its relation's rows are partial. |
 | `RELATION_CYCLE` | error | Relations whose strategies read each other; the rows are partial. |
 
@@ -1432,7 +1433,7 @@ The code built-in's and `flow`'s:
 | `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | Why a `flow` result is partial (see [`flow`](#flow)). |
 | `TIMEOUT` (warning, from `flow`) | A `flow` reached the statement's `timeout`: the routes found before it, shortest first, are the result, partial (see [Routes and waypoints](#routes-and-waypoints)). |
 | `SUMMARY_CYCLE` | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered (info; see [`flow`](#flow)). |
-| `SUMMARY_DEPTH` | A recursion cycle longer than 256 methods: summaries nest 256 deep inside it, so its calls past that are unanswered (info). |
+| `SUMMARY_DEPTH` | A recursion cycle longer than 256 methods, or than the summaries a caller's thread with a small stack holds (the message says so): summaries nest that deep inside it, so its calls past that are unanswered (info). |
 
 The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
 They are explained with the relations that report them in [domains](domains.md).

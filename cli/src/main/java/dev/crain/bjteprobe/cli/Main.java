@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.cli;
 
+import dev.crain.bjteprobe.core.EngineThreads;
 import dev.crain.bjteprobe.query.syntax.SourceText;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
@@ -86,10 +87,39 @@ public final class Main {
     public static void main(String[] args) {
         PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), false, StandardCharsets.UTF_8);
         PrintStream err = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
-        int status = run(args, System.in, out, err);
+        // On a thread of the engine's, whose stack is deep enough for its nesting bounds whatever -Xss says.
+        int[] status = {INTERNAL};
+        Throwable[] failed = new Throwable[1];
+        Thread work = EngineThreads.thread("bprobe", () -> {
+            try {
+                status[0] = run(args, System.in, out, err);
+            } catch (Throwable e) {
+                failed[0] = e;
+            }
+        });
+        work.start();
+        boolean interrupted = false;
+        while (true) {
+            try {
+                work.join();
+                break;
+            } catch (InterruptedException e) {
+                interrupted = true;
+            }
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
         out.flush();
         err.flush();
-        System.exit(status);
+        // What run lets through (an Error but a stack overflow) ends the JVM as it would have on the main thread.
+        if (failed[0] instanceof Error error) {
+            throw error;
+        }
+        if (failed[0] instanceof RuntimeException exception) {
+            throw exception;
+        }
+        System.exit(status[0]);
     }
 
     public static int run(String[] args, InputStream in, PrintStream out, PrintStream err) {

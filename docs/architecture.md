@@ -222,6 +222,10 @@ So a summary is the same whichever method was asked first.
 The Java stack holds at most 256 summaries computed one inside another (`Summaries.MAX_NESTING`): where the search gets that deep, it unwinds as a cancel does, the method it reached is summarised first, from the top, and the search starts again and finds that summary kept.
 A chain of calls of any length is read through this way, at about N²/256 extra steps for a chain of N, and the answer doesn't change.
 A recursion cycle longer than 256 methods can't be solved within the bound: its calls past it are left unanswered, with an info diagnostic `SUMMARY_DEPTH`.
+256 nested summaries take about 2 MiB of Java stack under the spring domain, more than a thread's default 1 MiB, so `bprobe`, the TUI and primes evaluate on threads with a 32 MiB stack (`EngineThreads`).
+On any other thread (the Java API on a caller's own) a `StackOverflowError` inside a search is the bound's trigger too: the search unwinds as from the bound, its state is reset to the outermost call's, and it starts again with half the depth it reached as the bound, which the thread keeps, so later searches on it stop before the stack runs out.
+The answer for a chain doesn't change; a cycle longer than such a lowered bound is cut, and the summaries read with it cut are dropped from the cache when the search ends, so they don't answer for a thread that holds more.
+An overflow anywhere else in a statement ends only that statement, partial, with the warning `STACK_OVERFLOW`.
 
 Call resolution starts from class hierarchy analysis (`ChaResolver`): static, special and constructor calls run what they name; a virtual call on an object allocated in view runs that class's method; any other runs the implementations the receiver's type and its application subtypes provide, up to a limit.
 The spring domain narrows it with the bean model.

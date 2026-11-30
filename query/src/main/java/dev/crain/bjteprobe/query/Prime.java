@@ -98,9 +98,7 @@ public final class Prime {
     /** Runs the prime on a new daemon thread; returns this. A prime runs once; one cancelled before it starts doesn't. */
     public Prime start() {
         if (claim()) {
-            Thread thread = new Thread(this::runClaimed, "call-site prime");
-            thread.setDaemon(true);
-            thread.start();
+            dev.crain.bjteprobe.core.EngineThreads.daemon("call-site prime", this::runClaimed).start();
         }
         return this;
     }

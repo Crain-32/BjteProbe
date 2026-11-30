@@ -344,16 +344,35 @@ public final class Summaries implements Calls, MethodModel.Context {
     /**
      * How many summaries may be computed one inside another on the stack ({@link #nesting}). Past it the search
      * unwinds, as a cancel does, and starts again from the method it had reached ({@link #summary(Key)}): a chain of
-     * calls of any length is read through, with the Java stack never deeper than this many summaries.
+     * calls of any length is read through, with the Java stack never deeper than this many summaries. A thread whose
+     * stack can't hold this many holds fewer ({@link #HOLDS}).
      */
     static final int MAX_NESTING = 256;
 
+    /**
+     * How many summaries the current thread's stack was found to hold, where it can't hold {@link #MAX_NESTING}: where
+     * the stack ran out (a {@link StackOverflowError} in a search), the search unwound and the bound became half that
+     * depth for every later search on the thread, so the guard fires before the stack runs out again. A thread's stack
+     * doesn't change, so this is kept per thread, not per instance: an instance is shared by the statements of a scan,
+     * whichever thread runs them.
+     */
+    private static final ThreadLocal<int[]> HOLDS = ThreadLocal.withInitial(() -> new int[] {MAX_NESTING});
+
     /** Summaries being computed one inside another on this search's stack ({@link #compute}). */
     private int nesting;
-    /** Set while a recursion cycle longer than {@link #MAX_NESTING} is read: past the bound its calls are cut. */
+    /** The deepest {@link #nesting} the search reached since it last started: where the stack ran out, if it did. */
+    private int deepest;
+    /** The bound this search's thread holds: {@link #MAX_NESTING}, or fewer on a small stack ({@link #HOLDS}). */
+    private int limit = MAX_NESTING;
+    /** Set while a recursion cycle longer than {@link #limit} is read: past the bound its calls are cut. */
     private boolean cutting;
+    /**
+     * The summaries kept while a cycle was cut at a bound below {@link #MAX_NESTING}, which a thread with a larger
+     * stack reads whole: dropped from the cache once the search ends, so they answer only the statement that cut them.
+     */
+    private final List<Key> provisional = new ArrayList<>();
 
-    /** Unwinds a search nested {@link #MAX_NESTING} deep, to start again from {@code key} ({@link #summary(Key)}). */
+    /** Unwinds a search nested {@link #limit} deep, to start again from {@code key} ({@link #summary(Key)}). */
     private static final class TooDeep extends dev.crain.bjteprobe.core.Cancellation.Cancelled {
         private final transient Key key;
 
@@ -364,22 +383,31 @@ public final class Summaries implements Calls, MethodModel.Context {
 
     /**
      * The summary for a call made from the body at the top of {@link #frames} ({@link #summaryAt}). The outermost call
-     * keeps a list of restarts on the heap: where the search got {@link #MAX_NESTING} deep, it unwinds to here, the
-     * method it reached is summarised first, from here, and the search starts again, finding that summary kept. As
-     * summaries don't depend on the order they are computed in, the answer is the same. A method that comes round
-     * again is in a recursion cycle longer than the bound, which no restart can finish: it is read again with the
-     * calls past the bound cut ({@code SUMMARY_DEPTH}).
+     * keeps a list of restarts on the heap: where the search got {@link #limit} deep, it unwinds to here, the method it
+     * reached is summarised first, from here, and the search starts again, finding that summary kept. As summaries
+     * don't depend on the order they are computed in, the answer is the same. A method that comes round again is in a
+     * recursion cycle longer than the bound, which no restart can finish: it is read again with the calls past the
+     * bound cut ({@code SUMMARY_DEPTH}).
+     *
+     * <p>Where the thread's stack runs out before the bound (a caller's thread with a small stack), the overflow is the
+     * guard's trigger: the search unwinds as from the bound, its state is reset to what it was here, the bound is
+     * lowered to half the depth it reached, for this thread from now on, and the search starts again. Only an overflow
+     * with no summary nested to unwind (the stack ran out in the first body) is thrown on.
      */
     private Optional<Summary> summary(Key key) {
         if (nesting > 0) {
             return summaryAt(key);
         }
+        int[] holds = HOLDS.get();
+        int framesAtEntry = frames.size();
         Deque<Key> restarts = new ArrayDeque<>();
         Set<MethodRef> restarted = new HashSet<>();
         boolean wasCutting = cutting;
+        limit = holds[0];
         try {
             while (true) {
                 Key next = restarts.isEmpty() ? key : restarts.peek();
+                deepest = 0;
                 try {
                     Optional<Summary> summary = summaryAt(next);
                     if (restarts.isEmpty()) {
@@ -391,10 +419,54 @@ public final class Summaries implements Calls, MethodModel.Context {
                         cutting = true;
                     }
                     restarts.push(deep.key);
+                } catch (StackOverflowError overflow) {
+                    // Unwound as from the bound; what each level put in hand may not have been put back as the stack
+                    // ran out, so the search's state is reset to this call's: nothing is under way below it.
+                    reset(framesAtEntry);
+                    int held = Math.min(deepest, limit) / 2;
+                    if (held < 1) {
+                        throw overflow;
+                    }
+                    limit = held;
+                    holds[0] = held;
                 }
             }
         } finally {
             cutting = wasCutting;
+            if (!cutting && !provisional.isEmpty()) {
+                provisional.forEach(cache::remove);
+                provisional.clear();
+            }
+        }
+    }
+
+    /** How many summaries the current thread's stack holds, as far as its searches found: for tests. */
+    static int held() {
+        return HOLDS.get()[0];
+    }
+
+    /**
+     * After the stack ran out: nothing is under way below the outermost call, which began with {@code framesAtEntry}
+     * frames.
+     */
+    private void reset(int framesAtEntry) {
+        while (frames.size() > framesAtEntry) {
+            frames.pop();
+        }
+        nesting = 0;
+        order.clear();
+        low.clear();
+        pending.clear();
+        recursive.clear();
+        current.clear();
+        cycles.clear();
+    }
+
+    /** Keeps {@code summary} for {@code key}; for this search only where a cycle was cut short of the bound. */
+    private void keep(Key key, Optional<Summary> summary) {
+        cache.put(key, summary);
+        if (cutting && limit < MAX_NESTING) {
+            provisional.add(key);
         }
     }
 
@@ -425,15 +497,16 @@ public final class Summaries implements Calls, MethodModel.Context {
         dev.crain.bjteprobe.core.Cancellation.check();
         Optional<Body> body = index.body(method).filter(found -> !found.blocks().isEmpty());
         if (body.isEmpty()) {
-            cache.put(key, Optional.empty());
+            keep(key, Optional.empty());
             return Optional.empty();
         }
-        if (nesting >= MAX_NESTING) {
+        if (nesting >= limit) {
             if (!cutting) {
                 // Unwound as a cancel is: what was under way leaves no entry, and is computed again on the restart.
                 throw new TooDeep(key);
             }
-            diagnostics.add(Diagnostic.info("SUMMARY_DEPTH", "Summaries nest " + MAX_NESTING + " deep in a recursion cycle longer than that, at "
+            String bound = limit + " deep" + (limit < MAX_NESTING ? " (all this thread's stack holds)" : "");
+            diagnostics.add(Diagnostic.info("SUMMARY_DEPTH", "Summaries nest " + bound + " in a recursion cycle longer than that, at "
                     + method.owner().simpleName() + "#" + method.name() + "; the call is left unanswered", Location.member(method.owner().binaryName(),
                     method.key().render())));
             return Optional.empty();
@@ -472,7 +545,7 @@ public final class Summaries implements Calls, MethodModel.Context {
             recursive.remove(member);
             Optional<Summary> result = current.remove(member);
             if (outer == null) {
-                cache.put(new Key(member, Context.NONE), result);
+                keep(new Key(member, Context.NONE), result);
             }
         }
         if (outer != null) {
@@ -496,6 +569,7 @@ public final class Summaries implements Calls, MethodModel.Context {
         Frame frame = new Frame(method);
         frames.push(frame);
         nesting++;
+        deepest = Math.max(deepest, nesting);
         Flow flow;
         try {
             flow = Dataflow.analyze(body, Dataflow.entryValues(body), this);

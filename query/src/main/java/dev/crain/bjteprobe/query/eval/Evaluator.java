@@ -457,6 +457,8 @@ public final class Evaluator {
                             throw timedOut;
                         }
                         rows = run.timedOut(select, timedOut);
+                    } catch (StackOverflowError overflow) {
+                        rows = run.overflowed(select);
                     }
                     yield new Result.Table(statement.text(), select.columnNames(), select.columns().stream().<QType<?>>map(Plan.Value::type).toList(),
                             rows, run.completeness, run.diagnostics, run.read, statement.configurations(),
@@ -472,6 +474,8 @@ public final class Evaluator {
                             throw timedOut;
                         }
                         answer = run.timedOut(timedOut);
+                    } catch (StackOverflowError overflow) {
+                        answer = run.overflowed();
                     }
                     yield new Result.Truth(statement.text(), answer, run.completeness, run.diagnostics, run.read, statement.configurations(),
                             FactStore.value(Schema.VERBOSITY, statement.settings()));
@@ -632,6 +636,28 @@ public final class Evaluator {
             String why = "exists stopped after " + timedOut.seconds() + " s, its timeout, with no TRUE row: the rows after it weren't read";
             stopped(timedOut, why);
             return Fact.of(Tri.UNKNOWN).because(new Evidence(why, Location.NOWHERE)).partial();
+        }
+
+        /**
+         * A select whose evaluation ran out of Java stack: the rows it found before, partial. Nothing it was computing
+         * was kept (a memo stores a value only once computed), so the other statements read as they would have.
+         */
+        List<Fact<List<Object>>> overflowed(Plan.Select query) {
+            overflow("the statement ran out of Java stack: the rows after these weren't read");
+            return topGroups != null ? grouped(query, topGroups, true) : ordered(topRows, topKeys);
+        }
+
+        /** An {@code exists} whose evaluation ran out of Java stack with no TRUE row: UNKNOWN, partial, never FALSE. */
+        Fact<Tri> overflowed() {
+            String why = "exists ran out of Java stack with no TRUE row: the rows after it weren't read";
+            overflow(why);
+            return Fact.of(Tri.UNKNOWN).because(new Evidence(why, Location.NOWHERE)).partial();
+        }
+
+        private void overflow(String why) {
+            completeness = Completeness.PARTIAL;
+            String unread = ", so their completeness and diagnostics aren't in this result";
+            diagnostics.add(Diagnostic.warning("STACK_OVERFLOW", why + unread, Location.NOWHERE));
         }
 
         private void stopped(Cancellation.TimedOut timedOut, String why) {

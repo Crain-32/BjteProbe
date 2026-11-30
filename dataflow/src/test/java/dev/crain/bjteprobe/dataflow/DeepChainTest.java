@@ -111,4 +111,74 @@ class DeepChainTest {
         assertThat(first).isPresent();
         assertThat(summaries.diagnostics()).extracting(Diagnostic::code).contains("SUMMARY_DEPTH");
     }
+
+    /** What {@code work} returns, run on a new thread with a stack of {@code bytes}. */
+    private static <T> T onStack(long bytes, java.util.concurrent.Callable<T> work) throws Exception {
+        java.util.concurrent.atomic.AtomicReference<Object> outcome = new java.util.concurrent.atomic.AtomicReference<>();
+        Thread thread = new Thread(null, () -> {
+            try {
+                outcome.set(work.call());
+            } catch (Throwable failed) {
+                outcome.set(failed);
+            }
+        }, "small stack", bytes);
+        thread.start();
+        thread.join();
+        if (outcome.get() instanceof Throwable failed) {
+            throw new AssertionError(failed);
+        }
+        @SuppressWarnings("unchecked")
+        T value = (T) outcome.get();
+        return value;
+    }
+
+    /**
+     * On a thread whose stack can't hold {@link Summaries#MAX_NESTING} summaries, the stack running out is the
+     * guard's trigger: the search starts again under a bound the thread holds, which it keeps, and the answer is the
+     * one a thread with a large stack gets.
+     */
+    @Test
+    void onASmallStackAChainIsReadThroughAndTheBoundIsLowered() throws Exception {
+        CodeIndex index = chain("small", 20_000, false);
+        Optional<Summary> large = onStack(dev.crain.bjteprobe.core.EngineThreads.STACK_BYTES, () -> Summaries.of(index).summary(at(0)));
+        int[] held = new int[2];
+        Summaries summaries = Summaries.of(index);
+        Optional<Summary> small = onStack(160 << 10, () -> {
+            Optional<Summary> first = summaries.summary(at(0));
+            held[0] = Summaries.held();
+            // A second search on the thread fires the guard at the bound it found, before the stack runs out.
+            Summaries.of(index).summary(at(10_000));
+            held[1] = Summaries.held();
+            return first;
+        });
+
+        assertThat(held[0]).isBetween(1, Summaries.MAX_NESTING - 1);
+        assertThat(held[1]).isEqualTo(held[0]);
+        assertThat(small.orElseThrow().returned()).isEqualTo(large.orElseThrow().returned());
+        assertThat(small.orElseThrow().gaps()).isEqualTo(large.orElseThrow().gaps()).isEmpty();
+        assertThat(summaries.diagnostics()).isEmpty();
+    }
+
+    /**
+     * A cycle longer than a small stack holds, but within the bound, is cut on that thread, with a diagnostic saying
+     * why; what was cut isn't kept, so the same summaries read on a thread with a large stack read it whole.
+     */
+    @Test
+    void aCycleCutForASmallStackIsntKept() throws Exception {
+        CodeIndex index = chain("smallcycle", 200, true);
+        Summaries summaries = Summaries.of(index);
+        Optional<Summary> small = onStack(160 << 10, () -> summaries.summary(at(0)));
+        assertThat(small).isPresent();
+        assertThat(summaries.diagnostics()).anySatisfy(diagnostic -> {
+            assertThat(diagnostic.code()).isEqualTo("SUMMARY_DEPTH");
+            assertThat(diagnostic.message()).contains("(all this thread's stack holds)");
+        });
+
+        Optional<Summary> again = onStack(dev.crain.bjteprobe.core.EngineThreads.STACK_BYTES, () -> summaries.summary(at(0)));
+        Summaries fresh = Summaries.of(index);
+        Optional<Summary> whole = onStack(dev.crain.bjteprobe.core.EngineThreads.STACK_BYTES, () -> fresh.summary(at(0)));
+        assertThat(fresh.diagnostics()).extracting(Diagnostic::code).doesNotContain("SUMMARY_DEPTH");
+        assertThat(again.orElseThrow().returned()).isEqualTo(whole.orElseThrow().returned());
+        assertThat(again.orElseThrow().gaps()).isEqualTo(whole.orElseThrow().gaps());
+    }
 }
