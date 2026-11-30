@@ -51,4 +51,16 @@ select f.end, f.route
 // With a sink alone the route starts where the value is first seen: a repository read's crossings are a source's only.
 from (flow fixture.route.Order#total sink bodies() return) f
 select f.start, f.end, f.route
+
+// A repository read Spring Data declares: OrderStore inherits findById from CrudRepository, so StoreService's call
+// names OrderStore#findById and runs CrudRepository#findById. Under scope All the definition lists
+// CrudRepository#findById, which matches the call as the JVM resolves it, as the reference does. (No waypoint here:
+// cachedCalls() would read every library call under scope All.)
+with scope All {
+    from (flow fixture.route.Order#total source repositoryReads() sink bodies() return) f
+    where f.end.owner == fixture.route.StoreController
+    select f.start, f.end, f.route
+}
+from (flow fixture.route.Order#total source org.springframework.data.repository.CrudRepository#findById(..) sink bodies() return) f
+select f.start, f.end, f.route
 }

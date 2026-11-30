@@ -157,3 +157,33 @@ fixture.route.RouteApplication#main([Ljava/lang/String;)V
     v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
     return
 
+fixture.route.StoreController#<init>(Lfixture/route/StoreService;)V
+  params v0(this) v1(service)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.route.StoreController#service = v1
+    return
+
+fixture.route.StoreController#stored(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.StoreController#service
+    v3 = virtual fixture.route.StoreService#stored(Ljava/lang/Long;)Lfixture/route/Order; on v2(v1)
+    return v3
+
+fixture.route.StoreService#<init>(Lfixture/route/OrderStore;)V
+  params v0(this) v1(store)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.route.StoreService#store = v1
+    return
+
+fixture.route.StoreService#stored(Ljava/lang/Long;)Lfixture/route/Order;
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.StoreService#store
+    v3 = interface fixture.route.OrderStore#findById(Ljava/lang/Object;)Ljava/util/Optional; on v2(v1)
+    v4 = virtual java.util.Optional#orElseThrow()Ljava/lang/Object; on v3()
+    v5 = (fixture.route.Order) v4
+    return v5
+

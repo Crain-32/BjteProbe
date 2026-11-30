@@ -104,13 +104,13 @@ public final class Flows {
         Optional<FlowSearch.Parameters> parameters = request.source().filter(FlowDef.Parameters.class::isInstance)
                 .map(endpoint -> parameters((FlowDef.Parameters) endpoint, entering));
         Optional<FlowSearch.Endpoint> source = request.source().filter(endpoint -> !(endpoint instanceof FlowDef.Parameters))
-                .map(endpoint -> endpoint(endpoint, context, listed));
+                .map(endpoint -> endpoint(endpoint, context, listed, index));
         // A sink of parameters: values reaching them as calls' arguments.
         Map<Parameter, Fact<?>> reaching = new HashMap<>();
         Optional<FlowSearch.SinkParameters> sinkParameters = request.sink().filter(FlowDef.Parameters.class::isInstance)
-                .map(endpoint -> sinkParameters((FlowDef.Parameters) endpoint, reaching));
+                .map(endpoint -> sinkParameters((FlowDef.Parameters) endpoint, reaching, index));
         Optional<FlowSearch.Endpoint> sink = request.sink().filter(endpoint -> !(endpoint instanceof FlowDef.Parameters))
-                .map(endpoint -> endpoint(endpoint, context, listed));
+                .map(endpoint -> endpoint(endpoint, context, listed, index));
         // A source's methods aren't summarised, so their results stay visible; parameters need nothing of the kind.
         Set<MethodRef> opaque = new TreeSet<>();
         source.ifPresent(endpoint -> methods.stream().filter(method -> endpoint.matches(method) != Tri.FALSE).forEach(opaque::add));
@@ -122,7 +122,7 @@ public final class Flows {
         // Each waypoint: what it holds, and the side of the chop a value crossing it may be on.
         List<Waypoint> waypoints = new ArrayList<>();
         for (FlowDef.Endpoint through : request.through()) {
-            waypoints.add(waypoint(through, context));
+            waypoints.add(waypoint(through, context, index));
         }
         Edges edges = CallGraphs.edges(context, index);
         List<Set<MethodRef>> waypointSides = new ArrayList<>();
@@ -196,12 +196,12 @@ public final class Flows {
             for (FlowSearch.Note note : hit.notes()) {
                 fact = fact.because(new Evidence(note.text(), note.at()));
             }
-            Fact<?> reached = hit.param() < 0 ? null : reaching.get(new Parameter(hit.end(), hit.param()));
+            Fact<?> reached = hit.param() < 0 ? null : listedFor(reaching, hit.end(), method -> new Parameter(method, hit.param()), index);
             if (reached != null) {
                 fact = fact.and(reached);
             }
             for (MethodRef end : List.of(hit.start(), hit.end())) {
-                Fact<?> label = listed.get(end);
+                Fact<?> label = listedFor(listed, end, method -> method, index);
                 if (label != null) {
                     fact = fact.and(label);
                 }
@@ -243,7 +243,7 @@ public final class Flows {
         }
     }
 
-    private static Waypoint waypoint(FlowDef.Endpoint endpoint, FunctionContext context) {
+    private static Waypoint waypoint(FlowDef.Endpoint endpoint, FunctionContext context, CodeIndex index) {
         return switch (endpoint) {
             case FlowDef.Ref ref -> {
                 java.util.function.Predicate<MethodRef> runs = method -> CodeMatchers.METHOD.match(method, ref.method(), Matcher.Reach.BRANCH, context)
@@ -256,7 +256,8 @@ public final class Flows {
             case FlowDef.Methods listed -> {
                 Map<MethodRef, Fact<?>> labels = new HashMap<>();
                 listed.methods().forEach(fact -> labels.merge((MethodRef) fact.value(), fact.withValue(null), Flows::surer));
-                yield new Waypoint(crossing -> labels.get(crossing.runs()), labels::containsKey, Set.of());
+                yield new Waypoint(crossing -> listedFor(labels, crossing.runs(), method -> method, index),
+                        method -> listedFor(labels, method, each -> each, index) != null, Set.of());
             }
             case FlowDef.Calls listed -> {
                 Map<List<Object>, Fact<?>> labels = new HashMap<>();
@@ -458,8 +459,24 @@ public final class Flows {
         return all;
     }
 
+    /**
+     * What {@code map} holds for a call naming {@code method}, by {@code key}: the method's own entry or, as the JVM
+     * resolves the call (JVMS 5.4.3.3), the entry of the inherited method it runs. A definition listing
+     * {@code CrudRepository#findById} is so matched by a call naming {@code OrderRepository#findById}, as the reference
+     * {@code CrudRepository#findById(..)} is.
+     */
+    private static <K, V> V listedFor(Map<K, V> map, MethodRef method, java.util.function.Function<MethodRef, K> key, CodeIndex index) {
+        V own = map.get(key.apply(method));
+        if (own != null || method.name().startsWith("<")) {
+            return own;
+        }
+        return index.hierarchy().resolve(method.owner(), method.key()).map(MethodInfo::ref).filter(resolved -> !resolved.equals(method))
+                .map(resolved -> map.get(key.apply(resolved))).orElse(null);
+    }
+
     /** A source or sink: a reference matched as {@code ==} matches it, or the methods a definition or subquery listed. */
-    private static FlowSearch.Endpoint endpoint(FlowDef.Endpoint endpoint, FunctionContext context, Map<MethodRef, Fact<?>> listed) {
+    private static FlowSearch.Endpoint endpoint(FlowDef.Endpoint endpoint, FunctionContext context, Map<MethodRef, Fact<?>> listed,
+            CodeIndex index) {
         return switch (endpoint) {
             case FlowDef.Ref ref -> method -> CodeMatchers.METHOD.match(method, ref.method(), Matcher.Reach.BRANCH, context).value();
             case FlowDef.Methods methods -> {
@@ -469,7 +486,10 @@ public final class Flows {
                     truths.merge(method, fact.truth(), Tri::or);
                     listed.putIfAbsent(method, fact.withValue(null));
                 }
-                yield method -> truths.getOrDefault(method, Tri.FALSE);
+                yield method -> {
+                    Tri truth = listedFor(truths, method, each -> each, index);
+                    return truth == null ? Tri.FALSE : truth;
+                };
             }
             case FlowDef.Parameters ignored -> throw new IllegalArgumentException("Parameters are read by parameters() or sinkParameters()");
             case FlowDef.Calls ignored -> throw new IllegalArgumentException("Call sites are a waypoint's, read by waypoint()");
@@ -477,7 +497,7 @@ public final class Flows {
     }
 
     /** Parameters a definition or subquery listed as a sink: values reaching them as calls' arguments. */
-    private static FlowSearch.SinkParameters sinkParameters(FlowDef.Parameters endpoint, Map<Parameter, Fact<?>> reaching) {
+    private static FlowSearch.SinkParameters sinkParameters(FlowDef.Parameters endpoint, Map<Parameter, Fact<?>> reaching, CodeIndex index) {
         Map<Parameter, Tri> truths = new HashMap<>();
         Map<MethodRef, Tri> methods = new HashMap<>();
         for (Fact<?> fact : endpoint.parameters()) {
@@ -490,13 +510,15 @@ public final class Flows {
         }
         return new FlowSearch.SinkParameters() {
             @Override
-            public Tri matches(MethodRef method, int index) {
-                return truths.getOrDefault(new Parameter(method, index), Tri.FALSE);
+            public Tri matches(MethodRef method, int position) {
+                Tri truth = listedFor(truths, method, each -> new Parameter(each, position), index);
+                return truth == null ? Tri.FALSE : truth;
             }
 
             @Override
             public Tri method(MethodRef method) {
-                return methods.getOrDefault(method, Tri.FALSE);
+                Tri truth = listedFor(methods, method, each -> each, index);
+                return truth == null ? Tri.FALSE : truth;
             }
         };
     }

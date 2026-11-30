@@ -8,6 +8,10 @@ routes.query:44:6: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocab
 routes.query:44:87: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
 routes.query:48:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
 routes.query:52:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:60:16: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:61:26: warning LITERAL_CLASS_ABSENT: fixture.route.StoreController is no vocabulary symbol, and the scan has no class fixture.route.StoreController
+routes.query:64:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:64:45: warning LITERAL_CLASS_ABSENT: org.springframework.data.repository.CrudRepository is no vocabulary symbol, and the scan has no class org.springframework.data.repository.CrudRepository
 
 from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
 select f.end, f.legs[0], f.legs[1]
@@ -37,5 +41,14 @@ select f.end, f.route
 -- 0 rows, complete, under flowDepth 16, scope App: f.end | f.route
 
 from (flow fixture.route.Order#total sink bodies() return) f
+select f.start, f.end, f.route
+-- 0 rows, complete, under flowDepth 16: f.start | f.end | f.route
+
+from (flow fixture.route.Order#total source repositoryReads() sink bodies() return) f
+where f.end.owner == fixture.route.StoreController
+select f.start, f.end, f.route
+-- 0 rows, complete, under flowDepth 16, scope All: f.start | f.end | f.route
+
+from (flow fixture.route.Order#total source org.springframework.data.repository.CrudRepository#findById(..) sink bodies() return) f
 select f.start, f.end, f.route
 -- 0 rows, complete, under flowDepth 16: f.start | f.end | f.route

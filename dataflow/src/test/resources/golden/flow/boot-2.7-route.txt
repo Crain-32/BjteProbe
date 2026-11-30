@@ -79,3 +79,20 @@ fixture.route.RouteApplication#<init>()V
 fixture.route.RouteApplication#main([Ljava/lang/String;)V
   call L12 SpringApplication#run(RouteApplication.class, p0(args))
 
+fixture.route.StoreController#<init>(Lfixture/route/StoreService;)V
+  call L12 this.Object#<init>()
+  write L13 this.service = p0(service)
+
+fixture.route.StoreController#stored(Ljava/lang/Long;)Lfixture/route/Order;
+  call L18 this.service.StoreService#stored(p0(id))
+  returns this.service.StoreService#stored(p0(id))
+
+fixture.route.StoreService#<init>(Lfixture/route/OrderStore;)V
+  call L11 this.Object#<init>()
+  write L12 this.store = p0(store)
+
+fixture.route.StoreService#stored(Ljava/lang/Long;)Lfixture/route/Order;
+  call L17 this.store.OrderStore#findById(p0(id))
+  call L17 this.store.OrderStore#findById(p0(id)).Optional#orElseThrow()
+  returns this.store.OrderStore#findById(p0(id)).Optional#orElseThrow()
+
