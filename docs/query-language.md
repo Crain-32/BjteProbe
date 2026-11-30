@@ -76,8 +76,12 @@ select      = "from" bindings [ "where" expr ] "select" expr { "," expr }
 orderKey    = keyExpr { "and" keyExpr } ;           (* keys merged into one order; left-associative *)
 keyExpr     = expr binding at least as tightly as "not" ;   (* a boolean and/or key is parenthesised *)
 exists      = "exists" bindings [ "where" expr ] ;
-flow        = "flow" subject ( "source" endpoint { "through" endpoint } [ "sink" endpoint [ pin ] ]
-                             | { "through" endpoint } "sink" endpoint [ pin ] ) ;
+flow        = "flow" subject ( "source" endpoint [ waypoints ] [ "sink" endpoint [ pin ] ]
+                             | [ waypoints ] "sink" endpoint [ pin ] ) ;
+waypoints   = inOrder { "or" inOrder } ;              (* at least one of them crossed *)
+inOrder     = waypoint { [ "and" ] waypoint } ;       (* crossed in order; binds tighter than "or" *)
+waypoint    = "through" endpoint [ "as" name ]        (* a name for the call crossed there, beside the flow's variable *)
+            | "(" waypoints ")" ;
 pin         = "param" integer | "return" ;
 subject     = typeName [ "#" name ] ;               (* parsed as an expression; checked to be one of these *)
 endpoint    = methodRef                             (* A#x(..) *)
@@ -352,6 +356,7 @@ Selecting from a list works as in JSON paths and SpEL:
   Past the end there is none, and in a column the row drops, as for a function with no value;
 - `x[0:2]` is a list of the elements from 0 up to 2, exclusive; either bound may be left out (`x[1:]`, `x[:2]`), and both stop at the end;
 - indices are literal integers.
+  An element the list holds with no value (a flow row's `waypoints`, at one the route didn't cross) is UNKNOWN, with evidence saying why, and prints as `UNKNOWN` inside the list.
   `x[*]` is a syntax error (`EXPECTED_SELECTOR`); the spread `x*` gives the elements as rows (see [Spreads](#spreads)).
   Selecting from anything but a list is `TYPE_MISMATCH`.
 
@@ -807,7 +812,7 @@ An endpoint is a method reference, matched as `m == A#x(..)` matches (that metho
 `through` adds **waypoints** between the source and the sink (below):
 
 ```
-flow subject [source e] {through e} [sink e [param n | return]]
+flow subject [source e] [through e [as n] ...] [sink e [param n | return]]
 ```
 
 - **A source of parameters:** a definition call or subquery selecting `Parameter`s (`m.parameters p`) is where values **enter** those methods.
@@ -840,12 +845,22 @@ Its row carries the label `[RECURSIVE: OrderService#ping ↔ OrderService#pong]`
 A `through` waypoint is an endpoint written like a source or sink: a method reference `A#x(..)`, a definition call or a parenthesised subquery.
 It selects `Method`s, which a call that runs one of them crosses, or `CallSite`s, which that call crosses.
 Anything else is `TYPE_MISMATCH` ("A flow's waypoint is Method or CallSite values, not …"), and parameters can't be waypoints.
-Several `through`s are crossed in order.
-A route that doesn't cross every waypoint in order is no row.
-A waypoint no call crosses is a complete "no flow".
+Several `through`s are crossed in order, written one after another or joined by `and`, which means the same.
+Waypoints joined by `or` are alternatives: a route crossing at least one of them is a row.
+`and` binds tighter than `or`, and parentheses group, as in a where clause: `through a through b or through c` is a route crossing `a` then `b`, or one crossing `c`; `through a (through b or through c)` crosses `a`, then `b` or `c`.
+A route that doesn't cross the waypoints as they say is no row.
+Waypoints no route could cross as they say (one no call crosses, or every alternative's) are a complete "no flow".
+
+Each waypoint is matched at the first call on the route, from where the waypoint before it was crossed, that crosses it; the same call may cross two waypoints.
+Alternatives are each matched from the same place: every one the route crosses counts, the next waypoint is looked for from the earliest of them, and the row carries the labels of the surest.
+
+`as n` names a waypoint: `n` is a variable beside the flow's, the `CallSite` its row crossed there.
+It binds only where `from (flow ...) f` binds the flow; on a bare `flow` statement, or in a definition's body, a name is `WAYPOINT_NAME_UNBOUND`, and a name that is already a variable is `DUPLICATE_VARIABLE`.
+On a row whose route took another alternative, the name is UNKNOWN, with the evidence "the route crossed no call at waypoint n: it took another alternative".
+`f.waypoints` is every waypoint's call, in the order the statement writes them, UNKNOWN at those not crossed.
 
 `legs` cuts the route at its ends and waypoints.
-`legs[i]` is the calls from end i to end i+1, and the call that reaches a waypoint closes its leg.
+`legs[i]` is the calls from end i to end i+1, and the call that reaches a waypoint closes its leg; the waypoints crossed cut the route in route order.
 With no waypoint there is one leg, the whole route; two waypoints matched by the same call leave an empty leg between them; the legs together are the route.
 
 "Every endpoint that reads from a repository and uses a cache": the repository's `find` methods are the source, the calls the cache advises the waypoint, and the handlers that write their return as the body the sink.
@@ -880,12 +895,43 @@ fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.Or
 `either` has two routes, so two rows.
 The cached call closes the first leg, so `legs[1]`, the calls after it to the handler's return, is empty here.
 
+"Where is the cache, or the recursive walk, on each route?": two named alternatives, each selected beside `f` (the same definitions).
+
+```
+with domain spring {
+    from (flow fixture.route.Order#total source repositoryReads()
+          through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop
+          sink bodies() return) f
+    select f.end, cache, hop
+}
+```
+
+```
+-- 4 rows, complete, under flowDepth 16, scope App: f.end | cache | hop
+fixture.route.OrderController#cached(java.lang.Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | UNKNOWN  [UNKNOWN]
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
+    …
+    because the route crossed no call at waypoint hop: it took another alternative @ -
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.OrderController#either:39 -> f.r.OrderService#cached(Long) | UNKNOWN  [UNKNOWN]
+    …
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String) | UNKNOWN  [UNKNOWN]
+    …
+fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)  [UNKNOWN]  [RECURSIVE: OrderService#walk]
+    because Order.total read from OrderRepository#findById()@OrderService#walk@L40 in OrderController#walk @ f.r.OrderController#walk
+    because RECURSIVE: OrderService#walk: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#walk
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#walk
+    because the route crossed no call at waypoint cache: it took another alternative @ -
+```
+
+Each row crossed one alternative, so the other's name is UNKNOWN, and so is the row: a value selected UNKNOWN makes its row UNKNOWN, as anywhere.
+Selecting only a name every row binds (`cache`, with `through cachedCalls() as cache` alone) keeps the rows TRUE.
+
 When a `flow` reaches the statement's `timeout` while following values, it keeps the routes found so far, found breadth first so shorter ones come first.
 The result is partial, never complete, with the warning `TIMEOUT` ("flow stopped at the statement's timeout: these are the routes found before it, shortest first; longer ones weren't followed").
 
 ### The rows
 
-A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1 for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via` (`Method`: whose code connects them), `origin` (`String`: what the subject was read from), `route` (`List<CallSite>`: the calls the value crossed, in order) and `legs` (`List<List<CallSite>>`: the route cut at the ends and waypoints), both [above](#routes-and-waypoints).
+A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1 for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via` (`Method`: whose code connects them), `origin` (`String`: what the subject was read from), `route` (`List<CallSite>`: the calls the value crossed, in order), `legs` (`List<List<CallSite>>`: the route cut at the ends and waypoints) and `waypoints` (`List<CallSite>`: the call crossed at each waypoint, UNKNOWN at an alternative not taken), all [above](#routes-and-waypoints).
 A bare `flow` statement lists its rows in one column, `flow`; a definition may return them; `from (flow ...) f` binds them.
 
 A row is a flow that **may** happen.
@@ -1314,6 +1360,7 @@ le.query:1:30: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a 
 | `EXPECTED_TYPE_NAME` | `#` after something other than a type name. |
 | `EXPECTED_SOURCE_OR_SINK`, `EXPECTED_ENDPOINT` | A `flow` with neither; an endpoint that isn't a method reference, call or subquery. |
 | `EXPECTED_SINK` | `param` or `return` with no sink. |
+| `EXPECTED_WAYPOINT` | `and` or `or` between waypoints not followed by one (`through ...` or a parenthesised group). |
 | `EXPECTED_INT` | No index after `param`. |
 | `RETURN_AND_PARAM` | A sink with both `return` and `param`. |
 | `EXPECTED_SETTING_VALUE` | A setting's value is malformed. |
@@ -1352,6 +1399,7 @@ le.query:1:30: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a 
 | `NO_FLOW` | No domain in scope says what `flow` means. |
 | `FLOW_SUBJECT`, `FLOW_PARAM` | A subject that is neither a field nor a class; `param n` or `return` on a sink of parameters. |
 | `TYPE_MISMATCH` (waypoint) | A `through` that selects neither `Method`s nor `CallSite`s (parameters included). |
+| `WAYPOINT_NAME_UNBOUND` | A waypoint named (`as n`) in a flow no `from` binds directly (a bare `flow`, a definition's body), or under a domain whose flow rows don't say which call crossed each waypoint. |
 | `UNKNOWN_FILE`, `UNKNOWN_DEFINITION`, `IMPORTED_ERRORS`, `IMPORT_CYCLE` | `import def` problems (see [Importing definitions](#importing-definitions-from-another-file)). |
 | `INVALID_REGEX` | A literal pattern given to `matches` that isn't a Java regular expression. |
 | `LITERAL_CLASS_ABSENT` (warning) | A literal class name the scan has no class for. |

@@ -32,12 +32,16 @@ import java.util.List;
  * @param legs   the route cut at the flow's ends: {@code legs[i]} the calls from end {@code i} to end {@code i + 1}, the
  *               call that reaches a waypoint closing its leg; one leg with no waypoint, and the legs together are the
  *               route
+ * @param waypoints the call crossed at each waypoint, in the order the statement writes them; null (UNKNOWN) at one the
+ *                  route didn't cross, an alternative ({@code or}) it didn't take. A waypoint named in the statement
+ *                  ({@code through e as n}) is its element.
  */
 public record FlowRow(MethodRef start, MethodRef end, long param, String at, String kind, FieldRef field, Location site, MethodRef via,
-        String origin, List<CallSite> route, List<List<CallSite>> legs) {
+        String origin, List<CallSite> route, List<List<CallSite>> legs, List<CallSite> waypoints) {
     public FlowRow {
         route = List.copyOf(route);
         legs = legs.stream().map(List::copyOf).toList();
+        waypoints = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(waypoints));
     }
 
     public static final EntityType<FlowRow> TYPE = EntityType.of("FlowRow", FlowRow.class, FlowRow::render);
@@ -52,6 +56,7 @@ public record FlowRow(MethodRef start, MethodRef end, long param, String at, Str
     public static final Attr<FlowRow, String> ORIGIN = TYPE.attr("origin", Prim.STRING, FlowRow::origin);
     public static final Attr<FlowRow, List<CallSite>> ROUTE = TYPE.attr("route", ListType.of(CodeTypes.CALL_SITE), FlowRow::route);
     public static final Attr<FlowRow, List<List<CallSite>>> LEGS = TYPE.attr("legs", ListType.of(ListType.of(CodeTypes.CALL_SITE)), FlowRow::legs);
+    public static final Attr<FlowRow, List<CallSite>> WAYPOINTS = TYPE.attr("waypoints", ListType.of(CodeTypes.CALL_SITE), FlowRow::waypoints);
 
     /** {@code start -> end param n at arg1 DIRECT}: what a bare {@code flow} statement shows of a row. */
     public String render() {

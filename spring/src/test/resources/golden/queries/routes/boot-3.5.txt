@@ -6,12 +6,21 @@ routes.query:36:71: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is 
 routes.query:40:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
 routes.query:44:6: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
 routes.query:44:87: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
-routes.query:48:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:47:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
 routes.query:52:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
-routes.query:60:16: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
-routes.query:61:26: warning LITERAL_CLASS_ABSENT: fixture.route.StoreController is no vocabulary symbol, and the scan has no class fixture.route.StoreController
-routes.query:64:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
-routes.query:64:45: warning LITERAL_CLASS_ABSENT: org.springframework.data.repository.CrudRepository is no vocabulary symbol, and the scan has no class org.springframework.data.repository.CrudRepository
+routes.query:53:49: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
+routes.query:59:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:60:15: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
+routes.query:60:111: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
+routes.query:65:6: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:65:65: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
+routes.query:65:137: warning LITERAL_CLASS_ABSENT: fixture.route.OrderService is no vocabulary symbol, and the scan has no class fixture.route.OrderService
+routes.query:69:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:73:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:81:16: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:82:26: warning LITERAL_CLASS_ABSENT: fixture.route.StoreController is no vocabulary symbol, and the scan has no class fixture.route.StoreController
+routes.query:85:12: warning LITERAL_CLASS_ABSENT: fixture.route.Order is no vocabulary symbol, and the scan has no class fixture.route.Order
+routes.query:85:45: warning LITERAL_CLASS_ABSENT: org.springframework.data.repository.CrudRepository is no vocabulary symbol, and the scan has no class org.springframework.data.repository.CrudRepository
 
 from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
 select f.end, f.legs[0], f.legs[1]
@@ -33,6 +42,24 @@ flow fixture.route.Order#total
 source repositoryReads()
 through cachedCalls()
 through fixture.route.OrderService#uncached(..)
+sink bodies() return
+-- 0 rows, complete, under flowDepth 16, scope App: flow
+
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() as cache sink bodies() return) f
+select f.start, cache, f.end
+-- 0 rows, complete, under flowDepth 16, scope App: f.start | cache | f.end
+
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop sink bodies() return) f
+select f.end, cache, hop, f.legs, f.waypoints
+-- 0 rows, complete, under flowDepth 16, scope App: f.end | cache | hop | f.legs | f.waypoints
+
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#cached(..) as service (through cachedCalls() as cache or through fixture.route.OrderService#uncached(..) as plain) sink bodies() return) f
+select f.end, service, cache, plain
+-- 0 rows, complete, under flowDepth 16, scope App: f.end | service | cache | plain
+
+flow fixture.route.Order#total
+source repositoryReads()
+through fixture.route.OrderService#viaSelf(..) through cachedCalls() or through fixture.route.OrderService#uncached(..) through cachedCalls()
 sink bodies() return
 -- 0 rows, complete, under flowDepth 16, scope App: flow
 

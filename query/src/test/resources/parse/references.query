@@ -13,6 +13,13 @@ flow com.acme.Orders#total source com.acme.Repo#find(..) sink RestTemplate#excha
 // Waypoints between them, in order: a method reference, a definition call, a subquery.
 flow com.acme.Orders#total source com.acme.Repo#find(..) through com.acme.Cache#get(..) through cached() through (from method m select m)
     sink RestTemplate#exchange(..) param 1
+// Named waypoints; "and" is the same as one after another; "or" is at least one, "and" binding tighter; parentheses group.
+flow com.acme.Orders#total source com.acme.Repo#find(..) through cached() as cache and through com.acme.Cache#get(..) as get
+    sink RestTemplate#exchange(..) param 1
+flow com.acme.Orders#total source com.acme.Repo#find(..) through cached() as cache through com.acme.Cache#get(..) or through hops() as hop
+    sink RestTemplate#exchange(..) param 1
+flow com.acme.Orders#total source com.acme.Repo#find(..) through com.acme.Cache#get(..) (through cached() as cache or (through hops() as hop))
+    sink RestTemplate#exchange(..) param 1
 
 flow com.acme.Orders sink (from method m where m == RestTemplate#exchange(..) select m)
 

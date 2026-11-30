@@ -94,6 +94,8 @@ public final class Checker {
     private Expr mixedAllowed;
     /** Qualifiers written with dots only whose names fit no symbol id, for the message that reports them. */
     private final Set<Expr.Qualified> unresolvedQualifiers = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    /** The flows a {@code from} binds directly ({@code from (flow ...) f}): where their waypoints' names bind, beside the variable. */
+    private final Set<QueryNode.Flow> boundFlows = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
     private String defining;
     /** The domains the enclosing {@code with domain} blocks bring in. */
     private Domains domains = Domains.NONE;
@@ -780,9 +782,14 @@ public final class Checker {
         List<Plan.Binding> bindings = new ArrayList<>();
         Set<String> earlier = new HashSet<>();
         for (QueryNode.Binding binding : comprehension.from().bindings()) {
+            Optional<QueryNode.Flow> flow = binding.source() instanceof QueryNode.Subquery(QueryNode.Flow bound) ? Optional.of(bound) : Optional.empty();
+            flow.ifPresent(boundFlows::add);
             Plan.Source source = bindingSource(binding.source(), comprehension.from().where(), earlier, scope);
             if (!scope.declare(binding.name(), source.element())) {
                 error("DUPLICATE_VARIABLE", binding.name() + " is already a variable of this query", binding);
+            }
+            if (flow.isPresent() && !(source instanceof Plan.Invalid)) {
+                waypointNames(flow.get(), new Plan.Variable(binding.name(), source.element()), scope);
             }
             bindings.add(new Plan.Binding(binding.name(), source));
             earlier.add(binding.name());
@@ -1025,7 +1032,23 @@ public final class Checker {
             valid = false;
         }
         Optional<Plan.Endpoint> source = flow.source().map(endpoint -> endpoint(endpoint, def.get(), "source", scope));
-        List<Plan.Endpoint> through = flow.through().stream().map(endpoint -> endpoint(endpoint, def.get(), "waypoint", scope)).toList();
+        List<QueryNode.Waypoint> waypoints = flow.through().map(QueryNode.Waypoints::leaves).orElse(List.of());
+        List<Plan.Endpoint> through = waypoints.stream().map(waypoint -> endpoint(waypoint.endpoint(), def.get(), "waypoint", scope)).toList();
+        FlowDef.Shape shape = flow.through().map(written -> shape(written, new int[1])).orElse(FlowDef.Shape.inOrder(0));
+        for (QueryNode.Waypoint waypoint : waypoints) {
+            if (waypoint.name().isEmpty()) {
+                continue;
+            }
+            if (!boundFlows.contains(flow)) {
+                error("WAYPOINT_NAME_UNBOUND", "A waypoint's name binds beside the flow's variable: bind the flow, from (flow ...) f, and select "
+                        + waypoint.name().get() + " there", waypoint);
+                valid = false;
+            } else if (def.get().waypoints().isEmpty()) {
+                error("WAYPOINT_NAME_UNBOUND", "This schema's flow rows don't say which call crossed each waypoint, so a waypoint can't be named",
+                        waypoint);
+                valid = false;
+            }
+        }
         Optional<Plan.Endpoint> sink = flow.sink().map(endpoint -> endpoint(endpoint, def.get(), "sink", scope));
         Optional<Integer> param = Optional.empty();
         if (flow.param().isPresent()) {
@@ -1046,7 +1069,38 @@ public final class Checker {
                 || through.stream().anyMatch(Checker::invalid)) {
             return new Plan.Invalid();
         }
-        return new Plan.FlowRows(def.get(), subject, source, through, sink, param, flow.returns());
+        return new Plan.FlowRows(def.get(), subject, source, through, shape, sink, param, flow.returns());
+    }
+
+    /** How written waypoints combine, numbering them left to right from {@code next[0]}. */
+    private static FlowDef.Shape shape(QueryNode.Waypoints written, int[] next) {
+        return switch (written) {
+            case QueryNode.Waypoint ignored -> new FlowDef.Leaf(next[0]++);
+            case QueryNode.InOrder inOrder -> new FlowDef.InOrder(inOrder.parts().stream().map(part -> shape(part, next)).toList());
+            case QueryNode.AnyOf anyOf -> new FlowDef.AnyOf(anyOf.parts().stream().map(part -> shape(part, next)).toList());
+        };
+    }
+
+    /**
+     * A bound flow's named waypoints ({@code through e as n}), each a name beside the flow's variable for the call its
+     * row crossed there: {@code f.waypoints[i]}, as the schema's flow says, UNKNOWN on a row whose route took another
+     * alternative.
+     */
+    private void waypointNames(QueryNode.Flow flow, Plan.Variable row, Scope scope) {
+        Optional<FlowDef<?>> def = schema.flow();
+        if (def.isEmpty() || def.get().waypoints().isEmpty() || flow.through().isEmpty()) {
+            return;
+        }
+        Attr<?, ?> attribute = def.get().waypoints().get();
+        QType<?> element = ((ListType<?>) attribute.type()).element();
+        List<QueryNode.Waypoint> waypoints = flow.through().get().leaves();
+        for (int i = 0; i < waypoints.size(); i++) {
+            Optional<String> name = waypoints.get(i).name();
+            if (name.isPresent() && !scope.alias(name.get(), new Plan.Element(new Plan.Get(row, attribute), i, element,
+                    Optional.of("the route crossed no call at waypoint " + name.get() + ": it took another alternative")))) {
+                error("DUPLICATE_VARIABLE", name.get() + " is already a variable of this query", waypoints.get(i));
+            }
+        }
     }
 
     private Plan.Endpoint endpoint(QueryNode.Endpoint endpoint, FlowDef<?> flow, String role, Scope scope) {
@@ -1752,6 +1806,10 @@ public final class Checker {
 
     /** A variable, or else a type symbol ({@code Repository}); a relation's name gets a hint to bind it. */
     private Plan.Value name(Expr.Name name, Scope scope) {
+        Optional<Plan.Value> alias = scope.alias(name.name());
+        if (alias.isPresent()) {
+            return alias.get();
+        }
         Optional<QType<?>> variable = scope.lookup(name.name());
         if (variable.isPresent()) {
             return new Plan.Variable(name.name(), variable.get());
@@ -2200,8 +2258,30 @@ public final class Checker {
             this.variants = Map.copyOf(variants);
         }
 
+        /** Names standing for a value, not a binding's row: a flow's named waypoints. */
+        private final Map<String, Plan.Value> aliases = new HashMap<>();
+
         boolean declare(String name, QType<?> type) {
             return variables.putIfAbsent(name, type) == null;
+        }
+
+        /** Declares {@code name} as standing for {@code value}; false where it is already a variable here. */
+        boolean alias(String name, Plan.Value value) {
+            if (!declare(name, value.type())) {
+                return false;
+            }
+            aliases.put(name, value);
+            return true;
+        }
+
+        /** What a name stands for, where the nearest declaration of it is an alias. */
+        Optional<Plan.Value> alias(String name) {
+            for (Scope scope = this; scope != null; scope = scope.parent) {
+                if (scope.variables.containsKey(name)) {
+                    return Optional.ofNullable(scope.aliases.get(name));
+                }
+            }
+            return Optional.empty();
         }
 
         /**

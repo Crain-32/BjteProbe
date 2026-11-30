@@ -108,3 +108,8 @@ from item i where matches(i.name, "[a-") select i
 with maxDepth { exists item i }
 // A waypoint is methods or call sites, not parameters (Strings, in this toy flow).
 flow Base#name source Base#load(..) through (from klass k select k.name) sink Base#save(..)
+// A waypoint's name binds beside a flow's variable: not on a bare flow, nor twice, nor as the variable's own name.
+flow Base#name source Base#load(..) through Base#save(..) as saved sink Base#save(..)
+from (flow Base#name source Base#load(..) through Base#save(..) as f sink Base#save(..)) f select f
+from (flow Base#name source Base#load(..) through Base#save(..) as s or through Base#load(..) as s sink Base#save(..)) f select s
+from klass k, (flow Base#name source Base#load(..) through Base#save(..) as k sink Base#save(..)) f select k

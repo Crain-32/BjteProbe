@@ -235,6 +235,18 @@ sink Base#load(..) return
 -- 1 row, partial, under maxDepth 8: flow
 test.Base#name via calls [7, 7, 7] to test.Base#load(..) return depth 8
 
+from (flow Base#name source Base#load(..) through Base#save(..) as saved (through (from klass k select 7) as seven or through Base#load(..) as loaded) sink Base#save(String)) f
+select f.text, saved, seven, loaded
+-- 1 row, partial, under maxDepth 8: f.text | saved | seven | loaded
+"test.Base#name from test.Base#load(..) via test.Base#save(..) via (calls [7, 7, 7] or test.Base#load(..)) to test.Base#save(String) depth 8" | "test.Base#save(..)" | "calls [7, 7, 7]" | UNKNOWN  [UNKNOWN]
+    because the route crossed no call at waypoint loaded: it took another alternative @ -
+
+from (flow Base#name source Base#load(..) through Base#save(..) as saved sink Base#save(String)) f
+where saved == "test.Base#save(..)"
+select f
+-- 1 row, complete, under maxDepth 8: f
+test.Base#name from test.Base#load(..) via test.Base#save(..) to test.Base#save(String) depth 8
+
 from mark m
 select m.klass, m.direct
 -- 5 rows, complete: m.klass | m.direct

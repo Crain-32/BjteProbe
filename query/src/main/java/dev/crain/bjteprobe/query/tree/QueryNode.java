@@ -74,16 +74,12 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
      * sink is where a value goes into one (its parameters), or with {@code return}, where it leaves one.
      *
      * @param param   the sink's parameter, when pinned
+     * @param through the waypoints between the source and the sink ({@code through e}, {@link Waypoints}), if any
      * @param returns whether the sink is its methods' returns ({@code sink ... return}); never with {@code param}
      */
-    /**
-     * {@code flow subject [source e] {through e} [sink e [param n | return]]}: {@code through} are the waypoints between
-     * the source and the sink, in order.
-     */
-    record Flow(Expr subject, Optional<Endpoint> source, List<Endpoint> through, Optional<Endpoint> sink, Optional<Long> param, boolean returns,
+    record Flow(Expr subject, Optional<Endpoint> source, Optional<Waypoints> through, Optional<Endpoint> sink, Optional<Long> param, boolean returns,
             List<Assume> assuming) implements QueryNode {
         public Flow {
-            through = List.copyOf(through);
             assuming = List.copyOf(assuming);
             if (returns && (param.isPresent() || sink.isEmpty())) {
                 throw new IllegalArgumentException("'return' is a sink's, and never with 'param'");
@@ -92,7 +88,7 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
 
         /** A flow with no waypoints. */
         public Flow(Expr subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Long> param, boolean returns, List<Assume> assuming) {
-            this(subject, source, List.of(), sink, param, returns, assuming);
+            this(subject, source, Optional.empty(), sink, param, returns, assuming);
         }
 
         /** A flow whose sink, if any, is its methods' parameters. */
@@ -103,6 +99,89 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
         @Override
         public Flow assuming(List<Assume> assumptions) {
             return new Flow(subject, source, through, sink, param, returns, assumptions);
+        }
+    }
+
+    /**
+     * A flow's waypoints as written: one ({@code through e}, named with {@code as n}), several crossed in order (written
+     * one after another, or joined by {@code and}), or alternatives ({@code or}) of which a route crosses at least one.
+     * {@code and} binds tighter than {@code or}, and parentheses group: {@code through a (through b or through c)}.
+     */
+    sealed interface Waypoints extends Node permits Waypoint, InOrder, AnyOf {
+        /** The waypoints, left to right as written. */
+        List<Waypoint> leaves();
+
+        /** The same waypoints, each endpoint replaced by what {@code replace} makes of it. */
+        default Waypoints map(java.util.function.Function<Endpoint, Endpoint> replace) {
+            return switch (this) {
+                case Waypoint waypoint -> new Waypoint(replace.apply(waypoint.endpoint()), waypoint.name());
+                case InOrder inOrder -> new InOrder(inOrder.parts().stream().map(part -> part.map(replace)).toList());
+                case AnyOf anyOf -> new AnyOf(anyOf.parts().stream().map(part -> part.map(replace)).toList());
+            };
+        }
+
+        /** These waypoints crossed in order; one stands for itself, and waypoints in order within them are spliced in. */
+        static Waypoints inOrder(List<Waypoints> parts) {
+            List<Waypoints> flat = new java.util.ArrayList<>();
+            parts.forEach(part -> {
+                if (part instanceof InOrder inOrder) {
+                    flat.addAll(inOrder.parts());
+                } else {
+                    flat.add(part);
+                }
+            });
+            return flat.size() == 1 ? flat.getFirst() : new InOrder(flat);
+        }
+
+        /** At least one of these; one stands for itself, and alternatives within them are spliced in. */
+        static Waypoints anyOf(List<Waypoints> parts) {
+            List<Waypoints> flat = new java.util.ArrayList<>();
+            parts.forEach(part -> {
+                if (part instanceof AnyOf anyOf) {
+                    flat.addAll(anyOf.parts());
+                } else {
+                    flat.add(part);
+                }
+            });
+            return flat.size() == 1 ? flat.getFirst() : new AnyOf(flat);
+        }
+    }
+
+    /** {@code through e [as n]}: a call the value crosses, named {@code n} beside the flow's variable when bound. */
+    record Waypoint(Endpoint endpoint, Optional<String> name) implements Waypoints {
+        @Override
+        public List<Waypoint> leaves() {
+            return List.of(this);
+        }
+    }
+
+    /** Waypoints crossed in order: {@code through a through b}, or {@code through a and through b}. */
+    record InOrder(List<Waypoints> parts) implements Waypoints {
+        public InOrder {
+            parts = List.copyOf(parts);
+            if (parts.size() < 2) {
+                throw new IllegalArgumentException("Waypoints in order are two or more");
+            }
+        }
+
+        @Override
+        public List<Waypoint> leaves() {
+            return parts.stream().flatMap(part -> part.leaves().stream()).toList();
+        }
+    }
+
+    /** {@code through a or through b}: a route crosses at least one; those it crosses are bound. */
+    record AnyOf(List<Waypoints> parts) implements Waypoints {
+        public AnyOf {
+            parts = List.copyOf(parts);
+            if (parts.size() < 2) {
+                throw new IllegalArgumentException("Alternative waypoints are two or more");
+            }
+        }
+
+        @Override
+        public List<Waypoint> leaves() {
+            return parts.stream().flatMap(part -> part.leaves().stream()).toList();
         }
     }
 

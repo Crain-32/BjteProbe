@@ -403,6 +403,8 @@ The deadline is armed when the statement runs, not when it is built; what a time
 `Flow.of(...)` (spring's `dev.crain.bjteprobe.spring.flow.Flow`) builds a `flow`: `source`, `sink` (optionally with a parameter index), `sourceParameters`, `sinkParameters` and `sinkReturn` take a method term (`TypeRef.method`, `TypeRef.constructors()`), a definition's call or a one-column query of methods.
 `through` adds a waypoint between the source and the sink, as text's `through`; several are crossed in order.
 `through(...)` takes a method term (`TypeRef.method`), a definition's call (`Source<MethodRef>`) or a one-column query of methods, crossed by a call that runs one of them; `throughCalls(...)` takes a definition's call (`Source<CallSite>`) or a one-column query of `CallSite`s, crossed by that call.
+`through(Waypoint)` takes a `Waypoint` (spring's `dev.crain.bjteprobe.spring.flow.Waypoint`): `Waypoint.method`, `Waypoint.methods` and `Waypoint.calls` make one as `through` and `throughCalls` do, `.as("n")` names it (text's `as n`), and `.and(..)` and `.or(..)` combine waypoints as text's `and` and `or`.
+A named waypoint's `.call()` is the `Term<CallSite>` its name stands for, to select or compare beside the flow's variable.
 `.query()` is the flow on its own; `.as("f")` binds it like a relation:
 
 ```java
@@ -429,6 +431,24 @@ Query<Row2<MethodRef, List<CallSite>>> firstLeg = from(f).select(f.get(FlowRow.E
 with domain spring {
     from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
     select f.end, f.legs[0]
+}
+```
+
+Alternatives, each named, selected beside the flow's variable:
+
+```java
+Waypoint cache = Waypoint.calls(cachedCalls.call()).as("cache");
+Waypoint hop = Waypoint.method(TypeRef.named("fixture.route.OrderService").method("walk")).as("hop");
+Var<FlowRow> f = Flow.of(TypeRef.named("fixture.route.Order").field("total"))
+        .source(repositoryReads.call()).through(cache.or(hop)).sinkReturn(bodies.call()).as("f");
+Query<Row3<MethodRef, CallSite, CallSite>> where = from(f).select(f.get(FlowRow.END), cache.call(), hop.call());
+```
+```
+with domain spring {
+    from (flow fixture.route.Order#total source repositoryReads()
+          through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop
+          sink bodies() return) f
+    select f.end, cache, hop
 }
 ```
 
@@ -529,6 +549,8 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |
 | `flow B#foo source A#x(..) through D#z(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).through(D.method("z")).sink(C.method("y"))` |
 | `flow o source reads() through cachedCalls() sink bodies() return` | `Flow.of(o).source(reads.call()).throughCalls(cachedCalls.call()).sinkReturn(bodies.call())` |
-| `f.route`, `f.legs` | `f.get(FlowRow.ROUTE)`, `f.get(FlowRow.LEGS)` |
+| `through cachedCalls() as cache` | `.through(Waypoint.calls(cachedCalls.call()).as("cache"))`, then `cache.call()` |
+| `through a and through b`, `through a or through b` | `.through(a.and(b))`, `.through(a.or(b))` (`a`, `b` `Waypoint`s) |
+| `f.route`, `f.legs`, `f.waypoints` | `f.get(FlowRow.ROUTE)`, `f.get(FlowRow.LEGS)`, `f.get(FlowRow.WAYPOINTS)` |
 | `f.legs[0]` | `Dsl.at(f.get(FlowRow.LEGS), 0)` |
 | `where s.grammar == "httpSecurity"` | `TRACE.of(HttpSecurityGrammar.GRAMMAR)` |

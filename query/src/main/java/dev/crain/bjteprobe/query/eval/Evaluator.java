@@ -1143,8 +1143,8 @@ public final class Evaluator {
                 case Plan.FlowRows flow -> {
                     Fact<?> subject = value(flow.subject(), env);
                     FlowDef.Request request = new FlowDef.Request(subject.value(), flow.source().map(endpoint -> endpoint(endpoint, env)),
-                            flow.through().stream().map(endpoint -> endpoint(endpoint, env)).toList(), flow.sink().map(endpoint -> endpoint(endpoint, env)),
-                            flow.param(), flow.returns());
+                            flow.through().stream().map(endpoint -> endpoint(endpoint, env)).toList(), flow.shape(),
+                            flow.sink().map(endpoint -> endpoint(endpoint, env)), flow.param(), flow.returns());
                     Rows<?> rows = checked(flow.flow(), null, () -> flow.flow().evaluate(request, this));
                     read(rows.completeness());
                     diagnostics.addAll(rows.diagnostics());
@@ -1665,6 +1665,11 @@ public final class Evaluator {
                         yield list;
                     }
                     List<?> items = (List<?>) list.fact().value();
+                    if (element.index() < items.size() && items.get((int) element.index()) == null) {
+                        // An element the list holds undetermined: no value, in doubt.
+                        yield new Operand(list.fact().undetermined().because(new Evidence(element.unset()
+                                .orElse("element " + element.index() + " of the list has no value"), Location.NOWHERE)), false);
+                    }
                     if (element.index() < items.size()) {
                         yield new Operand(list.fact().withValue(items.get((int) element.index())), false);
                     }

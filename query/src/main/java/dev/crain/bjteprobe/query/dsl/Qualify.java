@@ -55,7 +55,7 @@ final class Qualify {
                     exprs(select.orderedBy()), select.assuming());
             case QueryNode.Exists exists -> new QueryNode.Exists(from(exists.from()), exists.assuming());
             case QueryNode.Flow flow -> new QueryNode.Flow(expr(flow.subject()), flow.source().map(this::endpoint),
-                    flow.through().stream().map(this::endpoint).toList(), flow.sink().map(this::endpoint), flow.param(), flow.returns(), flow.assuming());
+                    flow.through().map(through -> through.map(this::endpoint)), flow.sink().map(this::endpoint), flow.param(), flow.returns(), flow.assuming());
         };
     }
 

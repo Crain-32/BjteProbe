@@ -451,7 +451,7 @@ Document
         columns[1]: Call function="web.handlers"
           args[0]: Name name="q"
     body[1]: Run
-      query: Flow through=[] returns=false assuming=[]
+      query: Flow returns=false assuming=[]
         subject: FieldRef type="B" name="foo"
         sink: Invoke function="web.handlers"
           args[0]: Name name="x"

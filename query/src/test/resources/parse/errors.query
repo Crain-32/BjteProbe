@@ -67,3 +67,11 @@ from bean in select in
 exists bean b where b.name == "still parsed"
 // A waypoint is an endpoint: a method, a definition call or a subquery.
 flow B#foo source A#x(..) through C#y sink D#z(..)
+// Waypoints joined by 'or' or 'and' need a waypoint after it; a waypoint's name is a name.
+flow B#foo source A#x(..) through C#y(..) or sink D#z(..)
+
+flow B#foo source A#x(..) through C#y(..) and
+
+flow B#foo source A#x(..) through C#y(..) as from sink D#z(..)
+
+flow B#foo source A#x(..) (through C#y(..) or through E#w(..) sink D#z(..)

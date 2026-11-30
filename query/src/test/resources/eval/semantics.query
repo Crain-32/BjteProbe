@@ -74,6 +74,13 @@ flow Base#name source Base#load(..) sink (from klass k select k.name)
 // this toy flow).
 flow Base#name source Base#load(..) through Base#save(..) through (from klass k where k == Base select k) sink Base#save(String) param 0
 flow Base#name through (from klass k select 7) sink Base#load(..) return
+// A waypoint named beside the flow's variable is the call crossed there; of alternatives, one the route didn't take
+// (this toy flow takes each "or"'s first) is UNKNOWN, saying why.
+from (flow Base#name source Base#load(..) through Base#save(..) as saved and (through (from klass k select 7) as seven or through Base#load(..) as loaded) sink Base#save(String)) f
+select f.text, saved, seven, loaded
+from (flow Base#name source Base#load(..) through Base#save(..) as saved sink Base#save(String)) f
+where saved == "test.Base#save(..)"
+select f
 
 // Comparing a variable with an annotation symbol in a where clause narrows it, for the rest of its and chain and for
 // select, so the annotation's typed attributes can be read: == matches the annotation written directly or through a

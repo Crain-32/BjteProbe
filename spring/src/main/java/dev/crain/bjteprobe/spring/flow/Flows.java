@@ -59,7 +59,7 @@ import java.util.TreeSet;
  */
 public final class Flows {
     public static final FlowDef<FlowRow> FLOW = FlowDef.of(FlowRow.TYPE, CodeTypes.METHOD, Flows::evaluate).withParameters(CodeTypes.PARAMETER)
-            .withCalls(CodeTypes.CALL_SITE);
+            .withCalls(CodeTypes.CALL_SITE).withWaypoints(FlowRow.WAYPOINTS);
 
     /** What a search is kept under: its depth and the application methods it leaves unsummarised. */
     private record SearchKey(Set<MethodRef> opaque, Optional<FlowDef.Endpoint> tracked, List<Assumption> assumptions, LiveCode live,
@@ -131,8 +131,10 @@ public final class Flows {
             waypointSides.add(context.memo(sideKey(WAYPOINT_SIDE, context, request.through().get(i)),
                     () -> Collections.unmodifiableSet(Chop.forward(edges, waypoint.in(edges)))));
         }
-        if (sides.source().isPresent() && sides.source().get().isEmpty() || waypointSides.stream().anyMatch(Set::isEmpty)) {
-            // Nothing a source's value can reach, or no call a value could cross at a waypoint: no flow, and nothing that
+        // Where a value crossing the waypoints as they combine may be: none where no call could be crossed as they say.
+        Optional<Set<MethodRef>> waypointSide = side(request.shape(), waypointSides);
+        if (sides.source().isPresent() && sides.source().get().isEmpty() || waypointSide.filter(Set::isEmpty).isPresent()) {
+            // Nothing a source's value can reach, or no call a value could cross at the waypoints: no flow, and nothing that
             // could hide one.
             return new Rows<>(List.of(), Completeness.COMPLETE, List.of(), List.of());
         }
@@ -140,7 +142,8 @@ public final class Flows {
                 source.orElse(null));
         Optional<Set<MethodRef>> ends = sides.sink().map(sinkSide -> sides.source().map(sourceSide -> Chop.between(sinkSide, sourceSide))
                 .orElse(sinkSide));
-        for (Set<MethodRef> side : waypointSides) {
+        if (waypointSide.isPresent()) {
+            Set<MethodRef> side = waypointSide.get();
             ends = Optional.of(ends.map(known -> Chop.between(known, side)).orElse(side));
         }
         if (ends.isPresent()) {
@@ -163,13 +166,18 @@ public final class Flows {
         Components components = null;
         for (FlowSearch.Hit hit : result.hits()) {
             List<CallSite> route = hit.route().stream().map(crossing -> callSite(crossing, context)).toList();
-            Optional<Legs> legs = legs(hit.route(), waypoints, context);
+            Optional<Legs> legs = legs(hit.route(), waypoints, request.shape());
             if (legs.isEmpty()) {
-                // The route doesn't cross the waypoints in order: not a flow this statement asks about.
+                // The route doesn't cross the waypoints as they say: not a flow this statement asks about.
                 continue;
             }
+            List<CallSite> crossed = new ArrayList<>();
+            for (int i = 0; i < waypoints.size(); i++) {
+                Integer at = legs.get().crossed().get(i);
+                crossed.add(at == null ? null : route.get(at));
+            }
             FlowRow row = new FlowRow(hit.start(), hit.end(), hit.param(), hit.at(), hit.kind().name(), hit.field(), hit.site(), hit.via(),
-                    hit.origin(), route, legs.get().legs().stream().map(leg -> leg.stream().map(route::get).toList()).toList());
+                    hit.origin(), route, legs.get().legs().stream().map(leg -> leg.stream().map(route::get).toList()).toList(), crossed);
             String what = hit.field() == null ? "the value" : hit.field().owner().simpleName() + "." + hit.field().name();
             Fact<FlowRow> fact = Fact.of(row).withTruth(hit.truth()).because(new Evidence(what + " read from " + hit.origin() + " in "
                     + hit.via().owner().simpleName() + "#" + CodeTypes.name(hit.via()), hit.site()));
@@ -282,44 +290,126 @@ public final class Flows {
         return location instanceof Location.InCode code ? code.offset() : -1;
     }
 
-    /** A route cut at its waypoints: each leg's indexes into the route, and the labels of the waypoints it crossed. */
-    private record Legs(List<List<Integer>> legs, List<Fact<?>> labels) {
+    /**
+     * A route cut at its waypoints: each leg's indexes into the route, where each waypoint was crossed (by its index in
+     * the request; absent for an alternative not taken), and the labels of the waypoints crossed.
+     */
+    private record Legs(List<List<Integer>> legs, Map<Integer, Integer> crossed, List<Fact<?>> labels) {
     }
 
     /**
-     * The route's legs, or none where it doesn't cross every waypoint in order. Each waypoint is matched at the first
-     * call, from where the last one was, that crosses it; two waypoints may be the same call (the leg between them is
-     * then empty). The call reaching a waypoint closes its leg; the last leg runs to the route's end.
+     * Waypoints matched on a route from some position: where each was crossed, the position the next waypoint is looked
+     * for from, and their labels.
      */
-    private static Optional<Legs> legs(List<FlowSearch.Crossing> route, List<Waypoint> waypoints, FunctionContext context) {
+    private record Match(Map<Integer, Integer> crossed, int next, List<Fact<?>> labels) {
+    }
+
+    /**
+     * The route's legs, or none where it doesn't cross the waypoints as {@code shape} says. The calls where waypoints
+     * were crossed cut the route, in route order: the call reaching one closes its leg, the last leg runs to the route's
+     * end, and two waypoints crossed at the same call leave an empty leg between them.
+     */
+    private static Optional<Legs> legs(List<FlowSearch.Crossing> route, List<Waypoint> waypoints, FlowDef.Shape shape) {
+        Optional<Match> match = match(shape, route, waypoints, 0);
+        if (match.isEmpty()) {
+            return Optional.empty();
+        }
         List<List<Integer>> legs = new ArrayList<>();
-        List<Fact<?>> labels = new ArrayList<>();
         int from = 0;
-        int last = -1;
-        for (Waypoint waypoint : waypoints) {
-            int at = Math.max(last, 0);
-            Fact<?> label = null;
-            while (at < route.size() && (label = waypoint.crossed().apply(route.get(at))) == null) {
-                at++;
-            }
-            if (at >= route.size()) {
-                return Optional.empty();
-            }
+        for (int at : match.get().crossed().values().stream().sorted().toList()) {
             List<Integer> leg = new ArrayList<>();
             for (int i = from; i <= at; i++) {
                 leg.add(i);
             }
             legs.add(leg);
-            labels.add(label);
             from = at + 1;
-            last = at;
         }
         List<Integer> rest = new ArrayList<>();
         for (int i = from; i < route.size(); i++) {
             rest.add(i);
         }
         legs.add(rest);
-        return Optional.of(new Legs(legs, labels));
+        return Optional.of(new Legs(legs, match.get().crossed(), match.get().labels()));
+    }
+
+    /**
+     * {@code shape} matched on the route from position {@code from}, greedily. A waypoint is crossed at the first call
+     * from there that crosses it; waypoints in order each from where the one before was crossed (the same call may cross
+     * two); alternatives each from {@code from}, every one crossed counting, with the next waypoint looked for from the
+     * earliest of them and the surest one's labels the row's.
+     */
+    private static Optional<Match> match(FlowDef.Shape shape, List<FlowSearch.Crossing> route, List<Waypoint> waypoints, int from) {
+        return switch (shape) {
+            case FlowDef.Leaf leaf -> {
+                Waypoint waypoint = waypoints.get(leaf.index());
+                for (int at = from; at < route.size(); at++) {
+                    Fact<?> label = waypoint.crossed().apply(route.get(at));
+                    if (label != null) {
+                        yield Optional.of(new Match(Map.of(leaf.index(), at), at, List.of(label)));
+                    }
+                }
+                yield Optional.empty();
+            }
+            case FlowDef.InOrder inOrder -> {
+                Map<Integer, Integer> crossed = new HashMap<>();
+                List<Fact<?>> labels = new ArrayList<>();
+                int next = from;
+                for (FlowDef.Shape part : inOrder.parts()) {
+                    Optional<Match> matched = match(part, route, waypoints, next);
+                    if (matched.isEmpty()) {
+                        yield Optional.empty();
+                    }
+                    crossed.putAll(matched.get().crossed());
+                    labels.addAll(matched.get().labels());
+                    next = matched.get().next();
+                }
+                yield Optional.of(new Match(crossed, next, labels));
+            }
+            case FlowDef.AnyOf anyOf -> {
+                List<Match> taken = anyOf.parts().stream().flatMap(part -> match(part, route, waypoints, from).stream()).toList();
+                if (taken.isEmpty()) {
+                    yield Optional.empty();
+                }
+                Map<Integer, Integer> crossed = new HashMap<>();
+                taken.forEach(matched -> crossed.putAll(matched.crossed()));
+                int next = taken.stream().mapToInt(Match::next).min().orElseThrow();
+                List<Fact<?>> surest = taken.stream().map(Match::labels)
+                        .max(java.util.Comparator.comparingInt(labels -> sureness(labels.stream().map(Fact::truth).reduce(Tri.TRUE, Tri::and))))
+                        .orElseThrow();
+                yield Optional.of(new Match(crossed, next, surest));
+            }
+        };
+    }
+
+    private static int sureness(Tri truth) {
+        return switch (truth) {
+            case TRUE -> 2;
+            case UNKNOWN -> 1;
+            case FALSE -> 0;
+        };
+    }
+
+    /**
+     * Where a value crossing waypoints combined as {@code shape} may be, from each waypoint's side: on every side of
+     * waypoints in order, on some side of alternatives; none for no waypoints (anywhere).
+     */
+    private static Optional<Set<MethodRef>> side(FlowDef.Shape shape, List<Set<MethodRef>> sides) {
+        return switch (shape) {
+            case FlowDef.Leaf leaf -> Optional.of(sides.get(leaf.index()));
+            case FlowDef.InOrder inOrder -> {
+                Optional<Set<MethodRef>> all = Optional.empty();
+                for (FlowDef.Shape part : inOrder.parts()) {
+                    Set<MethodRef> side = side(part, sides).orElseThrow();
+                    all = Optional.of(all.map(known -> Chop.between(known, side)).orElse(side));
+                }
+                yield all;
+            }
+            case FlowDef.AnyOf anyOf -> {
+                Set<MethodRef> any = new TreeSet<>();
+                anyOf.parts().forEach(part -> any.addAll(side(part, sides).orElseThrow()));
+                yield Optional.of(any);
+            }
+        };
     }
 
     /** The code built-in's call site a route crossed: the call in its method at that place. */

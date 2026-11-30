@@ -38,7 +38,8 @@ import java.util.Optional;
  * </pre>
  *
  * Waypoints ({@link #through}, {@link #throughCalls}) lie between the source and the sink, crossed in the order they
- * are added; each row's {@link FlowRow#legs} are its route cut at them.
+ * are added; each row's {@link FlowRow#legs} are its route cut at them. A {@link Waypoint} may be named, its call
+ * selected beside the flow's variable, and waypoints combined with {@link Waypoint#and} and {@link Waypoint#or}.
  *
  * <p> Like any query, it keeps the
  * {@link dev.crain.bjteprobe.query.dsl.Settings} in force when {@link #query()} builds it ({@code flowDepth}).
@@ -46,21 +47,21 @@ import java.util.Optional;
 public final class Flow {
     private final Expr subject;
     private final Optional<QueryNode.Endpoint> source;
-    private final List<QueryNode.Endpoint> through;
+    private final Optional<QueryNode.Waypoints> through;
     private final Optional<QueryNode.Endpoint> sink;
     private final Optional<Long> param;
     private final boolean returns;
     private final List<Def> uses;
 
-    private Flow(Expr subject, List<QueryNode.Endpoint> through, Optional<QueryNode.Endpoint> source, Optional<QueryNode.Endpoint> sink,
+    private Flow(Expr subject, Optional<QueryNode.Waypoints> through, Optional<QueryNode.Endpoint> source, Optional<QueryNode.Endpoint> sink,
             Optional<Long> param, List<Def> uses) {
         this(subject, through, source, sink, param, false, uses);
     }
 
-    private Flow(Expr subject, List<QueryNode.Endpoint> through, Optional<QueryNode.Endpoint> source, Optional<QueryNode.Endpoint> sink,
+    private Flow(Expr subject, Optional<QueryNode.Waypoints> through, Optional<QueryNode.Endpoint> source, Optional<QueryNode.Endpoint> sink,
             Optional<Long> param, boolean returns, List<Def> uses) {
         this.subject = subject;
-        this.through = List.copyOf(through);
+        this.through = through;
         this.source = source;
         this.sink = sink;
         this.param = param;
@@ -70,12 +71,12 @@ public final class Flow {
 
     /** A flow of one field: {@code Flow.of(TypeRef.named("com.acme.Order").field("total"))}. */
     public static Flow of(Term<MemberRef.Field> field) {
-        return new Flow(field.node(), List.of(), Optional.empty(), Optional.empty(), Optional.empty(), field.uses());
+        return new Flow(field.node(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), field.uses());
     }
 
     /** A flow of every field of a class. */
     public static Flow of(TypeRef type) {
-        return new Flow(type.term().node(), List.of(), Optional.empty(), Optional.empty(), Optional.empty(), List.of());
+        return new Flow(type.term().node(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), List.of());
     }
 
     /** Out of a method's return: {@code A#x(..)}. */
@@ -139,17 +140,17 @@ public final class Flow {
      * are crossed in the order they are added.
      */
     public Flow through(Term<MemberRef.Method> method) {
-        return withThrough(reference(method), method.uses());
+        return through(Waypoint.method(method));
     }
 
     /** Through a call of one of the methods a definition lists. */
     public Flow through(Source<MethodRef> methods) {
-        return withThrough(invoke(methods), methods.uses());
+        return through(Waypoint.methods(methods));
     }
 
     /** Through a call of one of the methods a query selects. */
     public Flow through(Query<Row1<MethodRef>> methods) {
-        return withThrough(new QueryNode.Subquery(methods.node()), methods.uses());
+        return through(Waypoint.methods(methods));
     }
 
     /**
@@ -157,18 +158,22 @@ public final class Flow {
      * a.family == "CACHE" select c)}.
      */
     public Flow throughCalls(Query<Row1<CallSite>> calls) {
-        return withThrough(new QueryNode.Subquery(calls.node()), calls.uses());
+        return through(Waypoint.calls(calls));
     }
 
     /** Through one of the call sites a definition lists: {@code through cachedCalls()}. */
     public Flow throughCalls(Source<CallSite> calls) {
-        return withThrough(invoke(calls), calls.uses());
+        return through(Waypoint.calls(calls));
     }
 
-    private Flow withThrough(QueryNode.Endpoint waypoint, List<Def> more) {
-        List<QueryNode.Endpoint> all = new ArrayList<>(through);
-        all.add(waypoint);
-        return new Flow(subject, all, source, sink, param, returns, joined(more));
+    /**
+     * Through waypoints, after any already added: named ({@link Waypoint#as}) or combined ({@link Waypoint#and},
+     * {@link Waypoint#or}).
+     */
+    public Flow through(Waypoint waypoints) {
+        Optional<QueryNode.Waypoints> all = Optional.of(through.map(known -> QueryNode.Waypoints.inOrder(List.of(known, waypoints.node())))
+                .orElse(waypoints.node()));
+        return new Flow(subject, all, source, sink, param, returns, joined(waypoints.uses()));
     }
 
     /** Into any parameter of a method: {@code C#y(..)}. */

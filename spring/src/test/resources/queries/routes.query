@@ -43,6 +43,27 @@ select f.end, f.legs
 // A waypoint no route crosses before another: no flow, complete.
 flow fixture.route.Order#total source repositoryReads() through cachedCalls() through fixture.route.OrderService#uncached(..) sink bodies() return
 
+// A named waypoint: the call crossed there, beside the flow's variable. Where is the cache on each route?
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() as cache sink bodies() return) f
+select f.start, cache, f.end
+
+// Alternatives: a route crossing at least one; each name the call its waypoint was crossed at, UNKNOWN on a row whose
+// route took the other, saying so. The legs are cut where the waypoints crossed were, in route order.
+from (flow fixture.route.Order#total source repositoryReads()
+      through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop
+      sink bodies() return) f
+select f.end, cache, hop, f.legs, f.waypoints
+
+// "and" is the same as one waypoint after another, binding tighter than "or"; parentheses group. The cached method's
+// call, then either a cached call or the uncached method's: only the cached handlers.
+from (flow fixture.route.Order#total source repositoryReads()
+      through fixture.route.OrderService#cached(..) as service and (through cachedCalls() as cache or through fixture.route.OrderService#uncached(..) as plain)
+      sink bodies() return) f
+select f.end, service, cache, plain
+
+// Alternatives no route crosses: no flow, complete.
+flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#viaSelf(..) through cachedCalls() or through fixture.route.OrderService#uncached(..) through cachedCalls() sink bodies() return
+
 // A source alone, with a waypoint: where a repository read leaves analysed code (a handler's return, which nothing
 // here calls) through a cached call.
 from (flow fixture.route.Order#total source repositoryReads() through cachedCalls()) f

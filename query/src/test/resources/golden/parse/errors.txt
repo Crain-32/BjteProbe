@@ -89,6 +89,21 @@ errors.query:65:11: error RESERVED_WORD: Expected a variable name for each row, 
 errors.query:69:35: error EXPECTED_ENDPOINT: An endpoint is a method, not a field: write C#y(..)
   flow B#foo source A#x(..) through C#y sink D#z(..)
                                     ^^^
+errors.query:71:46: error EXPECTED_WAYPOINT: Expected a waypoint ('through ...') after 'and' or 'or', found 'sink'
+  flow B#foo source A#x(..) through C#y(..) or sink D#z(..)
+                                               ^^^^
+errors.query:75:1: error EXPECTED_WAYPOINT: Expected a waypoint ('through ...') after 'and' or 'or', found 'flow'
+  flow B#foo source A#x(..) through C#y(..) as from sink D#z(..)
+  ^^^^
+errors.query:75:46: error RESERVED_WORD: Expected a name for the waypoint's call, found the reserved word 'from'
+  flow B#foo source A#x(..) through C#y(..) as from sink D#z(..)
+                                               ^^^^
+errors.query:75:57: error EXPECTED_SELECT: Expected 'select', found '#'
+  flow B#foo source A#x(..) through C#y(..) as from sink D#z(..)
+                                                          ^
+errors.query:77:63: error EXPECTED_RPAREN: Expected ')' to close the waypoints, found 'sink'
+  flow B#foo source A#x(..) (through C#y(..) or through E#w(..) sink D#z(..)
+                                                                ^^^^
 == tree
 Document imports=[]
   statements[0]: Run

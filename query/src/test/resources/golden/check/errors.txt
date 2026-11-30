@@ -319,3 +319,15 @@ errors.query:108:6: error SETTING_VALUE: maxDepth needs a value, an Int: with ma
 errors.query:110:45: error TYPE_MISMATCH: A flow's waypoint is Klass or Int values, not String values
   flow Base#name source Base#load(..) through (from klass k select k.name) sink Base#save(..)
                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:112:37: error WAYPOINT_NAME_UNBOUND: A waypoint's name binds beside the flow's variable: bind the flow, from (flow ...) f, and select saved there
+  flow Base#name source Base#load(..) through Base#save(..) as saved sink Base#save(..)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:113:43: error DUPLICATE_VARIABLE: f is already a variable of this query
+  from (flow Base#name source Base#load(..) through Base#save(..) as f sink Base#save(..)) f select f
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:114:73: error DUPLICATE_VARIABLE: s is already a variable of this query
+  from (flow Base#name source Base#load(..) through Base#save(..) as s or through Base#load(..) as s sink Base#save(..)) f select s
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:115:52: error DUPLICATE_VARIABLE: k is already a variable of this query
+  from klass k, (flow Base#name source Base#load(..) through Base#save(..) as k sink Base#save(..)) f select k
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^

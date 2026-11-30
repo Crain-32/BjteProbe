@@ -51,12 +51,13 @@ public final class ListType<E> implements QType<List<E>> {
     /** As JSON writes an array: {@code ["a", "b"]}. */
     @Override
     public String render(List<E> value) {
-        return value.stream().map(element::renderObject).collect(Collectors.joining(", ", "[", "]"));
+        return value.stream().map(each -> each == null ? "UNKNOWN" : element.renderObject(each)).collect(Collectors.joining(", ", "[", "]"));
     }
 
     @Override
     public String display(Object value, Rendering rendering) {
-        return javaType().cast(value).stream().map(each -> element.display(each, rendering)).collect(Collectors.joining(", ", "[", "]"));
+        return javaType().cast(value).stream().map(each -> each == null ? "UNKNOWN" : element.display(each, rendering))
+                .collect(Collectors.joining(", ", "[", "]"));
     }
 
     @Override

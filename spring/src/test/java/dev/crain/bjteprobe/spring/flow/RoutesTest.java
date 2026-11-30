@@ -102,6 +102,40 @@ class RoutesTest {
         assertThat(((Result.Table) answered).rows()).hasSize(1);
     }
 
+    /**
+     * Java's named waypoints and alternatives are the text's: {@code or} at least one, {@code and} in order, each name
+     * selected beside the flow's variable, UNKNOWN on a row whose route took the other alternative.
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void javaNamedWaypointsAreTheText(Fixture fixture) {
+        scan = FixtureScan.of(fixture, "route");
+        Waypoint cached = Waypoint.method(SERVICE.method("cached")).as("cached");
+        Waypoint walked = Waypoint.method(SERVICE.method("walk")).as("walked");
+        Var<MethodRef> h = CodeFacts.METHOD.as("h");
+        Query<Row1<MethodRef>> handlers = from(h).where(h.subtypeOf(CONTROLLER.method("cached")).or(h.subtypeOf(CONTROLLER.method("walk"))))
+                .select(h);
+        Var<FlowRow> f = Flow.of(ORDER.field("total")).source(REPOSITORY.method("findById")).through(cached.or(walked)).sinkReturn(handlers)
+                .as("f");
+        var java = from(f).select(f.get(FlowRow.END), cached.call(), walked.call());
+        String text = "with domain spring { from (flow fixture.route.Order#total source fixture.route.OrderRepository#findById(..) "
+                + "through fixture.route.OrderService#cached(..) as cached or through fixture.route.OrderService#walk(..) as walked "
+                + "sink (from method h where h == fixture.route.OrderController#cached(..) or h == fixture.route.OrderController#walk(..) select h) "
+                + "return) f select f.end, cached, walked }";
+        assertThat(java.document()).isEqualTo(Queries.parse(text));
+        assertThat(Queries.parse(java.toText())).isEqualTo(java.document());
+        Result answered = java.evaluate(scan.scan());
+        assertThat(answered.render()).isEqualTo(Queries.run("t", text, scan.scan()).results().getFirst().render());
+        assertThat(((Result.Table) answered).rows()).hasSize(2);
+        assertThat(answered.render()).contains("because the route crossed no call at waypoint walked: it took another alternative")
+                .contains("because the route crossed no call at waypoint cached: it took another alternative");
+
+        Waypoint inOrder = Waypoint.method(SERVICE.method("cached")).as("first").and(Waypoint.method(SERVICE.method("cached")));
+        assertThat(Flow.of(ORDER.field("total")).through(inOrder).sinkReturn(CONTROLLER.method("cached")).node())
+                .isEqualTo(Flow.of(ORDER.field("total")).through(Waypoint.method(SERVICE.method("cached")).as("first"))
+                        .through(SERVICE.method("cached")).sinkReturn(CONTROLLER.method("cached")).node());
+    }
+
     /** A timeout keeps the routes found before it, shortest first, partial with TIMEOUT: never fewer rows said complete. */
     @Test
     void aTimeoutKeepsTheRoutesFound() {

@@ -83,6 +83,82 @@ through fixture.route.OrderService#uncached(..)
 sink bodies() return
 -- 0 rows, complete, under flowDepth 16, scope App: flow
 
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() as cache sink bodies() return) f
+select f.start, cache, f.end
+-- 3 rows, complete, under flowDepth 16, scope App: f.start | cache | f.end
+fixture.route.OrderRepository#findById(java.lang.Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | fixture.route.OrderController#cached(java.lang.Long)
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#cached:20
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cached
+fixture.route.OrderRepository#findById(java.lang.Long) | f.r.OrderController#either:39 -> f.r.OrderService#cached(Long) | fixture.route.OrderController#either(java.lang.Long, java.lang.String)
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#either @ f.r.OrderController#either
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#either:39
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either
+fixture.route.OrderRepository#findByCode(java.lang.String) | f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String) | fixture.route.OrderController#either(java.lang.Long, java.lang.String)
+    because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ f.r.OrderController#either
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#either:41
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either
+
+from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop sink bodies() return) f
+select f.end, cache, hop, f.legs, f.waypoints
+-- 4 rows, complete, under flowDepth 16, scope App: f.end | cache | hop | f.legs | f.waypoints
+fixture.route.OrderController#cached(java.lang.Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | UNKNOWN | [[f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long)], []] | [f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long), UNKNOWN]  [UNKNOWN]
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#cached:20
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cached
+    because the route crossed no call at waypoint hop: it took another alternative @ -
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.OrderController#either:39 -> f.r.OrderService#cached(Long) | UNKNOWN | [[f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#either:39 -> f.r.OrderService#cached(Long)], []] | [f.r.OrderController#either:39 -> f.r.OrderService#cached(Long), UNKNOWN]  [UNKNOWN]
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#either @ f.r.OrderController#either
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#either:39
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either
+    because the route crossed no call at waypoint hop: it took another alternative @ -
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String) | UNKNOWN | [[f.r.OrderService#cachedByCode:24 -> f.r.OrderRepository#findByCode(String), f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String)], []] | [f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String), UNKNOWN]  [UNKNOWN]
+    because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ f.r.OrderController#either
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#either:41
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either
+    because the route crossed no call at waypoint hop: it took another alternative @ -
+fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int) | [[f.r.OrderService#walk:40 -> f.r.OrderRepository#findById(Long), f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)], []] | [UNKNOWN, f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)]  [UNKNOWN]  [RECURSIVE: OrderService#walk]
+    because Order.total read from OrderRepository#findById()@OrderService#walk@L40 in OrderController#walk @ f.r.OrderController#walk
+    because RECURSIVE: OrderService#walk: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#walk
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#walk
+    because the route crossed no call at waypoint cache: it took another alternative @ -
+
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#cached(..) as service (through cachedCalls() as cache or through fixture.route.OrderService#uncached(..) as plain) sink bodies() return) f
+select f.end, service, cache, plain
+-- 2 rows, complete, under flowDepth 16, scope App: f.end | service | cache | plain
+fixture.route.OrderController#cached(java.lang.Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | UNKNOWN  [UNKNOWN]
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#cached:20
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cached
+    because the route crossed no call at waypoint plain: it took another alternative @ -
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.OrderController#either:39 -> f.r.OrderService#cached(Long) | f.r.OrderController#either:39 -> f.r.OrderService#cached(Long) | UNKNOWN  [UNKNOWN]
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#either @ f.r.OrderController#either
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#either:39
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either
+    because the route crossed no call at waypoint plain: it took another alternative @ -
+
+flow fixture.route.Order#total
+source repositoryReads()
+through fixture.route.OrderService#viaSelf(..) through cachedCalls() or through fixture.route.OrderService#uncached(..) through cachedCalls()
+sink bodies() return
+-- 0 rows, complete, under flowDepth 16, scope App: flow
+
 from (flow fixture.route.Order#total source repositoryReads() through cachedCalls()) f
 select f.end, f.route
 -- 3 rows, complete, under flowDepth 16, scope App: f.end | f.route

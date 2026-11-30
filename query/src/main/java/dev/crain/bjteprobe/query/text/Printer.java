@@ -117,7 +117,7 @@ public final class Printer {
             case QueryNode.Flow flow -> {
                 out.append("flow ").append(expr(flow.subject(), POSTFIX));
                 flow.source().ifPresent(source -> out.append(separator).append("source ").append(endpoint(source)));
-                flow.through().forEach(through -> out.append(separator).append("through ").append(endpoint(through)));
+                flow.through().ifPresent(through -> out.append(separator).append(waypoints(through, separator)));
                 flow.sink().ifPresent(sink -> out.append(separator).append("sink ").append(endpoint(sink)));
                 flow.param().ifPresent(param -> out.append(" param ").append(param));
                 if (flow.returns()) {
@@ -129,6 +129,21 @@ public final class Printer {
             out.append(separator).append("assuming ").append(query.assuming().stream().map(Printer::assume).collect(Collectors.joining(", ")));
         }
         return out.toString();
+    }
+
+    /**
+     * Waypoints as text: in order one after another ({@code separator} between them at the top), alternatives joined by
+     * {@code or}; an alternative within waypoints in order is parenthesised, waypoints in order within an alternative
+     * aren't ({@code and} binds tighter).
+     */
+    private static String waypoints(QueryNode.Waypoints waypoints, String separator) {
+        return switch (waypoints) {
+            case QueryNode.Waypoint waypoint -> "through " + endpoint(waypoint.endpoint()) + waypoint.name().map(name -> " as " + name).orElse("");
+            case QueryNode.InOrder inOrder -> inOrder.parts().stream()
+                    .map(part -> part instanceof QueryNode.AnyOf ? "(" + waypoints(part, " ") + ")" : waypoints(part, " "))
+                    .collect(Collectors.joining(separator));
+            case QueryNode.AnyOf anyOf -> anyOf.parts().stream().map(part -> waypoints(part, " ")).collect(Collectors.joining(" or "));
+        };
     }
 
     private static String exprs(List<Expr> exprs) {

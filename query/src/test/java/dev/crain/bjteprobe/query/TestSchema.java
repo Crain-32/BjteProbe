@@ -629,10 +629,18 @@ public final class TestSchema implements SchemaProvider {
             item.size() >= 30 ? Fact.<List<Long>>of(null).<List<Long>>undetermined().because(new Evidence(item.size() + " may still change", item.at()))
                     : Fact.of(java.util.stream.LongStream.rangeClosed(1, item.size()).filter(d -> item.size() % d == 0).boxed().toList()));
 
-    /** What the toy flow returns: its request, as text. */
-    public record Step(String text) {
+    /**
+     * What the toy flow returns: its request, as text, and each waypoint as crossed: described, or null for an
+     * alternative not taken (it takes each {@code or}'s first).
+     */
+    public record Step(String text, List<String> waypoints) {
+        public Step {
+            waypoints = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(waypoints));
+        }
+
         public static final EntityType<Step> TYPE = EntityType.of("Step", Step.class, Step::text);
         public static final Attr<Step, String> TEXT = TYPE.attr("text", Prim.STRING, Step::text);
+        public static final Attr<Step, List<String>> WAYPOINTS = TYPE.attr("waypoints", ListType.of(Prim.STRING), Step::waypoints);
     }
 
     /**
@@ -642,14 +650,44 @@ public final class TestSchema implements SchemaProvider {
     public static final FlowDef<Step> FLOW = FlowDef.of(Step.TYPE, Klass.TYPE, (request, context) -> {
         String subject = request.subject() instanceof MemberRef.Field field ? field.render() : ((TypeSym) request.subject()).id();
         String text = subject + request.source().map(endpoint -> " from " + describe(endpoint)).orElse("")
-                + request.through().stream().map(endpoint -> " via " + describe(endpoint)).collect(java.util.stream.Collectors.joining())
+                + via(request.shape(), request.through())
                 + request.sink().map(endpoint -> " to " + describe(endpoint)).orElse("")
                 + request.param().map(param -> " param " + param).orElse("") + (request.returns() ? " return" : "") + " depth "
                 + context.setting(MAX_DEPTH);
         boolean empty = java.util.stream.Stream.of(request.source(), request.sink()).flatMap(java.util.Optional::stream)
                 .anyMatch(endpoint -> endpoint instanceof FlowDef.Methods methods && methods.methods().isEmpty());
-        return new Rows<>(List.of(Fact.of(new Step(text))), empty ? Completeness.PARTIAL : Completeness.COMPLETE, List.of(), List.of());
-    }).withParameters(Prim.STRING).withCalls(Prim.INT);
+        List<String> crossed = new java.util.ArrayList<>(java.util.Collections.nCopies(request.through().size(), (String) null));
+        cross(request.shape(), request.through(), crossed);
+        return new Rows<>(List.of(Fact.of(new Step(text, crossed))), empty ? Completeness.PARTIAL : Completeness.COMPLETE, List.of(), List.of());
+    }).withParameters(Prim.STRING).withCalls(Prim.INT).withWaypoints(Step.WAYPOINTS);
+
+    /** The waypoints as text: {@code via a via b} in order, {@code via (a or b)} for alternatives. */
+    private static String via(FlowDef.Shape shape, List<FlowDef.Endpoint> through) {
+        return switch (shape) {
+            case FlowDef.InOrder inOrder -> inOrder.parts().stream().map(part -> " via " + waypoints(part, through))
+                    .collect(java.util.stream.Collectors.joining());
+            default -> " via " + waypoints(shape, through);
+        };
+    }
+
+    private static String waypoints(FlowDef.Shape shape, List<FlowDef.Endpoint> through) {
+        return switch (shape) {
+            case FlowDef.Leaf leaf -> describe(through.get(leaf.index()));
+            case FlowDef.InOrder inOrder -> inOrder.parts().stream().map(part -> waypoints(part, through))
+                    .collect(java.util.stream.Collectors.joining(" via "));
+            case FlowDef.AnyOf anyOf -> anyOf.parts().stream().map(part -> waypoints(part, through))
+                    .collect(java.util.stream.Collectors.joining(" or ", "(", ")"));
+        };
+    }
+
+    /** Each waypoint crossed, described: all of waypoints in order, the first of alternatives. */
+    private static void cross(FlowDef.Shape shape, List<FlowDef.Endpoint> through, List<String> crossed) {
+        switch (shape) {
+            case FlowDef.Leaf leaf -> crossed.set(leaf.index(), describe(through.get(leaf.index())));
+            case FlowDef.InOrder inOrder -> inOrder.parts().forEach(part -> cross(part, through, crossed));
+            case FlowDef.AnyOf anyOf -> cross(anyOf.parts().getFirst(), through, crossed);
+        }
+    }
 
     private static String describe(FlowDef.Endpoint endpoint) {
         return switch (endpoint) {
