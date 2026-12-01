@@ -123,8 +123,8 @@ public final class FlowSearch {
      *               a branch, each candidate one the application may take. The source's call's note first, then the
      *               sink's
      * @param route  the calls the value crossed, source to sink, in order: the source's call and each call its result
-     *               was returned across, then each call it was passed down through, then the sink's call. Each method
-     *               the value is in appears once: where it went round a recursion cycle, the loop is left out
+     *               was returned across, then each call it was passed down through, then the sink's call. Round a
+     *               recursion cycle it goes once, keeping the calls inside it; each call appears once
      * @param cycle  the methods of the recursion cycle the route left a loop of (it could go round again), sorted; empty
      *               where it entered none
      */
@@ -934,8 +934,10 @@ public final class FlowSearch {
         /**
          * The calls a value crossed, source to sink: {@code up} (its source's call and the calls its result was returned
          * across, ending in the method it was found in), then the calls it was passed down through ({@code down}, from
-         * the exit up, so reversed), then the exit's call. Each method the value is in appears once: where the route
-         * comes back to one (a recursion cycle), the loop between is left out, and its methods are the route's cycle.
+         * the exit up, so reversed), then the exit's call. Where the route comes back to a method it was in (a recursion
+         * cycle), it is read going round the cycle once: the calls inside the cycle are kept, and the methods between
+         * are the route's cycle. Each call appears once: where the route crosses a call it crossed before (round the
+         * cycle again), the loop since is left out.
          */
         private Route route(MethodRef source, List<Site> up, List<MethodRef> path, List<Site> down, Exit exit) {
             List<Crossing> calls = new ArrayList<>();
@@ -957,23 +959,35 @@ public final class FlowSearch {
             });
             MethodRef first = up.isEmpty() ? path.getLast() : null;
             List<Crossing> kept = new ArrayList<>();
+            // The method the value is in before the route's first call (where known), then after each kept call.
             List<MethodRef> visited = new ArrayList<>();
+            int offset = first == null ? 0 : 1;
             if (first != null) {
                 visited.add(first);
             }
             Set<MethodRef> cycle = new TreeSet<>();
             for (int i = 0; i < calls.size(); i++) {
                 MethodRef method = after.get(i);
-                int seen = method == null ? -1 : visited.indexOf(method);
-                if (seen >= 0) {
-                    // Back in a method the route was in: a loop round a recursion cycle, left out.
-                    cycle.addAll(visited.subList(seen, visited.size()));
-                    int drop = visited.size() - 1 - seen;
-                    for (int j = 0; j < drop; j++) {
-                        visited.removeLast();
+                int repeat = -1;
+                for (int k = 0; k < kept.size() && repeat < 0; k++) {
+                    if (kept.get(k).equals(calls.get(i))) {
+                        repeat = k;
+                    }
+                }
+                if (repeat >= 0) {
+                    // Round the cycle again: the value is where it was after this call's first crossing.
+                    while (kept.size() > repeat + 1) {
                         kept.removeLast();
                     }
+                    while (visited.size() > offset + repeat + 1) {
+                        visited.removeLast();
+                    }
                     continue;
+                }
+                int seen = method == null ? -1 : visited.indexOf(method);
+                if (seen >= 0) {
+                    // Back in a method the route was in: round a recursion cycle, whose calls stay on the route.
+                    cycle.addAll(visited.subList(seen, visited.size()));
                 }
                 kept.add(calls.get(i));
                 if (method != null) {

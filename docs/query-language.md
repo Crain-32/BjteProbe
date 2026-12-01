@@ -837,9 +837,11 @@ A row is one **route**: the calls the value crossed from the source to the sink,
 These are the source's call, each call its result was returned across, each call it was passed down through, and the sink's call (a `return` sink has no sink call).
 Two routes between the same ends are two rows.
 Rows are listed shortest route first, then by the calls' places.
-A route visits each method at most once, and a row is only for a route the value really crossed.
+A route crosses each call at most once, and a row is only for a route the value really crossed.
 
-A route through methods that call each other (a recursion cycle) is read going round the cycle once.
+A route through methods that call each other (a recursion cycle) is read going round the cycle once: it lists the calls inside the cycle the value was returned or passed across, so a waypoint on any method of the cycle the value crosses matches it.
+Going round again would cross the same calls again, so it is left out.
+A value read inside a cycle and returned straight out has a route that doesn't go round it, and one that goes round it once: two rows.
 Its row carries the label `[RECURSIVE: OrderService#ping ↔ OrderService#pong]`, naming the methods of the cycle (`Class#method`, ` ↔ ` between them), and an evidence line saying the route is read going round them once.
 
 A `through` waypoint is an endpoint written like a source or sink: a method reference `A#x(..)`, a definition call or a parenthesised subquery.
@@ -907,7 +909,7 @@ with domain spring {
 ```
 
 ```
--- 4 rows, complete, under flowDepth 16, scope App: f.end | cache | hop
+-- 5 rows, complete, under flowDepth 16, scope App: f.end | cache | hop
 fixture.route.OrderController#cached(java.lang.Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | UNKNOWN  [UNKNOWN]
     because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
     …
@@ -921,8 +923,11 @@ fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderControll
     because RECURSIVE: OrderService#walk: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#walk
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#walk
     because the route crossed no call at waypoint cache: it took another alternative @ -
+fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderService#walk:42 -> f.r.OrderService#walk(Long, int)  [UNKNOWN]  [RECURSIVE: OrderService#walk]
+    …
 ```
 
+`walk` has two routes: straight out of `OrderService#walk`, and round its recursion once, which crosses `walk`'s call of itself first.
 Each row crossed one alternative, so the other's name is UNKNOWN, and so is the row: a value selected UNKNOWN makes its row UNKNOWN, as anywhere.
 Selecting only a name every row binds (`cache`, with `through cachedCalls() as cache` alone) keeps the rows TRUE.
 

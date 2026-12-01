@@ -126,7 +126,10 @@ class RoutesTest {
         assertThat(Queries.parse(java.toText())).isEqualTo(java.document());
         Result answered = java.evaluate(scan.scan());
         assertThat(answered.render()).isEqualTo(Queries.run("t", text, scan.scan()).results().getFirst().render());
-        assertThat(((Result.Table) answered).rows()).hasSize(2);
+        // OrderController#cached's route, and OrderController#walk's two: straight out of OrderService#walk, and round its
+        // recursion once, where the waypoint is first crossed at walk's call of itself.
+        assertThat(((Result.Table) answered).rows()).hasSize(3);
+        assertThat(answered.render()).contains("f.r.OrderService#walk:42 -> f.r.OrderService#walk(Long, int)");
         assertThat(answered.render()).contains("because the route crossed no call at waypoint walked: it took another alternative")
                 .contains("because the route crossed no call at waypoint cached: it took another alternative");
 

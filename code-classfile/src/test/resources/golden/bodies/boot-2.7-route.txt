@@ -76,6 +76,14 @@ fixture.route.OrderController#ping(Ljava/lang/Long;)Lfixture/route/Order;
     v4 = virtual fixture.route.OrderService#ping(Ljava/lang/Long;I)Lfixture/route/Order; on v2(v1, v3)
     return v4
 
+fixture.route.OrderController#cycle(Ljava/lang/Long;)J
+  params v0(this) v1(id)
+  b0:
+    v2 = getfield v0.fixture.route.OrderController#service
+    v3 = 3
+    v4 = virtual fixture.route.OrderService#cycle1(Ljava/lang/Long;I)J on v2(v1, v3)
+    return v4
+
 fixture.route.OrderService#<init>(Lfixture/route/OrderRepository;)V
   params v0(this) v1(orders)
   b0:
@@ -142,6 +150,33 @@ fixture.route.OrderService#pong(Ljava/lang/Long;I)Lfixture/route/Order;
   params v0(this) v1(id) v2(n)
   b0:
     v3 = virtual fixture.route.OrderService#ping(Ljava/lang/Long;I)Lfixture/route/Order; on v0(v1, v2)
+    return v3
+
+fixture.route.OrderService#cycle1(Ljava/lang/Long;I)J
+  params v0(this) v1(id) v2(n)
+  b0:
+    if v2 ne 0/null then b2 else b1
+  b1:
+    v3 = getfield v0.fixture.route.OrderService#orders
+    v4 = interface fixture.route.OrderRepository#findById(Ljava/lang/Long;)Lfixture/route/Order; on v3(v1)
+    v5 = virtual fixture.route.Order#getTotal()J on v4()
+    return v5
+  b2:
+    v6 = 1
+    v7 = isub(v2, v6)
+    v8 = virtual fixture.route.OrderService#cycle2(Ljava/lang/Long;I)J on v0(v1, v7)
+    return v8
+
+fixture.route.OrderService#cycle2(Ljava/lang/Long;I)J
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.route.OrderService#cycle3(Ljava/lang/Long;I)J on v0(v1, v2)
+    return v3
+
+fixture.route.OrderService#cycle3(Ljava/lang/Long;I)J
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.route.OrderService#cycle1(Ljava/lang/Long;I)J on v0(v1, v2)
     return v3
 
 fixture.route.RouteApplication#<init>()V

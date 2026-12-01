@@ -22,7 +22,7 @@ fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.Or
 
 from (flow fixture.route.Order#total source repositoryReads() sink bodies() return) f
 select f.end, f.route
--- 7 rows, complete, under flowDepth 16, scope App: f.end | f.route
+-- 11 rows, complete, under flowDepth 16, scope App: f.end | f.route
 fixture.route.OrderController#cached(java.lang.Long) | [f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long)]
     because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cached
@@ -32,6 +32,10 @@ fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.Or
 fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.OrderService#cachedByCode:24 -> f.r.OrderRepository#findByCode(String), f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String)]
     because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ f.r.OrderController#either
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either
+fixture.route.OrderController#cycle(java.lang.Long) | [f.r.OrderService#cycle1:61 -> f.r.OrderRepository#findById(Long), f.r.OrderController#cycle:59 -> f.r.OrderService#cycle1(Long, int)]  [RECURSIVE: OrderService#cycle1 ↔ OrderService#cycle2 ↔ OrderService#cycle3]
+    because Order.total read from OrderRepository#findById()@OrderService#cycle1@L61 in OrderController#cycle @ f.r.OrderController#cycle
+    because RECURSIVE: OrderService#cycle1 ↔ OrderService#cycle2 ↔ OrderService#cycle3: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#cycle
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cycle
 fixture.route.OrderController#ping(java.lang.Long) | [f.r.OrderService#ping:48 -> f.r.OrderRepository#findById(Long), f.r.OrderController#ping:53 -> f.r.OrderService#ping(Long, int)]  [RECURSIVE: OrderService#ping ↔ OrderService#pong]
     because Order.total read from OrderRepository#findById()@OrderService#ping@L48 in OrderController#ping @ f.r.OrderController#ping
     because RECURSIVE: OrderService#ping ↔ OrderService#pong: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#ping
@@ -46,6 +50,41 @@ fixture.route.OrderController#walk(java.lang.Long) | [f.r.OrderService#walk:40 -
 fixture.route.OrderController#self(java.lang.Long) | [f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderService#viaSelf:34 -> f.r.OrderService#cached(Long), f.r.OrderController#self:32 -> f.r.OrderService#viaSelf(Long)]
     because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#self @ f.r.OrderController#self
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#self
+fixture.route.OrderController#walk(java.lang.Long) | [f.r.OrderService#walk:40 -> f.r.OrderRepository#findById(Long), f.r.OrderService#walk:42 -> f.r.OrderService#walk(Long, int), f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)]  [RECURSIVE: OrderService#walk]
+    because Order.total read from OrderRepository#findById()@OrderService#walk@L40 in OrderController#walk @ f.r.OrderController#walk
+    because RECURSIVE: OrderService#walk: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#walk
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#walk
+fixture.route.OrderController#ping(java.lang.Long) | [f.r.OrderService#ping:48 -> f.r.OrderRepository#findById(Long), f.r.OrderService#pong:55 -> f.r.OrderService#ping(Long, int), f.r.OrderService#ping:50 -> f.r.OrderService#pong(Long, int), f.r.OrderController#ping:53 -> f.r.OrderService#ping(Long, int)]  [RECURSIVE: OrderService#ping ↔ OrderService#pong]
+    because Order.total read from OrderRepository#findById()@OrderService#ping@L48 in OrderController#ping @ f.r.OrderController#ping
+    because RECURSIVE: OrderService#ping ↔ OrderService#pong: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#ping
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#ping
+fixture.route.OrderController#cycle(java.lang.Long) | [f.r.OrderService#cycle1:61 -> f.r.OrderRepository#findById(Long), f.r.OrderService#cycle3:73 -> f.r.OrderService#cycle1(Long, int), f.r.OrderService#cycle2:68 -> f.r.OrderService#cycle3(Long, int), f.r.OrderService#cycle1:63 -> f.r.OrderService#cycle2(Long, int), f.r.OrderController#cycle:59 -> f.r.OrderService#cycle1(Long, int)]  [RECURSIVE: OrderService#cycle1 ↔ OrderService#cycle2 ↔ OrderService#cycle3]
+    because Order.total read from OrderRepository#findById()@OrderService#cycle1@L61 in OrderController#cycle @ f.r.OrderController#cycle
+    because RECURSIVE: OrderService#cycle1 ↔ OrderService#cycle2 ↔ OrderService#cycle3: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#cycle
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cycle
+
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#pong(..) sink bodies() return) f
+select f.end, f.route
+-- 1 row, complete, under flowDepth 16, scope App: f.end | f.route
+fixture.route.OrderController#ping(java.lang.Long) | [f.r.OrderService#ping:48 -> f.r.OrderRepository#findById(Long), f.r.OrderService#pong:55 -> f.r.OrderService#ping(Long, int), f.r.OrderService#ping:50 -> f.r.OrderService#pong(Long, int), f.r.OrderController#ping:53 -> f.r.OrderService#ping(Long, int)]  [RECURSIVE: OrderService#ping ↔ OrderService#pong]
+    because Order.total read from OrderRepository#findById()@OrderService#ping@L48 in OrderController#ping @ f.r.OrderController#ping
+    because RECURSIVE: OrderService#ping ↔ OrderService#pong: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#ping
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#ping
+
+exists (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#pong(..) sink bodies() return) f
+-- TRUE, complete, under flowDepth 16, scope App  [RECURSIVE: OrderService#ping ↔ OrderService#pong]
+    because Order.total read from OrderRepository#findById()@OrderService#ping@L48 in OrderController#ping @ f.r.OrderController#ping
+    because RECURSIVE: OrderService#ping ↔ OrderService#pong: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#ping
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#ping
+diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#cycle2(..) as hop sink bodies() return) f
+select f.end, hop, f.route
+-- 1 row, complete, under flowDepth 16, scope App: f.end | hop | f.route
+fixture.route.OrderController#cycle(java.lang.Long) | f.r.OrderService#cycle1:63 -> f.r.OrderService#cycle2(Long, int) | [f.r.OrderService#cycle1:61 -> f.r.OrderRepository#findById(Long), f.r.OrderService#cycle3:73 -> f.r.OrderService#cycle1(Long, int), f.r.OrderService#cycle2:68 -> f.r.OrderService#cycle3(Long, int), f.r.OrderService#cycle1:63 -> f.r.OrderService#cycle2(Long, int), f.r.OrderController#cycle:59 -> f.r.OrderService#cycle1(Long, int)]  [RECURSIVE: OrderService#cycle1 ↔ OrderService#cycle2 ↔ OrderService#cycle3]
+    because Order.total read from OrderRepository#findById()@OrderService#cycle1@L61 in OrderController#cycle @ f.r.OrderController#cycle
+    because RECURSIVE: OrderService#cycle1 ↔ OrderService#cycle2 ↔ OrderService#cycle3: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#cycle
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cycle
 
 from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#viaSelf(..) sink bodies() return) f
 select f.end, f.legs
@@ -107,7 +146,7 @@ fixture.route.OrderRepository#findByCode(java.lang.String) | f.r.OrderController
 
 from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop sink bodies() return) f
 select f.end, cache, hop, f.legs, f.waypoints
--- 4 rows, complete, under flowDepth 16, scope App: f.end | cache | hop | f.legs | f.waypoints
+-- 5 rows, complete, under flowDepth 16, scope App: f.end | cache | hop | f.legs | f.waypoints
 fixture.route.OrderController#cached(java.lang.Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | UNKNOWN | [[f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long)], []] | [f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long), UNKNOWN]  [UNKNOWN]
     because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
     because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads public methods only (5.3: the no-argument constructor) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
@@ -130,6 +169,11 @@ fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.Ord
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either
     because the route crossed no call at waypoint hop: it took another alternative @ -
 fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int) | [[f.r.OrderService#walk:40 -> f.r.OrderRepository#findById(Long), f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)], []] | [UNKNOWN, f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)]  [UNKNOWN]  [RECURSIVE: OrderService#walk]
+    because Order.total read from OrderRepository#findById()@OrderService#walk@L40 in OrderController#walk @ f.r.OrderController#walk
+    because RECURSIVE: OrderService#walk: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#walk
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#walk
+    because the route crossed no call at waypoint cache: it took another alternative @ -
+fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderService#walk:42 -> f.r.OrderService#walk(Long, int) | [[f.r.OrderService#walk:40 -> f.r.OrderRepository#findById(Long), f.r.OrderService#walk:42 -> f.r.OrderService#walk(Long, int)], [f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)]] | [UNKNOWN, f.r.OrderService#walk:42 -> f.r.OrderService#walk(Long, int)]  [UNKNOWN]  [RECURSIVE: OrderService#walk]
     because Order.total read from OrderRepository#findById()@OrderService#walk@L40 in OrderController#walk @ f.r.OrderController#walk
     because RECURSIVE: OrderService#walk: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#walk
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#walk
@@ -180,10 +224,13 @@ fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.Or
 
 from (flow fixture.route.Order#total sink bodies() return) f
 select f.start, f.end, f.route
--- 7 rows, complete, under flowDepth 16: f.start | f.end | f.route
+-- 8 rows, complete, under flowDepth 16: f.start | f.end | f.route
 fixture.route.OrderController#cached(java.lang.Long) | fixture.route.OrderController#cached(java.lang.Long) | []
     because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cached
+fixture.route.OrderController#cycle(java.lang.Long) | fixture.route.OrderController#cycle(java.lang.Long) | []
+    because Order.total read from OrderRepository#findById()@OrderService#cycle1@L61 in OrderController#cycle @ f.r.OrderController#cycle
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cycle
 fixture.route.OrderController#either(java.lang.Long, java.lang.String) | fixture.route.OrderController#either(java.lang.Long, java.lang.String) | []
     because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ f.r.OrderController#either
     because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#either

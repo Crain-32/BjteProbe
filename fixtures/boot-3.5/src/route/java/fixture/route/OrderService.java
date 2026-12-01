@@ -54,4 +54,22 @@ public class OrderService {
     public Order pong(Long id, int n) {
         return ping(id, n);
     }
+
+    /** Recursion through three methods, reading an order's total inside it. */
+    public long cycle1(Long id, int n) {
+        if (n == 0) {
+            return orders.findById(id).getTotal();
+        }
+        return cycle2(id, n - 1);
+    }
+
+    /** The second of the three. */
+    public long cycle2(Long id, int n) {
+        return cycle3(id, n);
+    }
+
+    /** The third, back to the first. */
+    public long cycle3(Long id, int n) {
+        return cycle1(id, n);
+    }
 }

@@ -52,4 +52,10 @@ public class OrderController {
     public Order ping(@PathVariable("id") Long id) {
         return service.ping(id, 2);
     }
+
+    /** Reads a total under recursion through three methods. */
+    @GetMapping("/orders/{id}/cycle")
+    public long cycle(@PathVariable("id") Long id) {
+        return service.cycle1(id, 3);
+    }
 }

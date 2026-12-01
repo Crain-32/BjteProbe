@@ -94,6 +94,11 @@ final class Substitution {
                 }
                 case Source.Result result when across.isPresent() && tracked.test(result.method()) && !result.through().contains(across.get()) ->
                         rewritten.add(new Source.Result(result.method(), result.site(), crossed(result.through())));
+                // A field of such a result (findById(id).secret, made opaque round a recursion cycle) crosses it too.
+                case Source.Path path when path.root() instanceof Source.Result result && across.isPresent() && tracked.test(result.method())
+                        && !result.through().contains(across.get()) ->
+                        rewritten.add(new Source.Path(new Source.Result(result.method(), result.site(), crossed(result.through())), path.fields(),
+                                path.cut()));
                 default -> rewritten.add(source);
             }
         }

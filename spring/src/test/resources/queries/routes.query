@@ -1,7 +1,8 @@
 with domain spring { // every relation and function below is the spring domain's
 // Routes and waypoints, on each fixture's route application (fixture.route): handlers whose repository data comes back
 // through a @Cacheable service method, through an uncached one, through a self-call the cache proxy doesn't advise,
-// two ways out of one handler, and recursion (OrderService#walk calls itself; #ping and #pong call each other).
+// two ways out of one handler, and recursion (OrderService#walk calls itself; #ping and #pong call each other;
+// #cycle1, #cycle2 and #cycle3 call each other in turn, reading the total inside).
 
 def repositoryReads() =
     from method m
@@ -30,6 +31,16 @@ select f.end, f.legs[0], f.legs[1]
 // going round their cycle once.
 from (flow fixture.route.Order#total source repositoryReads() sink bodies() return) f
 select f.end, f.route
+
+// Round a recursion cycle the route goes once, crossing the calls inside it: a waypoint on a method of the cycle
+// matches the route that goes round it, which keeps its label.
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#pong(..) sink bodies() return) f
+select f.end, f.route
+exists (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#pong(..) sink bodies() return) f
+
+// A named waypoint inside a cycle of three: the call crossed there, going round it.
+from (flow fixture.route.Order#total source repositoryReads() through fixture.route.OrderService#cycle2(..) as hop sink bodies() return) f
+select f.end, hop, f.route
 
 // A method as a waypoint: a call that runs it. The self-call through OrderService#viaSelf reaches OrderService#cached
 // without the proxy, so it isn't a cached call.

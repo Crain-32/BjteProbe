@@ -39,6 +39,10 @@ fixture.route.OrderController#ping(Ljava/lang/Long;)Lfixture/route/Order;
   call L53 this.service.OrderService#ping(p0(id), 2)
   returns this.service.OrderService#ping(p0(id), 2)
 
+fixture.route.OrderController#cycle(Ljava/lang/Long;)J
+  call L59 this.service.OrderService#cycle1(p0(id), 3)
+  returns this.service.OrderService#cycle1(p0(id), 3)
+
 fixture.route.OrderService#<init>(Lfixture/route/OrderRepository;)V
   call L11 this.Object#<init>()
   write L12 this.orders = p0(orders)
@@ -72,6 +76,20 @@ fixture.route.OrderService#ping(Ljava/lang/Long;I)Lfixture/route/Order;
 fixture.route.OrderService#pong(Ljava/lang/Long;I)Lfixture/route/Order;
   call L55 this.OrderService#ping(p0(id), p1(n))
   returns this.OrderService#ping(p0(id), p1(n))
+
+fixture.route.OrderService#cycle1(Ljava/lang/Long;I)J
+  call L61 this.orders.OrderRepository#findById(p0(id))
+  call L61 this.orders.OrderRepository#findById(p0(id)).Order#getTotal()
+  call L63 this.OrderService#cycle2(p0(id), opaque(isub){p1(n)})
+  returns oneof(this.OrderService#cycle2(p0(id), opaque(isub){p1(n)}) | this.orders.OrderRepository#findById(p0(id)).Order#getTotal())
+
+fixture.route.OrderService#cycle2(Ljava/lang/Long;I)J
+  call L68 this.OrderService#cycle3(p0(id), p1(n))
+  returns this.OrderService#cycle3(p0(id), p1(n))
+
+fixture.route.OrderService#cycle3(Ljava/lang/Long;I)J
+  call L73 this.OrderService#cycle1(p0(id), p1(n))
+  returns this.OrderService#cycle1(p0(id), p1(n))
 
 fixture.route.RouteApplication#<init>()V
   call L10 this.Object#<init>()

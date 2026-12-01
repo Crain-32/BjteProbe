@@ -998,8 +998,9 @@ public final class Summaries implements Calls, MethodModel.Context {
                 gap(Gap.Kind.UNANSWERED, invocation);
                 return Optional.empty();
             }
-            if (bottom(summary)) {
-                // A method of a cycle being solved that has no summary yet: it adds nothing this round.
+            if (bottom(summary) || unreturned(target, summary.get(), invocation)) {
+                // A method of a cycle being solved that has no summary yet, or one that hasn't returned yet: it adds
+                // nothing this round.
                 continue;
             }
             known = true;
@@ -1021,6 +1022,18 @@ public final class Summaries implements Calls, MethodModel.Context {
             gap(Gap.Kind.UNANSWERED, invocation);
         }
         return Optional.of(new CallEffect(Optional.ofNullable(result), writes, escapes, unanswered));
+    }
+
+    /**
+     * Whether {@code summary}, of a method of a cycle being solved, says nothing yet of a call that has a result: it
+     * returns no value (no path to a return has been read with the summaries of this round), and writes nothing, so it
+     * is as no summary yet ({@link #BOTTOM}). Read as an unanswered call instead, its result would go round the cycle,
+     * a round at a time, and the cycle would never settle.
+     */
+    private boolean unreturned(MethodRef target, Summary summary, Invocation invocation) {
+        return summary.returned().isEmpty() && summary.writes().isEmpty() && summary.escapes().isEmpty()
+                && !dev.crain.bjteprobe.code.JvmType.returnType(invocation.method().descriptor()).equals(dev.crain.bjteprobe.code.JvmType.VOID)
+                && solving(target) != null;
     }
 
     /**

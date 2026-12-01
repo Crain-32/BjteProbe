@@ -266,6 +266,7 @@ Each is a bug.
   A recursion cycle longer than 256 methods is cut where summaries nest 256 deep (`SUMMARY_DEPTH`), and what it answers then depends on which of its methods was asked first.
   On a caller's thread whose stack holds fewer than 256 nested summaries (the Java API on a thread with a small stack), a cycle longer than what the stack holds is cut there too, and the diagnostic says so; what was read with it cut is kept for that statement only, so a thread with a larger stack reads the cycle whole.
   `flow` stops following a value round a recursive method after three times (`FLOW_CYCLE`), so a flow only a fourth time round would show is missed, and the result says partial.
+  A route that goes round a recursion cycle whose summaries take more than 4 rounds to settle (one of three methods or more) is `DERIVED`, not `DIRECT`: from round 4 the calls inside the cycle answer with values made opaque, which keep their sources and routes but not that the value is the subject itself.
 - The heap is flow-insensitive and keyed by allocation site: a field stored twice (two values in one constructor, say) reads as either value, not the last one written.
 - Objects returned by one factory method share its allocation site, so two of them share heap fields.
 - Writes made inside lambdas a model applies (`Optional.map`, stream functions, `forEach`) are dropped, and a constructor's writes to objects other than the one it builds are never seen.
