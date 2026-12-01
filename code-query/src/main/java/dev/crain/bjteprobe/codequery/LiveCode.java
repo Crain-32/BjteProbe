@@ -390,7 +390,7 @@ public final class LiveCode {
                 case VIRTUAL, INTERFACE -> {
                     reach(resolved(target));
                     for (TypeName subtype : index.hierarchy().applicationSubtypes(target.owner())) {
-                        index.hierarchy().dispatch(subtype, target.key()).map(MethodInfo::ref).ifPresent(this::reach);
+                        index.hierarchy().dispatch(subtype, target).map(MethodInfo::ref).ifPresent(this::reach);
                     }
                 }
                 case STATIC, SPECIAL, LAMBDA -> reach(resolved(target));

@@ -436,7 +436,7 @@ public final class BeanOrder {
         }
         String name = AnnotationFacts.names(SpringFramework.GET_ORDER, facts.scan()).stream().findFirst()
                 .orElse(SpringFramework.GET_ORDER.candidates().getFirst().name());
-        Optional<MethodInfo> implementation = index.hierarchy().dispatch(type, new MethodKey(name, "()I"));
+        Optional<MethodInfo> implementation = index.hierarchy().dispatch(type, new MethodRef(type, new MethodKey(name, "()I")));
         if (implementation.isEmpty()) {
             return unknown(new Evidence(type.binaryName() + " has no concrete getOrder(): it is abstract, "
                     + "or a supertype is missing", at));

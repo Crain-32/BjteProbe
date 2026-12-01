@@ -207,7 +207,6 @@ fixture.reach.access.Ledger$Poster#<init>(Lfixture/reach/access/Ledger;)V
 
 fixture.reach.access.Ledger$Poster#run()V
   call L24 this.ledger.Ledger#post()
-  write L24 Stamp.RAN.[] = "AuditedLedger#post"
   write L24 Stamp.RAN.[] = "Ledger#post"
 
 fixture.reach.access.LocalFee#<init>()V
@@ -280,7 +279,6 @@ fixture.reach.access.TariffDesk#<init>(Lfixture/reach/access/Tariff;)V
 fixture.reach.access.TariffDesk#run()V
   call L15 this.tariff.Tariff#rate()
   write L15 Stamp.RAN.[] = "Tariff#rate"
-  write L15 Stamp.RAN.[] = "ForeignTariff#rate"
 
 fixture.reach.access.Toll#<init>()V
   call L7 this.Object#<init>()
