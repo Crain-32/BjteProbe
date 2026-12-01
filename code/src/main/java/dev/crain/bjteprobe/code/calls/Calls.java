@@ -26,20 +26,19 @@ public final class Calls {
 
     /**
      * As {@code rendering} shows a method: {@link #render(MethodRef)} in full; short, its class as the rendering names
-     * it and its parameter types by their simple names ({@code f.r.Orders#find(String)}).
+     * it and its parameter types by their simple names ({@code f.r.Orders#find(String)}), or as classes are named where
+     * another method would print alike ({@link Rendering#method}).
      */
     public static String render(MethodRef method, Rendering rendering) {
         if (rendering.full()) {
             return render(method);
         }
-        return rendering.className(method.owner().binaryName()) + "#" + name(method)
-                + JvmType.parameters(method.descriptor()).stream().map(type -> simple(type.render()))
-                        .collect(Collectors.joining(", ", "(", ")"));
-    }
-
-    /** {@code java.lang.String[]} as {@code String[]}, {@code a.b.Outer$Inner} as {@code Outer$Inner}. */
-    private static String simple(String type) {
-        return type.substring(type.lastIndexOf('.') + 1);
+        List<JvmType> parameters = JvmType.parameters(method.descriptor());
+        List<String> types = new ArrayList<>(parameters.size());
+        for (JvmType type : parameters) {
+            types.add(type.render());
+        }
+        return rendering.method(method.owner().binaryName(), name(method), types);
     }
 
     /** A method's name as queries write it: {@code new} for a constructor. */

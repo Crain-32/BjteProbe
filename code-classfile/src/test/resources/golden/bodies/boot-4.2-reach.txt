@@ -429,3 +429,66 @@ fixture.reach.Wrench#use(Ljava/lang/String;)Ljava/lang/String;
     v2 = concat("wrench ", v1)
     return v2
 
+fixture.reach.shown.Overloads#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.shown.Overloads#m(Ljava/util/Date;)V
+  params v0(date)
+  b0:
+    return
+
+fixture.reach.shown.Overloads#m(Ljava/sql/Date;)V
+  params v0(date)
+  b0:
+    return
+
+fixture.reach.shown.Overloads#go(I)V
+  params v0(n)
+  b0:
+    static fixture.reach.shown.Overloads#run()V()
+    return
+
+fixture.reach.shown.Overloads#go(Ljava/lang/String;)V
+  params v0(s)
+  b0:
+    static fixture.reach.shown.Overloads#run()V()
+    return
+
+fixture.reach.shown.Overloads#run()V
+  params
+  b0:
+    return
+
+fixture.reach.shown.Overloads#all()V
+  params
+  b0:
+    v0 = new java.util.Date()V()
+    static fixture.reach.shown.Overloads#m(Ljava/util/Date;)V(v0)
+    v1 = 0
+    v2 = new java.sql.Date(J)V(v1)
+    static fixture.reach.shown.Overloads#m(Ljava/sql/Date;)V(v2)
+    v3 = 1
+    static fixture.reach.shown.Overloads#go(I)V(v3)
+    v4 = "x"
+    static fixture.reach.shown.Overloads#go(Ljava/lang/String;)V(v4)
+    return
+
+fixture.reach.shown.Overloads#copied()V
+  params
+  b0: catches to [b1]
+    v0 = 2
+    static fixture.reach.shown.Overloads#go(I)V(v0)
+    goto b2
+  b1:
+    v1 = caught any
+    static fixture.reach.shown.Overloads#run()V()
+    throw v1
+  b2:
+    static fixture.reach.shown.Overloads#run()V()
+    goto b3
+  b3:
+    return
+

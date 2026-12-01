@@ -56,3 +56,18 @@ from inReach("ReachController") m, method n
 where m.name == "notify" and reaches(m, n)
 select n, reaches(m, n)
 -- 0 rows, complete, under scope App: n | reaches(m, n)
+
+from method m, m.calls c
+where m.owner.package == "fixture.reach.shown" and m.name == "all"
+select c
+-- 0 rows, complete, under scope App: c
+
+from method m, m.calls c
+where m.owner.package == "fixture.reach.shown" and m.name == "go"
+select c
+-- 0 rows, complete, under scope App: c
+
+from method m, m.calls c
+where m.owner.package == "fixture.reach.shown" and m.name == "copied"
+select c
+-- 0 rows, complete, under scope App: c

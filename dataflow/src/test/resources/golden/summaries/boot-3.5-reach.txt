@@ -174,3 +174,29 @@ fixture.reach.Wrench#<init>()V
 fixture.reach.Wrench#use(Ljava/lang/String;)Ljava/lang/String;
   returns concat("wrench ", p0(what))
 
+fixture.reach.shown.Overloads#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.reach.shown.Overloads#m(Ljava/util/Date;)V
+
+fixture.reach.shown.Overloads#m(Ljava/sql/Date;)V
+
+fixture.reach.shown.Overloads#go(I)V
+  call L17 Overloads#run()
+
+fixture.reach.shown.Overloads#go(Ljava/lang/String;)V
+  call L17 Overloads#run()
+
+fixture.reach.shown.Overloads#run()V
+
+fixture.reach.shown.Overloads#all()V
+  call L23 Overloads#m(new Date())
+  call L24 Overloads#m(new Date(0L))
+  call L25 Overloads#go(1)
+  call L26 Overloads#go("x")
+
+fixture.reach.shown.Overloads#copied()V
+  call L31 Overloads#go(2)
+  call L33 Overloads#run()
+  call L33 Overloads#run()
+

@@ -1115,6 +1115,10 @@ How many rows a timed-out statement has found depends on the machine: the three-
 **`verbosity`** says how a result shows a call site (a `CallSite` value, in `m.calls`, a flow's `route` and `legs`) and the place after `@` on each `because` and `diagnostic` line.
 `short`, the default, abbreviates each package to its first letter, names a method without its descriptor and a place by its line: `f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long)`.
 Where two classes a result shows would then print alike, the package segment closest to the class name is written out, then the next, until they don't (`f.route.OrderService`, `f.rest.OrderService`).
+Where two methods a result shows would print alike because their parameter types share simple names, those types are written as classes are (`a.b.Util#m(j.u.Date)`, `a.b.Util#m(j.s.Date)`).
+Where two places in different methods would print alike (overloads declared on one line), each names its method's parameters (`a.b.Util#go(int):4`, `a.b.Util#go(String):4`), written as classes are if their simple names agree too.
+So two different call sites never print alike, but for two calls of one method at one line in one method: a `finally` block javac copies, or the same call written twice on a line, which `full` tells apart by their offsets.
+Nothing is written out where nothing would print alike.
 `full` prints binary names and JVM descriptors, with the bytecode offset.
 Method, type and field values print in full either way, as a query writes them, and so does the text of evidence itself.
 It is display only: rows, their order, `str()` and JSON output are the same under both, and no result header names it.

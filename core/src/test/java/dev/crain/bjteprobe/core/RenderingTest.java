@@ -63,4 +63,57 @@ class RenderingTest {
         assertThat(Location.code("a.B", "<init>()V", 0, 7).render(Rendering.of(List.of("a.B")))).isEqualTo("a.B#new@7");
         assertThat(Location.type("a.b.C").render(Rendering.of(List.of("a.b.C")))).isEqualTo("a.b.C");
     }
+
+    /** Renders {@code each} with the collecting pass's resolution, as a result renders its values twice. */
+    private static List<String> shown(java.util.function.Function<Rendering, List<String>> each) {
+        Rendering collecting = Rendering.collecting();
+        each.apply(collecting);
+        return each.apply(collecting.resolved());
+    }
+
+    @Test
+    void methodsWhoseParameterTypesShareASimpleNameWriteThemAsClasses() {
+        List<String> shown = shown(rendering -> List.of(rendering.method("a.b.Util", "m", List.of("java.util.Date")),
+                rendering.method("a.b.Util", "m", List.of("java.sql.Date")), rendering.method("a.b.Util", "m", List.of("int", "java.util.Date[]")),
+                rendering.method("a.b.Util", "go", List.of("java.lang.String"))));
+
+        assertThat(shown).containsExactly("a.b.Util#m(j.u.Date)", "a.b.Util#m(j.s.Date)", "a.b.Util#m(int, Date[])", "a.b.Util#go(String)");
+    }
+
+    @Test
+    void parameterTypesWrittenAsClassesAreToldApartAsClassesAre() {
+        List<String> shown = shown(rendering -> List.of(rendering.method("p.Q", "m", List.of("x.one.Same[]")),
+                rendering.method("p.Q", "m", List.of("x.other.Same[]"))));
+
+        assertThat(shown).containsExactly("p.Q#m(x.one.Same[])", "p.Q#m(x.other.Same[])");
+    }
+
+    @Test
+    void placesInTwoMembersAtOneLineNameTheirParameters() {
+        List<String> shown = shown(rendering -> List.of(Location.code("a.b.Util", "go(I)V", 4, 0).render(rendering),
+                Location.code("a.b.Util", "go(Ljava/lang/String;)V", 4, 1).render(rendering),
+                Location.code("a.b.Util", "m(Ljava/util/Date;)V", 9, 0).render(rendering),
+                Location.code("a.b.Util", "m(Ljava/sql/Date;)V", 9, 0).render(rendering),
+                Location.code("a.b.Util", "go(I)V", 5, 3).render(rendering)));
+
+        assertThat(shown).containsExactly("a.b.Util#go(int):4", "a.b.Util#go(String):4", "a.b.Util#m(j.u.Date):9", "a.b.Util#m(j.s.Date):9",
+                "a.b.Util#go:5");
+    }
+
+    /** Two places in one member at one line (a finally block javac copies) are one place as the short form shows it. */
+    @Test
+    void placesInOneMemberAtOneLineStayAlike() {
+        List<String> shown = shown(rendering -> List.of(Location.code("a.b.Util", "copied()V", 7, 3).render(rendering),
+                Location.code("a.b.Util", "copied()V", 7, 12).render(rendering)));
+
+        assertThat(shown).containsExactly("a.b.Util#copied:7", "a.b.Util#copied:7");
+    }
+
+    @Test
+    void nothingIsQualifiedWhereNothingWouldPrintAlike() {
+        List<String> shown = shown(rendering -> List.of(rendering.method("fixture.route.OrderRepository", "findById", List.of("java.lang.Long")),
+                Location.code("fixture.route.OrderService", "cached(Ljava/lang/Long;)Lfixture/route/Order;", 18, 5).render(rendering)));
+
+        assertThat(shown).containsExactly("f.r.OrderRepository#findById(Long)", "f.r.OrderService#cached:18");
+    }
 }

@@ -67,4 +67,12 @@ select h.method, reaches(h.method, mail), reaches(h.method, sms)
 assuming profiles("mail")
 
 from inReach("ReachController") m, method n where m.name == "notify" and reaches(m, n) select n, reaches(m, n)
+
+// The short form tells call sites apart where they differ only in their target's parameter types, written as classes
+// are where their simple names would print alike (m(j.u.Date), m(j.s.Date)), or only in the method making them, whose
+// parameters a place then names (go(int):17, go(String):17). A finally block javac copies makes two call sites in one
+// method at one line, which still print alike (copied's run()).
+from method m, m.calls c where m.owner.package == "fixture.reach.shown" and m.name == "all" select c
+from method m, m.calls c where m.owner.package == "fixture.reach.shown" and m.name == "go" select c
+from method m, m.calls c where m.owner.package == "fixture.reach.shown" and m.name == "copied" select c
 }
