@@ -429,6 +429,255 @@ fixture.reach.Wrench#use(Ljava/lang/String;)Ljava/lang/String;
     v2 = concat("wrench ", v1)
     return v2
 
+fixture.reach.access.AuditedLedger#<init>()V
+  params v0(this)
+  b0:
+    special fixture.reach.access.Ledger#<init>()V on v0()
+    return
+
+fixture.reach.access.AuditedLedger#post()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#auditedLedger()V()
+    return
+
+fixture.reach.access.Fee#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.access.Fee#charge()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#fee()V()
+    return
+
+fixture.reach.access.FeeDesk#<init>(Lfixture/reach/access/Fee;)V
+  params v0(this) v1(fee)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.reach.access.FeeDesk#fee = v1
+    return
+
+fixture.reach.access.FeeDesk#run()V
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.reach.access.FeeDesk#fee
+    virtual fixture.reach.access.Fee#charge()V on v1()
+    return
+
+fixture.reach.access.Ledger#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.access.Ledger#post()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#ledger()V()
+    return
+
+fixture.reach.access.Ledger$Poster#<init>(Lfixture/reach/access/Ledger;)V
+  params v0(this) v1(ledger)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.reach.access.Ledger$Poster#ledger = v1
+    return
+
+fixture.reach.access.Ledger$Poster#run()V
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.reach.access.Ledger$Poster#ledger
+    virtual fixture.reach.access.Ledger#post()V on v1()
+    return
+
+fixture.reach.access.LocalFee#<init>()V
+  params v0(this)
+  b0:
+    special fixture.reach.access.Fee#<init>()V on v0()
+    return
+
+fixture.reach.access.LocalFee#charge()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#localFee()V()
+    return
+
+fixture.reach.access.OpenToll#<init>()V
+  params v0(this)
+  b0:
+    special fixture.reach.access.Toll#<init>()V on v0()
+    return
+
+fixture.reach.access.OpenToll#levy()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#openToll()V()
+    return
+
+fixture.reach.access.Stamp#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.access.Stamp#ledger()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "Ledger#post"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#auditedLedger()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "AuditedLedger#post"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#tariff()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "Tariff#rate"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#foreignTariff()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "ForeignTariff#rate"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#fee()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "Fee#charge"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#localFee()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "LocalFee#charge"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#toll()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "Toll#levy"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#openToll()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "OpenToll#levy"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#cityToll()V
+  params
+  b0:
+    v0 = getstatic fixture.reach.access.Stamp#RAN
+    v1 = "CityToll#levy"
+    v2 = interface java.util.List#add(Ljava/lang/Object;)Z on v0(v1)
+    return
+
+fixture.reach.access.Stamp#<clinit>()V
+  params
+  b0:
+    v0 = new java.util.ArrayList()V()
+    fixture.reach.access.Stamp#RAN = v0
+    return
+
+fixture.reach.access.Tariff#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.access.Tariff#rate()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#tariff()V()
+    return
+
+fixture.reach.access.TariffDesk#<init>(Lfixture/reach/access/Tariff;)V
+  params v0(this) v1(tariff)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.reach.access.TariffDesk#tariff = v1
+    return
+
+fixture.reach.access.TariffDesk#run()V
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.reach.access.TariffDesk#tariff
+    virtual fixture.reach.access.Tariff#rate()V on v1()
+    return
+
+fixture.reach.access.Toll#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.reach.access.Toll#levy()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#toll()V()
+    return
+
+fixture.reach.access.TollDesk#<init>(Lfixture/reach/access/Toll;)V
+  params v0(this) v1(toll)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.reach.access.TollDesk#toll = v1
+    return
+
+fixture.reach.access.TollDesk#run()V
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.reach.access.TollDesk#toll
+    virtual fixture.reach.access.Toll#levy()V on v1()
+    return
+
+fixture.reach.access.other.CityToll#<init>()V
+  params v0(this)
+  b0:
+    special fixture.reach.access.OpenToll#<init>()V on v0()
+    return
+
+fixture.reach.access.other.CityToll#levy()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#cityToll()V()
+    return
+
+fixture.reach.access.other.ForeignTariff#<init>()V
+  params v0(this)
+  b0:
+    special fixture.reach.access.Tariff#<init>()V on v0()
+    return
+
+fixture.reach.access.other.ForeignTariff#rate()V
+  params v0(this)
+  b0:
+    static fixture.reach.access.Stamp#foreignTariff()V()
+    return
+
 fixture.reach.shown.Overloads#<init>()V
   params v0(this)
   b0:

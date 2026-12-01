@@ -171,6 +171,148 @@ fixture.reach.Wrench#<init>()V
 fixture.reach.Wrench#use(Ljava/lang/String;)Ljava/lang/String;
   returns concat("wrench ", p0(what))
 
+fixture.reach.access.AuditedLedger#<init>()V
+  call L7 this.Ledger#<init>()
+
+fixture.reach.access.AuditedLedger#post()V
+  call L9 Stamp#auditedLedger()
+  write L9 Stamp.RAN.[] = "AuditedLedger#post"
+
+fixture.reach.access.Fee#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.access.Fee#charge()V
+  call L6 Stamp#fee()
+  write L6 Stamp.RAN.[] = "Fee#charge"
+
+fixture.reach.access.FeeDesk#<init>(Lfixture/reach/access/Fee;)V
+  call L10 this.Object#<init>()
+  write L11 this.fee = p0(fee)
+
+fixture.reach.access.FeeDesk#run()V
+  call L15 this.fee.Fee#charge()
+  write L15 Stamp.RAN.[] = "Fee#charge"
+  write L15 Stamp.RAN.[] = "LocalFee#charge"
+
+fixture.reach.access.Ledger#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.reach.access.Ledger#post()V
+  call L11 Stamp#ledger()
+  write L11 Stamp.RAN.[] = "Ledger#post"
+
+fixture.reach.access.Ledger$Poster#<init>(Lfixture/reach/access/Ledger;)V
+  call L19 this.Object#<init>()
+  write L20 this.ledger = p0(ledger)
+
+fixture.reach.access.Ledger$Poster#run()V
+  call L24 this.ledger.Ledger#post()
+  write L24 Stamp.RAN.[] = "AuditedLedger#post"
+  write L24 Stamp.RAN.[] = "Ledger#post"
+
+fixture.reach.access.LocalFee#<init>()V
+  call L7 this.Fee#<init>()
+
+fixture.reach.access.LocalFee#charge()V
+  call L10 Stamp#localFee()
+  write L10 Stamp.RAN.[] = "LocalFee#charge"
+
+fixture.reach.access.OpenToll#<init>()V
+  call L4 this.Toll#<init>()
+
+fixture.reach.access.OpenToll#levy()V
+  call L7 Stamp#openToll()
+  write L7 Stamp.RAN.[] = "OpenToll#levy"
+
+fixture.reach.access.Stamp#<init>()V
+  call L14 this.Object#<init>()
+
+fixture.reach.access.Stamp#ledger()V
+  call L18 Stamp.RAN.List#add("Ledger#post")
+  write L18 Stamp.RAN.[] = "Ledger#post"
+
+fixture.reach.access.Stamp#auditedLedger()V
+  call L22 Stamp.RAN.List#add("AuditedLedger#post")
+  write L22 Stamp.RAN.[] = "AuditedLedger#post"
+
+fixture.reach.access.Stamp#tariff()V
+  call L26 Stamp.RAN.List#add("Tariff#rate")
+  write L26 Stamp.RAN.[] = "Tariff#rate"
+
+fixture.reach.access.Stamp#foreignTariff()V
+  call L30 Stamp.RAN.List#add("ForeignTariff#rate")
+  write L30 Stamp.RAN.[] = "ForeignTariff#rate"
+
+fixture.reach.access.Stamp#fee()V
+  call L34 Stamp.RAN.List#add("Fee#charge")
+  write L34 Stamp.RAN.[] = "Fee#charge"
+
+fixture.reach.access.Stamp#localFee()V
+  call L38 Stamp.RAN.List#add("LocalFee#charge")
+  write L38 Stamp.RAN.[] = "LocalFee#charge"
+
+fixture.reach.access.Stamp#toll()V
+  call L42 Stamp.RAN.List#add("Toll#levy")
+  write L42 Stamp.RAN.[] = "Toll#levy"
+
+fixture.reach.access.Stamp#openToll()V
+  call L46 Stamp.RAN.List#add("OpenToll#levy")
+  write L46 Stamp.RAN.[] = "OpenToll#levy"
+
+fixture.reach.access.Stamp#cityToll()V
+  call L50 Stamp.RAN.List#add("CityToll#levy")
+  write L50 Stamp.RAN.[] = "CityToll#levy"
+
+fixture.reach.access.Stamp#<clinit>()V
+  write L12 Stamp.RAN = new ArrayList()
+
+fixture.reach.access.Tariff#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.reach.access.Tariff#rate()V
+  call L6 Stamp#tariff()
+  write L6 Stamp.RAN.[] = "Tariff#rate"
+
+fixture.reach.access.TariffDesk#<init>(Lfixture/reach/access/Tariff;)V
+  call L10 this.Object#<init>()
+  write L11 this.tariff = p0(tariff)
+
+fixture.reach.access.TariffDesk#run()V
+  call L15 this.tariff.Tariff#rate()
+  write L15 Stamp.RAN.[] = "Tariff#rate"
+  write L15 Stamp.RAN.[] = "ForeignTariff#rate"
+
+fixture.reach.access.Toll#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.reach.access.Toll#levy()V
+  call L9 Stamp#toll()
+  write L9 Stamp.RAN.[] = "Toll#levy"
+
+fixture.reach.access.TollDesk#<init>(Lfixture/reach/access/Toll;)V
+  call L10 this.Object#<init>()
+  write L11 this.toll = p0(toll)
+
+fixture.reach.access.TollDesk#run()V
+  call L15 this.toll.Toll#levy()
+  write L15 Stamp.RAN.[] = "OpenToll#levy"
+  write L15 Stamp.RAN.[] = "Toll#levy"
+  write L15 Stamp.RAN.[] = "CityToll#levy"
+
+fixture.reach.access.other.CityToll#<init>()V
+  call L9 this.OpenToll#<init>()
+
+fixture.reach.access.other.CityToll#levy()V
+  call L12 Stamp#cityToll()
+  write L12 Stamp.RAN.[] = "CityToll#levy"
+
+fixture.reach.access.other.ForeignTariff#<init>()V
+  call L9 this.Tariff#<init>()
+
+fixture.reach.access.other.ForeignTariff#rate()V
+  call L11 Stamp#foreignTariff()
+  write L11 Stamp.RAN.[] = "ForeignTariff#rate"
+
 fixture.reach.shown.Overloads#<init>()V
   call L9 this.Object#<init>()
 

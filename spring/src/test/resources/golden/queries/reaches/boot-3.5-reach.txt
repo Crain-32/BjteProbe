@@ -66,6 +66,57 @@ exists inReach("ReachController") m, inReach("Gateway") call
 where m.name == "local" and call.name == "call" and reaches(m, call)
 -- FALSE, complete, under scope App
 
+from method m, m.overridden o
+where startsWith(m.owner.package, "fixture.reach.access")
+select m, o
+-- 5 rows, complete, under scope App: m | o
+fixture.reach.access.LocalFee#charge() | fixture.reach.access.Fee#charge()
+fixture.reach.access.OpenToll#levy() | fixture.reach.access.Toll#levy()
+fixture.reach.access.other.CityToll#levy() | fixture.reach.access.OpenToll#levy()
+fixture.reach.access.other.CityToll#levy() | fixture.reach.access.Toll#levy()
+fixture.reach.access.other.ForeignTariff#rate() | fixture.reach.access.Tariff#rate()
+
+from accessRuns() m, inAccess("Stamp") s
+where m.owner.simpleName == "Poster" and (s.name == "ledger" or s.name == "auditedLedger") or m.owner.simpleName == "TariffDesk" and (s.name == "tariff" or s.name == "foreignTariff") or m.owner.simpleName == "FeeDesk" and (s.name == "fee" or s.name == "localFee") or m.owner.simpleName == "TollDesk" and (s.name == "toll" or s.name == "openToll" or s.name == "cityToll")
+select m, s, reaches(m, s)
+-- 9 rows, complete, under scope App: m | s | reaches(m, s)
+fixture.reach.access.FeeDesk#run() | fixture.reach.access.Stamp#fee() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#fee(): fixture.reach.access.FeeDesk#run() -> fixture.reach.access.Fee#charge() -> fixture.reach.access.Stamp#fee() @ f.r.a.FeeDesk#run:15
+    because the step to fixture.reach.access.Fee#charge() is unknown: the class hierarchy lists 2 methods fixture.reach.access.Fee#charge() may run, and the receiver's class decides which @ f.r.a.FeeDesk#run:15
+fixture.reach.access.FeeDesk#run() | fixture.reach.access.Stamp#localFee() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#localFee(): fixture.reach.access.FeeDesk#run() -> fixture.reach.access.LocalFee#charge() -> fixture.reach.access.Stamp#localFee() @ f.r.a.FeeDesk#run:15
+    because the step to fixture.reach.access.LocalFee#charge() is unknown: the class hierarchy lists 2 methods fixture.reach.access.Fee#charge() may run, and the receiver's class decides which @ f.r.a.FeeDesk#run:15
+fixture.reach.access.Ledger$Poster#run() | fixture.reach.access.Stamp#ledger() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#ledger(): fixture.reach.access.Ledger$Poster#run() -> fixture.reach.access.Ledger#post() -> fixture.reach.access.Stamp#ledger() @ f.r.a.Ledger$Poster#run:24
+    because the step to fixture.reach.access.Ledger#post() is unknown: the class hierarchy lists 2 methods fixture.reach.access.Ledger#post() may run, and the receiver's class decides which @ f.r.a.Ledger$Poster#run:24
+fixture.reach.access.Ledger$Poster#run() | fixture.reach.access.Stamp#auditedLedger() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#auditedLedger(): fixture.reach.access.Ledger$Poster#run() -> fixture.reach.access.AuditedLedger#post() -> fixture.reach.access.Stamp#auditedLedger() @ f.r.a.Ledger$Poster#run:24
+    because the step to fixture.reach.access.AuditedLedger#post() is unknown: the class hierarchy lists 2 methods fixture.reach.access.Ledger#post() may run, and the receiver's class decides which @ f.r.a.Ledger$Poster#run:24
+fixture.reach.access.TariffDesk#run() | fixture.reach.access.Stamp#tariff() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#tariff(): fixture.reach.access.TariffDesk#run() -> fixture.reach.access.Tariff#rate() -> fixture.reach.access.Stamp#tariff() @ f.r.a.TariffDesk#run:15
+    because the step to fixture.reach.access.Tariff#rate() is unknown: the class hierarchy lists 2 methods fixture.reach.access.Tariff#rate() may run, and the receiver's class decides which @ f.r.a.TariffDesk#run:15
+fixture.reach.access.TariffDesk#run() | fixture.reach.access.Stamp#foreignTariff() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#foreignTariff(): fixture.reach.access.TariffDesk#run() -> fixture.reach.access.other.ForeignTariff#rate() -> fixture.reach.access.Stamp#foreignTariff() @ f.r.a.TariffDesk#run:15
+    because the step to fixture.reach.access.other.ForeignTariff#rate() is unknown: the class hierarchy lists 2 methods fixture.reach.access.Tariff#rate() may run, and the receiver's class decides which @ f.r.a.TariffDesk#run:15
+fixture.reach.access.TollDesk#run() | fixture.reach.access.Stamp#toll() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#toll(): fixture.reach.access.TollDesk#run() -> fixture.reach.access.Toll#levy() -> fixture.reach.access.Stamp#toll() @ f.r.a.TollDesk#run:15
+    because the step to fixture.reach.access.Toll#levy() is unknown: the class hierarchy lists 3 methods fixture.reach.access.Toll#levy() may run, and the receiver's class decides which @ f.r.a.TollDesk#run:15
+fixture.reach.access.TollDesk#run() | fixture.reach.access.Stamp#openToll() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#openToll(): fixture.reach.access.TollDesk#run() -> fixture.reach.access.OpenToll#levy() -> fixture.reach.access.Stamp#openToll() @ f.r.a.TollDesk#run:15
+    because the step to fixture.reach.access.OpenToll#levy() is unknown: the class hierarchy lists 3 methods fixture.reach.access.Toll#levy() may run, and the receiver's class decides which @ f.r.a.TollDesk#run:15
+fixture.reach.access.TollDesk#run() | fixture.reach.access.Stamp#cityToll() | UNKNOWN
+    because may reach fixture.reach.access.Stamp#cityToll(): fixture.reach.access.TollDesk#run() -> fixture.reach.access.other.CityToll#levy() -> fixture.reach.access.Stamp#cityToll() @ f.r.a.TollDesk#run:15
+    because the step to fixture.reach.access.other.CityToll#levy() is unknown: the class hierarchy lists 3 methods fixture.reach.access.Toll#levy() may run, and the receiver's class decides which @ f.r.a.TollDesk#run:15
+
+from method m, m.callers k
+where startsWith(m.owner.package, "fixture.reach.access") and (m.name == "post" or m.name == "rate" or m.name == "charge" or m.name == "levy")
+select m, k
+-- 4 rows, complete, under scope App: m | k
+fixture.reach.access.Fee#charge() | f.r.a.FeeDesk#run:15 -> f.r.a.Fee#charge()
+fixture.reach.access.Ledger#post() | f.r.a.Ledger$Poster#run:24 -> f.r.a.Ledger#post()
+fixture.reach.access.Tariff#rate() | f.r.a.TariffDesk#run:15 -> f.r.a.Tariff#rate()
+fixture.reach.access.Toll#levy() | f.r.a.TollDesk#run:15 -> f.r.a.Toll#levy()
+
 from handler h
 where h.type.package == "fixture.reach"
 select h.method, reaches(h.method, RestTemplate#getForObject(..)), reaches(h.method, RestClient#get(..))
@@ -141,3 +192,38 @@ select c
 f.r.s.Overloads#copied:31 -> f.r.s.Overloads#go(int)
 f.r.s.Overloads#copied:33 -> f.r.s.Overloads#run()
 f.r.s.Overloads#copied:33 -> f.r.s.Overloads#run()
+
+from accessRuns() m, m.calls c
+select m, c.target, targets(c)
+-- 4 rows, complete, under scope App: m | c.target | targets(c)
+fixture.reach.access.FeeDesk#run() | fixture.reach.access.Fee#charge() | [fixture.reach.access.LocalFee#charge()]
+fixture.reach.access.Ledger$Poster#run() | fixture.reach.access.Ledger#post() | [fixture.reach.access.AuditedLedger#post()]
+fixture.reach.access.TariffDesk#run() | fixture.reach.access.Tariff#rate() | [fixture.reach.access.other.ForeignTariff#rate()]
+fixture.reach.access.TollDesk#run() | fixture.reach.access.Toll#levy() | [fixture.reach.access.other.CityToll#levy()]
+
+from accessRuns() m, inAccess("Stamp") s
+where m.owner.simpleName == "Poster" and (s.name == "ledger" or s.name == "auditedLedger") or m.owner.simpleName == "TariffDesk" and (s.name == "tariff" or s.name == "foreignTariff") or m.owner.simpleName == "FeeDesk" and (s.name == "fee" or s.name == "localFee") or m.owner.simpleName == "TollDesk" and (s.name == "toll" or s.name == "openToll" or s.name == "cityToll")
+select m, s, reaches(m, s)
+-- 9 rows, complete, under scope App: m | s | reaches(m, s)
+fixture.reach.access.FeeDesk#run() | fixture.reach.access.Stamp#fee() | FALSE
+fixture.reach.access.FeeDesk#run() | fixture.reach.access.Stamp#localFee() | TRUE
+    because reaches fixture.reach.access.Stamp#localFee(): fixture.reach.access.FeeDesk#run() -> fixture.reach.access.LocalFee#charge() -> fixture.reach.access.Stamp#localFee() @ f.r.a.FeeDesk#run:15
+fixture.reach.access.Ledger$Poster#run() | fixture.reach.access.Stamp#ledger() | FALSE
+fixture.reach.access.Ledger$Poster#run() | fixture.reach.access.Stamp#auditedLedger() | TRUE
+    because reaches fixture.reach.access.Stamp#auditedLedger(): fixture.reach.access.Ledger$Poster#run() -> fixture.reach.access.AuditedLedger#post() -> fixture.reach.access.Stamp#auditedLedger() @ f.r.a.Ledger$Poster#run:24
+fixture.reach.access.TariffDesk#run() | fixture.reach.access.Stamp#tariff() | FALSE
+fixture.reach.access.TariffDesk#run() | fixture.reach.access.Stamp#foreignTariff() | TRUE
+    because reaches fixture.reach.access.Stamp#foreignTariff(): fixture.reach.access.TariffDesk#run() -> fixture.reach.access.other.ForeignTariff#rate() -> fixture.reach.access.Stamp#foreignTariff() @ f.r.a.TariffDesk#run:15
+fixture.reach.access.TollDesk#run() | fixture.reach.access.Stamp#toll() | FALSE
+fixture.reach.access.TollDesk#run() | fixture.reach.access.Stamp#openToll() | FALSE
+fixture.reach.access.TollDesk#run() | fixture.reach.access.Stamp#cityToll() | TRUE
+    because reaches fixture.reach.access.Stamp#cityToll(): fixture.reach.access.TollDesk#run() -> fixture.reach.access.other.CityToll#levy() -> fixture.reach.access.Stamp#cityToll() @ f.r.a.TollDesk#run:15
+
+from method m, m.callers k
+where startsWith(m.owner.package, "fixture.reach.access") and (m.name == "post" or m.name == "rate" or m.name == "charge" or m.name == "levy")
+select m, k
+-- 4 rows, complete, under scope App: m | k
+fixture.reach.access.AuditedLedger#post() | f.r.a.Ledger$Poster#run:24 -> f.r.a.Ledger#post()
+fixture.reach.access.LocalFee#charge() | f.r.a.FeeDesk#run:15 -> f.r.a.Fee#charge()
+fixture.reach.access.other.CityToll#levy() | f.r.a.TollDesk#run:15 -> f.r.a.Toll#levy()
+fixture.reach.access.other.ForeignTariff#rate() | f.r.a.TariffDesk#run:15 -> f.r.a.Tariff#rate()
