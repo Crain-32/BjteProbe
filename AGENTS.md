@@ -95,7 +95,10 @@ javac notes about deprecated APIs in the fixture builds are expected; don't "fix
 
 - Each commit builds and passes its tests; split work into reviewable steps.
 - Commit messages say what changed and why, in plain words.
-- Pull requests are merged with a merge commit, not squashed.
+- `main` keeps a linear history, so `git bisect` stays simple: never put a merge commit on it.
+  GitHub's ruleset for `main` enforces this: changes arrive by pull request with one approving review, merged by rebase or squash only, with no force pushes.
+  Rebase is the default, which keeps the branch's commits, so each must build and pass its tests on its own; squash a branch where one doesn't.
+  Bring a branch up to date by rebasing it onto `main`, not by merging `main` into it.
 - Don't commit build output, `.idea/`, or anything under `archive/` (gitignored).
 
 ## Skills
