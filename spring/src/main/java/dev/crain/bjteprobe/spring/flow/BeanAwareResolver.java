@@ -3,7 +3,6 @@ package dev.crain.bjteprobe.spring.flow;
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.JvmType;
 import dev.crain.bjteprobe.code.MethodInfo;
-import dev.crain.bjteprobe.code.MethodKey;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.TypeInfo;
 import dev.crain.bjteprobe.code.TypeName;
@@ -143,8 +142,8 @@ public final class BeanAwareResolver implements CallResolver {
             TreeSet<MethodRef> targets = new TreeSet<>();
             TreeSet<MethodRef> handlers = new TreeSet<>();
             for (Bean bean : candidates) {
-                Optional<MethodRef> target = concreteTarget(bean.beanClass(), invocation.method().key())
-                        .or(() -> objectClass.apply(bean).flatMap(type -> concreteTarget(type, invocation.method().key())));
+                Optional<MethodRef> target = concreteTarget(bean.beanClass(), invocation.method())
+                        .or(() -> objectClass.apply(bean).flatMap(type -> concreteTarget(type, invocation.method())));
                 if (target.isPresent()) {
                     targets.add(target.get());
                     continue;
@@ -157,7 +156,7 @@ public final class BeanAwareResolver implements CallResolver {
             }
             int fromBeans = targets.size() + handlers.size();
             for (TypeName type : known.map(BeanFields.Known::made).orElse(Set.of())) {
-                Optional<MethodRef> target = concreteTarget(type, invocation.method().key());
+                Optional<MethodRef> target = concreteTarget(type, invocation.method());
                 if (target.isEmpty()) {
                     return fallback.dispatch(invocation);
                 }
@@ -193,7 +192,7 @@ public final class BeanAwareResolver implements CallResolver {
         return known;
     }
     /** The method a call runs on an instance of {@code type}, if it is a concrete class with that method's code. */
-    private Optional<MethodRef> concreteTarget(TypeName type, MethodKey method) {
+    private Optional<MethodRef> concreteTarget(TypeName type, MethodRef method) {
         Optional<TypeInfo> info = index.type(type);
         if (info.isEmpty() || info.get().isInterface() || info.get().is(AccessFlag.ABSTRACT)) {
             return Optional.empty();

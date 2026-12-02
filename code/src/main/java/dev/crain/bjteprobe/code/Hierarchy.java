@@ -28,10 +28,29 @@ public interface Hierarchy {
     Optional<MethodInfo> resolve(TypeName owner, MethodKey key);
 
     /**
-     * The method a virtual call runs on an object whose class is {@code runtimeType}: the most derived concrete
-     * override, else the most specific default method. Empty if it is abstract everywhere or a type is missing.
+     * The method a virtual or interface call naming {@code named} runs on an object whose class is {@code runtimeType},
+     * as the JVM selects it (JVMS 5.4.6) from the method the call resolves to ({@link #resolve}): that method itself
+     * where it is private; else the first method, from {@code runtimeType} up through its superclasses, that overrides
+     * it ({@link #overrides}); else the most specific default method.
+     * A method of the same name and descriptor that doesn't override it, such as a subclass's method beside a private
+     * one, or beside a package-private one of another package, is passed over.
+     * Where the scan can't resolve the call (its class is missing), the first method that isn't private or static is
+     * taken, as for a public method.
+     * Empty if what runs is abstract, or a type the selection needs is missing.
      */
-    Optional<MethodInfo> dispatch(TypeName runtimeType, MethodKey key);
+    Optional<MethodInfo> dispatch(TypeName runtimeType, MethodRef named);
+
+    /**
+     * Whether instance method {@code method} overrides {@code overridden}, a method of one of its class's supertypes
+     * (JVMS 5.4.5): {@code TRUE} for the method itself; else both have the same name and descriptor, neither is
+     * private or static, and {@code overridden} is public or protected, or package-private and declared in
+     * {@code method}'s package, or overridden by a method of a class between the two that {@code method} overrides
+     * ({@code a.A#m()} package-private, {@code a.B extends A} with a public {@code m()}, {@code b.C extends B} with
+     * its own: {@code C#m()} overrides {@code A#m()}).
+     * A package is a runtime package: the scan has one class loader.
+     * {@code UNKNOWN} where that last case needs a class between the two that the scan doesn't have.
+     */
+    Tri overrides(MethodInfo method, MethodInfo overridden);
 
     /**
      * The type arguments {@code type} gives to its generic supertype {@code generic}, following type variables

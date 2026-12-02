@@ -679,7 +679,7 @@ public final class Proxies {
 
         /** A call on a bean's field assigned a new {@code type}: that class's method, never proxied. */
         private Resolution made(CallSite call, TypeName type, BeanFields.Known how, Location at) {
-            Optional<MethodInfo> target = model.index.hierarchy().dispatch(type, call.target().key());
+            Optional<MethodInfo> target = model.index.hierarchy().dispatch(type, call.target());
             String set = how.how().stream().filter(line -> line.contains(" a new " + type.simpleName() + " ")).findFirst()
                     .orElse("it is assigned a new " + type.simpleName());
             if (target.isEmpty() || !target.get().hasCode()) {
@@ -842,7 +842,7 @@ public final class Proxies {
             // A @Bean method declared as an interface: the class of the object it returns, where its dataflow says.
             Fact<TypeName> made = bean.kind() == Bean.Kind.BEAN_METHOD ? BeanOrder.objectClass(bean, facts) : Fact.of(bean.beanClass());
             TypeName type = made.value() != null && made.truth() == Tri.TRUE ? made.value() : bean.beanClass();
-            Optional<MethodInfo> target = model.index.hierarchy().dispatch(type, call.target().key());
+            Optional<MethodInfo> target = model.index.hierarchy().dispatch(type, call.target());
             if (target.isEmpty() || !target.get().hasCode()) {
                 Evidence why = new Evidence("bean " + bean.name() + "'s class " + type.simpleName() + " has no code for " + call.target().name()
                         + " the scan can read", bean.source());

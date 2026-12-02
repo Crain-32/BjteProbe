@@ -415,17 +415,27 @@ public final class ClassFileCodeIndex implements CodeIndex, Hierarchy {
     }
 
     @Override
-    public Optional<MethodInfo> dispatch(TypeName runtimeType, MethodKey key) {
+    public Optional<MethodInfo> dispatch(TypeName runtimeType, MethodRef named) {
+        Optional<MethodInfo> resolved = resolve(named.owner(), named.key());
+        if (resolved.isPresent() && resolved.get().is(AccessFlag.PRIVATE) && !resolved.get().isStatic()) {
+            return resolved; // JVMS 5.4.6: a private method is selected as resolved, whatever the receiver's class
+        }
+        MethodKey key = named.key();
         for (TypeName current = runtimeType; ; ) {
             Optional<TypeInfo> info = type(current);
             if (info.isEmpty()) {
                 return Optional.empty();
             }
-            boolean isRuntimeClass = current.equals(runtimeType);
             Optional<MethodInfo> declared = info.get().method(key)
-                    .filter(method -> !method.isStatic() && (!method.is(AccessFlag.PRIVATE) || isRuntimeClass));
+                    .filter(method -> !method.isStatic() && !method.is(AccessFlag.PRIVATE));
             if (declared.isPresent()) {
-                return declared.get().is(AccessFlag.ABSTRACT) ? Optional.empty() : declared;
+                Tri selected = resolved.map(method -> overrides(declared.get(), method)).orElse(Tri.TRUE);
+                if (selected == Tri.UNKNOWN) {
+                    return Optional.empty();
+                }
+                if (selected == Tri.TRUE) {
+                    return declared.get().is(AccessFlag.ABSTRACT) ? Optional.empty() : declared;
+                }
             }
             Optional<TypeName> superclass = info.get().superclass();
             if (superclass.isEmpty()) {
@@ -437,6 +447,37 @@ public final class ClassFileCodeIndex implements CodeIndex, Hierarchy {
                 .filter(method -> !method.is(AccessFlag.ABSTRACT))
                 .toList();
         return defaults.size() == 1 ? Optional.of(defaults.getFirst()) : Optional.empty();
+    }
+
+    @Override
+    public Tri overrides(MethodInfo method, MethodInfo overridden) {
+        if (method.ref().equals(overridden.ref())) {
+            return Tri.TRUE;
+        }
+        if (!method.key().equals(overridden.key()) || method.isStatic() || overridden.isStatic()
+                || method.is(AccessFlag.PRIVATE) || overridden.is(AccessFlag.PRIVATE)) {
+            return Tri.FALSE;
+        }
+        TypeName declaring = overridden.ref().owner();
+        if (overridden.is(AccessFlag.PUBLIC) || overridden.is(AccessFlag.PROTECTED)
+                || method.ref().owner().packageName().equals(declaring.packageName())) {
+            return Tri.TRUE;
+        }
+        // Package-private in another package: overridden through a method of a class between the two (JVMS 5.4.5).
+        Optional<TypeName> between = type(method.ref().owner()).flatMap(TypeInfo::superclass);
+        while (between.isPresent() && !between.get().equals(declaring)) {
+            Optional<TypeInfo> info = type(between.get());
+            if (info.isEmpty()) {
+                return Tri.UNKNOWN;
+            }
+            Optional<MethodInfo> middle = info.get().method(method.key());
+            if (middle.isPresent() && overrides(method, middle.get()) == Tri.TRUE
+                    && overrides(middle.get(), overridden) == Tri.TRUE) {
+                return Tri.TRUE;
+            }
+            between = info.get().superclass();
+        }
+        return Tri.FALSE;
     }
 
     /** Superinterface methods with this key that no other candidate's interface overrides (JVMS 5.4.3.3). */

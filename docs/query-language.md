@@ -1220,7 +1220,7 @@ A primitive or an array has the modifiers `Class#getModifiers` gives it: `final`
 | `default` | `Bool` | An interface's default method: an instance method with a body, neither private nor abstract. FALSE for a class's methods. |
 | `synthetic`, `bridge` | `Bool` | `synthetic` is compiler-written: a bridge, a lambda's body, an accessor (javac copies a method's annotations onto its bridges). |
 | `source` | `Location` | The method. |
-| `overridden` (rows) | `Method` | The supertype methods it overrides or implements, by name and descriptor, none static, private or a constructor; a generic method overridden through a bridge isn't listed. |
+| `overridden` (rows) | `Method` | The supertype methods it overrides or implements, by name and descriptor as the JVM decides (JVMS 5.4.5): none static, private or a constructor, and a package-private method of another package only where a class between them overrides it and is overridden in turn; a generic method overridden through a bridge isn't listed. |
 | `parameters` (rows) | `Parameter` | Its parameters, in declaration order. |
 | `calls` (rows) | `CallSite` | The calls its code makes, in bytecode order. |
 | `callers` (rows) | `CallSite` | The call sites in the application's code that name it. |
@@ -1277,6 +1277,7 @@ The Java form is `CodeFunctions.REACHES.call(m, ref)` ([Java DSL](java-dsl.md#fu
 
 - **A step** is a call in a method's code to a method it may run, as the dispatch in scope says, and a call reaches the method it names, as `c.target` does.
   Outside every domain the dispatch is the class hierarchy: a static, special or constructor call runs what it names, TRUE; a virtual or interface call runs that method on each concrete class the receiver may be (the class it names and its application subtypes), a library class's where a library class may be the receiver, and the body of each lambda or method reference the application makes of the interface, TRUE where that is one method and each UNKNOWN where there are several.
+  The method a class runs is the one the JVM selects (JVMS 5.4.6): a private method runs itself, whatever the receiver's class, and a subclass's method of the same name and descriptor that doesn't override the method the call names (JVMS 5.4.5: beside a private method, or a package-private one of another package) never runs for it.
   Under a domain that contributes a dispatch, the domain's: under `with domain spring`, `targets(c)` ([domains](domains.md#calls-through-spring-and-flow)).
 - **Also a step:** `new X(..)` to `X`'s constructor, TRUE; a lambda or method reference to its body or target, UNKNOWN, since the function object is made there and its body runs where it is called, which isn't read; a class's static initializer on its first use (a static call, a `new`, a static field), UNKNOWN, since it runs once.
 - **Library methods are ends**: a path reaches one where application code on it calls it, and the walk doesn't read library code.

@@ -9,6 +9,7 @@ import dev.crain.bjteprobe.code.GenericType;
 import dev.crain.bjteprobe.code.Hierarchy;
 import dev.crain.bjteprobe.code.MethodInfo;
 import dev.crain.bjteprobe.code.MethodKey;
+import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.ParamInfo;
 import dev.crain.bjteprobe.code.TypeInfo;
 import dev.crain.bjteprobe.code.TypeName;
@@ -116,14 +117,58 @@ class ClassFileCodeIndexTest {
         MethodKey doFilter = new MethodKey("doFilter",
                 "(L" + servlet.replace('.', '/') + "/ServletRequest;L" + servlet.replace('.', '/') + "/ServletResponse;L"
                         + servlet.replace('.', '/') + "/FilterChain;)V");
-        assertThat(hierarchy.dispatch(filter, doFilter)).map(method -> method.ref().owner())
+        assertThat(hierarchy.dispatch(filter, new MethodRef(TypeName.of(servlet + ".Filter"), doFilter))).map(method -> method.ref().owner())
                 .contains(TypeName.of("org.springframework.web.filter.OncePerRequestFilter"));
         assertThat(hierarchy.resolve(filter, new MethodKey("toString", "()Ljava/lang/String;"))).map(method -> method.ref().owner())
                 .contains(TypeName.OBJECT);
         // A default method is what an implementation without its own override runs.
-        assertThat(hierarchy.dispatch(TypeName.of("fixture.generics.GreetingRepository"), new MethodKey("count", "()J")))
+        assertThat(hierarchy.dispatch(TypeName.of("fixture.generics.GreetingRepository"),
+                new MethodRef(TypeName.of("fixture.generics.Repository"), new MethodKey("count", "()J"))))
                 .map(method -> method.ref().owner())
                 .contains(TypeName.of("fixture.generics.Repository"));
+    }
+
+    /**
+     * Overriding and selection as the JVM decides them (JVMS 5.4.5, 5.4.6), on the reach application's access scenario
+     * ({@code fixture.reach.access}): a subclass method beside a private method, or beside a package-private one of
+     * another package, overrides nothing and never runs for a call naming it; one in the same package does, and so does
+     * one in another package that overrides it through a class between.
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void overridingFollowsTheJvmsAccessRules(Fixture fixture) {
+        CodeIndex index = index(fixture.sourceSet("reach"));
+        Hierarchy hierarchy = index.hierarchy();
+        String access = "fixture.reach.access.";
+        MethodKey post = new MethodKey("post", "()V");
+        MethodKey rate = new MethodKey("rate", "()V");
+        MethodKey charge = new MethodKey("charge", "()V");
+        MethodKey levy = new MethodKey("levy", "()V");
+
+        assertThat(hierarchy.dispatch(TypeName.of(access + "AuditedLedger"), new MethodRef(TypeName.of(access + "Ledger"), post)))
+                .map(MethodInfo::ref).contains(new MethodRef(TypeName.of(access + "Ledger"), post));
+        assertThat(hierarchy.dispatch(TypeName.of(access + "other.ForeignTariff"), new MethodRef(TypeName.of(access + "Tariff"), rate)))
+                .map(MethodInfo::ref).contains(new MethodRef(TypeName.of(access + "Tariff"), rate));
+        assertThat(hierarchy.dispatch(TypeName.of(access + "LocalFee"), new MethodRef(TypeName.of(access + "Fee"), charge)))
+                .map(MethodInfo::ref).contains(new MethodRef(TypeName.of(access + "LocalFee"), charge));
+        assertThat(hierarchy.dispatch(TypeName.of(access + "other.CityToll"), new MethodRef(TypeName.of(access + "Toll"), levy)))
+                .map(MethodInfo::ref).contains(new MethodRef(TypeName.of(access + "other.CityToll"), levy));
+        // A call naming the subclass's own method runs it.
+        assertThat(hierarchy.dispatch(TypeName.of(access + "other.ForeignTariff"), new MethodRef(TypeName.of(access + "other.ForeignTariff"), rate)))
+                .map(MethodInfo::ref).contains(new MethodRef(TypeName.of(access + "other.ForeignTariff"), rate));
+
+        assertThat(hierarchy.overrides(method(index, access + "AuditedLedger", post), method(index, access + "Ledger", post))).isEqualTo(Tri.FALSE);
+        assertThat(hierarchy.overrides(method(index, access + "other.ForeignTariff", rate), method(index, access + "Tariff", rate)))
+                .isEqualTo(Tri.FALSE);
+        assertThat(hierarchy.overrides(method(index, access + "LocalFee", charge), method(index, access + "Fee", charge))).isEqualTo(Tri.TRUE);
+        assertThat(hierarchy.overrides(method(index, access + "other.CityToll", levy), method(index, access + "OpenToll", levy)))
+                .isEqualTo(Tri.TRUE);
+        assertThat(hierarchy.overrides(method(index, access + "other.CityToll", levy), method(index, access + "Toll", levy))).isEqualTo(Tri.TRUE);
+        assertThat(hierarchy.overrides(method(index, access + "Toll", levy), method(index, access + "Toll", levy))).isEqualTo(Tri.TRUE);
+    }
+
+    private static MethodInfo method(CodeIndex index, String type, MethodKey key) {
+        return index.type(TypeName.of(type)).flatMap(info -> info.method(key)).orElseThrow();
     }
 
     @ParameterizedTest

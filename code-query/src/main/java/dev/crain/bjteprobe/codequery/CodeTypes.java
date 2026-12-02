@@ -31,6 +31,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -190,9 +191,11 @@ public final class CodeTypes {
             method -> Location.member(method.owner().binaryName(), method.key().render()));
     /**
      * {@code m.overridden}: the methods of the class's supertypes that this method overrides or implements, by name and
-     * descriptor, none of them static, private or a constructor ({@code from method m, m.overridden o, o.annotation a}
-     * reaches an interface method's annotations). A generic supertype method whose erasure differs is overridden
-     * through a compiler bridge, not by this method, so it isn't listed. Partial as {@link #SUPERTYPE} is.
+     * descriptor as the JVM decides it ({@link dev.crain.bjteprobe.code.Hierarchy#overrides}): none of them static,
+     * private or a constructor, nor package-private in another package unless a class between them carries the
+     * override over ({@code from method m, m.overridden o, o.annotation a} reaches an interface method's annotations).
+     * A generic supertype method whose erasure differs is overridden through a compiler bridge, not by this method, so
+     * it isn't listed. Partial as {@link #SUPERTYPE} is.
      */
     public static final MultiAttr<MethodRef, MethodRef> OVERRIDDEN = METHOD.many("overridden", METHOD, CodeTypes::overridden);
 
@@ -471,13 +474,20 @@ public final class CodeTypes {
         if (method.name().startsWith("<")) {
             return MultiAttr.complete(List.of());
         }
-        boolean overrides = info(method.owner(), facts).flatMap(info -> info.method(method.key()))
-                .map(info -> !info.isStatic() && !info.is(AccessFlag.PRIVATE)).orElse(true);
+        Optional<MethodInfo> declared = info(method.owner(), facts).flatMap(info -> info.method(method.key()));
+        boolean overrides = declared.map(info -> !info.isStatic() && !info.is(AccessFlag.PRIVATE)).orElse(true);
         List<TypeName> supertypes = List.copyOf(index.get().hierarchy().supertypes(method.owner()));
-        List<Fact<MethodRef>> rows = !overrides ? List.of() : supertypes.stream()
+        List<MethodInfo> candidates = !overrides ? List.of() : supertypes.stream()
                 .flatMap(type -> index.get().type(type).flatMap(info -> info.method(method.key())).stream())
-                .filter(info -> !info.isStatic() && !info.is(AccessFlag.PRIVATE)).map(info -> Fact.of(info.ref())).toList();
-        return new Rows<>(rows, read(method.owner(), supertypes, index.get()), List.of(), List.of());
+                .filter(info -> !info.isStatic() && !info.is(AccessFlag.PRIVATE)).toList();
+        // Where the method's own class can't be read, every candidate is listed, as the JVM's rule can't be applied.
+        Function<MethodInfo, Tri> overridden = info -> declared.map(own -> index.get().hierarchy().overrides(own, info))
+                .orElse(Tri.TRUE);
+        List<Fact<MethodRef>> rows = candidates.stream().filter(info -> overridden.apply(info) == Tri.TRUE)
+                .map(info -> Fact.of(info.ref())).toList();
+        Completeness read = candidates.stream().anyMatch(info -> overridden.apply(info) == Tri.UNKNOWN) ? Completeness.PARTIAL
+                : read(method.owner(), supertypes, index.get());
+        return new Rows<>(rows, read, List.of(), List.of());
     }
 
     /** Complete when the class and every supertype were read; else a supertype beyond a missing one may be missing. */
