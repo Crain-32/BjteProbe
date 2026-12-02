@@ -8,7 +8,9 @@ import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.TypeName;
 import dev.crain.bjteprobe.code.input.Input;
+import dev.crain.bjteprobe.code.ir.FieldRef;
 import dev.crain.bjteprobe.core.Diagnostic;
+import dev.crain.bjteprobe.core.Tri;
 import java.io.IOException;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.Label;
@@ -18,9 +20,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -73,6 +77,24 @@ class CycleRoutesTest {
         return MethodRef.of(TypeName.of("c.C"), "m" + index, "(I)I");
     }
 
+    /** A flow out of {@code src()} into what {@code end} returns, for its gaps: no value here is or holds its subject. */
+    private static FlowSearch.Result outOf(MethodRef end, Summaries summaries, int length) {
+        FlowSearch.Subject subject = new FlowSearch.Subject() {
+            @Override
+            public Tri field(FieldRef field) {
+                return Tri.FALSE;
+            }
+
+            @Override
+            public List<FieldRef> heldBy(TypeName type) {
+                return List.of();
+            }
+        };
+        List<MethodRef> methods = IntStream.range(0, length).mapToObj(CycleRoutesTest::m).toList();
+        return new FlowSearch(summaries, methods).toReturn(subject, method -> Tri.of(method.equals(end)),
+                Optional.of(method -> Tri.of(method.name().equals("src"))), Optional.empty(), FlowSearch.FLOW_DEPTH);
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 3, 5})
     void aResultReturnedRoundACycleCrossesEachOfItsCallsOnce(int length) throws IOException {
@@ -97,5 +119,22 @@ class CycleRoutesTest {
         }
         assertThat(routes).containsExactlyInAnyOrder(List.of(), round);
         assertThat(returned.sources()).noneMatch(source -> source instanceof Source.Result result && !result.method().name().equals("src"));
+        assertThat(outOf(m(0), summaries, length).gaps()).isEmpty();
+    }
+
+    /** Past the rounds a cycle is solved in, what its calls return isn't read, and a flow out of it says so. */
+    @ParameterizedTest
+    @ValueSource(ints = {7, 8, 20})
+    void aFlowOutOfACycleThatDoesntSettleIsPartial(int length) throws IOException {
+        Predicate<MethodRef> src = method -> method.name().equals("src");
+        CodeIndex index = cycle(length);
+        Summaries summaries = new Summaries(index, new ChaResolver(index, 4), JdkModels.all(),
+                Summaries.Options.DEFAULTS.keepingCallsOf(src).tracking(src));
+
+        FlowSearch.Result result = outOf(m(1), summaries, length);
+
+        assertThat(summaries.diagnostics()).extracting(Diagnostic::code).contains("SUMMARY_CYCLE");
+        assertThat(result.complete()).isFalse();
+        assertThat(result.gaps()).extracting(Diagnostic::code).contains("SUMMARY_CYCLE");
     }
 }

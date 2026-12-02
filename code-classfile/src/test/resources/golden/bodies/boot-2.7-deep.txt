@@ -6072,11 +6072,12 @@ fixture.deep.DeepApplication#main([Ljava/lang/String;)V
     v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
     return
 
-fixture.deep.DeepController#<init>(Lfixture/deep/Chain;)V
-  params v0(this) v1(chain)
+fixture.deep.DeepController#<init>(Lfixture/deep/Chain;Lfixture/deep/Loop;)V
+  params v0(this) v1(chain) v2(loop)
   b0:
     special java.lang.Object#<init>()V on v0()
     v0.fixture.deep.DeepController#chain = v1
+    v0.fixture.deep.DeepController#loop = v2
     return
 
 fixture.deep.DeepController#deep(Ljava/lang/Long;)Ljava/lang/String;
@@ -6091,5 +6092,76 @@ fixture.deep.DeepController#shallow(Ljava/lang/Long;)Ljava/lang/String;
   b0:
     v2 = getfield v0.fixture.deep.DeepController#chain
     v3 = virtual fixture.deep.Chain#shallow(Ljava/lang/Long;)Ljava/lang/String; on v2(v1)
+    return v3
+
+fixture.deep.DeepController#loop(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = getfield v0.fixture.deep.DeepController#loop
+    v4 = virtual fixture.deep.Loop#l5(Ljava/lang/Long;I)Ljava/lang/String; on v3(v1, v2)
+    return v4
+
+fixture.deep.Loop#<init>(Lfixture/deep/AccountRepository;)V
+  params v0(this) v1(accounts)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.deep.Loop#accounts = v1
+    return
+
+fixture.deep.Loop#l0(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    if v2 ne 0/null then b2 else b1
+  b1:
+    v3 = getfield v0.fixture.deep.Loop#accounts
+    v4 = interface fixture.deep.AccountRepository#findById(Ljava/lang/Long;)Lfixture/deep/Account; on v3(v1)
+    v5 = virtual fixture.deep.Account#getSecret()Ljava/lang/String; on v4()
+    return v5
+  b2:
+    v6 = 1
+    v7 = isub(v2, v6)
+    v8 = virtual fixture.deep.Loop#l1(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v7)
+    return v8
+
+fixture.deep.Loop#l1(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.deep.Loop#l2(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v2)
+    return v3
+
+fixture.deep.Loop#l2(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.deep.Loop#l3(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v2)
+    return v3
+
+fixture.deep.Loop#l3(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.deep.Loop#l4(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v2)
+    return v3
+
+fixture.deep.Loop#l4(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.deep.Loop#l5(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v2)
+    return v3
+
+fixture.deep.Loop#l5(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.deep.Loop#l6(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v2)
+    return v3
+
+fixture.deep.Loop#l6(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.deep.Loop#l7(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v2)
+    return v3
+
+fixture.deep.Loop#l7(Ljava/lang/Long;I)Ljava/lang/String;
+  params v0(this) v1(id) v2(n)
+  b0:
+    v3 = virtual fixture.deep.Loop#l0(Ljava/lang/Long;I)Ljava/lang/String; on v0(v1, v2)
     return v3
 

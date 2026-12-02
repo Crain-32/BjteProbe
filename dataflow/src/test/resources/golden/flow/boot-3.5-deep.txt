@@ -4041,15 +4041,58 @@ fixture.deep.DeepApplication#<init>()V
 fixture.deep.DeepApplication#main([Ljava/lang/String;)V
   call L10 SpringApplication#run(DeepApplication.class, p0(args))
 
-fixture.deep.DeepController#<init>(Lfixture/deep/Chain;)V
-  call L12 this.Object#<init>()
-  write L13 this.chain = p0(chain)
+fixture.deep.DeepController#<init>(Lfixture/deep/Chain;Lfixture/deep/Loop;)V
+  call L16 this.Object#<init>()
+  write L17 this.chain = p0(chain)
+  write L18 this.loop = p1(loop)
 
 fixture.deep.DeepController#deep(Ljava/lang/Long;)Ljava/lang/String;
-  call L18 this.chain.Chain#deep(p0(id))
+  call L23 this.chain.Chain#deep(p0(id))
   returns this.chain.Chain#deep(p0(id))
 
 fixture.deep.DeepController#shallow(Ljava/lang/Long;)Ljava/lang/String;
-  call L23 this.chain.Chain#shallow(p0(id))
+  call L28 this.chain.Chain#shallow(p0(id))
   returns this.chain.Chain#shallow(p0(id))
+
+fixture.deep.DeepController#loop(Ljava/lang/Long;I)Ljava/lang/String;
+  call L33 this.loop.Loop#l5(p0(id), p1(n))
+  returns this.loop.Loop#l5(p0(id), p1(n))
+
+fixture.deep.Loop#<init>(Lfixture/deep/AccountRepository;)V
+  call L13 this.Object#<init>()
+  write L14 this.accounts = p0(accounts)
+
+fixture.deep.Loop#l0(Ljava/lang/Long;I)Ljava/lang/String;
+  call L19 this.accounts.AccountRepository#findById(p0(id))
+  call L19 this.accounts.AccountRepository#findById(p0(id)).Account#getSecret()
+  call L21 this.Loop#l1(p0(id), opaque(isub){p1(n)})
+  returns oneof(this.Loop#l1(p0(id), opaque(isub){p1(n)}) | this.accounts.AccountRepository#findById(p0(id)).Account#getSecret())
+
+fixture.deep.Loop#l1(Ljava/lang/Long;I)Ljava/lang/String;
+  call L25 this.Loop#l2(p0(id), p1(n))
+  returns this.Loop#l2(p0(id), p1(n))
+
+fixture.deep.Loop#l2(Ljava/lang/Long;I)Ljava/lang/String;
+  call L29 this.Loop#l3(p0(id), p1(n))
+  returns this.Loop#l3(p0(id), p1(n))
+
+fixture.deep.Loop#l3(Ljava/lang/Long;I)Ljava/lang/String;
+  call L33 this.Loop#l4(p0(id), p1(n))
+  returns this.Loop#l4(p0(id), p1(n))
+
+fixture.deep.Loop#l4(Ljava/lang/Long;I)Ljava/lang/String;
+  call L37 this.Loop#l5(p0(id), p1(n))
+  returns this.Loop#l5(p0(id), p1(n))
+
+fixture.deep.Loop#l5(Ljava/lang/Long;I)Ljava/lang/String;
+  call L41 this.Loop#l6(p0(id), p1(n))
+  returns this.Loop#l6(p0(id), p1(n))
+
+fixture.deep.Loop#l6(Ljava/lang/Long;I)Ljava/lang/String;
+  call L45 this.Loop#l7(p0(id), p1(n))
+  returns this.Loop#l7(p0(id), p1(n))
+
+fixture.deep.Loop#l7(Ljava/lang/Long;I)Ljava/lang/String;
+  call L49 this.Loop#l0(p0(id), p1(n))
+  returns this.Loop#l0(p0(id), p1(n))
 

@@ -218,6 +218,7 @@ A summary records its gaps (calls it didn't follow that were given its caller's 
 Summaries have no depth bound; they are computed one recursion cycle at a time, leaves first.
 Tarjan's algorithm over the calls summaries follow finds the strongly connected components on demand, and the methods of a cycle are solved together: from no summary for any of them, each is computed in turn in a fixed (sorted) order, with calls among them answered by the others' current summaries, until a round changes no summary.
 After 4 rounds (`Summaries.WIDEN_AFTER`) a call inside the cycle answers with what the callee returns made opaque, keeping its sources; a cycle that hasn't settled after 12 rounds (`Summaries.MAX_ROUNDS`) leaves the calls inside it unanswered (gaps), with an info diagnostic `SUMMARY_CYCLE`.
+`Summaries` keeps which calls those are, and those cut at the nesting bound, so a search reading a value one returned can say why it may be missing something.
 So a summary is the same whichever method was asked first.
 The Java stack holds at most 256 summaries computed one inside another (`Summaries.MAX_NESTING`): where the search gets that deep, it unwinds as a cancel does, the method it reached is summarised first, from the top, and the search starts again and finds that summary kept.
 A chain of calls of any length is read through this way, at about N²/256 extra steps for a chain of N, and the answer doesn't change.
@@ -294,7 +295,7 @@ The query module checks and binds `flow`; what it means is a `FlowDef` the sprin
 - **Source only** looks below the source's callers for where its results leave analysed code: arguments of calls nothing answers, returns of methods nothing calls, static fields.
 - **Objects** are read through what their constructor and the method stored in them.
   An object met again inside itself isn't read again (a cycle cuts nothing); objects of one allocation site nested in each other are read at most `flowDepth` deep (default 16).
-- **Completeness:** partial, with a diagnostic, when a value read was cut (`FLOW_CUT`), an object holding the subject went into a call nothing follows (`FLOW_UNMODELLED`), or a value going round a recursive method a fourth time wasn't followed (`FLOW_CYCLE`).
+- **Completeness:** partial, with a diagnostic, when a value read was cut (`FLOW_CUT`), an object holding the subject went into a call nothing follows (`FLOW_UNMODELLED`), a value going round a recursive method a fourth time wasn't followed (`FLOW_CYCLE`), or a value read was returned by a call inside a recursion cycle left unanswered (`SUMMARY_CYCLE`, `SUMMARY_DEPTH`).
 
 Some ends have no return or parameter in application code: Spring writes a handler's return to the response and binds a `@RequestBody` parameter from the request.
 The spring domain supplies these as **synthetic** sources and sinks, since which returns become a body is version-dependent and belongs in the fact layer.

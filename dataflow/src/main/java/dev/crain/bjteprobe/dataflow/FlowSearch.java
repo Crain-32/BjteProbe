@@ -48,9 +48,10 @@ import java.util.function.BooleanSupplier;
  *
  * <p>A hit is a flow that may happen. The result is partial when something could hide one: a value cut where it was
  * read ({@code FLOW_CUT}, also where objects of one allocation site nest deeper than {@code flowDepth}), an object
- * holding the subject given to a call nothing models ({@code FLOW_UNMODELLED}), or a value still changing as it goes
- * round a recursion cycle a fourth time ({@code FLOW_CYCLE}). The statement's timeout bounds the cost. Not seen: values stored in the heap (a field, a
- * library's collection) by one method and read back by another.
+ * holding the subject given to a call nothing models ({@code FLOW_UNMODELLED}), a value still changing as it goes
+ * round a recursion cycle a fourth time ({@code FLOW_CYCLE}), or a value returned by a call inside a recursion cycle
+ * whose summaries couldn't be solved ({@code SUMMARY_CYCLE}, {@code SUMMARY_DEPTH}). The statement's timeout bounds the
+ * cost. Not seen: values stored in the heap (a field, a library's collection) by one method and read back by another.
  *
  * <p>Not thread-safe; keep one per {@link Summaries}.
  */
@@ -910,6 +911,7 @@ public final class FlowSearch {
                 gap("FLOW_CUT " + exit.site().render() + " " + exit.slot() + " " + nested(object), Diagnostic.info("FLOW_CUT",
                         "The value at " + describe(exit) + " was cut (" + nested(object) + "); the subject may be in it", exit.site()));
             }
+            finder.unsolved.forEach(why -> gap(why.code() + " " + why.at().render(), why));
             if (!finder.residual) {
                 return;
             }
@@ -1200,6 +1202,11 @@ public final class FlowSearch {
             private final Map<Site, List<Open>> open = new HashMap<>();
             /** Objects not read because their allocation site nests too deeply: the subject may be inside. */
             private final Set<Val.Obj> deep = new LinkedHashSet<>();
+            /**
+             * Why calls the value is returned by, inside a recursion cycle, have no summary: the subject, or a source's
+             * result, may come out of one.
+             */
+            private final Set<Diagnostic> unsolved = new LinkedHashSet<>();
             private boolean residual;
             /** Occurrences of one value read: a place's occurrences of one group are each reported there. */
             private int groups;
@@ -1221,6 +1228,9 @@ public final class FlowSearch {
              *                 is read from it
              */
             void visit(Val value, String at, Kind kind, Optional<JvmType> declared, boolean holders) {
+                if (value instanceof Val.Call call) {
+                    summaries.unanswered(call.site()).ifPresent(unsolved::add);
+                }
                 Optional<Note> empty = value instanceof Val.Call call ? empty(call.method(), call.site()) : Optional.empty();
                 empty.ifPresent(through::push);
                 try {
@@ -1369,6 +1379,9 @@ public final class FlowSearch {
                     if (root instanceof Source.Param || root instanceof Source.This) {
                         residual = true;
                     }
+                    if (root instanceof Source.Result result) {
+                        summaries.unanswered(result.site()).ifPresent(unsolved::add);
+                    }
                     if (item instanceof Source.Path path) {
                         for (int i = 0; i < path.fields().size(); i++) {
                             Tri matches = subjectField(path.fields().get(i));
@@ -1471,6 +1484,8 @@ public final class FlowSearch {
                         if (!called.isEmpty()) {
                             yield called;
                         }
+                        // m1(id).secret, m1 in a cycle not solved: the source's result may be what it returned.
+                        summaries.unanswered(call.site()).ifPresent(unsolved::add);
                         List<Val> inputs = new ArrayList<>();
                         call.receiver().ifPresent(inputs::add);
                         inputs.addAll(call.args());
@@ -1540,8 +1555,15 @@ public final class FlowSearch {
                 if (root instanceof Source.Param param) {
                     return entering(in, param.index()) != Tri.FALSE ? List.of(new From(in, Kind.DIRECT, Tri.TRUE, List.of(), true)) : List.of();
                 }
-                return root instanceof Source.Result result
-                        ? called(result.method(), result.site()).stream().map(one -> one.from(result.site(), result.through())).toList() : List.of();
+                if (!(root instanceof Source.Result result)) {
+                    return List.of();
+                }
+                List<From> called = called(result.method(), result.site()).stream()
+                        .map(one -> one.from(result.site(), result.through())).toList();
+                if (called.isEmpty()) {
+                    summaries.unanswered(result.site()).ifPresent(unsolved::add);
+                }
+                return called;
             }
 
             /**

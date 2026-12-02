@@ -940,7 +940,7 @@ A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the sourc
 A bare `flow` statement lists its rows in one column, `flow`; a definition may return them; `from (flow ...) f` binds them.
 
 A row is a flow that **may** happen.
-The result's completeness tells "no flow" (complete) from "maybe hidden" (partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth` deep (`FLOW_CUT`); an object holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); or a value going round a recursive method a fourth time wasn't followed (`FLOW_CYCLE`).
+The result's completeness tells "no flow" (complete) from "maybe hidden" (partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth` deep (`FLOW_CUT`); an object holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); a value going round a recursive method a fourth time wasn't followed (`FLOW_CYCLE`); or a value read was returned by a call inside a recursion cycle whose summaries couldn't be solved (`SUMMARY_CYCLE`, `SUMMARY_DEPTH`).
 The walk up through callers has no depth bound and no step budget; the statement's `timeout` is the only cost bound.
 Where the walk comes round to a method again, from the second time the value is followed as an opaque value of its sources, which going round again rarely changes, so the walk meets a value it followed before and ends.
 Objects that refer to each other are read once on each path, so a cycle alone leaves the result complete.
@@ -1441,8 +1441,8 @@ The code built-in's and `flow`'s:
 | `NO_CODE_INDEX` | The scan has no index of the application's code to read call sites from. |
 | `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | Why a `flow` result is partial (see [`flow`](#flow)). |
 | `TIMEOUT` (warning, from `flow`) | A `flow` reached the statement's `timeout`: the routes found before it, shortest first, are the result, partial (see [Routes and waypoints](#routes-and-waypoints)). |
-| `SUMMARY_CYCLE` | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered (info; see [`flow`](#flow)). |
-| `SUMMARY_DEPTH` | A recursion cycle longer than 256 methods, or than the summaries a caller's thread with a small stack holds (the message says so): summaries nest that deep inside it, so its calls past that are unanswered (info). |
+| `SUMMARY_CYCLE` | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered (info); a `flow` that reads what one returned is partial (see [`flow`](#flow)). |
+| `SUMMARY_DEPTH` | A recursion cycle longer than 256 methods, or than the summaries a caller's thread with a small stack holds (the message says so): summaries nest that deep inside it, so its calls past that are unanswered (info); a `flow` that reads what one returned is partial. |
 
 The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
 They are explained with the relations that report them in [domains](domains.md).

@@ -165,6 +165,13 @@ public final class Summaries implements Calls, MethodModel.Context {
     /** The cycles being solved, innermost last. */
     private final Deque<Cycle> cycles = new ArrayDeque<>();
     private final Set<Diagnostic> diagnostics = new LinkedHashSet<>();
+    /**
+     * Methods of a recursion cycle calls to which were left unanswered, with why ({@code SUMMARY_CYCLE},
+     * {@code SUMMARY_DEPTH}).
+     */
+    private final Map<MethodRef, Diagnostic> cut = new HashMap<>();
+    /** The calls left unanswered so ({@link #unanswered(Site)}). */
+    private final Map<Site, Diagnostic> cutCalls = new HashMap<>();
     /** {@link #genericReturnType}'s answers, by the method a call names: a function of it and the class index alone. */
     private final Map<MethodRef, Optional<GenericType>> genericReturnTypes = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -329,6 +336,16 @@ public final class Summaries implements Calls, MethodModel.Context {
     /** Diagnostics from every summary computed so far (SUMMARY_CYCLE), in the order they arose. */
     public List<Diagnostic> diagnostics() {
         return List.copyOf(diagnostics);
+    }
+
+    /**
+     * Why the call at {@code site} was left unanswered, where that is for a recursion cycle its summaries couldn't be
+     * solved for ({@code SUMMARY_CYCLE}, {@code SUMMARY_DEPTH}): what it returns is read in no summary, so a value made
+     * from it may be anything the cycle returns.
+     */
+    Optional<Diagnostic> unanswered(Site site) {
+        // Asked for every call value a search reads, and almost always empty: a lookup would hash the site first.
+        return cutCalls.isEmpty() ? Optional.empty() : Optional.ofNullable(cutCalls.get(site));
     }
 
     /** {@code method}'s summary, as a call from the top level would get it. */
@@ -506,9 +523,11 @@ public final class Summaries implements Calls, MethodModel.Context {
                 throw new TooDeep(key);
             }
             String bound = limit + " deep" + (limit < MAX_NESTING ? " (all this thread's stack holds)" : "");
-            diagnostics.add(Diagnostic.info("SUMMARY_DEPTH", "Summaries nest " + bound + " in a recursion cycle longer than that, at "
-                    + method.owner().simpleName() + "#" + method.name() + "; the call is left unanswered", Location.member(method.owner().binaryName(),
-                    method.key().render())));
+            Diagnostic deep = Diagnostic.info("SUMMARY_DEPTH", "Summaries nest " + bound
+                    + " in a recursion cycle longer than that, at " + method.owner().simpleName() + "#" + method.name()
+                    + "; the call is left unanswered", Location.member(method.owner().binaryName(), method.key().render()));
+            diagnostics.add(deep);
+            cut.put(method, deep);
             return Optional.empty();
         }
         int mine = counter++;
@@ -601,6 +620,13 @@ public final class Summaries implements Calls, MethodModel.Context {
                     cycle.round++;
                     if (cycle.round > MAX_ROUNDS) {
                         cycle.unanswered = true;
+                        MethodRef first = cycle.members.iterator().next();
+                        Diagnostic unsettled = Diagnostic.info("SUMMARY_CYCLE", "The summaries of " + cycle.members.size()
+                                + " methods calling each other, " + first.owner().simpleName() + "#" + first.name()
+                                + " among them, didn't settle in " + MAX_ROUNDS + " rounds; the calls among them are left unanswered",
+                                Location.member(first.owner().binaryName(), first.key().render()));
+                        diagnostics.add(unsettled);
+                        cycle.members.forEach(member -> cut.put(member, unsettled));
                     }
                     settled = true;
                     for (MethodRef member : cycle.members) {
@@ -612,10 +638,6 @@ public final class Summaries implements Calls, MethodModel.Context {
                         current.put(member, next);
                     }
                     if (cycle.unanswered) {
-                        MethodRef first = cycle.members.iterator().next();
-                        diagnostics.add(Diagnostic.info("SUMMARY_CYCLE", "The summaries of " + cycle.members.size() + " methods calling each other, "
-                                + first.owner().simpleName() + "#" + first.name() + " among them, didn't settle in " + MAX_ROUNDS
-                                + " rounds; the calls among them are left unanswered", Location.member(first.owner().binaryName(), first.key().render())));
                         break;
                     }
                 }
@@ -995,6 +1017,10 @@ public final class Summaries implements Calls, MethodModel.Context {
         for (MethodRef target : targets) {
             Optional<Summary> summary = summary(new Key(target, Context.NONE));
             if (summary.isEmpty()) {
+                Diagnostic why = cut.get(target);
+                if (why != null) {
+                    cutCalls.put(invocation.site(), why);
+                }
                 gap(Gap.Kind.UNANSWERED, invocation);
                 return Optional.empty();
             }

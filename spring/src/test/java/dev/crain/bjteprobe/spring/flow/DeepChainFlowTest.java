@@ -35,7 +35,7 @@ class DeepChainFlowTest {
                 + "sink fixture.deep.DeepController#" + endpoint + "(..) return) f select f.start, f.kind }";
     }
 
-    /** The two endpoints' rows, rendered with the endpoint's name made the same, and each statement's completeness. */
+    /** The two chains' rows, rendered with the endpoint's name made the same, and each statement's completeness. */
     private List<String> deepAndShallow() {
         Result deep = Queries.run("t", flow("deep"), scan.scan()).results().getFirst();
         Result shallow = Queries.run("t", flow("shallow"), scan.scan()).results().getFirst();
@@ -65,6 +65,29 @@ class DeepChainFlowTest {
         assertThat(read.get(0)).isEqualTo(Completeness.COMPLETE + " 1");
         assertThat(read.get(1)).isEqualTo(Completeness.COMPLETE + " 1");
         assertThat(read.get(2)).isEqualTo(read.get(3));
+    }
+
+    /**
+     * A recursion cycle whose summaries don't settle ({@code Loop}'s 8 methods) leaves the calls inside it unanswered:
+     * a flow the source's result may reach only through them is partial, with {@code SUMMARY_CYCLE}, never a complete
+     * empty answer, also where the route must cross a method of the cycle. Other flows stay complete.
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void aFlowThroughACycleThatDoesntSettleIsPartial(Fixture fixture) {
+        scan = FixtureScan.of(fixture, "deep");
+
+        String waypoint = flow("loop").replace(" sink ", " through fixture.deep.Loop#l3(..) sink ");
+        Result through = Queries.run("t", waypoint, scan.scan()).results().getFirst();
+        Result loop = Queries.run("t", flow("loop"), scan.scan()).results().getFirst();
+        Result shallow = Queries.run("t", flow("shallow"), scan.scan()).results().getFirst();
+
+        for (Result result : List.of(through, loop)) {
+            assertThat(result.completeness()).isEqualTo(Completeness.PARTIAL);
+            assertThat(result.render()).contains("SUMMARY_CYCLE");
+        }
+        assertThat(shallow.completeness()).isEqualTo(Completeness.COMPLETE);
+        assertThat(shallow.render()).doesNotContain("SUMMARY_CYCLE");
     }
 
     /** The same through the Java API, on a thread of the caller's with a 512 KiB stack. */
