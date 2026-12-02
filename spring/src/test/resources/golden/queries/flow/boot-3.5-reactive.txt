@@ -15,421 +15,415 @@ flow.query:25:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.EmployeeDto is no
 flow.query:25:46: warning LITERAL_CLASS_ABSENT: fixture.lineage.ProfileView is no vocabulary symbol, and the scan has no class fixture.lineage.ProfileView
 flow.query:26:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.EmployeeDto is no vocabulary symbol, and the scan has no class fixture.lineage.EmployeeDto
 flow.query:26:39: warning LITERAL_CLASS_ABSENT: fixture.lineage.ProfileMapper is no vocabulary symbol, and the scan has no class fixture.lineage.ProfileMapper
-flow.query:31:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
-flow.query:31:43: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
-flow.query:32:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
-flow.query:32:41: warning LITERAL_CLASS_ABSENT: fixture.lineage.Chain is no vocabulary symbol, and the scan has no class fixture.lineage.Chain
-flow.query:34:10: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
-flow.query:34:45: warning LITERAL_CLASS_ABSENT: fixture.lineage.Chain is no vocabulary symbol, and the scan has no class fixture.lineage.Chain
-flow.query:39:59: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerDto is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerDto
-flow.query:40:12: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
-flow.query:41:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
-flow.query:41:67: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerRecord is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerRecord
-flow.query:45:6: warning LITERAL_CLASS_ABSENT: fixture.web.Greeting is no vocabulary symbol, and the scan has no class fixture.web.Greeting
-flow.query:45:40: warning LITERAL_CLASS_ABSENT: fixture.web.Greeting is no vocabulary symbol, and the scan has no class fixture.web.Greeting
-flow.query:46:6: warning LITERAL_CLASS_ABSENT: fixture.web.Greeting is no vocabulary symbol, and the scan has no class fixture.web.Greeting
-flow.query:46:42: warning LITERAL_CLASS_ABSENT: fixture.web.GreetingController is no vocabulary symbol, and the scan has no class fixture.web.GreetingController
+flow.query:30:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:30:43: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
+flow.query:31:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.Leaf is no vocabulary symbol, and the scan has no class fixture.lineage.Leaf
+flow.query:31:41: warning LITERAL_CLASS_ABSENT: fixture.lineage.Chain is no vocabulary symbol, and the scan has no class fixture.lineage.Chain
+flow.query:35:59: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerDto is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerDto
+flow.query:36:12: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:37:6: warning LITERAL_CLASS_ABSENT: fixture.lineage.PayEntry is no vocabulary symbol, and the scan has no class fixture.lineage.PayEntry
+flow.query:37:67: warning LITERAL_CLASS_ABSENT: fixture.lineage.LedgerRecord is no vocabulary symbol, and the scan has no class fixture.lineage.LedgerRecord
+flow.query:41:6: warning LITERAL_CLASS_ABSENT: fixture.web.Greeting is no vocabulary symbol, and the scan has no class fixture.web.Greeting
+flow.query:41:40: warning LITERAL_CLASS_ABSENT: fixture.web.Greeting is no vocabulary symbol, and the scan has no class fixture.web.Greeting
+flow.query:42:6: warning LITERAL_CLASS_ABSENT: fixture.web.Greeting is no vocabulary symbol, and the scan has no class fixture.web.Greeting
+flow.query:42:42: warning LITERAL_CLASS_ABSENT: fixture.web.GreetingController is no vocabulary symbol, and the scan has no class fixture.web.GreetingController
+flow.query:53:6: warning LITERAL_CLASS_ABSENT: fixture.proxies.Order is no vocabulary symbol, and the scan has no class fixture.proxies.Order
+flow.query:54:10: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderRepository is no vocabulary symbol, and the scan has no class fixture.proxies.OrderRepository
 flow.query:57:6: warning LITERAL_CLASS_ABSENT: fixture.proxies.Order is no vocabulary symbol, and the scan has no class fixture.proxies.Order
-flow.query:58:10: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderRepository is no vocabulary symbol, and the scan has no class fixture.proxies.OrderRepository
-flow.query:61:6: warning LITERAL_CLASS_ABSENT: fixture.proxies.Order is no vocabulary symbol, and the scan has no class fixture.proxies.Order
-flow.query:79:18: warning LITERAL_CLASS_ABSENT: fixture.proxies.AuditHandler is no vocabulary symbol, and the scan has no class fixture.proxies.AuditHandler
-flow.query:81:52: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderService is no vocabulary symbol, and the scan has no class fixture.proxies.OrderService
-flow.query:82:8: warning LITERAL_CLASS_ABSENT: fixture.proxies.MailChannel is no vocabulary symbol, and the scan has no class fixture.proxies.MailChannel
-flow.query:84:52: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderService is no vocabulary symbol, and the scan has no class fixture.proxies.OrderService
-flow.query:85:8: warning LITERAL_CLASS_ABSENT: fixture.proxies.SmsChannel is no vocabulary symbol, and the scan has no class fixture.proxies.SmsChannel
-flow.query:90:56: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderRepository is no vocabulary symbol, and the scan has no class fixture.proxies.OrderRepository
-flow.query:141:8: warning LITERAL_CLASS_ABSENT: fixture.proxies.Channel is no vocabulary symbol, and the scan has no class fixture.proxies.Channel
-flow.query:144:34: warning LITERAL_CLASS_ABSENT: fixture.proxies.SmsChannel is no vocabulary symbol, and the scan has no class fixture.proxies.SmsChannel
-flow.query:144:78: warning LITERAL_CLASS_ABSENT: fixture.handmade.TruckCarrier is no vocabulary symbol, and the scan has no class fixture.handmade.TruckCarrier
-flow.query:152:52: warning LITERAL_CLASS_ABSENT: fixture.sinkset.Porch is no vocabulary symbol, and the scan has no class fixture.sinkset.Porch
-flow.query:155:52: warning LITERAL_CLASS_ABSENT: fixture.sinkset.Porch is no vocabulary symbol, and the scan has no class fixture.sinkset.Porch
-flow.query:156:8: warning LITERAL_CLASS_ABSENT: fixture.sinkset.BrightLamp is no vocabulary symbol, and the scan has no class fixture.sinkset.BrightLamp
-flow.query:158:52: warning LITERAL_CLASS_ABSENT: fixture.sinkset.Porch is no vocabulary symbol, and the scan has no class fixture.sinkset.Porch
-flow.query:167:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.HaulEscort is no vocabulary symbol, and the scan has no class fixture.qualified.HaulEscort
-flow.query:167:116: warning LITERAL_CLASS_ABSENT: fixture.qualified.TruckHauler is no vocabulary symbol, and the scan has no class fixture.qualified.TruckHauler
-flow.query:168:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.HaulEscort is no vocabulary symbol, and the scan has no class fixture.qualified.HaulEscort
-flow.query:168:116: warning LITERAL_CLASS_ABSENT: fixture.qualified.DroneHauler is no vocabulary symbol, and the scan has no class fixture.qualified.DroneHauler
-flow.query:169:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.HaulEscort is no vocabulary symbol, and the scan has no class fixture.qualified.HaulEscort
-flow.query:169:116: warning LITERAL_CLASS_ABSENT: fixture.qualified.BikeHauler is no vocabulary symbol, and the scan has no class fixture.qualified.BikeHauler
-flow.query:170:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.Auditor is no vocabulary symbol, and the scan has no class fixture.qualified.Auditor
-flow.query:170:113: warning LITERAL_CLASS_ABSENT: fixture.qualified.BackupLedger is no vocabulary symbol, and the scan has no class fixture.qualified.BackupLedger
-flow.query:171:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.Dial is no vocabulary symbol, and the scan has no class fixture.qualified.Dial
-flow.query:171:109: warning LITERAL_CLASS_ABSENT: fixture.qualified.LowGauge is no vocabulary symbol, and the scan has no class fixture.qualified.LowGauge
-flow.query:172:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.Dial is no vocabulary symbol, and the scan has no class fixture.qualified.Dial
-flow.query:172:109: warning LITERAL_CLASS_ABSENT: fixture.qualified.HighGauge is no vocabulary symbol, and the scan has no class fixture.qualified.HighGauge
-flow.query:182:20: warning LITERAL_CLASS_ABSENT: fixture.feed.FeedA is no vocabulary symbol, and the scan has no class fixture.feed.FeedA
-flow.query:182:53: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
-flow.query:183:20: warning LITERAL_CLASS_ABSENT: fixture.feed.FeedB is no vocabulary symbol, and the scan has no class fixture.feed.FeedB
-flow.query:183:53: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
-flow.query:186:8: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
-flow.query:187:20: warning LITERAL_CLASS_ABSENT: fixture.feed.Feed is no vocabulary symbol, and the scan has no class fixture.feed.Feed
-flow.query:187:52: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
-flow.query:188:20: warning LITERAL_CLASS_ABSENT: fixture.feed.FeedA is no vocabulary symbol, and the scan has no class fixture.feed.FeedA
-flow.query:198:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptUser
-flow.query:198:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptReal
-flow.query:199:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptUser
-flow.query:199:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptPort is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptPort
-flow.query:200:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptUser
-flow.query:201:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EqualUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EqualUser
-flow.query:201:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EqualReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EqualReal
-flow.query:202:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqqUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqqUser
-flow.query:202:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqqReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqqReal
-flow.query:203:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqUser
-flow.query:203:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqReal
-flow.query:204:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EgenUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EgenUser
-flow.query:204:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EgenReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EgenReal
-flow.query:205:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EwildUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EwildUser
-flow.query:205:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EwildReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EwildReal
-flow.query:206:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EnocandUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EnocandUser
-flow.query:206:117: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EnocandReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EnocandReal
-flow.query:207:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EdefcUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EdefcUser
-flow.query:207:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EdefcReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EdefcReal
-flow.query:208:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EresUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EresUser
-flow.query:208:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EresReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EresReal
-flow.query:209:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetterUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetterUser
-flow.query:209:117: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetterReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetterReal
-flow.query:210:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetqUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetqUser
-flow.query:210:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetqReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetqReal
-flow.query:211:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptionalUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptionalUser
-flow.query:211:119: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptionalReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptionalReal
-flow.query:212:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.ElistUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.ElistUser
-flow.query:212:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.ElistReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.ElistReal
-flow.query:213:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EprovUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EprovUser
-flow.query:213:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EprovReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EprovReal
-flow.query:222:20: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuCircle is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuCircle
-flow.query:223:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuPainter is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuPainter
-flow.query:223:118: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuStar is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuStar
-flow.query:224:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuPainter is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuPainter
-flow.query:224:118: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuShape is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuShape
-flow.query:225:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuPainter is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuPainter
-flow.query:232:36: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.TwA is no vocabulary symbol, and the scan has no class fixture.flowdispatch.TwA
-flow.query:232:77: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.TwB is no vocabulary symbol, and the scan has no class fixture.flowdispatch.TwB
-flow.query:233:8: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.TwOut is no vocabulary symbol, and the scan has no class fixture.flowdispatch.TwOut
-flow.query:241:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NcUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NcUser
-flow.query:241:112: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NcImpl is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NcImpl
-flow.query:242:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NbUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NbUser
-flow.query:243:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NbUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NbUser
-flow.query:245:20: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EfPort is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EfPort
+flow.query:75:18: warning LITERAL_CLASS_ABSENT: fixture.proxies.AuditHandler is no vocabulary symbol, and the scan has no class fixture.proxies.AuditHandler
+flow.query:77:52: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderService is no vocabulary symbol, and the scan has no class fixture.proxies.OrderService
+flow.query:78:8: warning LITERAL_CLASS_ABSENT: fixture.proxies.MailChannel is no vocabulary symbol, and the scan has no class fixture.proxies.MailChannel
+flow.query:80:52: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderService is no vocabulary symbol, and the scan has no class fixture.proxies.OrderService
+flow.query:81:8: warning LITERAL_CLASS_ABSENT: fixture.proxies.SmsChannel is no vocabulary symbol, and the scan has no class fixture.proxies.SmsChannel
+flow.query:86:56: warning LITERAL_CLASS_ABSENT: fixture.proxies.OrderRepository is no vocabulary symbol, and the scan has no class fixture.proxies.OrderRepository
+flow.query:137:8: warning LITERAL_CLASS_ABSENT: fixture.proxies.Channel is no vocabulary symbol, and the scan has no class fixture.proxies.Channel
+flow.query:140:34: warning LITERAL_CLASS_ABSENT: fixture.proxies.SmsChannel is no vocabulary symbol, and the scan has no class fixture.proxies.SmsChannel
+flow.query:140:78: warning LITERAL_CLASS_ABSENT: fixture.handmade.TruckCarrier is no vocabulary symbol, and the scan has no class fixture.handmade.TruckCarrier
+flow.query:148:52: warning LITERAL_CLASS_ABSENT: fixture.sinkset.Porch is no vocabulary symbol, and the scan has no class fixture.sinkset.Porch
+flow.query:151:52: warning LITERAL_CLASS_ABSENT: fixture.sinkset.Porch is no vocabulary symbol, and the scan has no class fixture.sinkset.Porch
+flow.query:152:8: warning LITERAL_CLASS_ABSENT: fixture.sinkset.BrightLamp is no vocabulary symbol, and the scan has no class fixture.sinkset.BrightLamp
+flow.query:154:52: warning LITERAL_CLASS_ABSENT: fixture.sinkset.Porch is no vocabulary symbol, and the scan has no class fixture.sinkset.Porch
+flow.query:163:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.HaulEscort is no vocabulary symbol, and the scan has no class fixture.qualified.HaulEscort
+flow.query:163:116: warning LITERAL_CLASS_ABSENT: fixture.qualified.TruckHauler is no vocabulary symbol, and the scan has no class fixture.qualified.TruckHauler
+flow.query:164:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.HaulEscort is no vocabulary symbol, and the scan has no class fixture.qualified.HaulEscort
+flow.query:164:116: warning LITERAL_CLASS_ABSENT: fixture.qualified.DroneHauler is no vocabulary symbol, and the scan has no class fixture.qualified.DroneHauler
+flow.query:165:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.HaulEscort is no vocabulary symbol, and the scan has no class fixture.qualified.HaulEscort
+flow.query:165:116: warning LITERAL_CLASS_ABSENT: fixture.qualified.BikeHauler is no vocabulary symbol, and the scan has no class fixture.qualified.BikeHauler
+flow.query:166:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.Auditor is no vocabulary symbol, and the scan has no class fixture.qualified.Auditor
+flow.query:166:113: warning LITERAL_CLASS_ABSENT: fixture.qualified.BackupLedger is no vocabulary symbol, and the scan has no class fixture.qualified.BackupLedger
+flow.query:167:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.Dial is no vocabulary symbol, and the scan has no class fixture.qualified.Dial
+flow.query:167:109: warning LITERAL_CLASS_ABSENT: fixture.qualified.LowGauge is no vocabulary symbol, and the scan has no class fixture.qualified.LowGauge
+flow.query:168:62: warning LITERAL_CLASS_ABSENT: fixture.qualified.Dial is no vocabulary symbol, and the scan has no class fixture.qualified.Dial
+flow.query:168:109: warning LITERAL_CLASS_ABSENT: fixture.qualified.HighGauge is no vocabulary symbol, and the scan has no class fixture.qualified.HighGauge
+flow.query:178:20: warning LITERAL_CLASS_ABSENT: fixture.feed.FeedA is no vocabulary symbol, and the scan has no class fixture.feed.FeedA
+flow.query:178:53: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
+flow.query:179:20: warning LITERAL_CLASS_ABSENT: fixture.feed.FeedB is no vocabulary symbol, and the scan has no class fixture.feed.FeedB
+flow.query:179:53: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
+flow.query:182:8: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
+flow.query:183:20: warning LITERAL_CLASS_ABSENT: fixture.feed.Feed is no vocabulary symbol, and the scan has no class fixture.feed.Feed
+flow.query:183:52: warning LITERAL_CLASS_ABSENT: fixture.feed.Gate is no vocabulary symbol, and the scan has no class fixture.feed.Gate
+flow.query:184:20: warning LITERAL_CLASS_ABSENT: fixture.feed.FeedA is no vocabulary symbol, and the scan has no class fixture.feed.FeedA
+flow.query:194:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptUser
+flow.query:194:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptReal
+flow.query:195:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptUser
+flow.query:195:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptPort is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptPort
+flow.query:196:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptUser
+flow.query:197:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EqualUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EqualUser
+flow.query:197:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EqualReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EqualReal
+flow.query:198:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqqUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqqUser
+flow.query:198:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqqReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqqReal
+flow.query:199:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqUser
+flow.query:199:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EreqReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EreqReal
+flow.query:200:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EgenUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EgenUser
+flow.query:200:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EgenReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EgenReal
+flow.query:201:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EwildUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EwildUser
+flow.query:201:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EwildReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EwildReal
+flow.query:202:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EnocandUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EnocandUser
+flow.query:202:117: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EnocandReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EnocandReal
+flow.query:203:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EdefcUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EdefcUser
+flow.query:203:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EdefcReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EdefcReal
+flow.query:204:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EresUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EresUser
+flow.query:204:114: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EresReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EresReal
+flow.query:205:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetterUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetterUser
+flow.query:205:117: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetterReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetterReal
+flow.query:206:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetqUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetqUser
+flow.query:206:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EsetqReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EsetqReal
+flow.query:207:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptionalUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptionalUser
+flow.query:207:119: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EoptionalReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EoptionalReal
+flow.query:208:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.ElistUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.ElistUser
+flow.query:208:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.ElistReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.ElistReal
+flow.query:209:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EprovUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EprovUser
+flow.query:209:115: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EprovReal is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EprovReal
+flow.query:218:20: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuCircle is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuCircle
+flow.query:219:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuPainter is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuPainter
+flow.query:219:118: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuStar is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuStar
+flow.query:220:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuPainter is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuPainter
+flow.query:220:118: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuShape is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuShape
+flow.query:221:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.GuPainter is no vocabulary symbol, and the scan has no class fixture.flowdispatch.GuPainter
+flow.query:228:36: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.TwA is no vocabulary symbol, and the scan has no class fixture.flowdispatch.TwA
+flow.query:228:77: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.TwB is no vocabulary symbol, and the scan has no class fixture.flowdispatch.TwB
+flow.query:229:8: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.TwOut is no vocabulary symbol, and the scan has no class fixture.flowdispatch.TwOut
+flow.query:237:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NcUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NcUser
+flow.query:237:112: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NcImpl is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NcImpl
+flow.query:238:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NbUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NbUser
+flow.query:239:62: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.NbUser is no vocabulary symbol, and the scan has no class fixture.flowdispatch.NbUser
+flow.query:241:20: warning LITERAL_CLASS_ABSENT: fixture.flowdispatch.EfPort is no vocabulary symbol, and the scan has no class fixture.flowdispatch.EfPort
 
 flow fixture.lineage.Employee#salary
 sink fixture.lineage.SalaryMessage#new(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.PayEntry#salary
 sink fixture.lineage.LedgerDto#new(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.LedgerRecord#salary
 source fixture.lineage.LedgerRecord#of(..)
 sink fixture.lineage.LedgerDto#new(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.LedgerDto#salary
 source fixture.lineage.LedgerDto#of(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.PayEntry
 sink fixture.lineage.LedgerRecord#new(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.PayEntry
 sink fixture.lineage.LedgerRecord#new(..) param 0
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.EmployeeDto#salary
 sink fixture.lineage.ProfileView#setSalary(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.EmployeeDto
 sink fixture.lineage.ProfileMapper#update(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.PayEntry#salary
 sink fixture.lineage.Leaf#new(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.lineage.Leaf#salary
 source fixture.lineage.Chain#hop12(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
-
-flow fixture.lineage.Leaf#salary
-source fixture.lineage.Chain#hop12(..)
--- 0 rows, complete, under callDepth 13, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 from (flow fixture.lineage.PayEntry#salary sink ledgerConstructors()) f
 where f.kind == "DIRECT"
 select f.via, f.at, f.origin
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: f.via | f.at | f.origin
+-- 0 rows, complete, under flowDepth 16, scope App: f.via | f.at | f.origin
 
 flow fixture.lineage.PayEntry#name
 sink (from method m where m == fixture.lineage.LedgerRecord#new(..) select m) param 0
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow fixture.web.Greeting#message
 sink fixture.web.Greeting#new(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.web.Greeting#message
 source fixture.web.GreetingController#greet(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
 sink JdbcTemplate#queryForList(..) param 0
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.proxies.Order#total
 source fixture.proxies.OrderRepository#findAll(..)
 sink (from handler h where writesBody(h) select h.method) return
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow fixture.proxies.Order
 source (from handler h, h.method.parameters p where binding(p) == "REQUEST_BODY" select p)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 from (flow String source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)) f
 select f.start, f.end, f.at, f.kind, f.origin
--- 2 rows, complete, under callDepth 8, flowDepth 16: f.start | f.end | f.at | f.kind | f.origin
+-- 2 rows, complete, under flowDepth 16: f.start | f.end | f.at | f.kind | f.origin
 fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | "return" | "DERIVED" | "ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16"  [UNKNOWN]
-    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
-    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:28@14
-    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
+    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ f.w.r.ReactiveOrderHandler#get
+    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
+    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ f.w.r.ReactiveOrderHandler#get
 fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | org.springframework.web.reactive.function.server.ServerResponse$BodyBuilder#bodyValue(java.lang.Object) | "arg0" | "DERIVED" | "ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16"  [UNKNOWN]
-    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;:16@11
-    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:28@14
-    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ fixture.webflux.routers.ReactiveOrderHandler#get(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
+    because the value read from ServerRequest#pathVariable()@ReactiveOrderHandler#get@L16 in ReactiveOrderHandler#get @ f.w.r.ReactiveOrderHandler#get:16
+    because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
+    because a functional handler isn't invoked through argument resolvers: fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) handles a route, and Spring passes it the request as it is @ f.w.r.ReactiveOrderHandler#get
 
 flow String
 source (from handler h, h.method.parameters p where h.kind == "ANNOTATED" and (binding(p) == "REQUEST_PARAM" or binding(p) == "PATH_VARIABLE" or binding(p) == "REQUEST_HEADER") select p)
 sink (from handler h where writesBody(h) select h.method) return
--- 2 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 2 rows, complete, under flowDepth 16: flow
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) -> fixture.webflux.ReactiveGreetingController#greet(java.lang.String) at return[].message DERIVED
-    because the value read from p0(name) in ReactiveGreetingController#greet @ fixture.webflux.ReactiveGreetingController#greet(Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because reactor.core.publisher.Mono<fixture.webflux.Greeting> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ org.springframework.core.ReactiveAdapterRegistry#<init>
-    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ fixture.webflux.ReactiveGreetingController#greet(Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because fixture.webflux.ReactiveGreetingController#greet(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ fixture.webflux.ReactiveGreetingController#greet(Ljava/lang/String;)Lreactor/core/publisher/Mono;
+    because the value read from p0(name) in ReactiveGreetingController#greet @ f.w.ReactiveGreetingController#greet
+    because reactor.core.publisher.Mono<fixture.webflux.Greeting> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
+    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#greet
+    because fixture.webflux.ReactiveGreetingController#greet(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ f.w.ReactiveGreetingController#greet
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) -> fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) at return[] DERIVED
-    because the value read from p1(trace) in ReactiveGreetingController#trace @ fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server/ServerWebExchange;Ljava/lang/String;Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ org.springframework.core.ReactiveAdapterRegistry#<init>
-    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server/ServerWebExchange;Ljava/lang/String;Ljava/lang/String;)Lreactor/core/publisher/Mono;
-    because fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) param 1 has @RequestHeader: REQUEST_HEADER @ fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server/ServerWebExchange;Ljava/lang/String;Ljava/lang/String;)Lreactor/core/publisher/Mono;
+    because the value read from p1(trace) in ReactiveGreetingController#trace @ f.w.ReactiveGreetingController#trace
+    because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
+    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#trace
+    because fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) param 1 has @RequestHeader: REQUEST_HEADER @ f.w.ReactiveGreetingController#trace
 
 flow String
 sink fixture.proxies.AuditHandler#invoke(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.proxies.OrderService#announce(..) select p)
 sink fixture.proxies.MailChannel#send(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.proxies.OrderService#announce(..) select p)
 sink fixture.proxies.SmsChannel#send(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
 sink (from method m, m.parameters p where m.owner == fixture.proxies.OrderRepository select p)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 sink (from handler h, h.method.parameters p where binding(p) == "REQUEST_PARAM" select p)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
 sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "ExpressCourier" and m.name == "deliver" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
 sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "LocalCourier" and m.name == "deliver" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.owner.package == "fixture.beanfields" and (m.owner.simpleName == "Shipments" or m.owner.simpleName == "Forwarder" or m.owner.simpleName == "Standby") and m.name != "use" select p)
 sink (from method m where m.owner.package == "fixture.beanfields" and m.owner.simpleName == "SpareCourier" and m.name == "deliver" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
 sink (from method m where m.owner.package == "fixture.handmade" and m.owner.simpleName == "TruckCarrier" and m.name == "carry" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
 sink (from method m where m.owner.package == "fixture.handmade" and m.owner.simpleName == "BikeCarrier" and m.name == "carry" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.name == "announce" select p)
 sink (from method m, m.parameters p where m.name == "send" and m.owner.simpleName != "Channel" select p)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.owner.package == "fixture.handmade" and (m.owner.simpleName == "ParcelDispatch" or m.owner.simpleName == "ParcelRelay" or m.owner.simpleName == "ParcelEscort") select p)
 sink (from method m where m.owner.package == "fixture.handmade" and m.name == "carry" and m.owner.simpleName != "Carrier" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.name == "announce" select p)
 sink fixture.proxies.Channel#send(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m.name == "announce" or m.name == "guard" select p)
 sink (from method m where m == fixture.proxies.SmsChannel#send(..) or m == fixture.handmade.TruckCarrier#carry(..) select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
 sink (from method m where m.owner.package == "fixture.sinkset" and m.name == "shine" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
 sink fixture.sinkset.BrightLamp#shine(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.sinkset.Porch#greet(..) select p)
 sink (from method m where m.owner.package == "fixture.sinkset" and m.owner.simpleName == "Lamp" and m.name == "shine" select m)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p)
 sink fixture.qualified.TruckHauler#carry(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p)
 sink fixture.qualified.DroneHauler#carry(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.qualified.HaulEscort#guard(..) select p)
 sink fixture.qualified.BikeHauler#carry(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.qualified.Auditor#audit(..) select p)
 sink fixture.qualified.BackupLedger#record(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.qualified.Dial#show(..) select p)
 sink fixture.qualified.LowGauge#read(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.qualified.Dial#show(..) select p)
 sink fixture.qualified.HighGauge#read(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source fixture.feed.FeedA#read(..)
 sink fixture.feed.Gate#open(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source fixture.feed.FeedB#read(..)
 sink fixture.feed.Gate#open(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source (from method m where m.owner.package == "fixture.feed" and m.name == "read" and m.owner.simpleName != "Feed" select m)
 sink fixture.feed.Gate#open(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source fixture.feed.Feed#read(..)
 sink fixture.feed.Gate#open(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source fixture.feed.FeedA#read(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#go(..) select p)
 sink fixture.flowdispatch.EoptReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#go(..) select p)
 sink fixture.flowdispatch.EoptPort#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EoptUser#echo(..) select p)
 sink java.io.PrintStream#println(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EqualUser#go(..) select p)
 sink fixture.flowdispatch.EqualReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EreqqUser#go(..) select p)
 sink fixture.flowdispatch.EreqqReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EreqUser#go(..) select p)
 sink fixture.flowdispatch.EreqReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EgenUser#go(..) select p)
 sink fixture.flowdispatch.EgenReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EwildUser#go(..) select p)
 sink fixture.flowdispatch.EwildReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EnocandUser#go(..) select p)
 sink fixture.flowdispatch.EnocandReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EdefcUser#go(..) select p)
 sink fixture.flowdispatch.EdefcReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EresUser#go(..) select p)
 sink fixture.flowdispatch.EresReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EsetterUser#go(..) select p)
 sink fixture.flowdispatch.EsetterReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EsetqUser#go(..) select p)
 sink fixture.flowdispatch.EsetqReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EoptionalUser#go(..) select p)
 sink fixture.flowdispatch.EoptionalReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.ElistUser#go(..) select p)
 sink fixture.flowdispatch.ElistReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.EprovUser#go(..) select p)
 sink fixture.flowdispatch.EprovReal#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 from method m, m.calls c
 where m.owner.package == "fixture.flowdispatch" and m.name == "go" and m.owner.simpleName != "EoptReal" and c.target.name == "go"
@@ -439,42 +433,42 @@ select m, targets(c)
 flow String
 source fixture.flowdispatch.GuCircle#name(..)
 sink java.io.PrintStream#println(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p)
 sink fixture.flowdispatch.GuStar#draw(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p)
 sink fixture.flowdispatch.GuShape#draw(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.GuPainter#trace(..) select p)
 sink java.io.PrintStream#println(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m where m == fixture.flowdispatch.TwA#get(..) or m == fixture.flowdispatch.TwB#get(..) select m)
 sink fixture.flowdispatch.TwOut#take(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.NcUser#go(..) select p)
 sink fixture.flowdispatch.NcImpl#go(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.NbUser#go(..) select p)
 sink java.io.PrintStream#println(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 flow String
 source (from method m, m.parameters p where m == fixture.flowdispatch.NbUser#any(..) select p)
 sink java.io.PrintStream#println(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16, scope App: flow
+-- 0 rows, complete, under flowDepth 16, scope App: flow
 
 from method m, m.calls c
 where m.owner.package == "fixture.flowdispatch" and m.owner.simpleName == "NbUser" and c.target.name == "draw"
@@ -484,4 +478,4 @@ select m, targets(c)
 flow String
 source fixture.flowdispatch.EfPort#get(..)
 sink java.io.PrintStream#println(..)
--- 0 rows, complete, under callDepth 8, flowDepth 16: flow
+-- 0 rows, complete, under flowDepth 16: flow

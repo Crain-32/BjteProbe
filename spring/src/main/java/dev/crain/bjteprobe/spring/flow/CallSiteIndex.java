@@ -1,6 +1,7 @@
 package dev.crain.bjteprobe.spring.flow;
 
 import dev.crain.bjteprobe.code.CodeIndex;
+import dev.crain.bjteprobe.codequery.CallGraphs;
 import dev.crain.bjteprobe.dataflow.FlowSearch;
 import dev.crain.bjteprobe.query.schema.FunctionContext;
 import dev.crain.bjteprobe.query.schema.Primer;
@@ -9,7 +10,7 @@ import java.util.function.BooleanSupplier;
 /**
  * The spring domain's {@link Primer}: builds, ahead of a statement, what the first {@code targets(c)},
  * {@code proxied(c)}, {@code advice(c)} or sink-only {@code flow} builds (the per-scan model of beans and advice, and the
- * call-site index of the search with no source, at the statement's {@code callDepth}), then {@code m.callers}' index
+ * call-site index of the search with no source), then {@code m.callers}' index
  * under the domain. Each is memoised under the key such a statement's context gives, since the prime runs in that
  * statement's context ({@link #query()}).
  *
@@ -21,7 +22,7 @@ import java.util.function.BooleanSupplier;
  * <p>All of this is the prime's <b>indexing</b>, which yields to statements and runs to the end; {@link #query()} is
  * its <b>warming</b>, dropped once a user statement starts on the scan. {@code m.callers}' index counts as indexing: it
  * is a scan-wide structure (the call-site index's targets, reversed) that a statement reading any one method's callers
- * builds whole, not one statement's own result. It does not count as warming (which is dropped with the query), so a
+ * builds whole (the engine's call graph reversed, {@link CallGraphs#primeCallers}), not one statement's own result. It does not count as warming (which is dropped with the query), so a
  * statement reading {@code m.callers} after a dropped warming still finds it built.
  */
 public final class CallSiteIndex implements Primer {
@@ -68,7 +69,7 @@ public final class CallSiteIndex implements Primer {
                 if (stop.getAsBoolean()) {
                     return false;
                 }
-                Proxies.primeCallers(context);
+                CallGraphs.primeCallers(context);
                 callers = true;
             }
             return true;

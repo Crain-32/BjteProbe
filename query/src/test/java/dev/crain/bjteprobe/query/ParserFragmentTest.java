@@ -15,12 +15,12 @@ import org.junit.jupiter.api.Test;
 class ParserFragmentTest {
     @Test
     void settingsParseAsAWithBlockWritesThem() {
-        Parser.Fragment<List<Statement.Setting>> parsed = Parser.settings(new SourceText("<--with>", "domain spring, ignoreDeadCode, callDepth 10"));
+        Parser.Fragment<List<Statement.Setting>> parsed = Parser.settings(new SourceText("<--with>", "domain spring, ignoreDeadCode, maxDepth 10"));
         assertThat(parsed.problems()).isEmpty();
         assertThat(parsed.value()).containsExactly(
                 new Statement.Setting("domain", new Statement.Word("spring")),
                 new Statement.Setting("ignoreDeadCode", new Statement.Bare()),
-                new Statement.Setting("callDepth", new Expr.Int(10)));
+                new Statement.Setting("maxDepth", new Expr.Int(10)));
         // Spans are offsets into the flag's own text.
         assertThat(parsed.spans().get(parsed.value().get(2)).start()).isEqualTo("domain spring, ignoreDeadCode, ".length());
     }

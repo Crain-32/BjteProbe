@@ -76,13 +76,17 @@ select      = "from" bindings [ "where" expr ] "select" expr { "," expr }
 orderKey    = keyExpr { "and" keyExpr } ;           (* keys merged into one order; left-associative *)
 keyExpr     = expr binding at least as tightly as "not" ;   (* a boolean and/or key is parenthesised *)
 exists      = "exists" bindings [ "where" expr ] ;
-flow        = "flow" subject ( "source" endpoint [ "sink" endpoint [ pin ] ]
-                             | "sink" endpoint [ pin ] ) ;
+flow        = "flow" subject ( "source" endpoint [ waypoints ] [ "sink" endpoint [ pin ] ]
+                             | [ waypoints ] "sink" endpoint [ pin ] ) ;
+waypoints   = inOrder { "or" inOrder } ;              (* at least one of them crossed *)
+inOrder     = waypoint { [ "and" ] waypoint } ;       (* crossed in order; binds tighter than "or" *)
+waypoint    = "through" endpoint [ "as" name ]        (* a name for the call crossed there, beside the flow's variable *)
+            | "(" waypoints ")" ;
 pin         = "param" integer | "return" ;
 subject     = typeName [ "#" name ] ;               (* parsed as an expression; checked to be one of these *)
 endpoint    = methodRef                             (* A#x(..) *)
-            | qname "(" [ expr { "," expr } ] ")"   (* a definition returning methods or parameters *)
-            | "(" query ")" ;                       (* a subquery selecting methods or parameters *)
+            | qname "(" [ expr { "," expr } ] ")"   (* a definition returning methods, call sites or parameters *)
+            | "(" query ")" ;                       (* a subquery selecting methods, call sites or parameters *)
 bindings    = binding { "," binding } ;
 binding     = source name ;
 source      = name                                  (* a relation *)
@@ -231,7 +235,7 @@ with domain spring {
 Only the **built-ins** are in scope without a setting:
 
 - the language's own: the built-in functions (`type`, `str`, `startsWith`, `endsWith`, `contains`, `matches`, `exists`, `size`, and the aggregate `count`) and the reference types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`;
-- the **code built-in**: the relations `type`, `method` and `field`, their attributes and navigations, the `Parameter`, `CallSite` and `FieldAccess` entities those reach (see [The code built-in](#the-code-built-in)), `==` and `===` against type, method and field references, and the settings `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode`.
+- the **code built-in**: the relations `type`, `method` and `field`, their attributes and navigations, the `Parameter`, `CallSite` and `FieldAccess` entities those reach (see [The code built-in](#the-code-built-in)), `==` and `===` against type, method and field references, and the settings `scope`, `flowDepth` and `ignoreDeadCode`.
 
 Everything else a schema provider registers belongs to a **domain**, an area such as `spring.beans` whose path's first part is the namespace that bundles it (`spring`).
 A query brings domains in with the `domain` setting:
@@ -258,7 +262,7 @@ What each registers is in [domains](domains.md).
   Unlike other settings, the domains of a nested block **add** to those around it (a nested `scope` replaces the outer one), and they apply to the other settings of their own block: `with domain spring, scope Beans` and `with scope Beans, domain spring` both read `Beans` as the spring domain's word.
   An unknown domain is `SETTING_VALUE`, listing the domains.
 - **Checking, not running.** The domain setting is read when names are resolved.
-  A definition's body resolves its names with the domains in scope where the definition is declared, wherever it is called; `callDepth` and `scope`, which change how a statement runs, come from the statement that calls it.
+  A definition's body resolves its names with the domains in scope where the definition is declared, wherever it is called; `scope`, which changes how a statement runs, come from the statement that calls it.
   A result doesn't list the domains among its settings.
 - **Out of scope:** a name only domains out of scope register is an error that says which to bring in: `UNKNOWN_RELATION`, `UNKNOWN_FUNCTION`, `UNKNOWN_SETTING`, `UNKNOWN_ASSUMPTION`, `UNKNOWN_TYPE`, `NO_FLOW`, `NO_SUCH_ATTRIBUTE` (a navigation, or a variant's or family's attribute) or `SETTING_VALUE` (a word):
 
@@ -325,7 +329,7 @@ Both parse back to the tree they print and run alike.
 
 ## Types
 
-`String`, `Int` (64-bit), `Bool` (TRUE, FALSE or UNKNOWN), `Location`, lists (`List<String>`), enums, and the entity types the schema registers (`Type`, `Method`, `Bean`, `Property`, ...).
+`String`, `Int` (64-bit), `Bool` (TRUE, FALSE or UNKNOWN), `Location`, lists (`List<String>`, and lists of lists: a flow row's `legs` is a `List<List<CallSite>>`), enums, and the entity types the schema registers (`Type`, `Method`, `Bean`, `Property`, ...).
 Entity types have attributes, read with `.name`.
 The language's own references:
 
@@ -345,12 +349,14 @@ A definition's parameter may name an enum type that a domain in scope registers 
 The same holds for a Java function's enum-typed parameter.
 
 **Lists.** A `List<E>` holds values of one type, as a `String[]` annotation element does, and prints as JSON writes an array (`["a", "b"]`).
+An element may itself be a list: `f.legs[0]` is the `List<CallSite>` that is the first element of `f.legs`.
 Selecting from a list works as in JSON paths and SpEL:
 
 - `x[0]` is the element at 0.
   Past the end there is none, and in a column the row drops, as for a function with no value;
 - `x[0:2]` is a list of the elements from 0 up to 2, exclusive; either bound may be left out (`x[1:]`, `x[:2]`), and both stop at the end;
 - indices are literal integers.
+  An element the list holds with no value (a flow row's `waypoints`, at one the route didn't cross) is UNKNOWN, with evidence saying why, and prints as `UNKNOWN` inside the list.
   `x[*]` is a syntax error (`EXPECTED_SELECTOR`); the spread `x*` gives the elements as rows (see [Spreads](#spreads)).
   Selecting from anything but a list is `TYPE_MISMATCH`.
 
@@ -803,6 +809,11 @@ A class that isn't the application's (`String`, `UUID`: a library's or the JDK's
 A **source** is where a value comes out of a method (its return), a **sink** where it goes into one (its parameters).
 An endpoint is a method reference, matched as `m == A#x(..)` matches (that method on the type or a subtype: overrides, implementations, `new` for constructors), or a definition call or subquery selecting methods (`Method`; anything else is `TYPE_MISMATCH`).
 `param n` pins the sink's parameter.
+`through` adds **waypoints** between the source and the sink (below):
+
+```
+flow subject [source e] [through e [as n] ...] [sink e [param n | return]]
+```
 
 - **A source of parameters:** a definition call or subquery selecting `Parameter`s (`m.parameters p`) is where values **enter** those methods.
   A value is followed up from where it ends, through callers, until it is one of those parameters; `start` is the parameter's method.
@@ -815,16 +826,123 @@ An endpoint is a method reference, matched as `m == A#x(..)` matches (that metho
 - **Sink only:** what reaches a sink's parameters, wherever the subject was read.
   **Source and sink:** the same, keeping only what came out of a source's return.
   **Source only:** where the subject goes once a source returns it, up to where it leaves analysed code: a parameter of a call nothing models, the return of a method nothing here calls, a static field, or a field of `this` in such a method.
-- It analyses the application's own methods, whatever the `scope`; calls into libraries are followed only where a model says what they do.
+- It analyses the application's own methods, whatever the `scope`, and of those only the ones between its ends on the call graph `reaches` walks (the chop; see [architecture](architecture.md#flow)); calls into libraries are followed only where a model says what they do.
   Calls are resolved by the spring domain's `targets(c)` (Spring's choice of injected bean), so a call with several candidate targets gives each target its own row, `[AMBIGUOUS]` where the candidates are a branch and UNKNOWN with the reason where they aren't known.
   Where Spring injects nothing into the receiver, `targets(c)` is `[]`, UNKNOWN, since only a bean the scan doesn't read (a library's) could fill it: the call matches none of the application's methods, and the method it names is a row only as UNKNOWN.
   The dispatch rules are in [domains](domains.md).
 
-A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1 for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via` (`Method`: whose code connects them) and `origin` (`String`: what the subject was read from).
+### Routes and waypoints
+
+A row is one **route**: the calls the value crossed from the source to the sink, in order.
+These are the source's call, each call its result was returned across, each call it was passed down through, and the sink's call (a `return` sink has no sink call).
+Two routes between the same ends are two rows.
+Rows are listed shortest route first, then by the calls' places.
+A route crosses each call at most once, and a row is only for a route the value really crossed.
+
+A route through methods that call each other (a recursion cycle) is read going round the cycle once: it lists the calls inside the cycle the value was returned or passed across, so a waypoint on any method of the cycle the value crosses matches it.
+Going round again would cross the same calls again, so it is left out.
+A value read inside a cycle and returned straight out has a route that doesn't go round it, and one that goes round it once: two rows.
+Its row carries the label `[RECURSIVE: OrderService#ping ↔ OrderService#pong]`, naming the methods of the cycle (`Class#method`, ` ↔ ` between them), and an evidence line saying the route is read going round them once.
+
+A `through` waypoint is an endpoint written like a source or sink: a method reference `A#x(..)`, a definition call or a parenthesised subquery.
+It selects `Method`s, which a call that runs one of them crosses, or `CallSite`s, which that call crosses.
+Anything else is `TYPE_MISMATCH` ("A flow's waypoint is Method or CallSite values, not …"), and parameters can't be waypoints.
+Several `through`s are crossed in order, written one after another or joined by `and`, which means the same.
+Waypoints joined by `or` are alternatives: a route crossing at least one of them is a row.
+`and` binds tighter than `or`, and parentheses group, as in a where clause: `through a through b or through c` is a route crossing `a` then `b`, or one crossing `c`; `through a (through b or through c)` crosses `a`, then `b` or `c`.
+A route that doesn't cross the waypoints as they say is no row.
+Waypoints no route could cross as they say (one no call crosses, or every alternative's) are a complete "no flow".
+
+Each waypoint is matched at the first call on the route, from where the waypoint before it was crossed, that crosses it; the same call may cross two waypoints.
+Alternatives are each matched from the same place: every one the route crosses counts, the next waypoint is looked for from the earliest of them, and the row carries the labels of the surest.
+
+`as n` names a waypoint: `n` is a variable beside the flow's, the `CallSite` its row crossed there.
+It binds only where `from (flow ...) f` binds the flow; on a bare `flow` statement, or in a definition's body, a name is `WAYPOINT_NAME_UNBOUND`, and a name that is already a variable is `DUPLICATE_VARIABLE`.
+On a row whose route took another alternative, the name is UNKNOWN, with the evidence "the route crossed no call at waypoint n: it took another alternative".
+`f.waypoints` is every waypoint's call, in the order the statement writes them, UNKNOWN at those not crossed.
+
+`legs` cuts the route at its ends and waypoints.
+`legs[i]` is the calls from end i to end i+1, and the call that reaches a waypoint closes its leg; the waypoints crossed cut the route in route order.
+With no waypoint there is one leg, the whole route; two waypoints matched by the same call leave an empty leg between them; the legs together are the route.
+
+"Every endpoint that reads from a repository and uses a cache": the repository's `find` methods are the source, the calls the cache advises the waypoint, and the handlers that write their return as the body the sink.
+A bare `Repository` names Spring's stereotype annotation, so the repository type is written in full.
+
+```
+with domain spring {
+    def repositoryReads() = from method m where m.owner == org.springframework.data.repository.Repository and startsWith(m.name, "find") select m
+    def bodies() = from handler h where writesBody(h) select h.method
+    def cachedCalls() = from method m, m.calls c, advice(c)* a where a.family == "CACHE" select c
+    from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
+    select f.end, f.legs[0], f.legs[1]
+}
+```
+
+```
+-- 3 rows, complete, under flowDepth 16, scope App: f.end | f.legs[0] | f.legs[1]
+fixture.route.OrderController#cached(java.lang.Long) | [f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long)] | []
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
+    because @EnableCaching on RouteApplication: BeanFactoryCacheOperationSourceAdvisor, ordered by @EnableCaching's order; AnnotationCacheOperationSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.c.a.ProxyCachingConfiguration#cacheAdvisor
+    because bean orderService (OrderService) is proxied (@Cacheable orders, @Cacheable codes on its methods), a CGLIB proxy @ f.r.OrderController#cached:20
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#cached
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long), f.r.OrderController#either:39 -> f.r.OrderService#cached(Long)] | []
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#either @ f.r.OrderController#either
+    …
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | [f.r.OrderService#cachedByCode:24 -> f.r.OrderRepository#findByCode(String), f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String)] | []
+    because Order.total read from OrderRepository#findByCode()@OrderService#cachedByCode@L24 in OrderController#either @ f.r.OrderController#either
+    …
+```
+
+`either` has two routes, so two rows.
+The cached call closes the first leg, so `legs[1]`, the calls after it to the handler's return, is empty here.
+
+"Where is the cache, or the recursive walk, on each route?": two named alternatives, each selected beside `f` (the same definitions).
+
+```
+with domain spring {
+    from (flow fixture.route.Order#total source repositoryReads()
+          through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop
+          sink bodies() return) f
+    select f.end, cache, hop
+}
+```
+
+```
+-- 5 rows, complete, under flowDepth 16, scope App: f.end | cache | hop
+fixture.route.OrderController#cached(java.lang.Long) | f.r.OrderController#cached:20 -> f.r.OrderService#cached(Long) | UNKNOWN  [UNKNOWN]
+    because Order.total read from OrderRepository#findById()@OrderService#cached@L18 in OrderController#cached @ f.r.OrderController#cached
+    …
+    because the route crossed no call at waypoint hop: it took another alternative @ -
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.OrderController#either:39 -> f.r.OrderService#cached(Long) | UNKNOWN  [UNKNOWN]
+    …
+fixture.route.OrderController#either(java.lang.Long, java.lang.String) | f.r.OrderController#either:41 -> f.r.OrderService#cachedByCode(String) | UNKNOWN  [UNKNOWN]
+    …
+fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderController#walk:47 -> f.r.OrderService#walk(Long, int)  [UNKNOWN]  [RECURSIVE: OrderService#walk]
+    because Order.total read from OrderRepository#findById()@OrderService#walk@L40 in OrderController#walk @ f.r.OrderController#walk
+    because RECURSIVE: OrderService#walk: the route goes through methods that call each other, and is read going round them once @ f.r.OrderController#walk
+    because OrderController has @ResponseBody (through @RestController): the return value is the body @ f.r.OrderController#walk
+    because the route crossed no call at waypoint cache: it took another alternative @ -
+fixture.route.OrderController#walk(java.lang.Long) | UNKNOWN | f.r.OrderService#walk:42 -> f.r.OrderService#walk(Long, int)  [UNKNOWN]  [RECURSIVE: OrderService#walk]
+    …
+```
+
+`walk` has two routes: straight out of `OrderService#walk`, and round its recursion once, which crosses `walk`'s call of itself first.
+Each row crossed one alternative, so the other's name is UNKNOWN, and so is the row: a value selected UNKNOWN makes its row UNKNOWN, as anywhere.
+Selecting only a name every row binds (`cache`, with `through cachedCalls() as cache` alone) keeps the rows TRUE.
+
+When a `flow` reaches the statement's `timeout` while following values, it keeps the routes found so far, found breadth first so shorter ones come first.
+The result is partial, never complete, with the warning `TIMEOUT` ("flow stopped at the statement's timeout: these are the routes found before it, shortest first; longer ones weren't followed").
+
+### The rows
+
+A flow is a relation of `FlowRow`s, with `start` and `end` (`Method`s: the source, or for a sink alone the method whose code shows the subject reaching it; the sink, or for a source alone where the value leaves), `param` (`Int`; -1 for a return or a field), `at` (where in that value: `arg1`, `arg0.salary`, `return[].salary`), `kind` (`DIRECT` copy, `DERIVED` computed from it, `CUT` seen only where the analysis stopped), `field` (`Field`), `site` (`Location`), `via` (`Method`: whose code connects them), `origin` (`String`: what the subject was read from), `route` (`List<CallSite>`: the calls the value crossed, in order), `legs` (`List<List<CallSite>>`: the route cut at the ends and waypoints) and `waypoints` (`List<CallSite>`: the call crossed at each waypoint, UNKNOWN at an alternative not taken), all [above](#routes-and-waypoints).
 A bare `flow` statement lists its rows in one column, `flow`; a definition may return them; `from (flow ...) f` binds them.
 
 A row is a flow that **may** happen.
-The result's completeness tells "no flow" (complete) from "maybe hidden" (partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth` deep (`FLOW_CUT`); a value followed `callDepth` callers up still depended on parameters (`FLOW_DEPTH`); an object holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); or the search ran out of steps (`FLOW_BUDGET`).
+The result's completeness tells "no flow" (complete) from "maybe hidden" (partial, with a diagnostic): a value read at an end was cut, or objects made at one place nest more than `flowDepth` deep (`FLOW_CUT`); an object holding the subject was given to a call nothing models (`FLOW_UNMODELLED`); a value going round a recursive method a fourth time wasn't followed (`FLOW_CYCLE`); or a value read was returned by a call inside a recursion cycle whose summaries couldn't be solved (`SUMMARY_CYCLE`, `SUMMARY_DEPTH`).
+The walk up through callers has no depth bound and no step budget; the statement's `timeout` is the only cost bound.
+Where the walk comes round to a method again, from the second time the value is followed as an opaque value of its sources, which going round again rarely changes, so the walk meets a value it followed before and ends.
 Objects that refer to each other are read once on each path, so a cycle alone leaves the result complete.
 Not followed: a value one method stores in the heap (a field, a library's collection) and another reads back; see [limitations](limitations.md).
 
@@ -837,7 +955,7 @@ with domain spring {
 ```
 
 ```
--- 1 row, complete, under callDepth 8, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 16: flow
 fixture.proxies.OrderController#search(java.lang.String) -> org.springframework.jdbc.core.JdbcTemplate#queryForList(java.lang.String) param 0 at arg0 DERIVED
     because the value read from p0(name) in OrderController#search @ …
     because fixture.proxies.OrderController#search(java.lang.String) param 0 has @RequestParam: REQUEST_PARAM @ …
@@ -903,20 +1021,20 @@ The same assumptions can be given to every statement from the command line with 
 Settings change precision, cost and which classes are looked at, never what a fact means.
 A `with` block's settings apply to every statement in it, including nested blocks, which may override them; a setting appears once per `with` (`DUPLICATE_SETTING`).
 The schema registers each setting and says what it accepts (`SETTING_VALUE` otherwise; a literal of the wrong type is `TYPE_MISMATCH`; a name no domain in scope registers is `UNKNOWN_SETTING`).
-Only a `Bool` setting may be written bare, which switches it on: `with callDepth { ... }` is `SETTING_VALUE`, "callDepth needs a value, an Int: with callDepth 8 { ... }".
+Only a `Bool` setting may be written bare, which switches it on: `with flowDepth { ... }` is `SETTING_VALUE`, "flowDepth needs a value, an Int: with flowDepth 16 { ... }".
 
 | Setting | Value | Default | Meaning |
 |---|---|---|---|
 | `domain` | a domain, or a list | none | The domains whose names are in scope (see [Domains](#domains)). Read when checking; nested blocks add. |
 | `scope` | a condition over classes | `App` | Which classes the code relations list (below). |
-| `callDepth` | `Int`, at least 0 | 8 | How deeply dataflow follows nested calls: summaries nest this deep, and `flow` walks this many callers up. |
 | `flowDepth` | `Int`, at least 1 | 16 | How deeply `flow` reads objects made at one place nested in each other on a path (a tree a constructor builds); past it the walk stops with a `FLOW_CUT` naming the setting, and the result is partial. A cycle ends whatever the depth. |
 | `ignoreDeadCode` | `Bool` | `false` | Whether code the analysis can't show runs is ignored (below). |
-| `timeout` | `Int` seconds, at least 0 | 60 | How long a statement may run before it stops with what it finished (below); 0 is no limit. |
+| `timeout` | `Int` seconds, at least 0 | 60 | How long a statement may run before it stops with what it finished (below); 0 is no limit. It is the only cost bound on summaries and on `flow`'s walk up through callers. |
+| `verbosity` | `short` or `full` | `short` | How a result shows call sites and the places evidence names (below). Display only: it changes no answer. |
 | `assumptions` | a configuration, or a list | none | Switches on [assumption configurations](#assumptions). |
 
-`callDepth`, `flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`, which reads them, is still the spring domain's.
-`timeout` is the language's own, as `domain` is.
+`flowDepth` and `ignoreDeadCode` are registered by the code built-in, so they need no domain; `flow`, which reads them, is still the spring domain's.
+`timeout` and `verbosity` are the language's own, as `domain` is.
 The spring domain registers no settings of its own.
 
 **`scope`** is a condition over the classpath's classes, as `select * from <classes> where <condition>` would choose them:
@@ -967,7 +1085,7 @@ On the deadline the statement stops at its next cancellation check (as a cancel 
 
 The result has the warning `TIMEOUT`, saying the statement stopped after N s and the rows after these weren't read, and its header names the timeout (`under timeout 1`); a statement that finished in time names no timeout, whatever it was.
 A cancel (Esc in the TUI) still cancels with no rows.
-The bounds of each mechanism (`callDepth`, `flowDepth`, `flow`'s step budget) still apply inside it.
+The bound of each mechanism (`flowDepth`) still applies inside it.
 Priming's warming statements run with no deadline.
 
 ```
@@ -994,19 +1112,46 @@ diagnostic WARNING TIMEOUT: exists stopped after 1 s, its timeout, with no TRUE 
 
 How many rows a timed-out statement has found depends on the machine: the three-way join above finds one row for each method in the time it reads every pair of methods.
 
-**A result says which settings it was computed under**: those the relations and functions it read depend on, after its summary line (`-- 3 rows, complete, under callDepth 8, scope App: ...`), so an absence under `App` doesn't read as an absence everywhere.
+**`verbosity`** says how a result shows a call site (a `CallSite` value, in `m.calls`, a flow's `route` and `legs`) and the place after `@` on each `because` and `diagnostic` line.
+`short`, the default, abbreviates each package to its first letter, names a method without its descriptor and a place by its line: `f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long)`.
+Where two classes a result shows would then print alike, the package segment closest to the class name is written out, then the next, until they don't (`f.route.OrderService`, `f.rest.OrderService`).
+Where two methods a result shows would print alike because their parameter types share simple names, those types are written as classes are (`a.b.Util#m(j.u.Date)`, `a.b.Util#m(j.s.Date)`).
+Where two places in different methods would print alike (overloads declared on one line), each names its method's parameters (`a.b.Util#go(int):4`, `a.b.Util#go(String):4`), written as classes are if their simple names agree too.
+So two different call sites never print alike, but for two calls of one method at one line in one method: a `finally` block javac copies, or the same call written twice on a line, which `full` tells apart by their offsets.
+Nothing is written out where nothing would print alike.
+`full` prints binary names and JVM descriptors, with the bytecode offset.
+Method, type and field values print in full either way, as a query writes them, and so does the text of evidence itself.
+It is display only: rows, their order, `str()` and JSON output are the same under both, and no result header names it.
+A front end's own option overrides it: `bprobe --verbosity` ([the CLI](cli.md)).
+
+```
+from method m, m.calls c where m.owner == fixture.route.OrderService and m.name == "cached" select c
+with verbosity full {
+    from method m, m.calls c where m.owner == fixture.route.OrderService and m.name == "cached" select c
+}
+```
+
+```
+-- 1 row, complete, under scope App: c
+f.r.OrderService#cached:18 -> f.r.OrderRepository#findById(Long)
+
+-- 1 row, complete, under scope App: c
+fixture.route.OrderService#cached(Ljava/lang/Long;)Lfixture/route/Order;:18@5 -> fixture.route.OrderRepository#findById(java.lang.Long)
+```
+
+**A result says which settings it was computed under**: those the relations and functions it read depend on, after its summary line (`-- 3 rows, complete, under scope App: ...`), so an absence under `App` doesn't read as an absence everywhere.
 A statement that reads no setting says nothing.
 `timeout` is named only where it stopped the statement.
 `--with` on the command line gives settings to every statement (see [the CLI](cli.md)).
 
 ```
-with domain spring, ignoreDeadCode, callDepth 10 {
+with domain spring, ignoreDeadCode {
     from method m, m.calls c where m.owner.simpleName == "GreetingController" select c.target, targets(c)
 }
 ```
 
 ```
--- 2 rows, complete, under callDepth 10, ignoreDeadCode, scope App: c.target | targets(c)
+-- 2 rows, complete, under ignoreDeadCode, scope App: c.target | targets(c)
 java.lang.Object#new() | [java.lang.Object#new()]
 …
 ```
@@ -1104,7 +1249,7 @@ Code is read in an SSA IR that class files are lifted into, where a phi merges a
   Unreachable code has no sites.
   None for a method without code; partial (`UNREADABLE_CLASSES`, `UNREADABLE_CODE`) when its class or code can't be read.
 - `m.callers`, outside `with domain spring`, is the call sites in the application's code whose instruction names `m`, or names it through a subtype that inherits it (a call naming an override isn't one: only dispatch reaches that), constructors only by their own class, lambda bodies' and bridges' code included, whatever the `scope`.
-  Under `with domain spring` it also follows Spring's dispatch (see [domains](domains.md)).
+  Under a domain that contributes a dispatch (`with domain spring`) it is instead the call sites whose call may run `m`, as the dispatch says: the call graph `reaches` walks, reversed, so `m.callers` and `reaches` agree (see [domains](domains.md)).
   Partial where a method's code, or a supertype a reference is resolved through, can't be read.
 
 **`FieldAccess`** (`a`): `method` (`Method`), `field` (`Field`: as the instruction names it), `kind` (`READ` or `WRITE`) and `location` (`Location`).
@@ -1156,10 +1301,10 @@ select m, reaches(m, RestClient#get(..))
 ```
 -- 3 rows, complete, under scope App: m | reaches(m, RestClient#get(..))
 fixture.reach.ReachController#fetch(java.lang.String) | TRUE
-    because reaches org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ fixture.reach.ReachController#fetch(Ljava/lang/String;)Ljava/lang/String;:35@5
+    because reaches org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#fetch(java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ f.r.ReachController#fetch:35
 fixture.reach.ReachController#each(java.util.List) | UNKNOWN
-    because may reach org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#each(java.util.List) -> fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
-    because the step to fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) is unknown: a lambda is made here: its body runs where the function object is called, which isn't read @ fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;:57@11
+    because may reach org.springframework.web.client.RestClient#get(..): fixture.reach.ReachController#each(java.util.List) -> fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) -> fixture.reach.Directory#lookup(java.lang.String) -> fixture.reach.Gateway#call(java.lang.String) -> org.springframework.web.client.RestClient#get() @ f.r.ReachController#each:57
+    because the step to fixture.reach.ReachController#lambda$each$0(java.lang.StringBuilder, java.lang.String) is unknown: a lambda is made here: its body runs where the function object is called, which isn't read @ f.r.ReachController#each:57
 fixture.reach.ReachController#local(java.lang.String) | FALSE
 ```
 
@@ -1224,6 +1369,7 @@ le.query:1:30: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a 
 | `EXPECTED_TYPE_NAME` | `#` after something other than a type name. |
 | `EXPECTED_SOURCE_OR_SINK`, `EXPECTED_ENDPOINT` | A `flow` with neither; an endpoint that isn't a method reference, call or subquery. |
 | `EXPECTED_SINK` | `param` or `return` with no sink. |
+| `EXPECTED_WAYPOINT` | `and` or `or` between waypoints not followed by one (`through ...` or a parenthesised group). |
 | `EXPECTED_INT` | No index after `param`. |
 | `RETURN_AND_PARAM` | A sink with both `return` and `param`. |
 | `EXPECTED_SETTING_VALUE` | A setting's value is malformed. |
@@ -1261,6 +1407,8 @@ le.query:1:30: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a 
 | `RECURSION_NOT_SUPPORTED` | A definition that calls itself. |
 | `NO_FLOW` | No domain in scope says what `flow` means. |
 | `FLOW_SUBJECT`, `FLOW_PARAM` | A subject that is neither a field nor a class; `param n` or `return` on a sink of parameters. |
+| `TYPE_MISMATCH` (waypoint) | A `through` that selects neither `Method`s nor `CallSite`s (parameters included). |
+| `WAYPOINT_NAME_UNBOUND` | A waypoint named (`as n`) in a flow no `from` binds directly (a bare `flow`, a definition's body), or under a domain whose flow rows don't say which call crossed each waypoint. |
 | `UNKNOWN_FILE`, `UNKNOWN_DEFINITION`, `IMPORTED_ERRORS`, `IMPORT_CYCLE` | `import def` problems (see [Importing definitions](#importing-definitions-from-another-file)). |
 | `INVALID_REGEX` | A literal pattern given to `matches` that isn't a Java regular expression. |
 | `LITERAL_CLASS_ABSENT` (warning) | A literal class name the scan has no class for. |
@@ -1280,6 +1428,7 @@ The engine's own:
 | `UNVERIFIED_VERSION` | info | The scan can't tell whether a relation's strategies apply to it. |
 | `STOPPED_AT_MATCH` | info | An `exists` stopped at its first TRUE row. |
 | `TIMEOUT` | warning | The statement stopped at its `timeout`; the rows it finished are its result, partial (see [Settings](#settings)). |
+| `STACK_OVERFLOW` | warning | The statement ran out of Java stack; the rows it found before are its result, partial, and an `exists` with no TRUE row is `UNKNOWN`. Other statements are unaffected. |
 | `STRATEGY_FAILED` | error | A fact strategy threw; its relation's rows are partial. |
 | `RELATION_CYCLE` | error | Relations whose strategies read each other; the rows are partial. |
 
@@ -1290,9 +1439,12 @@ The code built-in's and `flow`'s:
 | `SCOPE_UNMATCHED` | The `scope` matches no class. |
 | `UNREADABLE_CLASSES`, `UNREADABLE_CODE` | A class, or a method's code, can't be read or lifted; what depends on it is partial. |
 | `NO_CODE_INDEX` | The scan has no index of the application's code to read call sites from. |
-| `FLOW_CUT`, `FLOW_DEPTH`, `FLOW_UNMODELLED`, `FLOW_BUDGET` | Why a `flow` result is partial (see [`flow`](#flow)). |
+| `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | Why a `flow` result is partial (see [`flow`](#flow)). |
+| `TIMEOUT` (warning, from `flow`) | A `flow` reached the statement's `timeout`: the routes found before it, shortest first, are the result, partial (see [Routes and waypoints](#routes-and-waypoints)). |
+| `SUMMARY_CYCLE` | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered (info); a `flow` that reads what one returned is partial (see [`flow`](#flow)). |
+| `SUMMARY_DEPTH` | A recursion cycle longer than 256 methods, or than the summaries a caller's thread with a small stack holds (the message says so): summaries nest that deep inside it, so its calls past that are unanswered (info); a `flow` that reads what one returned is partial. |
 
-The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `UNRESOLVED_CALLS` from `m.callers` under the domain; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
+The spring domain's include `TRACE_HANDED`, `TRACE_UNFIXED`, `TRACE_CUT` and `TRACE_DROPPED` (warnings, each making its chain partial), `TRACE_READ_PAST` (info) and `TRACE_UNREAD_MATCHER` (warning); `UNREADABLE_ANNOTATIONS` and `MALFORMED_SPEL` from `annotation`; `PATH_PREFIX_UNREAD`, `ROUTER_UNREAD` and `CUSTOMIZER_UNREAD`; `PROPERTY_DEPRECATED` and `PROPERTY_REMOVED` from the config files.
 They are explained with the relations that report them in [domains](domains.md).
 
 ### Loading a scan

@@ -144,12 +144,12 @@ select s.name
 from scoped s
 where within(s)
 select s.name
--- 0 rows, complete, under callDepth 1, scope ["b", "c"]: s.name
+-- 0 rows, complete, under maxDepth 1, scope ["b", "c"]: s.name
 
 from item i
 where within(i)
 select i.name
--- 2 rows, complete, under callDepth 8: i.name
+-- 2 rows, complete, under maxDepth 8: i.name
 "a"
 "b"
 
@@ -159,7 +159,7 @@ select k.name
 -- 3 rows, partial: k.name
 "A"
 "B"  [UNKNOWN]
-    because B's supertypes are incomplete @ com.example.B
+    because B's supertypes are incomplete @ c.e.B
 "Base"
 
 from klass k
@@ -186,40 +186,66 @@ select k.name
 flow Base#name
 source Base#load(..)
 sink Base#save(String) param 0
--- 1 row, complete, under callDepth 8: flow
+-- 1 row, complete, under maxDepth 8: flow
 test.Base#name from test.Base#load(..) to test.Base#save(String) param 0 depth 8
 
 flow Base
 sink (from klass k where k == Base select k)
--- 1 row, partial, under callDepth 3: flow
+-- 1 row, partial, under maxDepth 3: flow
 test.Base to [A, B, Base] depth 3
 
 flow Base#name
 sink (from klass k where k.name == "none" select k)
--- 1 row, partial, under callDepth 8: flow
+-- 1 row, partial, under maxDepth 8: flow
 test.Base#name to [] depth 8
 
 from (flow Base#name sink Base#save(..)) f
 select f.text
--- 1 row, complete, under callDepth 8: f.text
+-- 1 row, complete, under maxDepth 8: f.text
 "test.Base#name to test.Base#save(..) depth 8"
 
 flow Base#name
 sink Base#load(..) return
--- 1 row, complete, under callDepth 8: flow
+-- 1 row, complete, under maxDepth 8: flow
 test.Base#name to test.Base#load(..) return depth 8
 
 flow Base#name
 source (from klass k select k.name)
 sink Base#load(..) return
--- 1 row, partial, under callDepth 8: flow
+-- 1 row, partial, under maxDepth 8: flow
 test.Base#name from params [A, B, Base] to test.Base#load(..) return depth 8
 
 flow Base#name
 source Base#load(..)
 sink (from klass k select k.name)
--- 1 row, partial, under callDepth 8: flow
+-- 1 row, partial, under maxDepth 8: flow
 test.Base#name from test.Base#load(..) to params [A, B, Base] depth 8
+
+flow Base#name
+source Base#load(..)
+through Base#save(..)
+through (from klass k where k == Base select k)
+sink Base#save(String) param 0
+-- 1 row, partial, under maxDepth 8: flow
+test.Base#name from test.Base#load(..) via test.Base#save(..) via [A, B, Base] to test.Base#save(String) param 0 depth 8
+
+flow Base#name
+through (from klass k select 7)
+sink Base#load(..) return
+-- 1 row, partial, under maxDepth 8: flow
+test.Base#name via calls [7, 7, 7] to test.Base#load(..) return depth 8
+
+from (flow Base#name source Base#load(..) through Base#save(..) as saved (through (from klass k select 7) as seven or through Base#load(..) as loaded) sink Base#save(String)) f
+select f.text, saved, seven, loaded
+-- 1 row, partial, under maxDepth 8: f.text | saved | seven | loaded
+"test.Base#name from test.Base#load(..) via test.Base#save(..) via (calls [7, 7, 7] or test.Base#load(..)) to test.Base#save(String) depth 8" | "test.Base#save(..)" | "calls [7, 7, 7]" | UNKNOWN  [UNKNOWN]
+    because the route crossed no call at waypoint loaded: it took another alternative @ -
+
+from (flow Base#name source Base#load(..) through Base#save(..) as saved sink Base#save(String)) f
+where saved == "test.Base#save(..)"
+select f
+-- 1 row, complete, under maxDepth 8: f
+test.Base#name from test.Base#load(..) via test.Base#save(..) to test.Base#save(String) depth 8
 
 from mark m
 select m.klass, m.direct
@@ -276,7 +302,7 @@ select k.name, m.direct
 "A" | TRUE
 "B" | TRUE
 "B" | FALSE
-diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ c.e.B
 
 from klass k, k.marks m
 where m == @Marker
@@ -284,12 +310,12 @@ select k.name, m.level
 -- 2 rows, partial: k.name | m.level
 "A" | 1
 "B" | 2
-diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ c.e.B
 
 exists klass k, k.marks m
 where m === @Other
 -- TRUE, partial
-diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ com.example.B
+diagnostic WARNING MARKS_PARTIAL: B's supertypes are incomplete @ c.e.B
 diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 exists klass k, k.marks m

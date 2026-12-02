@@ -105,7 +105,7 @@ from methodSecurityTemplates t
 select t.expanded, t.basis, t.bean, t.type
 -- 1 row, complete: t.expanded | t.basis | t.bean | t.type
 FALSE | VERSION | "" | UNKNOWN
-    because no template support before 6.3: PrePostTemplateDefaults and AnnotationTemplateExpressionDefaults are absent (6.2.8) @ org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration
+    because no template support before 6.3: PrePostTemplateDefaults and AnnotationTemplateExpressionDefaults are absent (6.2.8) @ o.s.s.c.a.m.c.PrePostMethodSecurityConfiguration
 
 from type t, t.annotation a
 where a == @EnableMethodSecurity

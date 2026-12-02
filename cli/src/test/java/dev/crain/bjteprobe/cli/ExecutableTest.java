@@ -115,6 +115,32 @@ class ExecutableTest {
         assertThat(usage.err()).isEqualTo("bprobe: --sources needs at least one path (see bprobe --help)\n");
     }
 
+    /**
+     * A flow through a chain of 1000 calls (each fixture's generated {@code fixture.deep.Chain}), run by the executable
+     * with no JVM options of the user's: it answers as the chain of 3 does, and the statement after it reads as usual.
+     * The default Java stack holds about 160 nested summaries; bprobe evaluates on a thread with a stack of its own.
+     */
+    @Test
+    void aChainOf1000CallsAnswersWithTheDefaultJvmOptions() throws Exception {
+        for (dev.crain.bjteprobe.testkit.Fixture fixture : Fixtures.all()) {
+            Path classpath = Cli.classpath(fixture, "deep", dir);
+            String flow = "from (flow fixture.deep.Account#secret source fixture.deep.AccountRepository#findById(..) sink fixture.deep.DeepController#%s(..)"
+                    + " return) f select f.start, f.kind\n";
+            Cli.write(dir.resolve("q.query"), "with domain spring {\n" + flow.formatted("deep") + flow.formatted("shallow")
+                    + "from method m where m.owner == fixture.deep.Chain and m.name == \"d999\" select m\n}\n");
+            Process ran = run("", List.of(EXECUTABLE.toString(), "--sources", classpath.toString(), "--query-file", "q.query"));
+            assertThat(ran.err()).as(fixture.name()).isEmpty();
+            assertThat(ran.status()).as(fixture.name()).isZero();
+            List<String> results = List.of(ran.out().split("\n\n"));
+            assertThat(results).as(fixture.name()).hasSize(3);
+            String deep = results.get(0).substring(results.get(0).indexOf("\n-- ")).replace("#deep", "#ENDPOINT").replaceAll("@Chain#d999@L\\d+", "@Chain#LAST");
+            String shallow = results.get(1).substring(results.get(1).indexOf("\n-- ")).replace("#shallow", "#ENDPOINT")
+                    .replaceAll("@Chain#s2@L\\d+", "@Chain#LAST");
+            assertThat(deep).as(fixture.name()).contains("-- 1 row, complete").isEqualTo(shallow);
+            assertThat(results.get(2)).as(fixture.name()).contains("-- 1 row, complete");
+        }
+    }
+
     /** The AOT cache :cli:bprobeAot trains, beside the executable. */
     static final Path CACHE = Path.of(EXECUTABLE + ".aot");
 

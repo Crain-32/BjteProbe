@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.crain.bjteprobe.classfile.Inputs;
 import dev.crain.bjteprobe.code.MethodRef;
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
 import dev.crain.bjteprobe.codequery.CodeFacts;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.core.Tri;
@@ -114,7 +114,7 @@ class ProxiesTest {
         assertThat(outside.rows(scan.scan())).isEmpty();
 
         // With a handle of another spring area (spring.beans), the verbose print lists each area the names come from:
-        // spring.dataflow too, whose reading of m.callers the plain print's `with domain spring` brings in.
+        // spring.dataflow too, whose dispatch shapes m.callers, as the plain print's `with domain spring` brings it in.
         Var<Bean> b = BeanFacts.BEAN.as("b");
         Query<Row1<MethodRef>> beans = from(b, m, c).where(b.get(Bean.NAME).eq("auditPort").and(m.subtypeOf(handler.method("invoke"))))
                 .select(c.get(CodeTypes.CALL_METHOD));
@@ -127,22 +127,23 @@ class ProxiesTest {
     }
 
     /**
-     * Under the domain m.callers is partial where the class hierarchy left a call unresolved: Shape#area, called on a
-     * parameter, has five implementations, past the resolution's bound of four, so the call may run Circle#area
-     * without being listed as its caller (UNRESOLVED_CALLS). With three, the call is listed. Outside the domain the
-     * declared graph is complete: no instruction names Circle#area.
+     * Under the domain m.callers is the call graph's steps reversed: where the spring domain's call resolution gave up
+     * (Shape#area, called on a parameter, has five implementations, past its bound of four), its dispatch answers
+     * nothing and the class hierarchy lists every implementation, so the call is Circle#area's caller, UNKNOWN, and the
+     * result complete. With three the domain lists them itself. Outside the domain no instruction names Circle#area.
      */
     @Test
-    void callersUnderTheDomainArePartialWhereTheHierarchyGaveUp(@TempDir Path dir) throws IOException {
+    void callersUnderTheDomainFollowTheHierarchyWhereTheDomainGaveUp(@TempDir Path dir) throws IOException {
         String query = "with domain spring { from method m, m.callers c where m == probe.Circle#area(..) select c.method }";
         String declared = "from method m, m.callers c where m == probe.Circle#area(..) select c.method";
         scan = shapes(dir.resolve("five"), 5);
         Result five = Queries.run("t", query, scan.scan()).results().getLast();
-        assertThat(five.completeness()).isEqualTo(dev.crain.bjteprobe.core.Completeness.PARTIAL);
-        assertThat(five.diagnostics()).extracting(diagnostic -> diagnostic.code()).contains("UNRESOLVED_CALLS");
-        assertThat(rows(query)).isEmpty();
+        assertThat(five.completeness()).isEqualTo(dev.crain.bjteprobe.core.Completeness.COMPLETE);
+        assertThat(five.diagnostics()).extracting(diagnostic -> diagnostic.code()).doesNotContain("UNRESOLVED_CALLS");
+        assertThat(five.render()).contains("probe.Painter#draw(probe.Shape)  [UNKNOWN]");
         Result outside = Queries.run("t", declared, scan.scan()).results().getLast();
         assertThat(outside.completeness()).isEqualTo(dev.crain.bjteprobe.core.Completeness.COMPLETE);
+        assertThat(outside.render()).doesNotContain("Painter");
         scan.close();
         scan = shapes(dir.resolve("three"), 3);
         assertThat(rows(query)).containsExactly("probe.Painter#draw(probe.Shape)");

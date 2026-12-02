@@ -26,7 +26,7 @@ from twice x select x
 def truth(i: Item) = exists item j where j == i
 from truth(i) x select x
 from item i where twice(i) select i
-with callDepth "deep" { exists item i }
+with maxDepth "deep" { exists item i }
 with depth 3 { exists item i }
 def item() = from item j select j
 from klass k where k == Nope select k
@@ -35,8 +35,8 @@ from item i where i === Base select i
 from klass k where k === @Other select k
 from klass k where k == Base#name select k
 with scope Many { exists item i }
-with callDepth All { exists item i }
-with callDepth 3, callDepth 4 { exists item i }
+with maxDepth All { exists item i }
+with maxDepth 3, maxDepth 4 { exists item i }
 flow 1 sink Base#run(..)
 flow Base#name sink (from item i select i)
 flow Base#name sink (from klass k select k.name) param 1
@@ -72,7 +72,7 @@ from item i select i.name, count() groupedBy i.name orderedBy i.size
 from item i where count() == 1 select i
 from item i select count(i)
 def count() = from item i select i
-with callDepth 1 and 2 { exists item i }
+with maxDepth 1 and 2 { exists item i }
 from mark m where m == @Marker select m.level(@Marker)
 from mark m where m == @Marker select m.level(Marker)
 from shape s select s
@@ -105,4 +105,11 @@ from mark m where m == @Marker and contains(m.tags, "x") select m
 from item i where startsWith(i.size, "1") select i
 from item i where endsWith(i.name) select i
 from item i where matches(i.name, "[a-") select i
-with callDepth { exists item i }
+with maxDepth { exists item i }
+// A waypoint is methods or call sites, not parameters (Strings, in this toy flow).
+flow Base#name source Base#load(..) through (from klass k select k.name) sink Base#save(..)
+// A waypoint's name binds beside a flow's variable: not on a bare flow, nor twice, nor as the variable's own name.
+flow Base#name source Base#load(..) through Base#save(..) as saved sink Base#save(..)
+from (flow Base#name source Base#load(..) through Base#save(..) as f sink Base#save(..)) f select f
+from (flow Base#name source Base#load(..) through Base#save(..) as s or through Base#load(..) as s sink Base#save(..)) f select s
+from klass k, (flow Base#name source Base#load(..) through Base#save(..) as k sink Base#save(..)) f select k

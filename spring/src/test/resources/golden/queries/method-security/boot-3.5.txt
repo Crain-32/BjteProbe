@@ -109,9 +109,9 @@ from methodSecurityTemplates t
 select t.expanded, t.basis, t.bean, t.type
 -- 2 rows, complete: t.expanded | t.basis | t.bean | t.type
 FALSE | DEFAULT | "" | UNKNOWN
-    because without a template defaults bean, placeholders in meta-annotations are left as written @ org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration
+    because without a template defaults bean, placeholders in meta-annotations are left as written @ o.s.s.c.a.m.c.PrePostMethodSecurityConfiguration
 TRUE | DECLARED | "templateDefaults" | org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults
-    because the bean templateDefaults turns template expansion on @ fixture.methodsecurity.templates.TemplateConfig#templateDefaults()Lorg/springframework/security/core/annotation/AnnotationTemplateExpressionDefaults;
+    because the bean templateDefaults turns template expansion on @ f.m.t.TemplateConfig#templateDefaults
 
 from type t, t.annotation a
 where a == @EnableMethodSecurity

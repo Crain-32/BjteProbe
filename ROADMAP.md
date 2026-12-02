@@ -58,7 +58,6 @@ This needs a Kotlin fixture first: the engine's handling of Kotlin lambdas, `Int
 - Type annotations in the code model, for JSpecify `@Nullable` and Kotlin nullability.
 - Reading multi-release jar overlays.
 - Join planning: bucketing every binding of a join (not only the last), reordering bindings, and pushing `where` conjuncts down; and hashing `==` between an entity and a type.
-- Order-independent summaries for recursive call cycles, so an answer never depends on which method was analysed first.
 - Typed keys for relation, strategy and diagnostic ids.
 - The platform-detection SPI in `core`, over `core`'s own types (a class-presence function and the artifact coordinates), with `code` adapting an `Input` to it.
 

@@ -149,8 +149,12 @@ public final class Plan {
      * The rows of a {@code flow}. A bare {@code flow} statement is a {@link Select} of these rows, one column, so a
      * definition can return them and {@code from (flow ...) f} can bind them.
      */
-    public record FlowRows(FlowDef<?> flow, Value subject, Optional<Endpoint> source, Optional<Endpoint> sink, Optional<Integer> param,
-            boolean returns) implements Source {
+    public record FlowRows(FlowDef<?> flow, Value subject, Optional<Endpoint> source, List<Endpoint> through, FlowDef.Shape shape,
+            Optional<Endpoint> sink, Optional<Integer> param, boolean returns) implements Source {
+        public FlowRows {
+            through = List.copyOf(through);
+        }
+
         @Override
         public QType<?> element() {
             return flow.row();
@@ -158,10 +162,14 @@ public final class Plan {
     }
 
     /**
-     * A flow's source or sink: a method reference, or the rows of a definition or subquery selecting methods (or, for a
-     * source, parameters).
+     * A flow's source, waypoint or sink: a method reference, or the rows of a definition or subquery selecting methods
+     * (or, for a source or a sink, parameters; for a waypoint, call sites).
      */
-    public sealed interface Endpoint permits MethodReference, MethodRows, ParameterRows {
+    public sealed interface Endpoint permits MethodReference, MethodRows, ParameterRows, CallRows {
+    }
+
+    /** A waypoint's rows: the schema's call sites. */
+    public record CallRows(Source calls) implements Endpoint {
     }
 
     public record ParameterRows(Source parameters) implements Endpoint {
@@ -285,8 +293,12 @@ public final class Plan {
     /**
      * {@code list[index]}: the element at {@code index}, of type {@code type}; none past the end, which drops the row
      * where it is selected. In a comparison, an element past the end doesn't exist: it equals nothing ({@link Equals}).
+     * An element the list holds with no value is UNKNOWN, {@code unset} saying why when given.
      */
-    public record Element(Value list, long index, QType<?> type) implements Value {
+    public record Element(Value list, long index, QType<?> type, Optional<String> unset) implements Value {
+        public Element(Value list, long index, QType<?> type) {
+            this(list, index, type, Optional.empty());
+        }
     }
 
     /**

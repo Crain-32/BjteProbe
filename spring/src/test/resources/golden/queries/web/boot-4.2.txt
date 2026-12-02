@@ -2,25 +2,25 @@ from mvcPathMatching m
 select m.dialect, m.dialect.kind, m.dialect.trailingSlash, m.dialect.suffixPatterns, m.dialect.caseSensitive, m.basis, m.key, m.value, m.source, m.reason
 -- 1 row, complete: m.dialect | m.dialect.kind | m.dialect.trailingSlash | m.dialect.suffixPatterns | m.dialect.caseSensitive | m.basis | m.key | m.value | m.source | m.reason
 PATH_PATTERN | PATH_PATTERN | FALSE | FALSE | TRUE | DEFAULT | "spring.mvc.pathmatch.matching-strategy" | "" | org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Pathmatch#matchingStrategy | "Boot 4.2 doesn't configure path matching (spring.mvc.pathmatch.matching-strategy is deprecated and can only be path-pattern-parser): Spring MVC's PathPatternParser, with no trailing-slash or suffix option"
-    because WebMvcProperties.MatchingStrategy has only PATH_PATTERN_PARSER, and nothing reads it (4.2.0) @ org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$Pathmatch#matchingStrategy
-    because AbstractHandlerMapping has a new PathPatternParser (6.0.0 to 7.1.0) @ org.springframework.web.servlet.handler.AbstractHandlerMapping#patternParser
-    because PathPatternParser has no matchOptionalTrailingSeparator, and RequestMappingHandlerMapping neither useTrailingSlashMatch nor useSuffixPatternMatch (7.0.0, 7.1.0) @ org.springframework.web.util.pattern.PathPatternParser
-    because PathPatternParser.caseSensitive defaults to true (5.3.31 to 7.1.0) @ org.springframework.web.util.pattern.PathPatternParser#caseSensitive
+    because WebMvcProperties.MatchingStrategy has only PATH_PATTERN_PARSER, and nothing reads it (4.2.0) @ o.s.b.w.a.WebMvcProperties$Pathmatch#matchingStrategy
+    because AbstractHandlerMapping has a new PathPatternParser (6.0.0 to 7.1.0) @ o.s.w.s.h.AbstractHandlerMapping#patternParser
+    because PathPatternParser has no matchOptionalTrailingSeparator, and RequestMappingHandlerMapping neither useTrailingSlashMatch nor useSuffixPatternMatch (7.0.0, 7.1.0) @ o.s.w.u.p.PathPatternParser
+    because PathPatternParser.caseSensitive defaults to true (5.3.31 to 7.1.0) @ o.s.w.u.p.PathPatternParser#caseSensitive
 
 from antPathMatching a
 select a.dialect, a.basis, a.source, a.reason
 -- 1 row, complete: a.dialect | a.basis | a.source | a.reason
 ANT | DEFAULT | org.springframework.util.AntPathMatcher#doMatch | "AntPathMatcher: case-sensitive; a trailing slash must agree, after ** too"
-    because doMatch checks that pattern and path both end in a slash, or neither, after ** too (6.0.0 to 7.1.0, gh-27506) @ org.springframework.util.AntPathMatcher#doMatch
-    because AntPathMatcher.caseSensitive defaults to true (5.3.31 to 7.1.0) @ org.springframework.util.AntPathMatcher#caseSensitive
+    because doMatch checks that pattern and path both end in a slash, or neither, after ** too (6.0.0 to 7.1.0, gh-27506) @ o.s.u.AntPathMatcher#doMatch
+    because AntPathMatcher.caseSensitive defaults to true (5.3.31 to 7.1.0) @ o.s.u.AntPathMatcher#caseSensitive
 
 from webfluxPathMatching w
 select w.dialect, w.basis, w.basePathKey, w.basePath, w.source, w.reason
 -- 1 row, complete: w.dialect | w.basis | w.basePathKey | w.basePath | w.source | w.reason
 PATH_PATTERN | DEFAULT | "spring.webflux.base-path" | "" | org.springframework.web.reactive.handler.AbstractHandlerMapping#patternParser | "WebFlux always matches with a PathPatternParser, no trailing slash"
-    because WebFlux's AbstractHandlerMapping has a new PathPatternParser (5.3.31 to 7.1.0) @ org.springframework.web.reactive.handler.AbstractHandlerMapping#patternParser
-    because PathPatternParser has no trailing-separator option (7.0.0, 7.1.0) @ org.springframework.web.util.pattern.PathPatternParser#matchOptionalTrailingSeparator
-    because PathPatternParser.caseSensitive defaults to true (5.3.31 to 7.1.0) @ org.springframework.web.util.pattern.PathPatternParser#caseSensitive
+    because WebFlux's AbstractHandlerMapping has a new PathPatternParser (5.3.31 to 7.1.0) @ o.s.w.r.h.AbstractHandlerMapping#patternParser
+    because PathPatternParser has no trailing-separator option (7.0.0, 7.1.0) @ o.s.w.u.p.PathPatternParser#matchOptionalTrailingSeparator
+    because PathPatternParser.caseSensitive defaults to true (5.3.31 to 7.1.0) @ o.s.w.u.p.PathPatternParser#caseSensitive
 
 from property p
 select p.key, p.name, p.document.file

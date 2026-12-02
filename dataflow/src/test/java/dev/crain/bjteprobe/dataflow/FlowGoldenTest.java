@@ -78,30 +78,36 @@ class FlowGoldenTest {
     }
 
     /**
-     * A summary computed near the depth cut must not be cached and reused at a shallower depth, or a method's
-     * flow depended on which methods were asked about before it. Fresh, forward and reverse must agree, at the
-     * default depth and at one where far more calls are cut.
+     * Summaries are computed one recursion cycle at a time, so neither a method's flow nor its summary depends on which
+     * methods were asked about before it, recursive cycles included (the reach source set's {@code Recursion}). Fresh,
+     * forward and reverse must agree, over every source set but the deep one.
      */
-    @Test
-    void summariesDontDependOnTheOrderMethodsAreAsked() {
-        for (Fixture fixture : List.of(Fixtures.named("boot-4.2"), Fixtures.named("boot-2.7"))) {
-            CodeIndex index = index(fixture.main());
-            List<MethodInfo> methods = index.applicationTypes().stream().flatMap(type -> type.methods().stream()).toList();
-            for (int depth : new int[] {8, 3}) {
-                Summaries.Options options = Summaries.Options.DEFAULTS.withMaxDepth(depth);
-                java.util.function.Supplier<Summaries> summaries = () -> new Summaries(index, new ChaResolver(index, options.maxTargets()),
-                        JdkModels.all(), options);
-                java.util.Map<MethodInfo, String> fresh = new java.util.LinkedHashMap<>();
-                methods.forEach(method -> fresh.put(method, summaries.get().analyze(method.ref()).map(Flow::render).orElse("")));
-                Summaries one = summaries.get();
-                java.util.Map<MethodInfo, String> forward = new java.util.LinkedHashMap<>();
-                methods.forEach(method -> forward.put(method, one.analyze(method.ref()).map(Flow::render).orElse("")));
-                Summaries other = summaries.get();
-                java.util.Map<MethodInfo, String> reverse = new java.util.LinkedHashMap<>();
-                methods.reversed().forEach(method -> reverse.put(method, other.analyze(method.ref()).map(Flow::render).orElse("")));
-                assertThat(forward).as(fixture.name() + " forward, depth " + depth).containsExactlyInAnyOrderEntriesOf(fresh);
-                assertThat(reverse).as(fixture.name() + " reverse, depth " + depth).containsExactlyInAnyOrderEntriesOf(fresh);
+    @ParameterizedTest
+    @FixtureSource
+    void summariesDontDependOnTheOrderMethodsAreAsked(Fixture fixture) {
+        for (Fixture.SourceSet sourceSet : fixture.sourceSets().values()) {
+            if (sourceSet.name().equals("deep")) {
+                // A fresh search per method is quadratic over its chain of 1000: DeepChainTest reads long chains in
+                // either order.
+                continue;
             }
+            CodeIndex index = index(sourceSet);
+            List<MethodInfo> methods = index.applicationTypes().stream().flatMap(type -> type.methods().stream()).toList();
+            java.util.function.Supplier<Summaries> summaries = () -> new Summaries(index, new ChaResolver(index, Summaries.Options.DEFAULTS.maxTargets()),
+                    JdkModels.all(), Summaries.Options.DEFAULTS);
+            java.util.function.BiFunction<Summaries, MethodInfo, String> read = (with, method) -> with.analyze(method.ref()).map(Flow::render)
+                    .orElse("") + " | " + with.summary(method.ref()).map(summary -> summary.returned() + " " + summary.writes() + " "
+                            + summary.gaps().stream().map(Gap::render).toList()).orElse("");
+            java.util.Map<MethodInfo, String> fresh = new java.util.LinkedHashMap<>();
+            methods.forEach(method -> fresh.put(method, read.apply(summaries.get(), method)));
+            Summaries one = summaries.get();
+            java.util.Map<MethodInfo, String> forward = new java.util.LinkedHashMap<>();
+            methods.forEach(method -> forward.put(method, read.apply(one, method)));
+            Summaries other = summaries.get();
+            java.util.Map<MethodInfo, String> reverse = new java.util.LinkedHashMap<>();
+            methods.reversed().forEach(method -> reverse.put(method, read.apply(other, method)));
+            assertThat(forward).as(fixture.name() + "-" + sourceSet.name() + " forward").containsExactlyInAnyOrderEntriesOf(fresh);
+            assertThat(reverse).as(fixture.name() + "-" + sourceSet.name() + " reverse").containsExactlyInAnyOrderEntriesOf(fresh);
         }
     }
 

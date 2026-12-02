@@ -16,6 +16,7 @@ import dev.crain.bjteprobe.query.schema.MemberRef;
 import dev.crain.bjteprobe.query.schema.Prim;
 import dev.crain.bjteprobe.query.schema.QType;
 import dev.crain.bjteprobe.query.schema.UnionType;
+import dev.crain.bjteprobe.code.calls.Reachability;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,7 +40,7 @@ public final class CodeFunctions {
      * up); FALSE only where the walk from {@code a} completed without reaching {@code b}. Library methods are ends: a
      * path reaches one where application code on it calls it. {@code reaches(m, m)} is TRUE only through a cycle.
      *
-     * <p>Outside every domain the calls are dispatched by the class hierarchy ({@link CallGraph}); under a domain
+     * <p>Outside every domain the calls are dispatched by the class hierarchy ({@link dev.crain.bjteprobe.code.calls.CallGraph}); under a domain
      * that contributes a {@link DispatchContributor} (the spring domain's {@code targets(c)}), by that domain. What
      * {@code a} reaches is walked once per scan, start, and dispatch in scope with what it reads
      * ({@link DispatchContributor#key}), and each {@code b} tested against it, so a join over {@code b} doesn't walk
@@ -89,15 +90,11 @@ public final class CodeFunctions {
 
     /** {@code from}'s reach under the dispatches in scope, walked once per scan, start and what the dispatches read. */
     static Reachability.Reach reach(MethodRef from, FunctionContext context, CodeIndex index) {
-        List<DispatchContributor> dispatches = DispatchContributor.active(context.domains());
         List<Object> key = new ArrayList<>();
         key.add(MEMO);
         key.add(from);
-        for (DispatchContributor dispatch : dispatches) {
-            key.add(dispatch);
-            key.add(dispatch.key(context));
-        }
-        return context.memo(List.copyOf(key), () -> Reachability.walk(from, new CallGraph(context, dispatches, index)));
+        key.addAll(CallGraphs.key(context));
+        return context.memo(List.copyOf(key), () -> Reachability.walk(from, CallGraphs.of(context, index)));
     }
 
     /** Whether a method of {@code type} is one of {@code owner}'s: the same class, or a subtype. */

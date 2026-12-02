@@ -21,22 +21,22 @@ A result's header names the settings it was computed under.
 
 | Setting | Default | What it bounds | Past it |
 |---|---|---|---|
-| `callDepth` | 8 (at least 0) | How deeply dataflow follows nested calls: method summaries nest this deep, and `flow` walks this many callers up from where a value is used | The value is cut (`SUMMARY_DEPTH`, `FLOW_CUT`), and a `flow` result is `partial` |
 | `flowDepth` | 16 (at least 1) | How deeply `flow` reads objects made at one allocation site nested inside each other on a path (a tree a constructor builds). A cycle stops on its own: an object met again inside itself isn't read again | The walk stops there with `FLOW_CUT`, and the result is `partial` |
 | `scope` | `App` | Which classes code relations look at: `App` (the application's classes), `All` (libraries too), a package such as `"com.acme.*"`, or a word a domain defines (`Beans`) | Classes outside the scope aren't read; an absence is stated "under scope App" |
 | `ignoreDeadCode` | off | Off, code the analysis can't show runs still counts as code that may run. On, it contributes nothing | Not a bound; listed because it changes answers |
 | `timeout` | 60 seconds (at least 0; 0 is no limit) | How long one statement may run, whatever it reads | The statement stops at its next cancellation check and keeps what it finished: a `select`'s rows so far, a grouped `select`'s groups so far with each `count()` UNKNOWN, an `exists` with no TRUE row UNKNOWN; the result is `partial`, with `TIMEOUT` |
 
-`callDepth` and `flowDepth` are defined in `CodeSchema`, `scope` in `CodeScope`, `ignoreDeadCode` and `timeout` in `Schema`.
+`flowDepth` is defined in `CodeSchema`, `scope` in `CodeScope`, `ignoreDeadCode` and `timeout` in `Schema`.
 A timed-out result is the rows found in the time given, not a sample: which rows they are depends on the order the statement reads them, and on how fast the machine is, so the same statement under a short timeout may return different rows on different runs.
 Nothing a timeout stops is ever FALSE.
 
-A chain twelve calls deep, at the default `callDepth` and at 13, in a query:
+A chain twelve calls deep has no bound of its own: summaries and `flow`'s walk up through callers go as far as the code does, so the statement completes at the default.
+`flowDepth` bounds only objects of one allocation site nested in each other, and the header names it:
 
 ```
 with domain spring {
 flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
-with callDepth 13 {
+with flowDepth 32 {
     flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
 }
 }
@@ -46,12 +46,13 @@ with callDepth 13 {
 $ bprobe --sources boot-4.2.classpath --query-file depth.query
 flow fixture.lineage.Leaf#salary
 source fixture.lineage.Chain#hop12(..)
--- 0 rows, partial, under callDepth 8, flowDepth 16: flow
-diagnostic INFO FLOW_CUT: The value at Chain#start's return was cut (summary depth 8 at Chain#hop9); the subject may be in it @ …
+-- 1 row, complete, under flowDepth 16: flow
+fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
+    because Leaf.salary read from Chain#hop12()@Chain#hop11@L55 in Chain#start @ …
 
 flow fixture.lineage.Leaf#salary
 source fixture.lineage.Chain#hop12(..)
--- 1 row, complete, under callDepth 13, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 32: flow
 fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
     because Leaf.salary read from Chain#hop12()@Chain#hop11@L55 in Chain#start @ …
 ```
@@ -60,9 +61,9 @@ The same, for every statement, from the command line:
 
 ```
 $ echo 'with domain spring { flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..) }' \
-    | bprobe --sources boot-4.2.classpath --with 'callDepth 13'
+    | bprobe --sources boot-4.2.classpath --with 'flowDepth 32'
 …
--- 1 row, complete, under callDepth 13, flowDepth 16: flow
+-- 1 row, complete, under flowDepth 32: flow
 ```
 
 A value under the minimum is an error:
@@ -72,7 +73,7 @@ $ bprobe --sources app.jar --with 'flowDepth 0' < q.query
 <--with>:1:11: error SETTING_VALUE: flowDepth is at least 1, not 0
 ```
 
-Raising a bound costs time and memory: deeper summaries are computed for every call that reaches them.
+Raising a bound costs time and memory: a deeper `flowDepth` reads more of every object it meets.
 
 ### Fixed bounds
 
@@ -86,7 +87,9 @@ These are constants in the code, most with their reason in the Javadoc beside th
 | Fixpoint passes in one method | 100 | `NO_FIXPOINT` warning | `Dataflow.MAX_PASSES` |
 | Field path in a value's source | 4 fields | The path is kept to 4 and marked `cut` | `Source.MAX_PATH` |
 | Targets of one virtual call (class hierarchy) | 4 | The call is unknown | `Summaries.Options.DEFAULTS`, `ChaResolver` |
-| Summary nesting outside `flow` | 8 | `Cut` and `SUMMARY_DEPTH` | `Summaries.Options.DEFAULTS` |
+| Rounds to settle one recursion cycle of summaries | 4 widen, 12 give up | From round 4 a call inside the cycle answers with what the callee returns made opaque (keeping its sources); a cycle not settled after 12 rounds leaves its calls unanswered, with `SUMMARY_CYCLE` (info), and a `flow` that reads what one of them returned is `partial` | `Summaries.WIDEN_AFTER`, `Summaries.MAX_ROUNDS` |
+| Summaries computed one inside another on the stack | 256, or fewer on a thread whose stack can't hold that many | The search starts again from the method it reached, so a chain of any length is read through; only a recursion cycle longer than the bound is cut, its calls past the bound unanswered, with `SUMMARY_DEPTH` (info). `bprobe`, the TUI and primes evaluate on threads with a 32 MiB stack (`EngineThreads`), which holds 256; on a caller's own thread with a smaller stack, where the stack runs out first the search starts again with half the depth it reached as the bound, for that thread from then on | `Summaries.MAX_NESTING`, `EngineThreads.STACK_BYTES` |
+| Times `flow` follows a value round one recursive method | 3 | The fourth time round isn't followed, with `FLOW_CYCLE` (info), and the result is `partial` | `FlowSearch` |
 | Helpers and lambdas a grammar trace follows into | 6 deep | A `CUT` step on the trace | `Tracer.MAX_NESTING` |
 | Placeholder keys followed through each other's values | 32 | `PLACEHOLDER_TOO_DEEP`, unresolved | `Environment.MAX_HOPS` |
 | Resolved placeholder value | 65,536 characters | `PLACEHOLDER_TOO_LONG`, unresolved | `Environment.MAX_LENGTH` |
@@ -129,10 +132,10 @@ $ echo 'with domain spring { from condition c select c.bean.name, c.text, holds(
     | bprobe --sources boot-4.2.classpath
 …
 "cloudOnlyService" | "@Conditional(value={fixture.config.OnCloud.class})" | UNKNOWN
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 …
 "fixtureClock" | "@ConditionalOnMissingBean(…)" | UNKNOWN
-    because @ConditionalOnMissingBean is decided by the running application @ fixture.autoconfig.FixtureAutoConfiguration#fixtureClock()…
+    because @ConditionalOnMissingBean is decided by the running application @ f.a.FixtureAutoConfiguration#fixtureClock
 ```
 
 ### Versions the scan can't pin down
@@ -224,6 +227,8 @@ Each is a bug.
 - **Answers are per scan.** Each source is its own scan, and a statement reads one scan; there are no joins across scans.
   Comparing services means comparing the outputs.
 - **A very deeply nested expression** (about 20,000 parentheses) overflows the parser's stack and ends in an internal error (exit 3) rather than a query error.
+- **A statement that runs out of Java stack** while it is evaluated keeps the rows it found before, partial, with the warning `STACK_OVERFLOW`; an `exists` is `UNKNOWN`, and the other statements and scans keep their results.
+  Summaries nested deep never get there (they start again under a lower bound); what does is recursion elsewhere that a very deep structure drives.
 - **Out of memory exits with status 1** ("the query has errors") and a JVM stack trace.
   Nothing is written until every statement finishes, and text output is built as one string, so a very large result needs memory for all of it.
 
@@ -246,6 +251,9 @@ Each is a bug.
 
 - The JDK calling back into application objects is missed: `hashCode`/`equals` in `HashMap.put`, `toString` in `String.valueOf`, a comparator, `String.join` over an application `Iterable`, copy constructors, `addAll`, `List.copyOf`.
   Where the override writes, the answer is `TRUE` and should not be sure.
+- A `flow`'s route, with a sink alone (no source), starts where the value is first seen in the analysed code, so the calls a repository read was returned across before that aren't in it: `route` is `[]` for a handler that reads the repository itself.
+- A `flow`'s route lists the calls a value moved between methods through (returned across, passed down through), not the calls it goes into and comes back out of, such as a helper returning it.
+- A method as a `through` waypoint matches a call that runs that method, not a value merely being in it.
 - `flow` misses an application override of a JDK method that reads its receiver (a `HashMap` subclass whose `values()` reads `get("k")`).
 - A non-bean object's field holding a lambda of an application interface.
 - The grammar tracer follows an application helper by the method named, not its overrides.
@@ -253,8 +261,14 @@ Each is a bug.
 - A value through a call that gave up isn't summarised: `flow` reports it `DERIVED`, `TRUE`.
 - A JDK proxy handler's argument isn't a `flow` source.
 - `flow` doesn't follow a value one method stores in the heap (a field, a library's collection) and another reads back, and an object holding the subject counts by its static type only (a parameter declared `Object` doesn't).
-- Summaries are context-insensitive and cached as first computed.
-  A summary computed under the depth cut stays cut when reached at a shallower depth, and a summary inside a recursive cycle depends on which method was asked first, so in such code results can depend on query order (they are deterministic for a given order).
+- Summaries are context-insensitive.
+  Summaries have no depth bound; those of a recursive cycle are solved together, so a summary is the same whichever method was asked first, but a cycle that doesn't settle (`SUMMARY_CYCLE`) leaves the calls inside it unanswered.
+  With a `flow`'s source tracked, a cycle of 7 or more methods usually doesn't settle, so a route round it is missed; the result is partial, with `SUMMARY_CYCLE`, where a value the flow reads was returned by one of those calls.
+  What such a call stores in an object it was given is lost too, and that alone doesn't make the result partial.
+  A recursion cycle longer than 256 methods is cut where summaries nest 256 deep (`SUMMARY_DEPTH`), and what it answers then depends on which of its methods was asked first.
+  On a caller's thread whose stack holds fewer than 256 nested summaries (the Java API on a thread with a small stack), a cycle longer than what the stack holds is cut there too, and the diagnostic says so; what was read with it cut is kept for that statement only, so a thread with a larger stack reads the cycle whole.
+  `flow` stops following a value round a recursive method after three times (`FLOW_CYCLE`), so a flow only a fourth time round would show is missed, and the result says partial.
+  A route that goes round a recursion cycle whose summaries take more than 4 rounds to settle (one of three methods or more) is `DERIVED`, not `DIRECT`: from round 4 the calls inside the cycle answer with values made opaque, which keep their sources and routes but not that the value is the subject itself.
 - The heap is flow-insensitive and keyed by allocation site: a field stored twice (two values in one constructor, say) reads as either value, not the last one written.
 - Objects returned by one factory method share its allocation site, so two of them share heap fields.
 - Writes made inside lambdas a model applies (`Optional.map`, stream functions, `forEach`) are dropped, and a constructor's writes to objects other than the one it builds are never seen.
@@ -373,7 +387,6 @@ Details and figures are in [performance](performance.md).
   A library calling back through a parameter declared `Object`, through reflection (Spring calling a handler, an event listener, a `@Scheduled` method), or through an object it holds from earlier (a listener registered elsewhere) isn't read, so `reaches` can answer FALSE where such a callback reaches `b`.
 - `reaches` reads no method model, so a function object a JDK or Reactor call is known to call (`list.forEach(x -> ..)`) is UNKNOWN through the lambda, not TRUE, and every lambda of a functional interface a library method takes is a possible callback, whether or not it is the one given.
 - `reaches` treats every call in reached code as made: a call behind a branch that can't be taken still counts.
-- Under the spring domain `m.callers` still follows `targets(c)` through its own index, not the `DispatchContributor` that `reaches` uses.
 
 ### Autowiring and generics
 

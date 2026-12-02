@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.crain.bjteprobe.classfile.Inputs;
 import dev.crain.bjteprobe.code.MethodRef;
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
 import dev.crain.bjteprobe.codequery.CodeFacts;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.query.Queries;
@@ -77,8 +77,8 @@ class DeadCodeObjectsTest {
         assertThat(rows("with ignoreDeadCode { with domain spring { " + CARRY + " } }")).isEqualTo(ON);
 
         // The header says when it is on, and only then.
-        assertThat(result("with domain spring, ignoreDeadCode { " + CARRY + " }").render()).contains("-- 3 rows, complete, under callDepth 8, ignoreDeadCode, scope App:");
-        assertThat(result("with domain spring { " + CARRY + " }").render()).contains("-- 3 rows, complete, under callDepth 8, scope App:");
+        assertThat(result("with domain spring, ignoreDeadCode { " + CARRY + " }").render()).contains("-- 3 rows, complete, under ignoreDeadCode, scope App:");
+        assertThat(result("with domain spring { " + CARRY + " }").render()).contains("-- 3 rows, complete, under scope App:");
         // By default, the reason for the UNKNOWN names the dead code.
         assertThat(result("with domain spring { " + CARRY + " }").render()).contains("ParcelRelay.carrier is assigned parameter 0 of "
                 + "fixture.handmade.RelayMaker#relayFor(fixture.handmade.Carrier), which makes a ParcelRelay itself, with new, and what its callers "

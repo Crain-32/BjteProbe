@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.crain.bjteprobe.classfile.Inputs;
 import dev.crain.bjteprobe.code.MethodRef;
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
 import dev.crain.bjteprobe.codequery.CodeFacts;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.query.Queries;
@@ -90,7 +90,7 @@ class AutoconfiguredTest {
                 with domain spring, assumptions neither { %s assuming autoconfigured("TransactionAutoConfiguration") }
                 """.formatted(calls);
         assertThat(rows(split)).containsExactly("\"save\" | TRUE | [@Transactional REQUIRED]");
-        assertThat(header(split)).isEqualTo("-- 1 row, complete, under callDepth 8, scope App, assumptions neither = notAutoconfigured(\"DataSourceAutoConfiguration\"): "
+        assertThat(header(split)).isEqualTo("-- 1 row, complete, under scope App, assumptions neither = notAutoconfigured(\"DataSourceAutoConfiguration\"): "
                 + "c.target.name | proxied(c) | advice(c)");
         // In one statement, both sides of one class are one intent stated twice, as are its simple and binary names.
         assertThat(errors("with domain spring { " + calls + " assuming notAutoconfigured(\"TransactionAutoConfiguration\"), "
@@ -106,17 +106,17 @@ class AutoconfiguredTest {
                 assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")
                 with domain spring, assumptions noTx { %s }
                 """.formatted(calls);
-        assertThat(header(noTxText)).isEqualTo("-- 1 row, complete, under callDepth 8, scope App, assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\"): "
+        assertThat(header(noTxText)).isEqualTo("-- 1 row, complete, under scope App, assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\"): "
                 + "c.target.name | proxied(c) | advice(c)");
         assertThat(Queries.run("t", noTxText, scan.scan()).results().getLast().render()).contains("\n\"save\" | FALSE | []\n");
         // The statement's own assuming is in its text, so the header doesn't repeat it; a block's, wholly replaced, is left out.
         assertThat(header("""
                 assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")
                 with domain spring, assumptions noTx { %s assuming autoconfigured("TransactionAutoConfiguration") }
-                """.formatted(calls))).isEqualTo("-- 1 row, complete, under callDepth 8, scope App: c.target.name | proxied(c) | advice(c)");
+                """.formatted(calls))).isEqualTo("-- 1 row, complete, under scope App: c.target.name | proxied(c) | advice(c)");
         assertThat(header("assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\")\n"
                 + "with domain spring, assumptions noTx { exists method m, m.calls c where m == probe.Caller#run(..) and proxied(c) }"))
-                .isEqualTo("-- FALSE, complete, under callDepth 8, scope App, assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\")");
+                .isEqualTo("-- FALSE, complete, under scope App, assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\")");
 
         String beans = "from bean b where b.name == \"probeBean\" or b.name == \"onTx\" select b.name, enabled(b) orderedBy b.name";
         assertThat(rows("with domain spring { " + beans + " }")).containsExactly("\"onTx\" | UNKNOWN", "\"probeBean\" | TRUE");
@@ -150,7 +150,7 @@ class AutoconfiguredTest {
                         .select(c.get(CodeTypes.CALL_TARGET).get(CodeTypes.METHOD_NAME), Proxies.PROXIED.call(c), Proxies.ADVICE.call(c))));
         assertThat(nested.toText()).contains("with domain spring, assumptions [noTx, noDataSource] {");
         assertThat(nested.evaluate(scan.scan()).render()).contains("\"save\" | FALSE | []")
-                .contains("-- 1 row, complete, under callDepth 8, scope App, assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\"); "
+                .contains("-- 1 row, complete, under scope App, assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\"); "
                         + "assumptions noDataSource = notAutoconfigured(\"DataSourceAutoConfiguration\"): ");
     }
 

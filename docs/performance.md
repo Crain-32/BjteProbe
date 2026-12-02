@@ -18,7 +18,7 @@ real    0m2.257s
 $ head -3 targets.out
 from method m, m.calls c
 select targets(c)
--- 798 rows, complete, under callDepth 8, scope App: targets(c)
+-- 798 rows, complete, under scope App: targets(c)
 ```
 
 That run was one fixture generation's main source set.
@@ -193,7 +193,7 @@ What keeps this cheap:
   The TUI calls it on its loader thread after each scan loads, before priming.
 - **`Queries.prime(scan)`** builds ahead of time what a statement would build on first use, through each domain's `Primer`.
   The spring domain's primer, `CallSiteIndex`, has two parts:
-  - **Indexing.** It builds the call-site index that the first `targets(c)`, `proxied(c)`, `advice(c)` or sink-only `flow` needs, one application method at a time, and then `m.callers`' index (the call-site index reversed).
+  - **Indexing.** It builds the call-site index that the first `targets(c)`, `proxied(c)`, `advice(c)` or sink-only `flow` needs, one application method at a time, and then `m.callers`' index (the call graph reversed).
     A statement that arrives meanwhile gets the scan after the current method, builds whatever it still needs, and then the prime carries on.
   - **Warming.** It runs `from method m, m.calls c select targets(c)` once and drops the result.
     If a user statement starts on the scan, the warming is dropped for good.
@@ -202,8 +202,12 @@ What keeps this cheap:
   `Prime.progress()` reports units done and in all.
   The TUI shows this as `indexing (n/m)` and then `ready`.
   It primes each scan in the background (`--no-index` turns this off), on a pool of at most five threads, so several scans prime in parallel.
-- **The flow search** follows each value at most `callDepth` callers up, with a step budget of 50,000 per search (`FlowSearch.BUDGET`).
-  A search that hits the budget answers partial rather than running on.
+- **The flow search** follows each value up through callers with no depth bound and no step budget; the statement's `timeout` is its only cost bound.
+  Where the walk comes round to a recursive method again it follows the value as an opaque value of its sources, and a value still changing a fourth time round isn't followed (`FLOW_CYCLE`), so a search ends rather than running on.
+- **Summaries nested deep** start again from the method they reached every 256 levels, so a chain of N calls costs about N²/256 extra steps.
+  A cold `bprobe` flow through a chain of 1000 calls takes about 1.5 s, against 0.5 s through one of 10, reading the 1000 methods included.
+  `bprobe`, the TUI and primes run statements on threads with a 32 MiB stack, which is address space reserved, not memory used, until a statement goes that deep.
+  On a caller's thread with a smaller stack the first overflow lowers the bound for that thread, so later deep searches restart more often instead.
 
 ### Cancellation costs little
 

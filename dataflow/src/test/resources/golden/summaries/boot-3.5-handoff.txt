@@ -766,7 +766,7 @@ fixture.handoff.held.AdminChains#configureEach(Ljava/util/Map;)V
 
 fixture.handoff.held.AdminChains#apply(Lfixture/handoff/held/ChainHolder;)V
   call L23 p0(holder).ChainHolder#getHttp()
-  call L23 oneof(oneof(p0(holder).val$outer.Map#get("holders").[] | p0(holder).val$outer.[].[]).ChainHolder#getHttp() | p0(holder).http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
+  call L23 oneof(opaque(returned by 1#getHttp, which calls itself){Map#get()@1#getHttp@L95.[], Map#get()@1#getHttp@L95.[].http, Map#get()@1#getHttp@L95.[].val$outer.[].[].(cut), p0(holder).val$outer.[].[]} | p0(holder).http | p0(holder).val$outer.Map#get("holders").[].http | p0(holder).val$outer.[].[].http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
 
 fixture.handoff.held.AdminChains#lambda$configureEach$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
   call L18 p0(http).HttpSecurity#securityMatcher(String[]{0: "/b/**"})
@@ -950,7 +950,7 @@ fixture.handoff.held.HeldConfig$1#getHttp()Lorg/springframework/security/config/
   call L95 this.val$outer.Map#get("holders")
   call L95 oneof(this.val$outer.Map#get("holders") | this.val$outer.[]).List#get(0)
   call L95 oneof(this.val$outer.Map#get("holders").[] | this.val$outer.[].[]).ChainHolder#getHttp()
-  returns oneof(oneof(oneof(this.val$outer.Map#get("holders").[].val$outer | this.val$outer.[].[].val$outer).Map#get("holders").[] | this.val$outer.Map#get("holders").[].val$outer.[].[] | this.val$outer.[].[].val$outer.[].[]).ChainHolder#getHttp() | this.val$outer.Map#get("holders").[].http | this.val$outer.[].[].http)
+  returns oneof(oneof(this.val$outer.Map#get("holders").[].val$outer | this.val$outer.[].[].val$outer).Map#get("holders").[].http | opaque(returned by 1#getHttp, which calls itself){Map#get()@1#getHttp@L95.[], Map#get()@1#getHttp@L95.[].http, Map#get()@1#getHttp@L95.[].val$outer.[].[].(cut), this.val$outer.[].[]} | this.val$outer.Map#get("holders").[].http | this.val$outer.Map#get("holders").[].val$outer.[].[].http | this.val$outer.[].[].http | this.val$outer.[].[].val$outer.[].[].http)
 
 fixture.handoff.shapes.ChainThrown#<init>()V
   call L10 this.RuntimeException#<init>("chain")

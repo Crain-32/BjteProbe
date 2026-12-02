@@ -25,6 +25,12 @@ fixture {
     // Call paths for the code built-in's reaches(a, b) (fixture.reach): its own scan, read by ReachesTest only, so the
     // main application's answers don't move.
     sourceSet("reach", release = 17, standalone = true)
+    // Flow paths from endpoints to a repository through a cache (fixture.route): its own scan, so the main
+    // application's answers don't move.
+    sourceSet("route", release = 17, standalone = true)
+    // A call chain of 1000 methods, longer than summaries nest on one Java stack, beside one of 3 (fixture.deep): its own
+    // scan, read by DeepChainFlowTest and the executable's test only. Chain.java is generated (ChainSourcesTask).
+    sourceSet("deep", release = 17, standalone = true)
 }
 
 dependencies {
@@ -64,4 +70,18 @@ dependencies {
     "beanparityImplementation"("javax.inject:javax.inject:1")
     // The reach application (fixture.reach): MVC, and a RestClient for its outbound call.
     "reachImplementation"("org.springframework.boot:spring-boot-starter-web")
+    // The route application (fixture.route): MVC, Spring Data Commons for Repository; caching is in spring-context.
+    "routeImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "routeImplementation"("org.springframework.data:spring-data-commons")
+    // The deep application (fixture.deep): MVC, Spring Data Commons for Repository.
+    "deepImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "deepImplementation"("org.springframework.data:spring-data-commons")
 }
+
+// fixture.deep's Chain: 1000 calls one inside another, generated rather than written out.
+val deepChain = tasks.register<bjteprobe.ChainSourcesTask>("deepChainSources") {
+    packageName.set("fixture.deep")
+    length.set(1000)
+    output.set(layout.buildDirectory.dir("generated/sources/deepChain"))
+}
+sourceSets.named("deep") { java.srcDir(deepChain) }

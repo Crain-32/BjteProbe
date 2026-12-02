@@ -45,7 +45,16 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
-    record Result(MethodRef method, Site site) implements Source {
+    /** A call's result; {@code through} as {@link Val.Call#through}: the calls it was returned across, not rendered. */
+    record Result(MethodRef method, Site site, List<Site> through) implements Source {
+        public Result {
+            through = List.copyOf(through);
+        }
+
+        public Result(MethodRef method, Site site) {
+            this(method, site, List.of());
+        }
+
         @Override
         public String render() {
             return method.owner().simpleName() + "#" + method.name() + "()@" + site.render();

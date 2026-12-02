@@ -52,6 +52,17 @@ public non-sealed class Term<V> implements OrderKey {
         return left.binary(op, right);
     }
 
+    /**
+     * A name the query binds without a variable of its own over a source, such as a flow's named waypoint
+     * ({@code through e as cache}), of type {@code type}.
+     */
+    public static <V> Term<V> named(String name, QType<V> type) {
+        if (!dev.crain.bjteprobe.query.text.Parser.isName(name)) {
+            throw new IllegalArgumentException("'" + name + "' can't be a name in a query");
+        }
+        return new Term<>(new Expr.Name(name), type, List.of());
+    }
+
     /** A literal: a string, a number, a boolean, or a type symbol (written {@code @Name}). */
     public static <V> Term<V> literal(V value, QType<V> type) {
         return new Term<>(type == Builtins.TYPE_REF ? TypeRef.node(Schema.installed().symbols().shortestName((TypeSym) value))

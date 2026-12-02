@@ -31,10 +31,10 @@ class SpringDomainTest {
                 .filter(name -> schema.registrations(name).stream().anyMatch(entry -> entry.domain().isEmpty())).toList();
         assertThat(builtIns).containsExactly("type", "method", "field");
         assertThat(schema.domainOf(schema.setting("scope").orElseThrow())).isEmpty();
-        // callDepth is the dataflow engine's precision, which knows nothing of Spring: a built-in, as scope is.
-        assertThat(schema.domainOf(schema.setting("callDepth").orElseThrow())).isEmpty();
-        // So is flowDepth, how deeply flow reads objects nested in their own kind.
+        // flowDepth, how deeply flow reads objects nested in their own kind, is the dataflow engine's precision, which
+        // knows nothing of Spring: a built-in, as scope is. Summaries have no depth setting.
         assertThat(schema.domainOf(schema.setting("flowDepth").orElseThrow())).isEmpty();
+        assertThat(schema.setting("callDepth")).isEmpty();
         assertThat(schema.domainOf(schema.flow().orElseThrow())).contains(Domain.of("spring.dataflow"));
         assertThat(schema.domainOf(schema.assumption("profiles").orElseThrow())).contains(Domain.of("spring.environment"));
         // The library domains spring includes are domains of their own, each its module's.
@@ -63,7 +63,7 @@ class SpringDomainTest {
         assertThat(problems("from type t where t has @Configuration select t").getFirst().code()).isEqualTo("UNKNOWN_FUNCTION");
         // The code built-in needs nothing, and one area is enough for its own names.
         assertThat(problems("from type t, method m where m.owner == t select t.name, m.name")).isEmpty();
-        assertThat(problems("with callDepth 3 { exists type t }")).isEmpty();
+        assertThat(problems("with callDepth 3 { exists type t }")).extracting(Problem::code).containsExactly("UNKNOWN_SETTING");
         assertThat(problems("with flowDepth 32 { exists type t }")).isEmpty();
         assertThat(problems("with flowDepth 0 { exists type t }")).extracting(Problem::message).singleElement().asString()
                 .contains("flowDepth is at least 1, not 0");

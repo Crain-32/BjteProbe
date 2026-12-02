@@ -330,13 +330,13 @@ class TuiTest {
     @Test
     void withTheFlagsTheIndexAlsoPrimesTheirSettingsAndStatementsSeeThem() {
         Cli.write(dir.resolve("q.query"), QUERY);
-        try (TuiDriver tui = TuiDriver.start(dir, "--sources", boot42.toString(), "--query-file", "q.query", "--with", "domain spring, callDepth 3",
+        try (TuiDriver tui = TuiDriver.start(dir, "--sources", boot42.toString(), "--query-file", "q.query", "--with", "domain spring, ignoreDeadCode",
                 "--assume", "profiles(\"mail\")")) {
             Tui.Snapshot ready = tui.awaitReady();
             assertThat(ready.scans().getFirst().primes()).hasSize(2);
             tui.key(KeyType.F5);
             TuiRunner.Outcome outcome = tui.awaitOutcome(1);
-            Cli.Ran expected = oneShot("--sources", boot42.toString(), "--query-file", "q.query", "--with", "domain spring, callDepth 3", "--assume",
+            Cli.Ran expected = oneShot("--sources", boot42.toString(), "--query-file", "q.query", "--with", "domain spring, ignoreDeadCode", "--assume",
                     "profiles(\"mail\")");
             assertThat(outcome.out()).isEqualTo(expected.out());
             assertThat(outcome.err()).isEqualTo(expected.err());

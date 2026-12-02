@@ -1,10 +1,11 @@
 package dev.crain.bjteprobe.codequery;
 
-import dev.crain.bjteprobe.code.MethodRef;
-import dev.crain.bjteprobe.core.Fact;
+import dev.crain.bjteprobe.code.calls.CallSite;
+import dev.crain.bjteprobe.code.calls.Dispatch;
 import dev.crain.bjteprobe.query.schema.Domains;
 import dev.crain.bjteprobe.query.schema.FunctionContext;
 import java.util.ArrayList;
+import dev.crain.bjteprobe.code.calls.CallGraph;
 import java.util.List;
 import java.util.Optional;
 import java.util.ServiceLoader;
@@ -12,12 +13,14 @@ import java.util.ServiceLoader;
 /**
  * A domain's answer to which methods a call site may run, for the code built-in's {@code reaches(a, b)}, found with a
  * {@link ServiceLoader}. Outside every domain the engine's own answer is the class hierarchy's; a domain that knows
- * better (the spring domain knows which bean is injected into a field) contributes its answer here, and the walk, which
- * lives once in the engine ({@link CodeFunctions#REACHES}), follows it wherever that domain is in scope.
+ * better (the spring domain knows which bean is injected into a field) contributes its answer here, and the engine's
+ * one call graph ({@link CallGraph}: {@code reaches}, {@code m.callers}, and the calls {@code flow} may follow) takes
+ * it wherever that domain is in scope. A statement binds the contributors in scope to its settings and assumptions
+ * as the graph's {@link Dispatch} ({@link CallGraphs#dispatch}).
  *
  * <p><b>Java only.</b> An implementation is a Java class, listed in
  * {@code META-INF/services/dev.crain.bjteprobe.codequery.DispatchContributor}, as a {@link LiveCodeContributor} is. A
- * query sees only its effect, the calls {@code reaches} follows.
+ * query sees only its effect, the calls {@code reaches}, {@code m.callers} and {@code flow} follow.
  *
  * <p><b>Every method, or nothing.</b> An answer lists every method the call may run, and may list some it can't; a
  * contributor that can't list them all (its own resolution gave up) answers nothing, and the class hierarchy answers.
@@ -51,18 +54,7 @@ public interface DispatchContributor {
      * Every method {@code call} may run, or empty to leave the call to the class hierarchy (where this contributor
      * can't list them all). Library methods in the list are ends: the walk doesn't read their code.
      */
-    Optional<Targets> targets(CallSite call, FunctionContext context);
-
-    /**
-     * Every method a call may run, as a contributor says it.
-     *
-     * @param methods the methods it may run, as {@code targets(c)} gives them: TRUE where each may run (several, each
-     *                a branch, with an {@code AMBIGUOUS} note), UNKNOWN with the reason where each may or may not; its
-     *                assumptions are what that rests on. An empty list that is UNKNOWN is a call that may run what it
-     *                names, or nothing
-     */
-    record Targets(Fact<List<MethodRef>> methods) {
-    }
+    Optional<Dispatch.Targets> targets(CallSite call, FunctionContext context);
 
     /** Every {@link DispatchContributor} on the class path, found once with {@link ServiceLoader}. */
     static List<DispatchContributor> installed() {

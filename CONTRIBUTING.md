@@ -81,7 +81,8 @@ If you change the evaluator, the dataflow or the call-site index, please run the
 
 - Keep commits to reviewable steps that each build and pass their tests.
 - Write commit messages that say what changed and why, in plain words.
-- Pull requests are merged with a merge commit rather than squashed, so your individual commits stay in the history.
+- `main` keeps a linear history, so `git bisect` stays simple: pull requests need one approving review and are merged by rebase, or squashed where a commit doesn't build and pass on its own.
+  Bring your branch up to date by rebasing it onto `main` rather than merging `main` into it.
 - Java code uses 4-space indentation and 120-column lines.
   Javadoc on public types should say what they mean, not how they came about.
 - Documentation is written one sentence per line, so a pull request's diff shows exactly which sentences changed.

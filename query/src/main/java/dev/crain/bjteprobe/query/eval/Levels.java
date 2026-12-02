@@ -359,11 +359,13 @@ final class Levels {
             }
             case Plan.FlowRows flow -> {
                 names.addAll(variables(flow.subject()));
-                Stream.concat(flow.source().stream(), flow.sink().stream()).forEach(endpoint -> names.addAll(switch (endpoint) {
-                    case Plan.MethodReference reference -> variables(reference.method());
-                    case Plan.MethodRows methods -> outside(methods.methods());
-                    case Plan.ParameterRows parameters -> outside(parameters.parameters());
-                }));
+                Stream.of(flow.source().stream(), flow.through().stream(), flow.sink().stream()).flatMap(each -> each)
+                        .forEach(endpoint -> names.addAll(switch (endpoint) {
+                            case Plan.MethodReference reference -> variables(reference.method());
+                            case Plan.MethodRows methods -> outside(methods.methods());
+                            case Plan.ParameterRows parameters -> outside(parameters.parameters());
+                            case Plan.CallRows calls -> outside(calls.calls());
+                        }));
             }
             case Plan.Invalid ignored -> {
             }

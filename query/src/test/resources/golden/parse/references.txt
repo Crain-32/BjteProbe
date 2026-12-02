@@ -53,6 +53,59 @@ Document imports=[]
       source: MethodRef type="com.acme.Repo" name="find"
       sink: MethodRef type="RestTemplate" name="exchange"
   statements[4]: Run
+    query: Flow param=1 returns=false assuming=[]
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      through: InOrder
+        parts[0]: Waypoint
+          endpoint: MethodRef type="com.acme.Cache" name="get"
+        parts[1]: Waypoint
+          endpoint: Invoke function="cached" args=[]
+        parts[2]: Waypoint
+          endpoint: Subquery
+            query: Select groupedBy=[] orderedBy=[] assuming=[]
+              from: From
+                bindings[0]: Binding name="m"
+                  source: Relation name="method"
+              columns[0]: Name name="m"
+      sink: MethodRef type="RestTemplate" name="exchange"
+  statements[5]: Run
+    query: Flow param=1 returns=false assuming=[]
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      through: InOrder
+        parts[0]: Waypoint name="cache"
+          endpoint: Invoke function="cached" args=[]
+        parts[1]: Waypoint name="get"
+          endpoint: MethodRef type="com.acme.Cache" name="get"
+      sink: MethodRef type="RestTemplate" name="exchange"
+  statements[6]: Run
+    query: Flow param=1 returns=false assuming=[]
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      through: AnyOf
+        parts[0]: InOrder
+          parts[0]: Waypoint name="cache"
+            endpoint: Invoke function="cached" args=[]
+          parts[1]: Waypoint
+            endpoint: MethodRef type="com.acme.Cache" name="get"
+        parts[1]: Waypoint name="hop"
+          endpoint: Invoke function="hops" args=[]
+      sink: MethodRef type="RestTemplate" name="exchange"
+  statements[7]: Run
+    query: Flow param=1 returns=false assuming=[]
+      subject: FieldRef type="com.acme.Orders" name="total"
+      source: MethodRef type="com.acme.Repo" name="find"
+      through: InOrder
+        parts[0]: Waypoint
+          endpoint: MethodRef type="com.acme.Cache" name="get"
+        parts[1]: AnyOf
+          parts[0]: Waypoint name="cache"
+            endpoint: Invoke function="cached" args=[]
+          parts[1]: Waypoint name="hop"
+            endpoint: Invoke function="hops" args=[]
+      sink: MethodRef type="RestTemplate" name="exchange"
+  statements[8]: Run
     query: Flow returns=false assuming=[]
       subject: Get attribute="Orders"
         target: Get attribute="acme"
@@ -66,7 +119,7 @@ Document imports=[]
               left: Name name="m"
               right: MethodRef type="RestTemplate" name="exchange"
           columns[0]: Name name="m"
-  statements[5]: Definition name="outbound" params=[]
+  statements[9]: Definition name="outbound" params=[]
     body: Select groupedBy=[] orderedBy=[] assuming=[]
       from: From
         bindings[0]: Binding name="m"
@@ -75,13 +128,13 @@ Document imports=[]
           left: Name name="m"
           right: MethodRef type="RestTemplate" name="exchange"
       columns[0]: Name name="m"
-  statements[6]: Run
+  statements[10]: Run
     query: Flow returns=false
       subject: FieldRef type="com.acme.Orders" name="total"
       source: MethodRef type="com.acme.Repo" name="find"
       assuming[0]: AssumeCall name="profiles"
         args[0]: Str value="prod"
-  statements[7]: Run
+  statements[11]: Run
     query: Flow returns=true assuming=[]
       subject: FieldRef type="com.acme.Orders" name="total"
       source: MethodRef type="com.acme.Repo" name="find"
@@ -95,7 +148,7 @@ Document imports=[]
                 target: Name name="m"
               right: Str value="get"
           columns[0]: Name name="m"
-  statements[8]: Run
+  statements[12]: Run
     query: Flow param=0 returns=false assuming=[]
       subject: Name name="String"
       source: Subquery
@@ -112,7 +165,7 @@ Document imports=[]
               right: Int value=0
           columns[0]: Name name="p"
       sink: MethodRef type="com.acme.Db" name="run"
-  statements[9]: Run
+  statements[13]: Run
     query: Flow returns=true
       subject: Get attribute="Orders"
         target: Get attribute="acme"
@@ -120,7 +173,7 @@ Document imports=[]
       sink: MethodRef type="com.acme.Api" name="get"
       assuming[0]: AssumeCall name="profiles"
         args[0]: Str value="prod"
-  statements[10]: Run
+  statements[14]: Run
     query: Select groupedBy=[] orderedBy=[] assuming=[]
       from: From
         bindings[0]: Binding name="f"
@@ -136,21 +189,21 @@ Document imports=[]
         target: Name name="f"
       columns[1]: Get attribute="at"
         target: Name name="f"
-  statements[11]: With
-    settings[0]: Setting name="callDepth"
+  statements[15]: With
+    settings[0]: Setting name="maxDepth"
       value: Int value=12
     body[0]: Run
       query: Flow param=0 returns=false assuming=[]
         subject: FieldRef type="com.acme.Orders" name="total"
         source: MethodRef type="com.acme.Repo" name="find"
         sink: Invoke function="outbound" args=[]
-  statements[12]: With
+  statements[16]: With
     settings[0]: Setting name="scope"
       value: Items
         items[0]: Word word="App"
         items[1]: Str value="com.acme.*"
         items[2]: Str value="spring-web"
-    settings[1]: Setting name="callDepth"
+    settings[1]: Setting name="maxDepth"
       value: Int value=4
     settings[2]: Setting name="label"
       value: Str value="x"
@@ -178,6 +231,30 @@ select f.name
 
 flow com.acme.Orders#total
 source com.acme.Repo#find(..)
+sink RestTemplate#exchange(..) param 1
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+through com.acme.Cache#get(..)
+through cached()
+through (from method m select m)
+sink RestTemplate#exchange(..) param 1
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+through cached() as cache
+through com.acme.Cache#get(..) as get
+sink RestTemplate#exchange(..) param 1
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+through cached() as cache through com.acme.Cache#get(..) or through hops() as hop
+sink RestTemplate#exchange(..) param 1
+
+flow com.acme.Orders#total
+source com.acme.Repo#find(..)
+through com.acme.Cache#get(..)
+(through cached() as cache or through hops() as hop)
 sink RestTemplate#exchange(..) param 1
 
 flow com.acme.Orders
@@ -208,13 +285,13 @@ from (flow com.acme.Orders#total sink outbound()) f
 where f.kind == "DIRECT"
 select f.start, f.at
 
-with callDepth 12 {
+with maxDepth 12 {
     flow com.acme.Orders#total
     source com.acme.Repo#find(..)
     sink outbound() param 0
 }
 
-with scope [App, "com.acme.*", "spring-web"], callDepth 4, label "x" {
+with scope [App, "com.acme.*", "spring-web"], maxDepth 4, label "x" {
     with scope All {
         from type t
         select t

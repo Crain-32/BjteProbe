@@ -1,5 +1,11 @@
 package dev.crain.bjteprobe.codequery;
 
+import dev.crain.bjteprobe.code.calls.CallSite;
+import dev.crain.bjteprobe.code.calls.FieldAccess;
+import dev.crain.bjteprobe.code.calls.Uses;
+import dev.crain.bjteprobe.code.calls.Made;
+import dev.crain.bjteprobe.code.calls.Calls;
+
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.MethodInfo;
 import dev.crain.bjteprobe.code.MethodKey;
@@ -13,9 +19,9 @@ import dev.crain.bjteprobe.code.ir.FieldRef;
 import dev.crain.bjteprobe.code.ir.Phi;
 import dev.crain.bjteprobe.code.ir.Stmt;
 import dev.crain.bjteprobe.code.ir.Var;
-import dev.crain.bjteprobe.codequery.CallSite.CallKind;
-import dev.crain.bjteprobe.codequery.CallSite.Receiver;
-import dev.crain.bjteprobe.codequery.FieldAccess.AccessKind;
+import dev.crain.bjteprobe.code.calls.CallSite.CallKind;
+import dev.crain.bjteprobe.code.calls.CallSite.Receiver;
+import dev.crain.bjteprobe.code.calls.FieldAccess.AccessKind;
 import dev.crain.bjteprobe.core.Completeness;
 import dev.crain.bjteprobe.core.Diagnostic;
 import dev.crain.bjteprobe.core.Fact;
@@ -53,43 +59,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * reachable isn't lifted, so has no sites.
  */
 public final class CodeUses {
-    /**
-     * One method's call sites and field accesses, each in bytecode order; {@code problem} says why they may be missing
-     * some (its class can't be read, or its code can't be lifted).
-     */
-    public record Uses(List<CallSite> calls, List<FieldAccess> accesses, List<Made> functions, Optional<Diagnostic> problem) {
-        public Uses {
-            calls = List.copyOf(calls);
-            accesses = List.copyOf(accesses);
-            functions = List.copyOf(functions);
-        }
-
-        public Uses(List<CallSite> calls, List<FieldAccess> accesses, Optional<Diagnostic> problem) {
-            this(calls, accesses, List.of(), problem);
-        }
-
-        static final Uses NONE = new Uses(List.of(), List.of(), Optional.empty());
-    }
-
-    /**
-     * A function object the code makes (a lambda or method reference, the call site of kind {@code LAMBDA} or
-     * {@code REFERENCE}): an object of {@code iface}, and of each of {@code markers}, whose functional method runs
-     * {@code site}'s target.
-     */
-    public record Made(CallSite site, TypeName iface, List<TypeName> markers) {
-        public Made {
-            markers = List.copyOf(markers);
-        }
-
-        /** Every interface the object is one of. */
-        public List<TypeName> interfaces() {
-            List<TypeName> all = new ArrayList<>();
-            all.add(iface);
-            all.addAll(markers);
-            return all;
-        }
-    }
-
     /** Every site in the application's code, by the name of what it names, and why some may be missing. */
     private record Index(Map<MethodKey, List<CallSite>> calls, Map<String, List<FieldAccess>> accesses, List<Diagnostic> problems,
             List<CallSite> all, List<Made> functions) {
@@ -218,7 +187,7 @@ public final class CodeUses {
             if (inherits == Tri.UNKNOWN) {
                 problems.add(unresolved(named.owner(), named.render()));
             } else if (inherits == Tri.TRUE) {
-                Optional<Optional<TypeName>> declaring = declaring(named, code.get(), new HashSet<>());
+                Optional<Optional<TypeName>> declaring = Calls.declaring(named, code.get(), new HashSet<>());
                 if (declaring.isEmpty()) {
                     problems.add(unresolved(named.owner(), named.render()));
                 } else if (declaring.get().filter(field.owner()::equals).isPresent()) {
@@ -343,34 +312,6 @@ public final class CodeUses {
                     + "their calls and field accesses are missing; the first is " + unlifted.getFirst(), Location.NOWHERE));
         }
         return new Index(calls, accesses, problems, all, functions);
-    }
-
-    /**
-     * The class that declares the field an instruction names, as the JVM resolves it (JVMS 5.4.3.2): the named class,
-     * then its superinterfaces, then its superclass. Empty when a class on the way can't be read; an empty optional
-     * inside when no class declares it.
-     */
-    static Optional<Optional<TypeName>> declaring(FieldRef field, CodeIndex code, Set<TypeName> seen) {
-        TypeName type = field.owner();
-        if (!seen.add(type)) {
-            return Optional.of(Optional.empty());
-        }
-        Optional<TypeInfo> info = code.type(type);
-        if (info.isEmpty()) {
-            return Optional.empty();
-        }
-        if (info.get().field(field.name()).filter(declared -> declared.type().equals(field.type())).isPresent()) {
-            return Optional.of(Optional.of(type));
-        }
-        List<TypeName> next = new ArrayList<>(info.get().interfaces());
-        info.get().superclass().ifPresent(next::add);
-        for (TypeName supertype : next) {
-            Optional<Optional<TypeName>> found = declaring(new FieldRef(supertype, field.name(), field.type()), code, seen);
-            if (found.isEmpty() || found.get().isPresent()) {
-                return found;
-            }
-        }
-        return Optional.of(Optional.empty());
     }
 
     // ---- One method's code ----

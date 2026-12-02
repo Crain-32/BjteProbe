@@ -4,7 +4,7 @@ import static dev.crain.bjteprobe.query.dsl.Dsl.from;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.crain.bjteprobe.code.MethodRef;
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
 import dev.crain.bjteprobe.codequery.CodeFacts;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.query.Queries;

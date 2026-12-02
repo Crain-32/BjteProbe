@@ -51,8 +51,8 @@ class IgnoreDeadCodeSettingTest {
         assertThat(with.settings()).containsExactly(new Statement.Setting("ignoreDeadCode", new Statement.Bare()));
         assertThat(Printer.print(with.settings().getFirst())).isEqualTo("ignoreDeadCode");
         // Bare beside another setting, either side.
-        assertThat(Queries.parse("t", "with ignoreDeadCode, callDepth 3 { " + QUERY + " }").problems()).isEmpty();
-        assertThat(Queries.parse("t", "with callDepth 3, ignoreDeadCode { " + QUERY + " }").problems()).isEmpty();
+        assertThat(Queries.parse("t", "with ignoreDeadCode, maxDepth 3 { " + QUERY + " }").problems()).isEmpty();
+        assertThat(Queries.parse("t", "with maxDepth 3, ignoreDeadCode { " + QUERY + " }").problems()).isEmpty();
 
         assertThat(check("with ignoreDeadCode { " + QUERY + " }").statements().getFirst().settings()).containsEntry("ignoreDeadCode", true);
         assertThat(check("with ignoreDeadCode true { " + QUERY + " }").statements().getFirst().settings()).containsEntry("ignoreDeadCode", true);
@@ -74,16 +74,16 @@ class IgnoreDeadCodeSettingTest {
         assertThat(nested).isEqualTo(off);
 
         // Beside another setting, each named.
-        assertThat(run("with ignoreDeadCode, callDepth 3 { from item i where within(i) and live(i) select i.name }"))
-                .contains("under callDepth 3, ignoreDeadCode:");
+        assertThat(run("with ignoreDeadCode, maxDepth 3 { from item i where within(i) and live(i) select i.name }"))
+                .contains("under ignoreDeadCode, maxDepth 3:");
     }
 
     /** Only a Bool setting is bare: another says what it lacks. A flag takes a Bool, not another literal. */
     @Test
     void aBareSettingOfAnotherTypeIsAnError() {
-        assertThat(check("with callDepth { " + QUERY + " }").problems()).singleElement().satisfies(problem -> {
+        assertThat(check("with maxDepth { " + QUERY + " }").problems()).singleElement().satisfies(problem -> {
             assertThat(problem.code()).isEqualTo("SETTING_VALUE");
-            assertThat(problem.message()).isEqualTo("callDepth needs a value, an Int: with callDepth 8 { ... }. Only a Bool setting, such as "
+            assertThat(problem.message()).isEqualTo("maxDepth needs a value, an Int: with maxDepth 8 { ... }. Only a Bool setting, such as "
                     + "ignoreDeadCode, is written bare, which switches it on");
         });
         assertThat(check("with domain { " + QUERY + " }").problems()).extracting(Problem::code).containsExactly("SETTING_VALUE");

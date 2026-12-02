@@ -15,11 +15,24 @@ final class Substitution {
     private final Optional<Val> receiver;
     private final List<Val> args;
     private final Calls calls;
+    /**
+     * Where a callee's value comes back across, with which calls' results are recorded crossing it ({@link Val.Call#through}):
+     * those a flow keeps visible, its sources. Empty where nothing is returned across a call (a value lifted to a caller).
+     */
+    private final Optional<Site> across;
+    private final java.util.function.Predicate<dev.crain.bjteprobe.code.MethodRef> tracked;
 
     Substitution(Optional<Val> receiver, List<Val> args, Calls calls) {
+        this(receiver, args, calls, Optional.empty(), method -> false);
+    }
+
+    Substitution(Optional<Val> receiver, List<Val> args, Calls calls, Optional<Site> across,
+            java.util.function.Predicate<dev.crain.bjteprobe.code.MethodRef> tracked) {
         this.receiver = receiver;
         this.args = List.copyOf(args);
         this.calls = calls;
+        this.across = across;
+        this.tracked = tracked;
     }
 
     Val apply(Val value) {
@@ -29,8 +42,17 @@ final class Substitution {
             case Val.Field field -> read(field.base(), field.field());
             case Val.Opaque opaque -> new Val.Opaque(opaque.why(), sources(opaque.sources()));
             case Val.Cut cut -> new Val.Cut(cut.reason(), sources(cut.sources()));
+            case Val.Call call when across.isPresent() && tracked.test(call.method()) && !call.through().contains(across.get()) ->
+                    new Val.Call(call.method(), call.receiver(), call.args(), call.site(), crossed(call.through()));
             default -> node;
         });
+    }
+
+    /** The calls a result was returned across, with this one: each once, so a recursion cycle doesn't grow it. */
+    private List<Site> crossed(List<Site> through) {
+        List<Site> all = new java.util.ArrayList<>(through);
+        all.add(across.get());
+        return all;
     }
 
     /** A field of a value the caller knows more about: its constructor's argument, or a container's contents. */
@@ -70,6 +92,13 @@ final class Substitution {
                         rewritten.addAll(chain.sources());
                     }
                 }
+                case Source.Result result when across.isPresent() && tracked.test(result.method()) && !result.through().contains(across.get()) ->
+                        rewritten.add(new Source.Result(result.method(), result.site(), crossed(result.through())));
+                // A field of such a result (findById(id).secret, made opaque round a recursion cycle) crosses it too.
+                case Source.Path path when path.root() instanceof Source.Result result && across.isPresent() && tracked.test(result.method())
+                        && !result.through().contains(across.get()) ->
+                        rewritten.add(new Source.Path(new Source.Result(result.method(), result.site(), crossed(result.through())), path.fields(),
+                                path.cut()));
                 default -> rewritten.add(source);
             }
         }

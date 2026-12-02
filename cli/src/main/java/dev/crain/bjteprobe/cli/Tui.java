@@ -12,6 +12,7 @@ import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.Terminal;
 import com.googlecode.lanterna.terminal.ansi.UnixLikeTerminal;
 import com.googlecode.lanterna.terminal.ansi.UnixTerminal;
+import dev.crain.bjteprobe.core.Rendering;
 import dev.crain.bjteprobe.query.syntax.SourceText;
 import dev.crain.bjteprobe.query.text.Parsed;
 import dev.crain.bjteprobe.query.text.Parser;
@@ -86,7 +87,7 @@ public final class Tui {
 
     /** The command line, checked: what the TUI starts with. */
     record Config(Path cwd, List<Path> paths, Optional<String> with, Optional<String> assume, boolean index, Arguments.Format format,
-            List<String> sources, Optional<String> queryFile) {
+            List<String> sources, Optional<String> queryFile, Optional<Rendering.Verbosity> verbosity) {
         /** Checks the flags as the one-shot command does; a mistake is a {@link UsageException} (exit 2). */
         static Config of(Arguments arguments, Path cwd) {
             if (arguments.outputFile().isPresent()) {
@@ -110,7 +111,7 @@ public final class Tui {
                 }
             }
             return new Config(cwd, List.copyOf(paths), arguments.with(), arguments.assume(), !arguments.noIndex(), arguments.format(),
-                    arguments.sources(), arguments.queryFile());
+                    arguments.sources(), arguments.queryFile(), arguments.verbosity());
         }
     }
 
@@ -360,7 +361,7 @@ public final class Tui {
             throw new UncheckedIOException(e);
         }
         this.scans = new TuiScans(config.with(), config.assume(), config.index());
-        this.runner = new TuiRunner(config.with(), config.assume(), done -> events.add(() -> finished(done)));
+        this.runner = new TuiRunner(config.with(), config.assume(), config.verbosity(), done -> events.add(() -> finished(done)));
         if (config.queryFile().isPresent()) {
             String name = config.queryFile().get();
             Path path = Main.resolve(config.cwd(), name, "--query-file");

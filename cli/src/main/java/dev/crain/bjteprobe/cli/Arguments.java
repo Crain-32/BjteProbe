@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.cli;
 
+import dev.crain.bjteprobe.core.Rendering;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +11,8 @@ import java.util.Optional;
  * may be given once. A mistake is a {@link UsageException} naming the flag.
  */
 public record Arguments(List<String> sources, Optional<String> queryFile, Optional<String> outputFile, Format format, List<String> paths,
-        Optional<String> with, Optional<String> assume, boolean tui, boolean noIndex, boolean help, boolean version) {
+        Optional<String> with, Optional<String> assume, Optional<Rendering.Verbosity> verbosity, boolean tui, boolean noIndex, boolean help,
+        boolean version) {
 
     public Arguments {
         sources = List.copyOf(sources);
@@ -45,10 +47,12 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
               --output-format <fmt>    text (the default) or jsonl
               --path <dir>             where `import def ... from "f.query"` looks after the query file's directory
                                          (the working directory for standard input); may be repeated
-              --with '<settings>'      settings for every statement: --with 'domain spring, callDepth 10'
+              --with '<settings>'      settings for every statement: --with 'domain spring, flowDepth 32'
               --assume '<assumptions>' assumptions for every statement: --assume 'profiles("prod"), config closed'
               --timeout <seconds>      how long each statement may run before it stops with the rows it has
                                          (default 60, 0 for no limit); the same as --with 'timeout <seconds>'
+              --verbosity <level>      how call sites and places print: short (the default) or full;
+                                         overrides the query's own `with verbosity`
               --tui                    the full-screen front end
               --no-index               with --tui, no background call-site indexing
               --help                   this text
@@ -62,13 +66,13 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
         for (String arg : args) {
             if (arg.equals("--help")) {
                 return new Arguments(List.of(), Optional.empty(), Optional.empty(), Format.TEXT, List.of(), Optional.empty(), Optional.empty(),
-                        false, false, true, false);
+                        Optional.empty(), false, false, true, false);
             }
         }
         for (String arg : args) {
             if (arg.equals("--version")) {
                 return new Arguments(List.of(), Optional.empty(), Optional.empty(), Format.TEXT, List.of(), Optional.empty(), Optional.empty(),
-                        false, false, false, true);
+                        Optional.empty(), false, false, false, true);
             }
         }
         List<String> sources = null;
@@ -79,6 +83,7 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
         String with = null;
         String assume = null;
         String timeout = null;
+        String verbosity = null;
         boolean tui = false;
         boolean noIndex = false;
         int i = 0;
@@ -103,9 +108,10 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
                 case "--output-file" -> outputFile = once(outputFile, flag, value(args, i++, flag, "a file"));
                 case "--output-format" -> format = once(format, flag, value(args, i++, flag, "text or jsonl"));
                 case "--path" -> paths.add(value(args, i++, flag, "a directory"));
-                case "--with" -> with = once(with, flag, value(args, i++, flag, "settings, such as 'domain spring, callDepth 10'"));
+                case "--with" -> with = once(with, flag, value(args, i++, flag, "settings, such as 'domain spring, flowDepth 32'"));
                 case "--assume" -> assume = once(assume, flag, value(args, i++, flag, "assumptions, such as 'profiles(\"prod\"), config closed'"));
                 case "--timeout" -> timeout = once(timeout, flag, value(args, i++, flag, "a number of seconds, such as 600"));
+                case "--verbosity" -> verbosity = once(verbosity, flag, value(args, i++, flag, "short or full"));
                 case "--tui" -> tui = once(tui, flag);
                 case "--no-index" -> noIndex = once(noIndex, flag);
                 default -> throw new UsageException(isFlag(flag) || (flag.startsWith("-") && flag.length() > 1 && !flag.equals("--")) ? "unknown flag " + flag
@@ -123,9 +129,17 @@ public record Arguments(List<String> sources, Optional<String> queryFile, Option
             String setting = "timeout " + Long.parseLong(timeout);
             with = with == null ? setting : with + ", " + setting;
         }
+        Optional<Rendering.Verbosity> shown = Optional.empty();
+        if (verbosity != null) {
+            shown = Optional.of(switch (verbosity) {
+                case "short" -> Rendering.Verbosity.SHORT;
+                case "full" -> Rendering.Verbosity.FULL;
+                default -> throw new UsageException("--verbosity is short or full, not '" + verbosity + "'");
+            });
+        }
         return new Arguments(sources == null ? List.of() : sources, Optional.ofNullable(queryFile), Optional.ofNullable(outputFile),
-                format == null ? Format.TEXT : Format.of(format), paths, Optional.ofNullable(with), Optional.ofNullable(assume), tui, noIndex,
-                false, false);
+                format == null ? Format.TEXT : Format.of(format), paths, Optional.ofNullable(with), Optional.ofNullable(assume), shown, tui,
+                noIndex, false, false);
     }
 
     /** A flag: {@code --} and a letter. A lone {@code -} or {@code --} is a value (a path). */

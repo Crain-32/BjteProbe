@@ -2,6 +2,7 @@ package dev.crain.bjteprobe.query.schema;
 
 import dev.crain.bjteprobe.core.Applicability;
 import dev.crain.bjteprobe.core.Component;
+import dev.crain.bjteprobe.core.Rendering;
 import dev.crain.bjteprobe.core.Symbol;
 import dev.crain.bjteprobe.core.Symbol.TypeSym;
 import dev.crain.bjteprobe.core.Version;
@@ -24,6 +25,8 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import dev.crain.bjteprobe.query.dsl.Def;
+import dev.crain.bjteprobe.query.text.Printer;
+import dev.crain.bjteprobe.query.tree.Statement;
 
 /**
  * Everything a query can name: relations and the strategies that extract them, functions, assumptions, settings,
@@ -69,7 +72,7 @@ public final class Schema {
      * safest interpretation of the application and a user opts into a more permissive one. Off, code the analysis can't
      * show runs still counts as code that may run; on, it contributes nothing: an {@code ignoring()} in code no
      * customizer bean is known to run, and a {@code new O(..)} in code no entry point reaches. Of the kind of
-     * {@code callDepth} and {@code flowDepth}, needing no domain, and not an assumption: no {@code assuming} names it.
+     * {@code flowDepth}, needing no domain, and not an assumption: no {@code assuming} names it.
      * Text switches it on bare, {@code with ignoreDeadCode { ... }}, and off inside such a block,
      * {@code with ignoreDeadCode false { ... }}; Java, {@code Settings.inheritAndOverride().ignoreDeadCode(true)} or
      * {@code .with(Schema.IGNORE_DEAD_CODE, true)}. Defined here, where the Java {@code Settings} can name it, and
@@ -87,6 +90,31 @@ public final class Schema {
      * stopped one.
      */
     public static final SettingDef<Long> TIMEOUT = SettingDef.atLeast("timeout", 60, 0);
+
+    /** The {@code verbosity} setting's values, as text writes them: {@code short}, {@code full}. */
+    public static final EntityType<Rendering.Verbosity> VERBOSITY_TYPE = EntityType.of("Verbosity", Rendering.Verbosity.class,
+            Rendering.Verbosity::word);
+
+    /**
+     * The built-in setting {@code verbosity}: how a result shows call sites and the places evidence names, {@code short}
+     * by default ({@code f.r.OrderService#cached:18}, packages abbreviated as far as the result's classes allow) or
+     * {@code full} (binary names and JVM descriptors). Display only: it changes no answer, and no result header names
+     * it. Text {@code with verbosity full { ... }}, Java {@code Settings.inheritAndOverride().verbosity(Verbosity.FULL)};
+     * a front end's own option ({@code bprobe --verbosity}) overrides it.
+     */
+    public static final SettingDef<Rendering.Verbosity> VERBOSITY = SettingDef.of("verbosity", VERBOSITY_TYPE,
+            Rendering.Verbosity.SHORT, Schema::readVerbosity, verbosity -> new Statement.Word(verbosity.word()));
+
+    private static Rendering.Verbosity readVerbosity(Statement.SettingValue written) {
+        if (written instanceof Statement.Word word) {
+            for (Rendering.Verbosity verbosity : Rendering.Verbosity.values()) {
+                if (verbosity.word().equals(word.word())) {
+                    return verbosity;
+                }
+            }
+        }
+        throw new IllegalArgumentException("verbosity is short or full, not " + Printer.print(written));
+    }
 
     private static volatile Schema installed;
 
@@ -576,6 +604,7 @@ public final class Schema {
             type(Builtins.LOCATION);
             // Built in, but no query names its type.
             settings.put(DOMAIN.name(), DOMAIN);
+            settings.put(VERBOSITY.name(), VERBOSITY);
             setting(TIMEOUT);
         }
 
@@ -988,6 +1017,16 @@ public final class Schema {
                 throw new IllegalStateException(domain + " implies " + attribute + " twice");
             }
             return this;
+        }
+
+        /**
+         * That this domain shapes what another's navigation reads where it is in scope, through an SPI rather than a
+         * getter of its own ({@code m.callers} follows the call graph, whose dispatch the spring domain contributes):
+         * the navigation is read as it is, and a print of a query that uses it names this domain, so the text runs
+         * with the same domains as the query.
+         */
+        public <T, E> Area shapes(MultiAttr<T, E> attribute) {
+            return implies(attribute, attribute);
         }
 
         /** A word this domain predefines as a value of another's {@code setting} ({@code Beans} for {@code scope}). */

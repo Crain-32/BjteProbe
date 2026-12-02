@@ -256,3 +256,41 @@ sourceSet reach
   org.springframework:spring-jcl:5.3.31
   org.springframework:spring-web:5.3.31
   org.springframework:spring-webmvc:5.3.31
+sourceSet route
+  release 11, -parameters true, 33 jars
+  com.fasterxml.jackson.core:jackson-databind:2.13.5
+  org.springframework.boot:spring-boot-autoconfigure:2.7.18
+  org.springframework.boot:spring-boot-starter-json:2.7.18
+  org.springframework.boot:spring-boot-starter-logging:2.7.18
+  org.springframework.boot:spring-boot-starter-tomcat:2.7.18
+  org.springframework.boot:spring-boot-starter-web:2.7.18
+  org.springframework.boot:spring-boot-starter:2.7.18
+  org.springframework.boot:spring-boot:2.7.18
+  org.springframework.data:spring-data-commons:2.7.18
+  org.springframework:spring-aop:5.3.31
+  org.springframework:spring-beans:5.3.31
+  org.springframework:spring-context:5.3.31
+  org.springframework:spring-core:5.3.31
+  org.springframework:spring-expression:5.3.31
+  org.springframework:spring-jcl:5.3.31
+  org.springframework:spring-web:5.3.31
+  org.springframework:spring-webmvc:5.3.31
+sourceSet deep
+  release 11, -parameters true, 33 jars
+  com.fasterxml.jackson.core:jackson-databind:2.13.5
+  org.springframework.boot:spring-boot-autoconfigure:2.7.18
+  org.springframework.boot:spring-boot-starter-json:2.7.18
+  org.springframework.boot:spring-boot-starter-logging:2.7.18
+  org.springframework.boot:spring-boot-starter-tomcat:2.7.18
+  org.springframework.boot:spring-boot-starter-web:2.7.18
+  org.springframework.boot:spring-boot-starter:2.7.18
+  org.springframework.boot:spring-boot:2.7.18
+  org.springframework.data:spring-data-commons:2.7.18
+  org.springframework:spring-aop:5.3.31
+  org.springframework:spring-beans:5.3.31
+  org.springframework:spring-context:5.3.31
+  org.springframework:spring-core:5.3.31
+  org.springframework:spring-expression:5.3.31
+  org.springframework:spring-jcl:5.3.31
+  org.springframework:spring-web:5.3.31
+  org.springframework:spring-webmvc:5.3.31

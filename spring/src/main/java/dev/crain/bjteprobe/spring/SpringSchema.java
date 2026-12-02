@@ -98,8 +98,8 @@ import java.util.List;
  *       {@code covers}, {@code overlaps} and {@code moreSpecific} over them, and how MVC and WebFlux match paths by
  *       version ({@code mvcPathMatching}, {@code antPathMatching}, {@code webfluxPathMatching}). Shared, like
  *       {@code spring.beans}: every area may read it;</li>
- *   <li>{@code spring.dataflow}: what {@code flow} means; how deeply it follows calls is the built-in {@code callDepth},
- *       and how deeply it reads objects nested in objects made at the same place the built-in {@code flowDepth}. Calls
+ *   <li>{@code spring.dataflow}: what {@code flow} means; how deeply it reads objects nested in objects made at the
+ *       same place is the built-in {@code flowDepth}. Calls
  *       through Spring: {@code targets}, {@code proxied} and {@code advice} of a call site, and the version facts they
  *       read ({@code proxyingDefault}, {@code adviceDefault}, {@code methodSecurityAdvice}).</li>
  * </ul>
@@ -264,9 +264,8 @@ public final class SpringSchema implements SchemaProvider {
                 .function(Responses.RESPONSE_TYPE);
         Responses.strategies().forEach(web::strategy);
 
-        // Dataflow: what flow means, with calls resolved knowing the beans above. How deep it follows calls is the
-        // built-in callDepth (CodeSchema.CALL_DEPTH), and how deep it reads objects nested in their own kind the
-        // built-in flowDepth (CodeSchema.FLOW_DEPTH).
+        // Dataflow: what flow means, with calls resolved knowing the beans above. How deep it reads objects nested in
+        // their own kind is the built-in flowDepth (CodeSchema.FLOW_DEPTH).
         Schema.Area dataflow = schema.domain("spring.dataflow").flow(Flows.FLOW);
         // Calls through Spring: what a call site runs, whether a proxy is in the way, and its advice; the
         // version facts they read (how Boot proxies, each advisor's order and reach).
@@ -275,10 +274,10 @@ public final class SpringSchema implements SchemaProvider {
         dataflow.type(Advice.TYPE).function(Proxies.TARGETS).reads(LIVE_CODE_READS).function(Proxies.PROXIED).reads(LIVE_CODE_READS)
                 .function(Proxies.ADVICE).reads(LIVE_CODE_READS);
         dataflow.reads(Flows.FLOW, LIVE_CODE_READS);
-        // The implied join: under the domain, m.callers follows targets(c); flow's resolution does too.
-        dataflow.implies(CodeTypes.CALLERS, Proxies.CALLERS).reads(Proxies.CALLERS, LIVE_CODE_READS);
-        // The code built-in's reaches(a, b) follows targets(c) under the domain (SpringDispatch), reading what it
-        // reads.
+        // The engine's call graph follows targets(c) under the domain (SpringDispatch): reaches(a, b) and m.callers
+        // (the graph's steps reversed) read what it reads.
         schema.reads(CodeFunctions.REACHES, LIVE_CODE_READS);
+        schema.reads(CodeTypes.CALLERS, LIVE_CODE_READS);
+        dataflow.shapes(CodeTypes.CALLERS);
     }
 }

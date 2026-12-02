@@ -457,9 +457,12 @@ public final class Evaluator {
                             throw timedOut;
                         }
                         rows = run.timedOut(select, timedOut);
+                    } catch (StackOverflowError overflow) {
+                        rows = run.overflowed(select);
                     }
                     yield new Result.Table(statement.text(), select.columnNames(), select.columns().stream().<QType<?>>map(Plan.Value::type).toList(),
-                            rows, run.completeness, run.diagnostics, run.read, statement.configurations());
+                            rows, run.completeness, run.diagnostics, run.read, statement.configurations(),
+                            FactStore.value(Schema.VERBOSITY, statement.settings()));
                 }
                 case Plan.Exists exists -> {
                     Fact<Tri> answer;
@@ -471,8 +474,11 @@ public final class Evaluator {
                             throw timedOut;
                         }
                         answer = run.timedOut(timedOut);
+                    } catch (StackOverflowError overflow) {
+                        answer = run.overflowed();
                     }
-                    yield new Result.Truth(statement.text(), answer, run.completeness, run.diagnostics, run.read, statement.configurations());
+                    yield new Result.Truth(statement.text(), answer, run.completeness, run.diagnostics, run.read, statement.configurations(),
+                            FactStore.value(Schema.VERBOSITY, statement.settings()));
                 }
             };
         }
@@ -630,6 +636,28 @@ public final class Evaluator {
             String why = "exists stopped after " + timedOut.seconds() + " s, its timeout, with no TRUE row: the rows after it weren't read";
             stopped(timedOut, why);
             return Fact.of(Tri.UNKNOWN).because(new Evidence(why, Location.NOWHERE)).partial();
+        }
+
+        /**
+         * A select whose evaluation ran out of Java stack: the rows it found before, partial. Nothing it was computing
+         * was kept (a memo stores a value only once computed), so the other statements read as they would have.
+         */
+        List<Fact<List<Object>>> overflowed(Plan.Select query) {
+            overflow("the statement ran out of Java stack: the rows after these weren't read");
+            return topGroups != null ? grouped(query, topGroups, true) : ordered(topRows, topKeys);
+        }
+
+        /** An {@code exists} whose evaluation ran out of Java stack with no TRUE row: UNKNOWN, partial, never FALSE. */
+        Fact<Tri> overflowed() {
+            String why = "exists ran out of Java stack with no TRUE row: the rows after it weren't read";
+            overflow(why);
+            return Fact.of(Tri.UNKNOWN).because(new Evidence(why, Location.NOWHERE)).partial();
+        }
+
+        private void overflow(String why) {
+            completeness = Completeness.PARTIAL;
+            String unread = ", so their completeness and diagnostics aren't in this result";
+            diagnostics.add(Diagnostic.warning("STACK_OVERFLOW", why + unread, Location.NOWHERE));
         }
 
         private void stopped(Cancellation.TimedOut timedOut, String why) {
@@ -1141,6 +1169,7 @@ public final class Evaluator {
                 case Plan.FlowRows flow -> {
                     Fact<?> subject = value(flow.subject(), env);
                     FlowDef.Request request = new FlowDef.Request(subject.value(), flow.source().map(endpoint -> endpoint(endpoint, env)),
+                            flow.through().stream().map(endpoint -> endpoint(endpoint, env)).toList(), flow.shape(),
                             flow.sink().map(endpoint -> endpoint(endpoint, env)), flow.param(), flow.returns());
                     Rows<?> rows = checked(flow.flow(), null, () -> flow.flow().evaluate(request, this));
                     read(rows.completeness());
@@ -1426,6 +1455,8 @@ public final class Evaluator {
                         .filter(fact -> fact.truth() != Tri.FALSE).<Fact<?>>map(fact -> fact).toList());
                 case Plan.ParameterRows parameters -> new FlowDef.Parameters(rows(parameters.parameters(), env).stream()
                         .filter(fact -> fact.truth() != Tri.FALSE).<Fact<?>>map(fact -> fact).toList());
+                case Plan.CallRows calls -> new FlowDef.Calls(rows(calls.calls(), env).stream()
+                        .filter(fact -> fact.truth() != Tri.FALSE).<Fact<?>>map(fact -> fact).toList());
             };
         }
 
@@ -1660,6 +1691,11 @@ public final class Evaluator {
                         yield list;
                     }
                     List<?> items = (List<?>) list.fact().value();
+                    if (element.index() < items.size() && items.get((int) element.index()) == null) {
+                        // An element the list holds undetermined: no value, in doubt.
+                        yield new Operand(list.fact().undetermined().because(new Evidence(element.unset()
+                                .orElse("element " + element.index() + " of the list has no value"), Location.NOWHERE)), false);
+                    }
                     if (element.index() < items.size()) {
                         yield new Operand(list.fact().withValue(items.get((int) element.index())), false);
                     }

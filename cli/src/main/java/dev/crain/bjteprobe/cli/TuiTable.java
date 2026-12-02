@@ -1,8 +1,8 @@
 package dev.crain.bjteprobe.cli;
 
 import dev.crain.bjteprobe.core.Completeness;
-import dev.crain.bjteprobe.core.Evidence;
 import dev.crain.bjteprobe.core.Fact;
+import dev.crain.bjteprobe.core.Rendering;
 import dev.crain.bjteprobe.core.Tri;
 import dev.crain.bjteprobe.query.Queries;
 import dev.crain.bjteprobe.query.eval.Result;
@@ -101,11 +101,12 @@ final class TuiTable {
     /** {@code result}, the {@code index}th statement's on {@code scan}, as a set. */
     static Set set(String scan, int index, Result result) {
         String label = "#" + (index + 1);
-        String rendered = result.render();
+        Rendering rendering = result.rendering(result.verbosity());
+        String rendered = result.render(rendering);
         String summary = rendered.substring(Math.min(rendered.length(), result.query().length() + 1)).lines()
                 .findFirst().orElse("");
         summary = summary.startsWith("-- ") ? summary.substring(3) : summary;
-        List<String> diagnostics = result.diagnostics().stream().map(diagnostic -> "diagnostic " + diagnostic.render())
+        List<String> diagnostics = result.diagnostics().stream().map(diagnostic -> "diagnostic " + diagnostic.render(rendering))
                 .toList();
         return switch (result) {
             case Result.Table table -> {
@@ -118,15 +119,15 @@ final class TuiTable {
                     List<String> cells = new ArrayList<>();
                     for (int i = 0; i < row.value().size(); i++) {
                         Object value = row.value().get(i);
-                        cells.add(value == null ? Tri.UNKNOWN.name() : table.types().get(i).renderObject(value));
+                        cells.add(value == null ? Tri.UNKNOWN.name() : table.types().get(i).display(value, rendering));
                     }
-                    rows.add(new Row(cells, note(row, true), evidence(row)));
+                    rows.add(new Row(cells, note(row, true), evidence(row, rendering)));
                 }
                 yield new Set(label, scan, table.query(), summary, table.columns(), rows, diagnostics);
             }
             case Result.Truth truth -> new Set(label, scan, truth.query(), summary, List.of("truth"),
                     List.of(new Row(List.of(String.valueOf(truth.answer().value())), note(truth.answer(), false),
-                            evidence(truth.answer()))),
+                            evidence(truth.answer(), rendering))),
                     diagnostics);
         };
     }
@@ -158,8 +159,8 @@ final class TuiTable {
         return String.join("  ", parts);
     }
 
-    private static List<String> evidence(Fact<?> fact) {
-        return fact.evidence().stream().map(Evidence::render).map(text -> "because " + text).toList();
+    private static List<String> evidence(Fact<?> fact, Rendering rendering) {
+        return fact.evidence().stream().map(evidence -> "because " + evidence.render(rendering)).toList();
     }
 
     // ---- the view ----

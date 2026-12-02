@@ -342,9 +342,9 @@ public final class TestSchema implements SchemaProvider {
     public record Route(String text) {
         public static final EntityType<Route> TYPE = EntityType.of("Route", Route.class, Route::text);
         public static final Attr<Route, String> TEXT = TYPE.attr("text", Prim.STRING, Route::text);
-        /** The text, looked up: reading it reads the setting callDepth, so the statement reports that setting. */
+        /** The text, looked up: reading it reads the setting maxDepth, so the statement reports that setting. */
         public static final Attr<Route, String> SEEN = TYPE.lookup("seen", Prim.STRING, (route, facts) -> {
-            facts.setting(CALL_DEPTH);
+            facts.setting(MAX_DEPTH);
             return route.text();
         });
     }
@@ -522,7 +522,7 @@ public final class TestSchema implements SchemaProvider {
                 extraction.add(RIGHT, Fact.of(new Feature("r")));
             }));
 
-    public static final SettingDef<Long> CALL_DEPTH = SettingDef.atLeast("callDepth", 8, 0);
+    public static final SettingDef<Long> MAX_DEPTH = SettingDef.atLeast("maxDepth", 8, 0);
 
     /** Which items {@code scoped} lists: {@code Some} (a and b), {@code All}, or a list of names. */
     public record Reach(boolean all, List<String> names) {
@@ -561,9 +561,9 @@ public final class TestSchema implements SchemaProvider {
                 }
             });
 
-    /** Whether an item's size is within {@code callDepth}. */
+    /** Whether an item's size is within {@code maxDepth}. */
     public static final Fn1<Item, Tri> WITHIN = Fn1.of("within", Prim.BOOL, "item", Item.TYPE,
-            (item, context) -> Fact.of(Tri.of(item.size() <= context.setting(CALL_DEPTH))));
+            (item, context) -> Fact.of(Tri.of(item.size() <= context.setting(MAX_DEPTH))));
 
     /** An item is live unless it is the dead one (size 2, b) and the statement runs under {@code ignoreDeadCode}. */
     public static final Fn1<Item, Tri> LIVE = Fn1.of("live", Prim.BOOL, "item", Item.TYPE,
@@ -617,6 +617,17 @@ public final class TestSchema implements SchemaProvider {
                 : Fact.of(item.size() / 2);
     });
 
+    /**
+     * An item's size, from a recursion as deep as it: from size 30 up so deep that it runs out of Java stack, as code
+     * reading a very deep structure may.
+     */
+    public static final Fn1<Item, Long> DEEP = Fn1.of("deep", Prim.INT, "item", Item.TYPE,
+            (item, context) -> Fact.of(item.size() >= 30 ? down(Long.MAX_VALUE) : down(item.size())));
+
+    private static long down(long depth) {
+        return depth == 0 ? 0 : 1 + down(depth - 1);
+    }
+
     /** An item's name, a letter each: a list, undetermined from size 30 up, as {@link #HALF} is. */
     @SuppressWarnings("unchecked")
     public static final Fn1<Item, List<String>> LETTERS = Fn1.of("letters", ListType.of(Prim.STRING), "item", Item.TYPE, (item, context) ->
@@ -629,26 +640,65 @@ public final class TestSchema implements SchemaProvider {
             item.size() >= 30 ? Fact.<List<Long>>of(null).<List<Long>>undetermined().because(new Evidence(item.size() + " may still change", item.at()))
                     : Fact.of(java.util.stream.LongStream.rangeClosed(1, item.size()).filter(d -> item.size() % d == 0).boxed().toList()));
 
-    /** What the toy flow returns: its request, as text. */
-    public record Step(String text) {
+    /**
+     * What the toy flow returns: its request, as text, and each waypoint as crossed: described, or null for an
+     * alternative not taken (it takes each {@code or}'s first).
+     */
+    public record Step(String text, List<String> waypoints) {
+        public Step {
+            waypoints = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(waypoints));
+        }
+
         public static final EntityType<Step> TYPE = EntityType.of("Step", Step.class, Step::text);
         public static final Attr<Step, String> TEXT = TYPE.attr("text", Prim.STRING, Step::text);
+        public static final Attr<Step, List<String>> WAYPOINTS = TYPE.attr("waypoints", ListType.of(Prim.STRING), Step::waypoints);
     }
 
     /**
-     * A toy flow whose methods are klasses: one row describing what it was asked, under callDepth; partial when a
+     * A toy flow whose methods are klasses: one row describing what it was asked, under maxDepth; partial when a
      * listed endpoint is empty, as if a flow might hide behind it.
      */
     public static final FlowDef<Step> FLOW = FlowDef.of(Step.TYPE, Klass.TYPE, (request, context) -> {
         String subject = request.subject() instanceof MemberRef.Field field ? field.render() : ((TypeSym) request.subject()).id();
         String text = subject + request.source().map(endpoint -> " from " + describe(endpoint)).orElse("")
+                + via(request.shape(), request.through())
                 + request.sink().map(endpoint -> " to " + describe(endpoint)).orElse("")
                 + request.param().map(param -> " param " + param).orElse("") + (request.returns() ? " return" : "") + " depth "
-                + context.setting(CALL_DEPTH);
+                + context.setting(MAX_DEPTH);
         boolean empty = java.util.stream.Stream.of(request.source(), request.sink()).flatMap(java.util.Optional::stream)
                 .anyMatch(endpoint -> endpoint instanceof FlowDef.Methods methods && methods.methods().isEmpty());
-        return new Rows<>(List.of(Fact.of(new Step(text))), empty ? Completeness.PARTIAL : Completeness.COMPLETE, List.of(), List.of());
-    }).withParameters(Prim.STRING);
+        List<String> crossed = new java.util.ArrayList<>(java.util.Collections.nCopies(request.through().size(), (String) null));
+        cross(request.shape(), request.through(), crossed);
+        return new Rows<>(List.of(Fact.of(new Step(text, crossed))), empty ? Completeness.PARTIAL : Completeness.COMPLETE, List.of(), List.of());
+    }).withParameters(Prim.STRING).withCalls(Prim.INT).withWaypoints(Step.WAYPOINTS);
+
+    /** The waypoints as text: {@code via a via b} in order, {@code via (a or b)} for alternatives. */
+    private static String via(FlowDef.Shape shape, List<FlowDef.Endpoint> through) {
+        return switch (shape) {
+            case FlowDef.InOrder inOrder -> inOrder.parts().stream().map(part -> " via " + waypoints(part, through))
+                    .collect(java.util.stream.Collectors.joining());
+            default -> " via " + waypoints(shape, through);
+        };
+    }
+
+    private static String waypoints(FlowDef.Shape shape, List<FlowDef.Endpoint> through) {
+        return switch (shape) {
+            case FlowDef.Leaf leaf -> describe(through.get(leaf.index()));
+            case FlowDef.InOrder inOrder -> inOrder.parts().stream().map(part -> waypoints(part, through))
+                    .collect(java.util.stream.Collectors.joining(" via "));
+            case FlowDef.AnyOf anyOf -> anyOf.parts().stream().map(part -> waypoints(part, through))
+                    .collect(java.util.stream.Collectors.joining(" or ", "(", ")"));
+        };
+    }
+
+    /** Each waypoint crossed, described: all of waypoints in order, the first of alternatives. */
+    private static void cross(FlowDef.Shape shape, List<FlowDef.Endpoint> through, List<String> crossed) {
+        switch (shape) {
+            case FlowDef.Leaf leaf -> crossed.set(leaf.index(), describe(through.get(leaf.index())));
+            case FlowDef.InOrder inOrder -> inOrder.parts().forEach(part -> cross(part, through, crossed));
+            case FlowDef.AnyOf anyOf -> cross(anyOf.parts().getFirst(), through, crossed);
+        }
+    }
 
     private static String describe(FlowDef.Endpoint endpoint) {
         return switch (endpoint) {
@@ -657,6 +707,8 @@ public final class TestSchema implements SchemaProvider {
                     .collect(java.util.stream.Collectors.joining(", ", "[", "]"));
             case FlowDef.Parameters parameters -> parameters.parameters().stream().map(fact -> (String) fact.value())
                     .collect(java.util.stream.Collectors.joining(", ", "params [", "]"));
+            case FlowDef.Calls calls -> calls.calls().stream().map(fact -> String.valueOf(fact.value()))
+                    .collect(java.util.stream.Collectors.joining(", ", "calls [", "]"));
         };
     }
 
@@ -770,12 +822,12 @@ public final class TestSchema implements SchemaProvider {
         schema.function(BLUE_PARTS).function(UNDECLARED_PARTS).function(GREEN_PARTS).function(MEMO_BLUE_PARTS)
                 .reads(MEMO_BLUE_PARTS, Reads.of(PART, Part.COLOUR, List.of("blue")))
                 .reads(BLUE_PARTS, Reads.of(PART, Part.COLOUR, List.of("blue"))).reads(GREEN_PARTS, Reads.of(PART, Part.COLOUR, List.of("blue")));
-        schema.component(LIB).function(BIG).function(HAS).function(WITHIN).function(LIVE).function(HALF).function(LETTERS).function(DIVISORS).matcher(KLASS_MATCHER).matcher(MARK_MATCHER)
+        schema.component(LIB).function(BIG).function(HAS).function(WITHIN).function(LIVE).function(HALF).function(DEEP).function(LETTERS).function(DIVISORS).matcher(KLASS_MATCHER).matcher(MARK_MATCHER)
                 .attributes(List.of(MARKER_LEVEL, MARKER_NOTE, MARKER_TAGS, OTHER_LEVEL, LABELLED_VALUE, CAPTIONED_VALUE, CAPTIONED_COLOR))
                 .assumption(AssumptionDef.of("closed", () -> CLOSED, AssumptionDef.Intents.key("closed")))
                 .assumption(AssumptionDef.of(Schema.CONFIG_CLOSED, () -> new Named("config closed"), AssumptionDef.Intents.key(Schema.CONFIG_CLOSED)))
                 .assumption(AssumptionDef.variadic("tags", Prim.STRING, tags -> new Named("tags" + tags), AssumptionDef.Intents.key("tags")))
-                .setting(CALL_DEPTH)
+                .setting(MAX_DEPTH)
                 .setting(Schema.IGNORE_DEAD_CODE)
                 .setting(SCOPE)
                 .strategy(SCOPED_ITEMS)

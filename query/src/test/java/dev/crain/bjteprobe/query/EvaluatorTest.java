@@ -363,7 +363,7 @@ class EvaluatorTest {
                 from item i where i.name == "b" select big(i)
                 with assumptions shut {
                     from item i where i.name == "b" select big(i)
-                    with callDepth 3 {
+                    with maxDepth 3 {
                         from item i where i.name == "b" select big(i)
                     }
                 }
@@ -484,8 +484,8 @@ class EvaluatorTest {
                 assertThat(keyed.settings()).as(where).isEmpty();
             } else {
                 assertThat(keyed.rows()).isNotEmpty();
-                assertThat(keyed.settings()).as(where).containsKey("callDepth");
-                // The first outer row reads callDepth first, so it binds every row; the other nine are bucketed.
+                assertThat(keyed.settings()).as(where).containsKey("maxDepth");
+                // The first outer row reads maxDepth first, so it binds every row; the other nine are bucketed.
                 assertThat(TestSchema.COVERS_ALL_CALLS.get()).as(where).isEqualTo(100);
                 assertThat(TestSchema.COVERS_CALLS.get()).as(where).isLessThan(100);
             }
@@ -634,5 +634,29 @@ class EvaluatorTest {
         assertThatThrownBy(() -> Queries.run("t", "exists item i\nfrom item i where i.size == \"x\" select i", scan))
                 .isInstanceOf(Queries.QueryException.class)
                 .hasMessageContaining("t:2:19: error TYPE_MISMATCH: Can't compare an Int with a String");
+    }
+
+    /**
+     * A statement whose evaluation runs out of Java stack keeps the rows it found before, partial, with a
+     * {@code STACK_OVERFLOW} warning; an {@code exists} is UNKNOWN, never FALSE; and the next statement runs as usual.
+     */
+    @Test
+    void aStatementThatRunsOutOfStackIsPartial() {
+        Result.Table table = (Result.Table) run("from item i select i.name, deep(i)");
+        assertThat(table.rows()).extracting(row -> row.value().getFirst()).containsExactly("a", "b");
+        assertThat(table.completeness()).isEqualTo(Completeness.PARTIAL);
+        assertThat(table.diagnostics()).anySatisfy(diagnostic -> {
+            assertThat(diagnostic.code()).isEqualTo("STACK_OVERFLOW");
+            assertThat(diagnostic.message()).startsWith("the statement ran out of Java stack: the rows after these weren't read");
+        });
+
+        Result.Truth truth = (Result.Truth) run("exists item i where deep(i) > 100");
+        assertThat(truth.answer().value()).isEqualTo(Tri.UNKNOWN);
+        assertThat(truth.completeness()).isEqualTo(Completeness.PARTIAL);
+        assertThat(truth.render()).contains("exists ran out of Java stack with no TRUE row");
+
+        Result.Table next = (Result.Table) run("from item i where i.size < 10 select i.name, deep(i)");
+        assertThat(next.completeness()).isEqualTo(Completeness.COMPLETE);
+        assertThat(next.rows()).extracting(row -> row.value()).containsExactly(List.of("a", 1L), List.of("b", 2L));
     }
 }

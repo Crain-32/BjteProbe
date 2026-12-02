@@ -1,5 +1,8 @@
 package dev.crain.bjteprobe.codequery;
 
+import dev.crain.bjteprobe.code.calls.CallSite;
+import dev.crain.bjteprobe.code.calls.FieldAccess;
+
 import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.FieldInfo;
 import dev.crain.bjteprobe.code.JvmType;
@@ -260,7 +263,8 @@ public final class CodeTypes {
             EnumType.of(ParamInfo.NameSource.class), (parameter, facts) -> parameterInfo(parameter, facts).map(ParamInfo::nameSource).orElse(null));
 
     /** A call in a method's code ({@link CallSite}). */
-    public static final EntityType<CallSite> CALL_SITE = EntityType.of("CallSite", CallSite.class, CallSite::render);
+    public static final EntityType<CallSite> CALL_SITE = EntityType.of("CallSite", CallSite.class, CallSite::render)
+            .displayedAs(CallSite::render);
     /** The method whose code makes the call. */
     public static final Attr<CallSite, MethodRef> CALL_METHOD = CALL_SITE.attr("method", METHOD, CallSite::method);
     /**
@@ -306,9 +310,11 @@ public final class CodeTypes {
      * through a subtype that inherits it, as the JVM resolves a call's reference: a call naming an override isn't one
      * (only dispatch reaches the method then). Constructors only by their own class. Each lambda or method reference
      * that names it is one too. Partial when a method's code, or a supertype a site's reference is resolved through,
-     * can't be read.
+     * can't be read. Under a domain that contributes a dispatch ({@code with domain spring}), the call sites whose call
+     * may run the method instead: the call graph's steps reversed ({@link CallGraphs#callers}), as {@code reaches}
+     * walks them.
      */
-    public static final MultiAttr<MethodRef, CallSite> CALLERS = METHOD.many("callers", CALL_SITE, CodeUses::callers);
+    public static final MultiAttr<MethodRef, CallSite> CALLERS = METHOD.many("callers", CALL_SITE, CallGraphs::callers);
     /**
      * {@code m.enclosing e}: for a lambda's body (the synthetic method javac writes for it), the method whose code makes
      * the lambda, one row; none for any other method. For a lambda inside a lambda, the outer lambda's body. Rows
@@ -409,7 +415,7 @@ public final class CodeTypes {
      * or none declares it.
      */
     public static Optional<FieldInfo> fieldInfo(FieldRef field, FactAccess facts) {
-        return index(facts).flatMap(index -> CodeUses.declaring(field, index, new HashSet<>())
+        return index(facts).flatMap(index -> dev.crain.bjteprobe.code.calls.Calls.declaring(field, index, new HashSet<>())
                 .flatMap(declaring -> declaring).flatMap(index::type).flatMap(info -> info.field(field.name())));
     }
 

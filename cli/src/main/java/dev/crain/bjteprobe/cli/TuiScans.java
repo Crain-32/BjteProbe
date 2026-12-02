@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.cli;
 
+import dev.crain.bjteprobe.core.EngineThreads;
 import dev.crain.bjteprobe.core.Scan;
 import dev.crain.bjteprobe.query.Prime;
 import dev.crain.bjteprobe.query.Queries;
@@ -432,10 +433,7 @@ final class TuiScans {
     }
 
     static java.util.concurrent.ThreadFactory daemon(String name) {
-        return runnable -> {
-            Thread thread = new Thread(runnable, name);
-            thread.setDaemon(true);
-            return thread;
-        };
+        // Threads of the engine's: they evaluate statements and primes, whose nesting bounds need a known stack.
+        return runnable -> EngineThreads.daemon(name, runnable);
     }
 }

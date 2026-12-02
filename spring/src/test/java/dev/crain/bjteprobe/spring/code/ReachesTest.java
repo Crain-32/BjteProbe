@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.codequery.CodeFacts;
 import dev.crain.bjteprobe.codequery.CodeFunctions;
-import dev.crain.bjteprobe.codequery.Reachability;
+import dev.crain.bjteprobe.code.calls.Reachability;
 import dev.crain.bjteprobe.core.Tri;
 import dev.crain.bjteprobe.query.Queries;
 import dev.crain.bjteprobe.query.dsl.Query;

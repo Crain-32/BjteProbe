@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.crain.bjteprobe.classfile.Inputs;
 import dev.crain.bjteprobe.code.MethodRef;
-import dev.crain.bjteprobe.codequery.CallSite;
+import dev.crain.bjteprobe.code.calls.CallSite;
 import dev.crain.bjteprobe.codequery.CodeFacts;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.query.Queries;
@@ -68,7 +68,7 @@ class LiveDomainsFixtureTest {
             // Every live port, not BeanPort's alone.
             String on = render(scan, "with domain spring, ignoreDeadCode { " + QUERY + " }");
             assertThat(row(on)).isEqualTo(TARGET + " | " + render(live));
-            assertThat(on).contains("-- 1 row, complete, under callDepth 8, ignoreDeadCode");
+            assertThat(on).contains("-- 1 row, complete, under ignoreDeadCode");
             assertThat(row(render(scan, "with domain spring.dataflow, ignoreDeadCode { " + QUERY + " }"))).isEqualTo(row(on));
             assertThat(render(scan, "with domain spring { " + QUERY + " }")).isEqualTo(off);
 

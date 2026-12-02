@@ -66,7 +66,7 @@ fixture.reach.PremiumPricing#<init>()V
 
 fixture.reach.PremiumPricing#price(I)J
   call L7 Recursion#factorial(p0(items))
-  returns opaque(ladd){Recursion#factorial()@Recursion#factorial@L9, p0(items)}
+  returns opaque(ladd){p0(items)}
 
 fixture.reach.ReachApplication#<init>()V
   call L8 this.Object#<init>()
@@ -94,12 +94,12 @@ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;
 
 fixture.reach.ReachController#price(I)J
   call L46 this.pricing.Pricing#price(p0(items))
-  returns oneof(opaque(ladd){Recursion#factorial()@Recursion#factorial@L9, p0(items)} | opaque(lmul){p0(items)})
+  returns oneof(opaque(ladd){p0(items)} | opaque(lmul){p0(items)})
 
 fixture.reach.ReachController#count(I)J
   call L51 Recursion#factorial(p0(n))
   call L51 Recursion#even(p0(n))
-  returns opaque(ladd){Recursion#factorial()@Recursion#factorial@L9, p0(n)}
+  returns opaque(ladd){p0(n)}
 
 fixture.reach.ReachController#each(Ljava/util/List;)Ljava/lang/String;
   call L57 p0(ids).List#forEach(fn ReachController#lambda$each$0(this, new StringBuilder()))
@@ -128,7 +128,7 @@ fixture.reach.Recursion#<init>()V
 
 fixture.reach.Recursion#factorial(I)J
   call L9 Recursion#factorial(opaque(isub){p0(n)})
-  returns oneof(1L | opaque(lmul){Recursion#factorial()@Recursion#factorial@L9, p0(n)})
+  returns oneof(1L | opaque(lmul){p0(n)})
 
 fixture.reach.Recursion#even(I)Z
   call L13 Recursion#odd(opaque(isub){p0(n)})
@@ -170,4 +170,30 @@ fixture.reach.Wrench#<init>()V
 
 fixture.reach.Wrench#use(Ljava/lang/String;)Ljava/lang/String;
   returns concat("wrench ", p0(what))
+
+fixture.reach.shown.Overloads#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.reach.shown.Overloads#m(Ljava/util/Date;)V
+
+fixture.reach.shown.Overloads#m(Ljava/sql/Date;)V
+
+fixture.reach.shown.Overloads#go(I)V
+  call L17 Overloads#run()
+
+fixture.reach.shown.Overloads#go(Ljava/lang/String;)V
+  call L17 Overloads#run()
+
+fixture.reach.shown.Overloads#run()V
+
+fixture.reach.shown.Overloads#all()V
+  call L23 Overloads#m(new Date())
+  call L24 Overloads#m(new Date(0L))
+  call L25 Overloads#go(1)
+  call L26 Overloads#go("x")
+
+fixture.reach.shown.Overloads#copied()V
+  call L31 Overloads#go(2)
+  call L33 Overloads#run()
+  call L33 Overloads#run()
 

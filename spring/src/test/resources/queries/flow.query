@@ -25,14 +25,10 @@ flow fixture.lineage.PayEntry sink fixture.lineage.LedgerRecord#new(..) param 0
 flow fixture.lineage.EmployeeDto#salary sink fixture.lineage.ProfileView#setSalary(..)
 flow fixture.lineage.EmployeeDto sink fixture.lineage.ProfileMapper#update(..)
 
-// A call chain deeper than callDepth. Into Leaf's constructor, the salary is read where it is called. Out of hop12, the
-// value reaches start's return through 12 nested summaries: at callDepth 8 it is cut on the way, so no row and a
-// partial result (not an empty one); at 13 it goes through.
+// A call chain twelve calls deep. Into Leaf's constructor, the salary is read where it is called. Out of hop12, the
+// value reaches start's return through 12 nested summaries, which have no depth bound.
 flow fixture.lineage.PayEntry#salary sink fixture.lineage.Leaf#new(..)
 flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
-with callDepth 13 {
-    flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..)
-}
 
 // A flow is a relation: bound, filtered and selected from like one. Its endpoints can be a definition's or a
 // subquery's methods.

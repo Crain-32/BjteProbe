@@ -367,16 +367,16 @@ See [architecture](architecture.md#what-a-result-carries).
 
 ## Settings
 
-Settings (`callDepth`, `flowDepth`, `scope`, `ignoreDeadCode`, `timeout`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
+Settings (`flowDepth`, `scope`, `ignoreDeadCode`, `timeout`, `verbosity`, `domain`) are held in a `ScopedValue` and overridden for a block of code.
 A statement reads them **when it is built** and keeps them, printing them as a `with` block:
 
 ```java
-Query<FlowRow> deep = Settings.inheritAndOverride().with(CodeSchema.CALL_DEPTH, 13L).call(() ->
+Query<FlowRow> deep = Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 32L).call(() ->
         Flow.of(TypeRef.named("fixture.lineage.Leaf").field("salary"))
                 .source(TypeRef.named("fixture.lineage.Chain").method("hop12")).query());
 ```
 ```
-with domain spring, callDepth 13 {
+with domain spring, flowDepth 32 {
     flow fixture.lineage.Leaf#salary
     source fixture.lineage.Chain#hop12(..)
 }
@@ -384,7 +384,7 @@ with domain spring, callDepth 13 {
 
 Building it this way, rather than reading the setting when the query runs, means a query built inside `call(...)` may be run anywhere (only `StructuredTaskScope` forks inherit scoped values), and caches and results know what it was built with.
 Definitions keep no settings; they run under the statement that calls them.
-The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(Duration.ofMinutes(10))` (`.with(Schema.TIMEOUT, 600L)`, whole seconds, `Duration.ZERO` for no limit), and extra domains `.domain("spring")`.
+The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(Duration.ofMinutes(10))` (`.with(Schema.TIMEOUT, 600L)`, whole seconds, `Duration.ZERO` for no limit), how results show call sites and places `.verbosity(Rendering.Verbosity.FULL)` (`.with(Schema.VERBOSITY, Rendering.Verbosity.FULL)`; a front end overrides it with `result.render(Rendering.Verbosity.SHORT)` or `result.withVerbosity(..)`), and extra domains `.domain("spring")`.
 
 ```java
 Query<Row1<MethodRef>> patient = Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() ->
@@ -401,6 +401,10 @@ with timeout 600 {
 The deadline is armed when the statement runs, not when it is built; what a timed-out statement returns is in [the query language](query-language.md#settings).
 
 `Flow.of(...)` (spring's `dev.crain.bjteprobe.spring.flow.Flow`) builds a `flow`: `source`, `sink` (optionally with a parameter index), `sourceParameters`, `sinkParameters` and `sinkReturn` take a method term (`TypeRef.method`, `TypeRef.constructors()`), a definition's call or a one-column query of methods.
+`through` adds a waypoint between the source and the sink, as text's `through`; several are crossed in order.
+`through(...)` takes a method term (`TypeRef.method`), a definition's call (`Source<MethodRef>`) or a one-column query of methods, crossed by a call that runs one of them; `throughCalls(...)` takes a definition's call (`Source<CallSite>`) or a one-column query of `CallSite`s, crossed by that call.
+`through(Waypoint)` takes a `Waypoint` (spring's `dev.crain.bjteprobe.spring.flow.Waypoint`): `Waypoint.method`, `Waypoint.methods` and `Waypoint.calls` make one as `through` and `throughCalls` do, `.as("n")` names it (text's `as n`), and `.and(..)` and `.or(..)` combine waypoints as text's `and` and `or`.
+A named waypoint's `.call()` is the `Term<CallSite>` its name stands for, to select or compare beside the flow's variable.
 `.query()` is the flow on its own; `.as("f")` binds it like a relation:
 
 ```java
@@ -413,6 +417,38 @@ with domain spring {
     from (flow fixture.lineage.PayEntry#salary sink fixture.lineage.LedgerDto#new(..)) f
     where f.kind == "DIRECT"
     select f.start, f.at
+}
+```
+
+A waypoint with the route's calls read back (`repositoryReads`, `cachedCalls` and `bodies` are definitions, as the text's):
+
+```java
+Var<FlowRow> f = Flow.of(TypeRef.named("fixture.route.Order").field("total"))
+        .source(repositoryReads.call()).throughCalls(cachedCalls.call()).sinkReturn(bodies.call()).as("f");
+Query<Row2<MethodRef, List<CallSite>>> firstLeg = from(f).select(f.get(FlowRow.END), Dsl.at(f.get(FlowRow.LEGS), 0));
+```
+```
+with domain spring {
+    from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() sink bodies() return) f
+    select f.end, f.legs[0]
+}
+```
+
+Alternatives, each named, selected beside the flow's variable:
+
+```java
+Waypoint cache = Waypoint.calls(cachedCalls.call()).as("cache");
+Waypoint hop = Waypoint.method(TypeRef.named("fixture.route.OrderService").method("walk")).as("hop");
+Var<FlowRow> f = Flow.of(TypeRef.named("fixture.route.Order").field("total"))
+        .source(repositoryReads.call()).through(cache.or(hop)).sinkReturn(bodies.call()).as("f");
+Query<Row3<MethodRef, CallSite, CallSite>> where = from(f).select(f.get(FlowRow.END), cache.call(), hop.call());
+```
+```
+with domain spring {
+    from (flow fixture.route.Order#total source repositoryReads()
+          through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop
+          sink bodies() return) f
+    select f.end, cache, hop
 }
 ```
 
@@ -506,8 +542,15 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `type(x)`, `str(x)`, `exists(x)`, `size(l)` | `Dsl.type`, `Dsl.str`, `Dsl.exists(term)`, `Dsl.size` |
 | `from (from bean b select b.name) n` | `Dsl.subquery(query, "n")` |
 | `assuming profiles("prod"), config closed` | `.assuming(profiles("prod"), configClosed())` |
-| `with callDepth 10 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.CALL_DEPTH, 10L).call(() -> ...)` |
+| `with flowDepth 32 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 32L).call(() -> ...)` |
 | `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() -> ...)` |
+| `with verbosity full { ... }` | `Settings.inheritAndOverride().verbosity(Rendering.Verbosity.FULL).call(() -> ...)` |
 | `reaches(m, A#x(..))`, `reaches(m, n)` | `CodeFunctions.REACHES.call(m, A.method("x"))`, `CodeFunctions.REACHES.call(m, n)` |
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |
+| `flow B#foo source A#x(..) through D#z(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).through(D.method("z")).sink(C.method("y"))` |
+| `flow o source reads() through cachedCalls() sink bodies() return` | `Flow.of(o).source(reads.call()).throughCalls(cachedCalls.call()).sinkReturn(bodies.call())` |
+| `through cachedCalls() as cache` | `.through(Waypoint.calls(cachedCalls.call()).as("cache"))`, then `cache.call()` |
+| `through a and through b`, `through a or through b` | `.through(a.and(b))`, `.through(a.or(b))` (`a`, `b` `Waypoint`s) |
+| `f.route`, `f.legs`, `f.waypoints` | `f.get(FlowRow.ROUTE)`, `f.get(FlowRow.LEGS)`, `f.get(FlowRow.WAYPOINTS)` |
+| `f.legs[0]` | `Dsl.at(f.get(FlowRow.LEGS), 0)` |
 | `where s.grammar == "httpSecurity"` | `TRACE.of(HttpSecurityGrammar.GRAMMAR)` |

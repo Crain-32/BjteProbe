@@ -1,6 +1,7 @@
 package dev.crain.bjteprobe.query.schema;
 
 import dev.crain.bjteprobe.core.Location;
+import dev.crain.bjteprobe.core.Rendering;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -8,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
@@ -30,6 +32,7 @@ public final class EntityType<T> implements QType<T> {
     private final Map<String, Variant<? extends T>> variants = Collections.synchronizedMap(new LinkedHashMap<>());
     private final List<Family<? extends T>> families = Collections.synchronizedList(new ArrayList<>());
     private volatile PartialOrder<T> order;
+    private volatile BiFunction<T, Rendering, String> displayer;
 
     private EntityType(String name, Class<T> javaType, Function<T, String> renderer) {
         this.name = name;
@@ -57,6 +60,22 @@ public final class EntityType<T> implements QType<T> {
     @Override
     public Optional<PartialOrder<T>> order() {
         return Optional.ofNullable(order);
+    }
+
+    /**
+     * Says how a result shows this type's values to a reader ({@link #display}), where it differs from
+     * {@link #render} by verbosity: a call site prints its place and target short. Call it from static initialisers
+     * only, before the type is used.
+     */
+    public EntityType<T> displayedAs(BiFunction<T, Rendering, String> how) {
+        displayer = how;
+        return this;
+    }
+
+    @Override
+    public String display(Object value, Rendering rendering) {
+        BiFunction<T, Rendering, String> how = displayer;
+        return how == null ? renderObject(value) : how.apply(javaType.cast(value), rendering);
     }
 
     /** Declares an attribute. Call it from static initialisers only, before the type is used. */

@@ -76,9 +76,9 @@ errors.query:27:6: error NOT_ROWS: truth doesn't return rows; its answer is a tr
 errors.query:28:19: error NOT_A_VALUE: twice returns rows; bind them in a from clause: from twice(...) x
   from item i where twice(i) select i
                     ^^^^^^^^
-errors.query:29:16: error TYPE_MISMATCH: callDepth is an Int, not a String
-  with callDepth "deep" { exists item i }
-                 ^^^^^^
+errors.query:29:15: error TYPE_MISMATCH: maxDepth is an Int, not a String
+  with maxDepth "deep" { exists item i }
+                ^^^^^^
 errors.query:30:6: error UNKNOWN_SETTING: There is no setting named depth
   with depth 3 { exists item i }
        ^^^^^^^
@@ -103,12 +103,12 @@ errors.query:36:20: error TYPE_MISMATCH: Can't compare a Klass with a FieldRef
 errors.query:37:12: error SETTING_VALUE: scope is Some, All, or a list of item names
   with scope Many { exists item i }
              ^^^^
-errors.query:38:16: error TYPE_MISMATCH: callDepth is an Int, not a word
-  with callDepth All { exists item i }
-                 ^^^
-errors.query:39:19: error DUPLICATE_SETTING: callDepth is set twice in one 'with'
-  with callDepth 3, callDepth 4 { exists item i }
-                    ^^^^^^^^^^^
+errors.query:38:15: error TYPE_MISMATCH: maxDepth is an Int, not a word
+  with maxDepth All { exists item i }
+                ^^^
+errors.query:39:18: error DUPLICATE_SETTING: maxDepth is set twice in one 'with'
+  with maxDepth 3, maxDepth 4 { exists item i }
+                   ^^^^^^^^^^
 errors.query:40:6: error FLOW_SUBJECT: A flow follows a field (B#foo) or every field of a class (B), not an Int
   flow 1 sink Base#run(..)
        ^
@@ -214,9 +214,9 @@ errors.query:73:20: error ARGUMENT_COUNT: count takes no arguments: it counts a 
 errors.query:74:1: error NAME_TAKEN: count is the built-in aggregate
   def count() = from item i select i
   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-errors.query:75:16: error TYPE_MISMATCH: callDepth is an Int, not a combination
-  with callDepth 1 and 2 { exists item i }
-                 ^^^^^^^
+errors.query:75:15: error TYPE_MISMATCH: maxDepth is an Int, not a combination
+  with maxDepth 1 and 2 { exists item i }
+                ^^^^^^^
 errors.query:76:39: error EXPECTED_ATTRIBUTE: An attribute takes no arguments; level(...) after m, a variable, is neither an attribute nor a function call (write f(x) for one, or web.f(x) for one of domain web)
   from mark m where m == @Marker select m.level(@Marker)
                                         ^^^^^^^^^^^^^^^^
@@ -313,6 +313,21 @@ errors.query:106:19: error ARGUMENT_COUNT: endsWith takes 2 arguments (s: String
 errors.query:107:35: error INVALID_REGEX: "[a-" isn't a Java regular expression: Illegal character range near index 3
   from item i where matches(i.name, "[a-") select i
                                     ^^^^^
-errors.query:108:6: error SETTING_VALUE: callDepth needs a value, an Int: with callDepth 8 { ... }. Only a Bool setting, such as ignoreDeadCode, is written bare, which switches it on
-  with callDepth { exists item i }
-       ^^^^^^^^^
+errors.query:108:6: error SETTING_VALUE: maxDepth needs a value, an Int: with maxDepth 8 { ... }. Only a Bool setting, such as ignoreDeadCode, is written bare, which switches it on
+  with maxDepth { exists item i }
+       ^^^^^^^^
+errors.query:110:45: error TYPE_MISMATCH: A flow's waypoint is Klass or Int values, not String values
+  flow Base#name source Base#load(..) through (from klass k select k.name) sink Base#save(..)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:112:37: error WAYPOINT_NAME_UNBOUND: A waypoint's name binds beside the flow's variable: bind the flow, from (flow ...) f, and select saved there
+  flow Base#name source Base#load(..) through Base#save(..) as saved sink Base#save(..)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:113:43: error DUPLICATE_VARIABLE: f is already a variable of this query
+  from (flow Base#name source Base#load(..) through Base#save(..) as f sink Base#save(..)) f select f
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:114:73: error DUPLICATE_VARIABLE: s is already a variable of this query
+  from (flow Base#name source Base#load(..) through Base#save(..) as s or through Base#load(..) as s sink Base#save(..)) f select s
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+errors.query:115:52: error DUPLICATE_VARIABLE: k is already a variable of this query
+  from klass k, (flow Base#name source Base#load(..) through Base#save(..) as k sink Base#save(..)) f select k
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -2,13 +2,13 @@ from webApplicationType w
 select w.type, w.reason, w.overrideKey, w.source
 -- 1 row, complete: w.type | w.reason | w.overrideKey | w.source
 SERVLET | "Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present)" | "spring.main.web-application-type" | org.springframework.boot.WebApplicationType#deduce()
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
 
 from webApplicationType w
 select w.type, !propertyValue(w.overrideKey)
 -- 1 row, complete: w.type | !propertyValue(w.overrideKey)
 SERVLET | UNKNOWN  [UNKNOWN]
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
     because spring.main.web-application-type is not set in the config files, so the runtime decides it @ -
 
 from bean b
@@ -16,34 +16,34 @@ where b.class == SecurityWebFilterChain
 select b.name, b.declaredBy, enabled(b), order(b)
 -- 3 rows, complete: b.name | b.declaredBy | enabled(b) | order(b)
 "apiChain" | fixture.reactive.ReactiveSecurityConfig | FALSE | 1
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-    because @Order(1) on fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#apiChain
+    because @Order(1) on fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ f.r.ReactiveSecurityConfig#apiChain
 "reactiveOpenChain" | fixture.reactive.findings.ReactiveOpenChainConfig | FALSE | 3
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-    because @Order(3) on fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
+    because @Order(3) on fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
 "webChain" | fixture.reactive.ReactiveSecurityConfig | FALSE | 2
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-    because @Order(2) on fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#webChain
+    because @Order(2) on fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) @ f.r.ReactiveSecurityConfig#webChain
 
 from condition c
 where c.bean.declaredBy.package == "fixture.reactive"
 select c.bean.name, c.text, holds(c)
 -- 4 rows, complete: c.bean.name | c.text | holds(c)
 "apiChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#apiChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#apiChain
 "reactiveMethodSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveMethodSecurityConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveMethodSecurityConfig
 "reactiveSecurityConfig" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig
 "webChain" | "@ConditionalOnWebApplication(type=Type.REACTIVE)" | FALSE
-    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ org.springframework.boot.WebApplicationType#deduce()
-    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ fixture.reactive.ReactiveSecurityConfig#webChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
+    because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#webChain
 
 from trace s
 where s.grammar == "serverHttpSecurity" and s.outcome == "ROOT"
@@ -151,11 +151,11 @@ fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.co
 fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "AnyRequest" | "Access(authenticated)"
 fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "AnyRequest" | "Access(permitAll)"
 fixture.reactive.findings.ReactiveOpenChainConfig#reactiveOpenChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Match(PATH_PATTERN, [\"/web/admin/**\"])" | "Access(hasRole, [\"ADMIN\"])"
-diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/restclient/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:20@14
-diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/restclient/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:21@31
-diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ fixture.client.Clients#<init>(Lorg/springframework/boot/restclient/RestTemplateBuilder;Lorg/springframework/web/reactive/function/client/WebClient$Builder;Lorg/springframework/web/client/RestClient$Builder;)V:22@48
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
-diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ fixture.client.Clients#account(Ljava/lang/String;Z)Ljava/lang/String;:32@29
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:20
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:21
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:22
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ f.c.Clients#account:32
 
 from trace s
 where s.grammar == "serverHttpSecurity" and (s.kind == "Configure" or s.kind == "Authentication" or s.kind == "Disable")
@@ -202,7 +202,7 @@ select s.grammar, s.kind, s.matcherKind, s.httpMethod, s.patterns, s.matcherType
 "serverHttpSecurity" | "Match" | PATH_PATTERN | UNKNOWN | ["/api/audit/**"] | UNKNOWN
 "serverHttpSecurity" | "SecurityMatcher" | PATH_PATTERN | UNKNOWN | ["/web/**"] | UNKNOWN
 "serverHttpSecurity" | "Match" | PATH_PATTERN | UNKNOWN | ["/web/login", "/web/public/**"] | UNKNOWN
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace s
 where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers" or s.method.owner.package == "fixture.security.dsl") and s.kind == "AddFilter"
@@ -210,7 +210,7 @@ select s.grammar, s.filterPosition, s.filterType, s.*httpSecurity.anchorType, s.
 -- 2 rows, partial: s.grammar | s.filterPosition | s.filterType | s.*httpSecurity.anchorType | s.*serverHttpSecurity.anchorOrder
 "httpSecurity" | AFTER | org.springframework.web.filter.ShallowEtagHeaderFilter | org.springframework.security.web.authentication.AnonymousAuthenticationFilter | UNKNOWN
 "serverHttpSecurity" | AT | fixture.reactive.AuditWebFilter | UNKNOWN | "AUTHENTICATION"
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace s
 where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.method.owner.package == "fixture.reactive" or s.method.owner.package == "fixture.security.matchers" or s.method.owner.package == "fixture.security.dsl") and (s.kind == "BearerToken" or s.kind == "Authentication")
@@ -224,7 +224,7 @@ select s.grammar, s.method, s.kind, s.mechanism, s.tokenFormat
 "serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "BearerToken" | UNKNOWN | JWT
 "serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | HTTP_BASIC | UNKNOWN
 "serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | "Authentication" | FORM_LOGIN | UNKNOWN
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from trace c
 where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity") and (c.method.owner.package == "fixture.reactive" or c.method.owner.package == "fixture.security.matchers" or c.method.owner.package == "fixture.security.dsl") and c.outcome == "ROOT"
@@ -237,13 +237,13 @@ select c.grammar, c.method, permitsSome(c.root)
 "serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#apiChain(org.springframework.security.config.web.server.ServerHttpSecurity) | TRUE
 "serverHttpSecurity" | fixture.reactive.ReactiveSecurityConfig#webChain(org.springframework.security.config.web.server.ServerHttpSecurity) | TRUE
 diagnostic INFO STOPPED_AT_MATCH: permitsSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ fixture.security.dispatch.DispatcherSecurityConfig#lambda$dispatch$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V:21@23
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from reactiveMethodSecurityDefault d
 select d.useAuthorizationManager, d.basis, d.configuration, d.source
 -- 1 row, complete: d.useAuthorizationManager | d.basis | d.configuration | d.source
 TRUE | DEFAULT | org.springframework.security.config.annotation.method.configuration.ReactiveAuthorizationManagerMethodSecurityConfiguration | org.springframework.security.config.annotation.method.configuration.ReactiveMethodSecuritySelector#selectImports
-    because useAuthorizationManager() defaults to true: ReactiveMethodSecuritySelector imports ReactiveAuthorizationManagerMethodSecurityConfiguration @ org.springframework.security.config.annotation.method.configuration.ReactiveMethodSecuritySelector#selectImports
+    because useAuthorizationManager() defaults to true: ReactiveMethodSecuritySelector imports ReactiveAuthorizationManagerMethodSecurityConfiguration @ o.s.s.c.a.m.c.ReactiveMethodSecuritySelector#selectImports
 
 from type t, t.annotation a
 where a == @EnableWebFluxSecurity

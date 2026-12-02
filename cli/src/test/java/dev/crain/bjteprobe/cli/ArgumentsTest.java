@@ -3,6 +3,7 @@ package dev.crain.bjteprobe.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.crain.bjteprobe.core.Rendering;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -41,7 +42,7 @@ class ArgumentsTest {
     /** --sources takes paths up to the next --flag; a lone "-" is a path, not a flag. */
     @Test
     void sourcesRunToTheNextFlag() {
-        assertThat(Arguments.parse(new String[] {"--with", "callDepth 3", "--sources", "a", "-", "b", "--output-format", "text"}).sources())
+        assertThat(Arguments.parse(new String[] {"--with", "flowDepth 3", "--sources", "a", "-", "b", "--output-format", "text"}).sources())
                 .containsExactly("a", "-", "b");
     }
 
@@ -79,6 +80,9 @@ class ArgumentsTest {
             "--sources a --timeout soon                        | --timeout is a number of seconds, 0 for no limit, not 'soon'",
             "--sources a --timeout -5                          | --timeout is a number of seconds, 0 for no limit, not '-5'",
             "--sources a --timeout 5 --timeout 6               | --timeout is given twice",
+            "--sources a --verbosity                           | --verbosity needs short or full",
+            "--sources a --verbosity loud                      | --verbosity is short or full, not 'loud'",
+            "--sources a --verbosity full --verbosity short    | --verbosity is given twice",
     })
     void mistakesNameTheFlag(String args, String message) {
         assertThatThrownBy(() -> Arguments.parse(args.trim().split(" +"))).isInstanceOf(UsageException.class).hasMessageStartingWith(message);
@@ -90,6 +94,15 @@ class ArgumentsTest {
         assertThat(Arguments.parse(new String[] {"--sources", "a", "--timeout", "600"}).with()).contains("timeout 600");
         assertThat(Arguments.parse(new String[] {"--sources", "a", "--timeout", "0", "--with", "domain spring"}).with())
                 .contains("domain spring, timeout 0");
+    }
+
+    /** --verbosity isn't a setting: it overrides how every result shows, whatever the query's own `with verbosity` says. */
+    @Test
+    void verbosityIsAnOverride() {
+        Arguments parsed = Arguments.parse(new String[] {"--sources", "a", "--verbosity", "full"});
+        assertThat(parsed.verbosity()).contains(Rendering.Verbosity.FULL);
+        assertThat(parsed.with()).isEmpty();
+        assertThat(Arguments.parse(new String[] {"--sources", "a"}).verbosity()).isEmpty();
     }
 
     @Test

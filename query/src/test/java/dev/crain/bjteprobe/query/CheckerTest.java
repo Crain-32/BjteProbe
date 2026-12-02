@@ -118,8 +118,8 @@ class CheckerTest {
 
     @Test
     void aStatementCarriesTheSettingsOfEveryEnclosingWith() {
-        Checker.Checked checked = check("t", "with callDepth 3 { exists item i }\nexists item i");
-        assertThat(checked.statements().get(0).settings()).containsEntry("callDepth", 3L);
+        Checker.Checked checked = check("t", "with maxDepth 3 { exists item i }\nexists item i");
+        assertThat(checked.statements().get(0).settings()).containsEntry("maxDepth", 3L);
         assertThat(checked.statements().get(1).settings()).isEmpty();
     }
 

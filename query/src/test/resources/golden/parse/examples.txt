@@ -99,7 +99,7 @@ Document
       columns[1]: Get attribute="value"
         target: Name name="p"
   statements[6]: With
-    settings[0]: Setting name="callDepth"
+    settings[0]: Setting name="maxDepth"
       value: Int value=10
     settings[1]: Setting name="cut"
       value: Bool value=true
@@ -405,7 +405,7 @@ Document
             right: Word word="Beans"
           right: Str value="com.acme.*"
         right: Word word="All"
-    settings[1]: Setting name="callDepth"
+    settings[1]: Setting name="maxDepth"
       value: Int value=3
     body[0]: Run
       query: Exists assuming=[]
@@ -519,7 +519,7 @@ from (from bean b where b.class has @com.acme.Audited select b) x, property p
 where x.name == p.key and not (p.value == "" or p.value == "false")
 select x.name, p.value
 
-with callDepth 10, cut true {
+with maxDepth 10, cut true {
     exists bean b
     where b.name != "x"
 
@@ -580,7 +580,7 @@ select s, s.kind in s.kinds
 from bean b
 select b.name, !getOrder(b.class), !priorityOrdered(b).name
 
-with scope (App or Beans) and "com.acme.*" or All, callDepth 3 {
+with scope (App or Beans) and "com.acme.*" or All, maxDepth 3 {
     exists bean b
 }
 

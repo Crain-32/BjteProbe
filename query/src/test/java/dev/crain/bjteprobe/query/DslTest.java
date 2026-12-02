@@ -536,21 +536,21 @@ class DslTest {
     @Test
     void settingsAreReadWhenAStatementIsBuilt() {
         Var<Item> i = ITEM.as("i");
-        Query<Row1<String>> within = Settings.inheritAndOverride().with(TestSchema.CALL_DEPTH, 1L)
+        Query<Row1<String>> within = Settings.inheritAndOverride().with(TestSchema.MAX_DEPTH, 1L)
                 .call(() -> from(i).where(TestSchema.WITHIN.call(i)).select(i.get(Item.NAME)));
         assertSame(within, """
-                with callDepth 1 {
+                with maxDepth 1 {
                     from item i where within(i) select i.name
                 }
                 """);
-        assertThat(within.evaluate(scan).settings()).containsExactly(Map.entry("callDepth", "1"));
+        assertThat(within.evaluate(scan).settings()).containsExactly(Map.entry("maxDepth", "1"));
         assertThat(within.rows(scan)).extracting(row -> row.value().first()).containsExactly("a");
 
         Var<Item> s = TestSchema.SCOPED.as("s");
         Query<Row1<String>> nested = Settings.current().with(TestSchema.SCOPE, new TestSchema.Reach(false, List.of("c"))).call(() ->
-                Settings.inheritAndOverride().with(TestSchema.CALL_DEPTH, 40L).call(() -> from(s).where(TestSchema.WITHIN.call(s)).select(s.get(Item.NAME))));
+                Settings.inheritAndOverride().with(TestSchema.MAX_DEPTH, 40L).call(() -> from(s).where(TestSchema.WITHIN.call(s)).select(s.get(Item.NAME))));
         assertSame(nested, """
-                with callDepth 40, scope ["c"] {
+                with maxDepth 40, scope ["c"] {
                     from scoped s where within(s) select s.name
                 }
                 """);

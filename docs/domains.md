@@ -13,7 +13,7 @@ These are in scope in every query, with no `with domain`:
 
 - **The language:** `from`, `where`, `select`, `def`, `exists`, `flow`, `with`, `assuming`, the operators, `groupedBy`, `orderedBy` and `count()`.
 - **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`, and the setting `timeout`.
-- **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, the function `reaches(a, b)`, and the settings `scope`, `callDepth`, `flowDepth` and `ignoreDeadCode`.
+- **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, the function `reaches(a, b)`, and the settings `scope`, `flowDepth` and `ignoreDeadCode`.
   It reads class files only and knows no library.
 
 Anything else is a domain's.
@@ -32,7 +32,7 @@ A domain is a path of names: `spring.beans`, `spring.web`, `jackson`.
 The first part is the **namespace** that bundles every area under it, so `with domain spring` brings in `spring.beans`, `spring.web` and the rest, and `with domain spring.web` brings in only that area.
 Most queries use the namespace.
 
-`domain` is a setting, written like `scope` or `callDepth` and combinable with them:
+`domain` is a setting, written like `scope` or `flowDepth` and combinable with them:
 
 ```
 with domain spring, scope (App or Beans) {
@@ -185,7 +185,7 @@ The table lists the relations and functions; it is the full set the installed sc
 | `spring.grammar` | `trace`, `matcherWriter`, `chainlessCallback` | | the grammars of `trace`'s rows (`httpSecurity`, `serverHttpSecurity`, `authority`, `webMvcFn`, `webFluxFn`, `httpClient`) and the families `WebSecurityEffect` and `RouterEffect` |
 | `spring.security` | `requestMatcherDefault`, `authorizationDispatcherTypes`, `methodSecurityDefault`, `methodSecurityTemplates`, `reactiveMethodSecurityDefault`, `rolePrefix`, `bootDefaultChain`, `jwtAuthorityDefault`, `resourceServerProperty`, `adapterChainConflict`, `chainValidation`, `mvcMatcherFallback` | `role`, `authority` | navigations `s.edge` (role hierarchy steps) and `m.customizerBean` |
 | `spring.web` | `handler`, `handlerDetection`, `pathPrefix`, `mvcPathMatching`, `antPathMatching`, `webfluxPathMatching`, `routerFunctionsMatchable`, `parameterAnnotationInheritance`, `parameterNameDiscovery`, `simpleValueType`, `responseWrapper` | `covers`, `overlaps`, `moreSpecific`, `isHandler`, `resolvePlaceholders`, `binding`, `writesBody`, `responseType` | types `RequestPattern`, `PathDialect`, `Handler` |
-| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | what `flow` means; under this area `m.callers` follows `targets(c)` |
+| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | what `flow` means; under this area the engine's call graph (`reaches`, `m.callers`) follows `targets(c)` |
 
 Many relations in `spring.security`, `spring.web` and `spring.dataflow` are **version facts**: what Spring decides by default at the scan's versions, with the Spring class and member that decide it as evidence.
 The query files under `spring/src/test/resources/queries/` use every area; [writing-queries.md](writing-queries.md) walks through them.
@@ -220,14 +220,14 @@ fixture.web.NamedController
 -- 2 rows, complete: i.member | evaluate(i.value)
 "maxRequests" | "10"
 "region" | UNKNOWN  [UNKNOWN]
-    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ fixture.config.LimitsSettings#region
-    because systemProperties is a bean or a property of the evaluation context, which the running application has @ fixture.config.LimitsSettings#region
+    because #{systemProperties['fixture.region'] ?: '${fixture.region:eu}'} uses the default for fixture.region, which the config files don't set @ f.c.LimitsSettings#region
+    because systemProperties is a bean or a property of the evaluation context, which the running application has @ f.c.LimitsSettings#region
 
 -- 1 row, complete: d
 PATH_PATTERN (VERSION)
-    because Security 7 builds a PathPatternRequestMatcher for every pattern @ org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry#getRequestMatcherBuilder()
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ o.s.s.c.a.w.AbstractRequestMatcherRegistry#getRequestMatcherBuilder
 
--- 5 rows, complete, under callDepth 8, scope App: c.target | targets(c) | proxied(c)
+-- 5 rows, complete, under scope App: c.target | targets(c) | proxied(c)
 fixture.proxies.OrderController#check(fixture.proxies.Order) | [fixture.proxies.OrderController#check(fixture.proxies.Order)] | FALSE
     because a self-call: the receiver is this, the target object itself, not its proxy @ …
 fixture.proxies.OrderService#place(fixture.proxies.Order) | [fixture.proxies.OrderService#place(fixture.proxies.Order)] | TRUE
@@ -383,11 +383,14 @@ Under `with domain spring`, three functions of a call site say what a call runs:
   Under CGLIB a final method isn't advised; under a JDK proxy, a method no proxied interface declares isn't.
 
 Under the domain, `m.callers` follows `targets(c)` too, so one text means different things inside and outside the domain; `m.calls` is the same in both.
+`m.callers` is the engine's call graph reversed, the graph `reaches` walks: the domain shapes it only through its dispatch (below), so the two agree by construction.
+Where `targets(c)` gave up (more implementations than its bound), the class hierarchy lists every implementation, so each is a callee of the call, UNKNOWN, and the result stays complete.
 
 The code built-in's `reaches(a, b)` follows `targets(c)` under the domain as well: the spring domain contributes its dispatch through the engine's `DispatchContributor` SPI (`SpringDispatch`, registered for `spring.dataflow`), and the walk is the engine's.
 Outside the domain a call on an injected interface runs every implementation the class hierarchy lists, each UNKNOWN; under it, the beans Spring may inject (each TRUE with the `AMBIGUOUS` note where several may), a JDK proxy's `InvocationHandler`, the class hierarchy's list UNKNOWN where how the field is set isn't known, and nothing, UNKNOWN, where Spring injects nothing.
-Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
-A start's reach is kept per scan and per what `targets(c)` is kept under (`callDepth`, the assumptions, the live code under `ignoreDeadCode`), and a result read through it says `under callDepth 8`.
+Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), or where `targets(c)` names an application method with no code (an interface's, for an object whose class isn't known), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
+`flow` resolves calls from the same answers, narrowed per calling context, so every call it follows is a step of this graph.
+A start's reach is kept per scan and per what `targets(c)` is kept under (the assumptions, the live code under `ignoreDeadCode`), and a result read through it names no setting beyond what those say.
 On the Boot 4.2 fixture's reach application:
 
 ```
@@ -399,10 +402,10 @@ with domain spring {
 ```
 
 ```
--- 2 rows, complete, under callDepth 8: h.method | reaches(h.method, fixture.reach.MailNotifier#send(..)) | reaches(h.method, fixture.reach.LogNotifier#send(..))
+-- 2 rows, complete: h.method | reaches(h.method, fixture.reach.MailNotifier#send(..)) | reaches(h.method, fixture.reach.LogNotifier#send(..))
 fixture.reach.ReachController#notify(java.lang.String) | TRUE | FALSE  [AMBIGUOUS]
-    because reaches fixture.reach.MailNotifier#send(..): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
-    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ fixture.reach.ReachController#notify(Ljava/lang/String;)Ljava/lang/String;:40@5
+    because reaches fixture.reach.MailNotifier#send(..): fixture.reach.ReachController#notify(java.lang.String) -> fixture.reach.MailNotifier#send(java.lang.String) @ f.r.ReachController#notify:40
+    because AMBIGUOUS: 2 beans could be injected into ReachController.notifier (mailNotifier, smsNotifier); which one serves the call depends on their conditions @ f.r.ReachController#notify:40
 fixture.reach.ReachController#tools(java.lang.String) | FALSE | FALSE
 ```
 
@@ -470,7 +473,6 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `HIERARCHY_UNREAD` | warning | A role hierarchy's text isn't a constant |
 | `CUSTOMIZER_UNREAD` | info | `m.customizerBean` may be missing a bean whose object can't be read |
 | `ROUTER_UNREAD`, `PATH_PREFIX_UNREAD` | warning | A router function or path-prefix configurer can't be read; `handler`/`pathPrefix` are partial |
-| `UNRESOLVED_CALLS` | warning | `m.callers` under the domain may miss callers of an override past the resolution bound |
 | `UNREADABLE_ANNOTATIONS` | warning | An annotation's class is missing |
 | `MALFORMED_SPEL`, `IGNORED_SPEL` | warning | SpEL Spring rejects, or a part of it Spring ignores |
 | `REJECTED_ACTIVATION_KEY` | error, or warning where it depends on what is assumed | A configuration document uses an activation key that stops this Boot from starting |
@@ -482,8 +484,10 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `MIXED_VERSIONS`, `DUPLICATE_ARTIFACT`, `CONFLICTING_REFERENCES`, `COMPILED_AGAINST_OTHER_VERSION` | warning | Platform detection found an inconsistent classpath |
 | `VERSION_INFERRED` | info | A component's version was inferred from what the code references |
 | `NO_BODY`, `LIBRARY_ABSENT` | warning | See [Versions bind late](#versions-bind-late) |
-| `FLOW_CUT`, `FLOW_DEPTH`, `FLOW_UNMODELLED` | info | `flow` stopped at `flowDepth`, `callDepth` or a call nothing models; the result is partial |
-| `FLOW_BUDGET` | warning | `flow` stopped after its step budget; there may be more flows |
+| `FLOW_CUT`, `FLOW_UNMODELLED`, `FLOW_CYCLE` | info | `flow` stopped at `flowDepth` or a value bound, at a call nothing models, or at a value going round a recursive method a fourth time; the result is partial |
+| `TIMEOUT` | warning | `flow` reached the statement's `timeout` while following values: the routes found before it, shortest first, are the result, partial; longer ones weren't followed |
+| `SUMMARY_CYCLE` | info | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered; a `flow` that reads what one returned is partial |
+| `SUMMARY_DEPTH` | info | A recursion cycle longer than 256 methods: summaries nest 256 deep inside it, so its calls past that are unanswered; a `flow` that reads what one returned is partial |
 
 ## The library domains
 
@@ -568,7 +572,7 @@ Both queries run on `boot-4.2-ignores.classpath` (see [The library domains](#the
 with domain spring { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }
 ```
 ```
--- 1 row, complete, under callDepth 8, scope App: targets(c)
+-- 1 row, complete, under scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.DeadChainPort#go(), fixture.ignores.domains.DeadPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
 ```
 
@@ -576,9 +580,9 @@ with domain spring { from method m, m.calls c where m == fixture.ignores.domains
 with domain spring, ignoreDeadCode { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }
 ```
 ```
--- 1 row, complete, under callDepth 8, ignoreDeadCode, scope App: targets(c)
+-- 1 row, complete, under ignoreDeadCode, scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
-    because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ fixture.ignores.domains.Target#run()V:15@4
+    because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ f.i.d.Target#run:15
     …
 ```
 

@@ -1161,23 +1161,23 @@ fixture.lineage.Chain#<init>()V
 
 fixture.lineage.Chain#start(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;
   call L11 Chain#hop1(p0(entry))
-  returns cut(summary depth 8 at Chain#hop9){Chain#hop9()@Chain#hop8@L43, p0(entry)}
+  returns new Leaf(p0(entry).salary)
 
 fixture.lineage.Chain#hop1(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;
   call L15 Chain#hop2(p0(entry))
-  returns cut(summary depth 8 at Chain#hop10){Chain#hop10()@Chain#hop9@L47, p0(entry)}
+  returns new Leaf(p0(entry).salary)
 
 fixture.lineage.Chain#hop2(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;
   call L19 Chain#hop3(p0(entry))
-  returns cut(summary depth 8 at Chain#hop11){Chain#hop11()@Chain#hop10@L51, p0(entry)}
+  returns new Leaf(p0(entry).salary)
 
 fixture.lineage.Chain#hop3(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;
   call L23 Chain#hop4(p0(entry))
-  returns cut(summary depth 8 at Chain#hop12){Chain#hop12()@Chain#hop11@L55, p0(entry)}
+  returns new Leaf(p0(entry).salary)
 
 fixture.lineage.Chain#hop4(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;
   call L27 Chain#hop5(p0(entry))
-  returns new Leaf(cut(summary depth 8 at PayEntry#salary){PayEntry#salary()@Chain#hop12@L59, p0(entry)})
+  returns new Leaf(p0(entry).salary)
 
 fixture.lineage.Chain#hop5(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;
   call L31 Chain#hop6(p0(entry))
@@ -2865,8 +2865,3 @@ fixture.web.NamedController#<init>()V
 fixture.web.NamedController#create(Ljava/lang/String;)Ljava/lang/String;
   returns p0(body)
 
-! INFO SUMMARY_DEPTH: Stopped following calls 8 deep, at Chain#hop9; its result is cut, keeping the sources of its arguments @ fixture.lineage.Chain#hop8(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;:43@1
-! INFO SUMMARY_DEPTH: Stopped following calls 8 deep, at Chain#hop10; its result is cut, keeping the sources of its arguments @ fixture.lineage.Chain#hop9(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;:47@1
-! INFO SUMMARY_DEPTH: Stopped following calls 8 deep, at Chain#hop11; its result is cut, keeping the sources of its arguments @ fixture.lineage.Chain#hop10(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;:51@1
-! INFO SUMMARY_DEPTH: Stopped following calls 8 deep, at Chain#hop12; its result is cut, keeping the sources of its arguments @ fixture.lineage.Chain#hop11(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;:55@1
-! INFO SUMMARY_DEPTH: Stopped following calls 8 deep, at PayEntry#salary; its result is cut, keeping the sources of its arguments @ fixture.lineage.Chain#hop12(Lfixture/lineage/PayEntry;)Lfixture/lineage/Leaf;:59@5

@@ -78,7 +78,7 @@ public final class Parser {
     }
 
     /**
-     * {@code domain spring, callDepth 10}: settings as a {@code with} writes them before its block, and nothing else, so
+     * {@code domain spring, flowDepth 32}: settings as a {@code with} writes them before its block, and nothing else, so
      * text that would close a block or add a statement is an error ({@code EXPECTED_EOF}).
      */
     public static Fragment<List<Statement.Setting>> settings(SourceText source) {
@@ -392,7 +392,9 @@ public final class Parser {
         return key;
     }
 
-    /** {@code flow subject (source endpoint [sink endpoint [param n | return]] | sink endpoint [param n | return])}. */
+    /**
+     * {@code flow subject [source endpoint] [waypoints] [sink endpoint [param n | return]]}, with a source or a sink.
+     */
     private QueryNode.Flow flow() {
         Token<Kind> start = expectWord("flow");
         Expr subject = unary();
@@ -404,6 +406,7 @@ public final class Parser {
             advance();
             source = Optional.of(endpoint());
         }
+        Optional<QueryNode.Waypoints> through = startsWaypoint() ? Optional.of(waypoints()) : Optional.empty();
         if (isWord(peek(), "sink")) {
             advance();
             sink = Optional.of(endpoint());
@@ -429,7 +432,67 @@ public final class Parser {
         } else if (isWord(peek(), "return")) {
             throw error("EXPECTED_SINK", "'return' makes a sink its methods' returns; write 'sink ...' before it", peek().span());
         }
-        return node(new QueryNode.Flow(subject, source, sink, param, returns, assuming()), start);
+        return node(new QueryNode.Flow(subject, source, through, sink, param, returns, assuming()), start);
+    }
+
+    /**
+     * A flow's waypoints: {@code through e [as n]}, several one after another or joined by {@code and} (crossed in
+     * order), alternatives joined by {@code or} (at least one crossed), {@code and} binding tighter, and parentheses
+     * grouping.
+     */
+    private QueryNode.Waypoints waypoints() {
+        Token<Kind> start = peek();
+        List<QueryNode.Waypoints> alternatives = new ArrayList<>();
+        alternatives.add(waypointsInOrder());
+        while (isWord(peek(), "or")) {
+            advance();
+            alternatives.add(waypointsInOrder());
+        }
+        return alternatives.size() == 1 ? alternatives.getFirst() : node(QueryNode.Waypoints.anyOf(alternatives), start);
+    }
+
+    private QueryNode.Waypoints waypointsInOrder() {
+        Token<Kind> start = peek();
+        List<QueryNode.Waypoints> parts = new ArrayList<>();
+        parts.add(waypoint());
+        while (isWord(peek(), "and") || startsWaypoint()) {
+            if (isWord(peek(), "and")) {
+                advance();
+            }
+            parts.add(waypoint());
+        }
+        return parts.size() == 1 ? parts.getFirst() : node(QueryNode.Waypoints.inOrder(parts), start);
+    }
+
+    /** {@code through e [as n]}, or parenthesised waypoints. */
+    private QueryNode.Waypoints waypoint() {
+        Token<Kind> start = peek();
+        if (start.is(Kind.LPAREN) && startsWaypoint()) {
+            advance();
+            QueryNode.Waypoints group = waypoints();
+            expect(Kind.RPAREN, "to close the waypoints");
+            return group;
+        }
+        if (!isWord(start, "through")) {
+            throw error("EXPECTED_WAYPOINT", "Expected a waypoint ('through ...') after 'and' or 'or', found " + describe(start), start.span());
+        }
+        advance();
+        QueryNode.Endpoint endpoint = endpoint();
+        Optional<String> name = Optional.empty();
+        if (isWord(peek(), "as")) {
+            advance();
+            name = Optional.of(name("a name for the waypoint's call"));
+        }
+        return node(new QueryNode.Waypoint(endpoint, name), start);
+    }
+
+    /** Whether waypoints start here: {@code through}, or parentheses opening on it. */
+    private boolean startsWaypoint() {
+        int ahead = 0;
+        while (peek(ahead).is(Kind.LPAREN)) {
+            ahead++;
+        }
+        return isWord(peek(ahead), "through");
     }
 
     /** A method reference, a definition call, or a parenthesised query. */

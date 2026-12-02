@@ -545,9 +545,9 @@ public final class PerfAudit {
                         String flow = Shapes.named("flow").orElseThrow().text().apply(project);
                         QueryRun.Ran f1 = QueryRun.text(flow, scan);
                         QueryRun.Ran f2 = QueryRun.text(flow, scan);
-                        QueryRun.Ran f3 = QueryRun.text(flow.replaceFirst("with domain spring \\{", "with domain spring, callDepth 9 {"), scan);
+                        QueryRun.Ran f3 = QueryRun.text(flow.replaceFirst("with domain spring \\{", "with domain spring, ignoreDeadCode {"), scan);
                         line("| " + name + " | `flow` (" + f1.rows() + " rows), then again | " + ms(f1, "evaluate") + " | " + ms(f2, "evaluate")
-                                + " | the flow search is memoised per scan, version context and callDepth; callDepth 9: " + ms(f3, "evaluate") + " |");
+                                + " | the flow search is memoised per scan, version context, assumptions and ignoreDeadCode; ignoreDeadCode: " + ms(f3, "evaluate") + " |");
                     }
                     String order = Shapes.named("bean-order").orElseThrow().text().apply(project);
                     QueryRun.Ran o1 = QueryRun.text(order, scan);

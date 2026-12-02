@@ -35,8 +35,8 @@ import java.util.function.BooleanSupplier;
  * <p>Every method given is analysed once, as the top level, with calls answered by the {@link Summaries}. A value is
  * read where it ends (a sink's argument, or for a source alone, wherever it leaves analysed code) and searched for
  * the subject: a read of one of its fields, or an object holding one. Where the value still depends on the method's
- * parameters or {@code this}, it is followed up through each caller by substitution, at most the summaries'
- * {@code maxDepth} callers up; so sinks are found from their side, and a source and sink together never run per
+ * parameters or {@code this}, it is followed up through each caller by substitution, as far as it goes (round a
+ * recursion cycle as an opaque value of its sources, see {@code lift}); so sinks are found from their side, and a source and sink together never run per
  * (source, sink) pair. A source's methods must not be summarised (see {@link Summaries.Options#summarizing}), so its
  * results stay {@link Val.Call}s that say where a value came out.
  *
@@ -47,17 +47,15 @@ import java.util.function.BooleanSupplier;
  * {@code flowDepth} setting ({@link #FLOW_DEPTH} by default).
  *
  * <p>A hit is a flow that may happen. The result is partial when something could hide one: a value cut where it was
- * read ({@code FLOW_CUT}, also where objects of one allocation site nest deeper than {@code flowDepth}), a
- * caller chain longer than the depth ({@code FLOW_DEPTH}), an object holding the subject given to a call nothing models
- * ({@code FLOW_UNMODELLED}), or the step budget ({@code FLOW_BUDGET}). Not seen: values stored in the heap (a field, a
- * library's collection) by one method and read back by another.
+ * read ({@code FLOW_CUT}, also where objects of one allocation site nest deeper than {@code flowDepth}), an object
+ * holding the subject given to a call nothing models ({@code FLOW_UNMODELLED}), a value still changing as it goes
+ * round a recursion cycle a fourth time ({@code FLOW_CYCLE}), or a value returned by a call inside a recursion cycle
+ * whose summaries couldn't be solved ({@code SUMMARY_CYCLE}, {@code SUMMARY_DEPTH}). The statement's timeout bounds the
+ * cost. Not seen: values stored in the heap (a field, a library's collection) by one method and read back by another.
  *
  * <p>Not thread-safe; keep one per {@link Summaries}.
  */
 public final class FlowSearch {
-    /** Steps (values followed to a caller, and objects read through the heap) one search may take before it stops, partial. */
-    public static final int BUDGET = 50_000;
-
     /**
      * How deeply objects of one allocation site may nest on a path before the walk stops there, partial: the default of
      * the {@code flowDepth} setting ({@code CodeSchema.FLOW_DEPTH}, which has the same default).
@@ -125,16 +123,39 @@ public final class FlowSearch {
      *               an {@code AMBIGUOUS: ...} text, at that call. The row still holds ("may flow"): the call is read as
      *               a branch, each candidate one the application may take. The source's call's note first, then the
      *               sink's
+     * @param route  the calls the value crossed, source to sink, in order: the source's call and each call its result
+     *               was returned across, then each call it was passed down through, then the sink's call. Round a
+     *               recursion cycle it goes once, keeping the calls inside it; each call appears once
+     * @param cycle  the methods of the recursion cycle the route left a loop of (it could go round again), sorted; empty
+     *               where it entered none
      */
     public record Hit(MethodRef start, MethodRef end, int param, String at, Kind kind, FieldRef field, Location site, MethodRef via,
-            String origin, Tri truth, List<Note> notes) {
-        static final Comparator<Hit> ORDER = Comparator.comparing(Hit::start).thenComparing(Hit::end).thenComparingInt(Hit::param)
+            String origin, Tri truth, List<Note> notes, List<Crossing> route, List<MethodRef> cycle) {
+        /**
+         * Shortest route first, then by its calls' places, then by the rest: a row per route. Not by its cycle: a route
+         * reached going round a cycle and the same route reached without is one row.
+         */
+        static final Comparator<Hit> ORDER = Comparator.comparingInt((Hit hit) -> hit.route().size())
+                .thenComparing(hit -> hit.route().stream().map(Crossing::render).toList().toString())
+                .thenComparing(Hit::start).thenComparing(Hit::end).thenComparingInt(Hit::param)
                 .thenComparing(Hit::at).thenComparing(hit -> hit.field() == null ? "" : hit.field().render()).thenComparing(Hit::kind)
                 .thenComparing(hit -> hit.site().render()).thenComparing(Hit::via).thenComparing(Hit::origin).thenComparing(Hit::truth)
-                .thenComparing(hit -> hit.notes().toString());
+                .thenComparing(hit -> hit.notes().toString()).thenComparing(hit -> hit.route().toString());
 
         public Hit {
             notes = List.copyOf(notes);
+            route = List.copyOf(route);
+            cycle = List.copyOf(cycle);
+        }
+    }
+
+    /**
+     * A call a value crossed: where it is ({@code site}, in the calling method), and the method it ran there, which the
+     * value came out of (a source, a method returning it) or went into (a callee, a sink).
+     */
+    public record Crossing(Site site, MethodRef runs) {
+        public String render() {
+            return site.render() + " -> " + runs.owner().simpleName() + "#" + runs.name();
         }
     }
 
@@ -147,10 +168,14 @@ public final class FlowSearch {
     }
 
     /** The hits, in a stable order, and why the result may be missing some ({@code complete} when nothing). */
-    public record Result(List<Hit> hits, List<Diagnostic> gaps) {
+    public record Result(List<Hit> hits, List<Diagnostic> gaps, boolean timedOut) {
         public Result {
             hits = List.copyOf(hits);
             gaps = gaps.stream().sorted().distinct().toList();
+        }
+
+        public Result(List<Hit> hits, List<Diagnostic> gaps) {
+            this(hits, gaps, false);
         }
 
         public boolean complete() {
@@ -201,13 +226,18 @@ public final class FlowSearch {
      * found it it ends ({@link Integer#MAX_VALUE} for its return).
      */
     private record Exit(MethodRef end, int param, Location site, int bci, String slot, Optional<JvmType> declared, Tri truth,
-            Optional<String> reason, List<Note> through) {
+            Optional<String> reason, List<Note> through, Optional<Site> call) {
         Exit {
             through = List.copyOf(through);
         }
 
         Exit(MethodRef end, int param, Location site, int bci, String slot, Optional<JvmType> declared, Tri truth, Optional<String> reason) {
-            this(end, param, site, bci, slot, declared, truth, reason, List.of());
+            this(end, param, site, bci, slot, declared, truth, reason, List.of(), Optional.empty());
+        }
+
+        /** This exit, at a call: the last call its rows' routes cross. */
+        Exit at(Site call) {
+            return new Exit(end, param, site, bci, slot, declared, truth, reason, through, Optional.of(call));
         }
 
         Exit(MethodRef end, int param, Location site, int bci, String slot, Optional<JvmType> declared, Tri truth) {
@@ -223,22 +253,27 @@ public final class FlowSearch {
             if (!all.contains(note)) {
                 all.add(note);
             }
-            return new Exit(end, param, site, bci, slot, declared, truth.and(Tri.UNKNOWN), reason, all);
+            return new Exit(end, param, site, bci, slot, declared, truth.and(Tri.UNKNOWN), reason, all, call);
         }
     }
 
     private final Summaries summaries;
     private final List<MethodRef> methods;
-    private final Map<MethodRef, Summaries.Analysis> analyses = new LinkedHashMap<>();
-    private final Map<MethodRef, List<CallSite>> sites = new LinkedHashMap<>();
-    private final Map<MethodRef, List<CallSite>> callers = new HashMap<>();
+    /**
+     * The methods a search looks for ends in (a sink's calls, a sink's returns, a source's callers): every one of
+     * {@link #methods}, or a chop's ({@link #within}). Calls nothing follows are looked for in all of them.
+     */
+    private final List<MethodRef> ends;
+    private final Map<MethodRef, Summaries.Analysis> analyses;
+    private final Map<MethodRef, List<CallSite>> sites;
+    private final Map<MethodRef, List<CallSite>> callers;
     /** Each call site, by where it is: how a call's value ({@link Val.Call}) finds the methods the call may run. */
-    private final Map<Site, List<CallSite>> bySite = new HashMap<>();
+    private final Map<Site, List<CallSite>> bySite;
     /**
      * Each method a call may run that the class hierarchy gave up listing, with those calls: a value entering it by a
      * parameter may come from one, and is followed up through it, UNKNOWN, with the call's reason.
      */
-    private final Map<MethodRef, List<CallSite>> unlisted = new HashMap<>();
+    private final Map<MethodRef, List<CallSite>> unlisted;
     /**
      * How many of {@link #methods} the index has read, in order: the index is built a method at a time, so a prime
      * ({@link #index(BooleanSupplier)}) can stop between two and the next use carries on where it stopped. Volatile only
@@ -254,6 +289,35 @@ public final class FlowSearch {
     public FlowSearch(Summaries summaries, List<MethodRef> methods) {
         this.summaries = summaries;
         this.methods = methods.stream().distinct().sorted().toList();
+        this.ends = this.methods;
+        this.analyses = new LinkedHashMap<>();
+        this.sites = new LinkedHashMap<>();
+        this.callers = new HashMap<>();
+        this.bySite = new HashMap<>();
+        this.unlisted = new HashMap<>();
+    }
+
+    /** A view of {@code whole}, indexed, whose searches start only in {@code top}: see {@link #within}. */
+    private FlowSearch(FlowSearch whole, java.util.Set<MethodRef> top) {
+        this.summaries = whole.summaries;
+        this.methods = whole.methods;
+        this.ends = whole.methods.stream().filter(top::contains).toList();
+        this.analyses = whole.analyses;
+        this.sites = whole.sites;
+        this.callers = whole.callers;
+        this.bySite = whole.bySite;
+        this.unlisted = whole.unlisted;
+        this.next = whole.next;
+    }
+
+    /**
+     * This search, indexed, looking for ends only in {@code top}'s methods (a chop: a value is still followed up
+     * through every caller, and calls nothing follows are still looked for in every method). For a statement over a
+     * search kept for more methods than its chop.
+     */
+    public FlowSearch within(java.util.Set<MethodRef> top) {
+        index();
+        return new FlowSearch(this, top);
     }
 
     public Summaries summaries() {
@@ -317,7 +381,7 @@ public final class FlowSearch {
         index();
         Search search = new Search(subject, source, parameters, flowDepth);
         Map<MethodRef, Tri> sinks = new HashMap<>();
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             for (CallSite site : sites.getOrDefault(method, List.of())) {
                 List<Val> args = site.invocation().args();
                 List<JvmType> declared = parameters(site.invocation().method());
@@ -333,8 +397,9 @@ public final class FlowSearch {
                         }
                         for (int i = 0; i < args.size(); i++) {
                             Exit exit = new Exit(end.method(), CallResolver.Dispatch.HANDLER_ARGS, at, bci, "arg" + CallResolver.Dispatch.HANDLER_ARGS + "[]",
-                                    i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(), end.truth().and(pin), end.reason());
-                            search.walk(exit, args.get(i), method, exit.bci(), 0, new HashSet<>());
+                                    i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(), end.truth().and(pin), end.reason())
+                                    .at(site.invocation().site());
+                            search.walk(exit, args.get(i), method, exit.bci(), List.of(method), new HashSet<>());
                         }
                         continue;
                     }
@@ -344,8 +409,8 @@ public final class FlowSearch {
                             continue;
                         }
                         Exit exit = new Exit(end.method(), i, at, bci, "arg" + i, i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(),
-                                end.truth().and(pin), end.reason());
-                        search.walk(exit, args.get(i), method, exit.bci(), 0, new HashSet<>());
+                                end.truth().and(pin), end.reason()).at(site.invocation().site());
+                        search.walk(exit, args.get(i), method, exit.bci(), List.of(method), new HashSet<>());
                     }
                 }
             }
@@ -370,7 +435,7 @@ public final class FlowSearch {
         }
         index();
         Search search = new Search(subject, source, parameters, flowDepth);
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             Summaries.Analysis analysis = analyses.get(method);
             if (analysis == null || analysis.flow().returned().isEmpty()) {
                 continue;
@@ -381,7 +446,7 @@ public final class FlowSearch {
             }
             Exit exit = new Exit(method, -1, Location.member(method.owner().binaryName(), method.key().render()), Integer.MAX_VALUE, "return",
                     Optional.of(JvmType.returnType(method.descriptor())), matches);
-            search.walk(exit, analysis.flow().returned().get(), method, Integer.MAX_VALUE, 0, new HashSet<>());
+            search.walk(exit, analysis.flow().returned().get(), method, Integer.MAX_VALUE, List.of(method), new HashSet<>());
         }
         return search.result();
     }
@@ -393,7 +458,7 @@ public final class FlowSearch {
     public Result fromParameters(Subject subject, Parameters parameters, int flowDepth) {
         index();
         Set<MethodRef> entered = new TreeSet<>();
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             int count = parameters(method).size();
             for (int i = 0; i < count; i++) {
                 if (parameters.matches(method, i) != Tri.FALSE) {
@@ -416,7 +481,7 @@ public final class FlowSearch {
         index();
         Map<MethodRef, Tri> matched = new HashMap<>();
         Set<MethodRef> calling = new TreeSet<>();
-        for (MethodRef method : methods) {
+        for (MethodRef method : ends) {
             if (sites.getOrDefault(method, List.of()).stream().anyMatch(site -> !matching(site, source, matched).isEmpty())) {
                 calling.add(method);
             }
@@ -457,13 +522,13 @@ public final class FlowSearch {
                 List<JvmType> declared = parameters(site.invocation().method());
                 for (int i = 0; i < args.size(); i++) {
                     Exit exit = new Exit(site.invocation().method(), i, location(site.invocation().site()), site.invocation().site().bci(), "arg" + i,
-                            i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(), Tri.TRUE);
-                    search.walk(exit, args.get(i), method, exit.bci(), 0, new HashSet<>());
+                            i < declared.size() ? Optional.of(declared.get(i)) : Optional.empty(), Tri.TRUE).at(site.invocation().site());
+                    search.walk(exit, args.get(i), method, exit.bci(), List.of(method), new HashSet<>());
                 }
             }
             if (entry && analysis.flow().returned().isPresent()) {
                 search.walk(new Exit(method, -1, Location.member(method.owner().binaryName(), method.key().render()), Integer.MAX_VALUE, "return",
-                        Optional.of(JvmType.returnType(method.descriptor())), Tri.TRUE), analysis.flow().returned().get(), method, Integer.MAX_VALUE, 0,
+                        Optional.of(JvmType.returnType(method.descriptor())), Tri.TRUE), analysis.flow().returned().get(), method, Integer.MAX_VALUE, List.of(method),
                         new HashSet<>());
             }
             for (FieldWrite write : analysis.flow().writes()) {
@@ -473,7 +538,7 @@ public final class FlowSearch {
                                 : Optional.empty();
                 if (slot.isPresent()) {
                     search.walk(new Exit(method, -1, location(write.site()), write.site().bci(), slot.get(), Optional.of(write.field().type()), Tri.TRUE),
-                            write.value(), method, write.site().bci(), 0, new HashSet<>());
+                            write.value(), method, write.site().bci(), List.of(method), new HashSet<>());
                 }
             }
         }
@@ -697,9 +762,10 @@ public final class FlowSearch {
 
     /** A subject's field found in a value: where, how, from what, and (with a source) which source it came out of. */
     private record Occurrence(String at, Kind kind, FieldRef field, String origin, MethodRef source, Tri truth, List<Note> notes, int group,
-            boolean named) {
+            boolean named, List<Site> route) {
         Occurrence {
             notes = List.copyOf(notes);
+            route = List.copyOf(route);
         }
     }
 
@@ -709,13 +775,26 @@ public final class FlowSearch {
      * candidates. {@code named}: matched as the method the call names (or a parameter), not one only among its targets.
      * Also the notes of calls Spring's choice makes run nothing that the value passed through (UNKNOWN).
      */
-    private record From(MethodRef method, Kind kind, Tri truth, List<Note> notes, boolean named) {
+    private record From(MethodRef method, Kind kind, Tri truth, List<Note> notes, boolean named, List<Site> route) {
         From {
             notes = List.copyOf(notes);
+            route = List.copyOf(route);
+        }
+
+        From(MethodRef method, Kind kind, Tri truth, List<Note> notes, boolean named) {
+            this(method, kind, truth, notes, named, List.of());
         }
 
         From derived(Kind seen) {
-            return new From(method, seen, truth, notes, named);
+            return new From(method, seen, truth, notes, named, route);
+        }
+
+        /** This, out of the call at {@code site}, returned across {@code through}: the start of its route. */
+        From from(Site site, List<Site> through) {
+            List<Site> all = new ArrayList<>();
+            all.add(site);
+            all.addAll(through);
+            return new From(method, kind, truth, notes, named, all);
         }
 
         /** This, through a call that runs nothing unless a library bean fills its receiver: UNKNOWN, with its note. */
@@ -724,7 +803,7 @@ public final class FlowSearch {
             if (!all.contains(note)) {
                 all.add(note);
             }
-            return new From(method, kind, truth.and(Tri.UNKNOWN), all, named);
+            return new From(method, kind, truth.and(Tri.UNKNOWN), all, named, route);
         }
 
         /** Whether this is surer than {@code other}: TRUE where it is UNKNOWN, or no note where it has one. */
@@ -750,7 +829,6 @@ public final class FlowSearch {
         private final Set<Hit> hits = new TreeSet<>(Hit.ORDER);
         private final Map<String, Diagnostic> gaps = new TreeMap<>();
         private final Set<List<Object>> visited = new HashSet<>();
-        private int steps;
 
         Search(Subject subject, Optional<Endpoint> source, Optional<Parameters> parameters, int flowDepth) {
             if (flowDepth < 1) {
@@ -763,8 +841,33 @@ public final class FlowSearch {
             this.flowDepth = flowDepth;
         }
 
+        /** A value to read, queued: the walk goes breadth first, a level of callers at a time, so shorter routes come first. */
+        private record Pending(Exit exit, Val value, MethodRef in, int before, List<MethodRef> path, List<Site> down, Set<List<Object>> found) {
+        }
+
+        private final Deque<Pending> queue = new ArrayDeque<>();
+        private boolean timedOut;
+
+        /**
+         * The hits, once every queued value is read. Where the statement's timeout stops the walk, the hits found so far
+         * (shorter routes before longer ones), and the result says it timed out: never fewer rows than a shorter walk.
+         */
         Result result() {
-            return new Result(List.copyOf(hits), List.copyOf(gaps.values()));
+            try {
+                while (!queue.isEmpty()) {
+                    Pending next = queue.removeFirst();
+                    read(next.exit(), next.value(), next.in(), next.before(), next.path(), next.down(), next.found());
+                }
+            } catch (dev.crain.bjteprobe.core.Cancellation.TimedOut stopped) {
+                timedOut = true;
+                queue.clear();
+            }
+            return new Result(List.copyOf(hits), List.copyOf(gaps.values()), timedOut);
+        }
+
+        /** Queues {@code value}, where it ends in {@code in}, for reading: the start of a chain. */
+        void walk(Exit exit, Val value, MethodRef in, int before, List<MethodRef> path, Set<List<Object>> found) {
+            queue.addLast(new Pending(exit, value, in, before, path, List.of(), found));
         }
 
         /**
@@ -772,14 +875,10 @@ public final class FlowSearch {
          * depends on {@code in}'s parameters, follows it up through each caller. {@code found} are the places already
          * reported on this chain, so a caller doesn't report what its callee did.
          */
-        void walk(Exit exit, Val value, MethodRef in, int before, int level, Set<List<Object>> found) {
+        private void read(Exit exit, Val value, MethodRef in, int before, List<MethodRef> path, List<Site> down, Set<List<Object>> found) {
             // A cancellation check at each step of a search, which is the search's alone, so a cancel leaves nothing
-            // behind.
+            // behind (a timeout keeps the hits found so far: see result).
             dev.crain.bjteprobe.core.Cancellation.check();
-            if (++steps > BUDGET) {
-                gap("FLOW_BUDGET", Diagnostic.warning("FLOW_BUDGET", "Stopped after " + BUDGET + " steps; there may be more flows", Location.NOWHERE));
-                return;
-            }
             Finder finder = new Finder(in, before);
             finder.visit(value, exit.slot(), Kind.DIRECT, exit.declared(), true);
             // A place is reported once on a chain (see chosen: with a source, also each source found only among a call's
@@ -798,8 +897,10 @@ public final class FlowSearch {
                     List<Note> notes = new ArrayList<>(occurrence.notes());
                     exit.reason().map(reason -> new Note(reason, exit.site())).filter(note -> !notes.contains(note)).ifPresent(notes::add);
                     exit.through().stream().filter(note -> !notes.contains(note)).forEach(notes::add);
+                    Route route = route(occurrence.source(), occurrence.route(), path, down, exit);
                     hits.add(new Hit(sourced ? occurrence.source() : in, exit.end(), exit.param(), occurrence.at(), occurrence.kind(),
-                            occurrence.field(), exit.site(), in, occurrence.origin(), exit.truth().and(occurrence.truth()), notes));
+                            occurrence.field(), exit.site(), in, occurrence.origin(), exit.truth().and(occurrence.truth()), notes, route.calls(),
+                            route.cycle()));
                 }
             });
             for (Val.Cut cut : finder.cuts) {
@@ -810,6 +911,7 @@ public final class FlowSearch {
                 gap("FLOW_CUT " + exit.site().render() + " " + exit.slot() + " " + nested(object), Diagnostic.info("FLOW_CUT",
                         "The value at " + describe(exit) + " was cut (" + nested(object) + "); the subject may be in it", exit.site()));
             }
+            finder.unsolved.forEach(why -> gap(why.code() + " " + why.at().render(), why));
             if (!finder.residual) {
                 return;
             }
@@ -819,24 +921,110 @@ public final class FlowSearch {
             if (up.isEmpty() && unsure.isEmpty()) {
                 return;
             }
-            if (level >= summaries.options().maxDepth()) {
-                gap("FLOW_DEPTH " + in.render(), Diagnostic.info("FLOW_DEPTH", "Stopped following values up from " + in.owner().simpleName() + "#"
-                        + in.name() + " after callDepth " + summaries.options().maxDepth() + " callers; one further up may pass the subject",
-                        Location.member(in.owner().binaryName(), in.key().render())));
-                return;
-            }
             for (CallSite caller : up) {
-                Val lifted = summaries.substitute(value, caller.invocation());
-                if (visited.add(List.of(exit, caller.in(), caller.invocation().site(), lifted))) {
-                    walk(exit, lifted, caller.in(), caller.invocation().site().bci(), level + 1, new HashSet<>(found));
-                }
+                lift(exit, value, caller, path, down, found);
             }
             for (CallSite caller : unsure) {
-                Exit through = exit.through(new Note(caller.gaveUp().get().why(), location(caller.invocation().site())));
-                Val lifted = summaries.substitute(value, caller.invocation());
-                if (visited.add(List.of(through, caller.in(), caller.invocation().site(), lifted))) {
-                    walk(through, lifted, caller.in(), caller.invocation().site().bci(), level + 1, new HashSet<>(found));
+                lift(exit.through(new Note(caller.gaveUp().get().why(), location(caller.invocation().site()))), value, caller, path, down, found);
+            }
+        }
+
+        /** A route, and the recursion cycle it left a loop of. */
+        private record Route(List<Crossing> calls, List<MethodRef> cycle) {
+        }
+
+        /**
+         * The calls a value crossed, source to sink: {@code up} (its source's call and the calls its result was returned
+         * across, ending in the method it was found in), then the calls it was passed down through ({@code down}, from
+         * the exit up, so reversed), then the exit's call. Where the route comes back to a method it was in (a recursion
+         * cycle), it is read going round the cycle once: the calls inside the cycle are kept, and the methods between
+         * are the route's cycle. Each call appears once: where the route crosses a call it crossed before (round the
+         * cycle again), the loop since is left out.
+         */
+        private Route route(MethodRef source, List<Site> up, List<MethodRef> path, List<Site> down, Exit exit) {
+            List<Crossing> calls = new ArrayList<>();
+            // The methods the value is in after each call: a returned value is in the caller, a passed one in the callee.
+            List<MethodRef> after = new ArrayList<>();
+            MethodRef from = source;
+            for (Site site : up) {
+                calls.add(new Crossing(site, from));
+                after.add(site.method());
+                from = site.method();
+            }
+            for (int i = down.size() - 1; i >= 0; i--) {
+                calls.add(new Crossing(down.get(i), path.get(i)));
+                after.add(path.get(i));
+            }
+            exit.call().ifPresent(site -> {
+                calls.add(new Crossing(site, exit.end()));
+                after.add(null);
+            });
+            MethodRef first = up.isEmpty() ? path.getLast() : null;
+            List<Crossing> kept = new ArrayList<>();
+            // The method the value is in before the route's first call (where known), then after each kept call.
+            List<MethodRef> visited = new ArrayList<>();
+            int offset = first == null ? 0 : 1;
+            if (first != null) {
+                visited.add(first);
+            }
+            Set<MethodRef> cycle = new TreeSet<>();
+            for (int i = 0; i < calls.size(); i++) {
+                MethodRef method = after.get(i);
+                int repeat = -1;
+                for (int k = 0; k < kept.size() && repeat < 0; k++) {
+                    if (kept.get(k).equals(calls.get(i))) {
+                        repeat = k;
+                    }
                 }
+                if (repeat >= 0) {
+                    // Round the cycle again: the value is where it was after this call's first crossing.
+                    while (kept.size() > repeat + 1) {
+                        kept.removeLast();
+                    }
+                    while (visited.size() > offset + repeat + 1) {
+                        visited.removeLast();
+                    }
+                    continue;
+                }
+                int seen = method == null ? -1 : visited.indexOf(method);
+                if (seen >= 0) {
+                    // Back in a method the route was in: round a recursion cycle, whose calls stay on the route.
+                    cycle.addAll(visited.subList(seen, visited.size()));
+                }
+                kept.add(calls.get(i));
+                if (method != null) {
+                    visited.add(method);
+                }
+            }
+            return new Route(kept, List.copyOf(cycle));
+        }
+
+        /**
+         * Follows {@code value} up into {@code caller}, substituted. A method may come round again on the way up only
+         * through recursion: from the second time, the value is followed as what it is made from ({@link Val.Opaque}
+         * with its sources), which going round the cycle again rarely changes, so the walk meets a value it followed
+         * before and ends; where it still changes, a fourth time isn't followed, and says so ({@code FLOW_CYCLE}).
+         */
+        private void lift(Exit exit, Val value, CallSite caller, List<MethodRef> path, List<Site> down, Set<List<Object>> found) {
+            long round = path.stream().filter(caller.in()::equals).count();
+            Val lifted = summaries.substitute(value, caller.invocation());
+            if (round >= 3) {
+                gap("FLOW_CYCLE " + caller.in().render(), Diagnostic.info("FLOW_CYCLE", "Stopped following values up through "
+                        + caller.in().owner().simpleName() + "#" + caller.in().name() + ", which calls itself, after going round three times; "
+                        + "a caller further round may pass the subject", Location.member(caller.in().owner().binaryName(), caller.in().key().render())));
+                return;
+            }
+            if (round >= 1 && !(lifted instanceof Val.Param || lifted instanceof Val.This || lifted instanceof Val.Const)) {
+                lifted = new Val.Opaque("passed round a cycle of calls through " + caller.in().owner().simpleName() + "#" + caller.in().name(),
+                        lifted.sources());
+            }
+            // Keyed by the route so far too: two routes to one caller are two rows.
+            if (visited.add(List.of(exit, caller.in(), caller.invocation().site(), lifted, down))) {
+                List<MethodRef> up = new ArrayList<>(path);
+                up.add(caller.in());
+                List<Site> crossed = new ArrayList<>(down);
+                crossed.add(caller.invocation().site());
+                queue.addLast(new Pending(exit, lifted, caller.in(), caller.invocation().site().bci(), up, crossed, new HashSet<>(found)));
             }
         }
 
@@ -858,27 +1046,31 @@ public final class FlowSearch {
                     continue;
                 }
                 int i = 0;
-                while (i < chosen.size() && !java.util.Objects.equals(chosen.get(i).source(), occurrence.source())) {
+                while (i < chosen.size() && !(java.util.Objects.equals(chosen.get(i).source(), occurrence.source())
+                        && chosen.get(i).route().equals(occurrence.route()))) {
                     i++;
                 }
                 if (i == chosen.size()) {
                     chosen.add(occurrence);
                 } else if (chosen.get(i).truth() != Tri.TRUE && occurrence.truth() == Tri.TRUE
-                        && chosen.stream().filter(other -> java.util.Objects.equals(other.source(), occurrence.source())).count() == 1) {
+                        && chosen.stream().filter(other -> java.util.Objects.equals(other.source(), occurrence.source())
+                                && other.route().equals(occurrence.route())).count() == 1) {
                     // The same source read surely in a later group (q.get() beside empty.get(), whose receiver Spring
                     // injects nothing into) keeps its sure row.
                     chosen.set(i, occurrence);
                 }
             }
-            Map<MethodRef, Occurrence> extra = new LinkedHashMap<>();
+            Map<List<Object>, Occurrence> extra = new LinkedHashMap<>();
             for (Occurrence occurrence : at) {
-                if (occurrence.named() || chosen.stream().anyMatch(other -> java.util.Objects.equals(other.source(), occurrence.source()))) {
+                if (occurrence.named() || chosen.stream().anyMatch(other -> java.util.Objects.equals(other.source(), occurrence.source())
+                        && other.route().equals(occurrence.route()))) {
                     continue;
                 }
-                Occurrence other = extra.get(occurrence.source());
+                List<Object> key = java.util.Arrays.asList(occurrence.source(), occurrence.route());
+                Occurrence other = extra.get(key);
                 if (other == null || new From(occurrence.source(), occurrence.kind(), occurrence.truth(), occurrence.notes(), false)
                         .surer(other.truth(), other.notes())) {
-                    extra.put(occurrence.source(), occurrence);
+                    extra.put(key, occurrence);
                 }
             }
             chosen.addAll(extra.values());
@@ -905,8 +1097,7 @@ public final class FlowSearch {
                     gap("FLOW_UNMODELLED " + call.site().render(), Diagnostic.info("FLOW_UNMODELLED", call.method().owner().simpleName() + "#"
                             + call.method().name() + " is given " + inside.get().origin() + ", which " + (inside.get().field() == null ? "is or holds the subject"
                             : "holds " + describe(inside.get().field()))
-                            + ", and nothing says what it does with it" + (gap.kind() == Gap.Kind.CUT
-                                    ? " (cut at the summary depth)" : ""), location(call.site())));
+                            + ", and nothing says what it does with it", location(call.site())));
                 }
                 for (Val.Obj object : finder.deep) {
                     gap("FLOW_CUT " + call.site().render() + " " + nested(object), Diagnostic.info("FLOW_CUT", "What " + call.method().owner().simpleName()
@@ -1011,6 +1202,11 @@ public final class FlowSearch {
             private final Map<Site, List<Open>> open = new HashMap<>();
             /** Objects not read because their allocation site nests too deeply: the subject may be inside. */
             private final Set<Val.Obj> deep = new LinkedHashSet<>();
+            /**
+             * Why calls the value is returned by, inside a recursion cycle, have no summary: the subject, or a source's
+             * result, may come out of one.
+             */
+            private final Set<Diagnostic> unsolved = new LinkedHashSet<>();
             private boolean residual;
             /** Occurrences of one value read: a place's occurrences of one group are each reported there. */
             private int groups;
@@ -1032,6 +1228,9 @@ public final class FlowSearch {
              *                 is read from it
              */
             void visit(Val value, String at, Kind kind, Optional<JvmType> declared, boolean holders) {
+                if (value instanceof Val.Call call) {
+                    summaries.unanswered(call.site()).ifPresent(unsolved::add);
+                }
                 Optional<Note> empty = value instanceof Val.Call call ? empty(call.method(), call.site()) : Optional.empty();
                 empty.ifPresent(through::push);
                 try {
@@ -1135,10 +1334,6 @@ public final class FlowSearch {
                     deep.add(object);
                     return;
                 }
-                if (++steps > BUDGET) {
-                    gap("FLOW_BUDGET", Diagnostic.warning("FLOW_BUDGET", "Stopped after " + BUDGET + " steps; there may be more flows", Location.NOWHERE));
-                    return;
-                }
                 same.add(new Open(object, holders));
                 try {
                     read(object, at, kind, holders);
@@ -1184,6 +1379,9 @@ public final class FlowSearch {
                     if (root instanceof Source.Param || root instanceof Source.This) {
                         residual = true;
                     }
+                    if (root instanceof Source.Result result) {
+                        summaries.unanswered(result.site()).ifPresent(unsolved::add);
+                    }
                     if (item instanceof Source.Path path) {
                         for (int i = 0; i < path.fields().size(); i++) {
                             Tri matches = subjectField(path.fields().get(i));
@@ -1204,7 +1402,7 @@ public final class FlowSearch {
                     truth = truth.and(Tri.UNKNOWN);
                 }
                 if (!sourced) {
-                    occurrences.add(new Occurrence(at, kind, field, origin, null, truth, notes, ++groups, true));
+                    occurrences.add(new Occurrence(at, kind, field, origin, null, truth, notes, ++groups, true, List.of()));
                     return;
                 }
                 List<From> from = sourced(base);
@@ -1220,7 +1418,7 @@ public final class FlowSearch {
                 for (From one : from) {
                     Kind seen = kind.compareTo(one.kind()) >= 0 ? kind : one.kind();
                     occurrences.add(new Occurrence(at, seen, field, origin, one.method(), sure.and(one.truth()), joined(notes, one.notes()), group,
-                            one.named()));
+                            one.named(), one.route()));
                 }
             }
 
@@ -1234,14 +1432,14 @@ public final class FlowSearch {
                     truth = truth.and(Tri.UNKNOWN);
                 }
                 if (!sourced) {
-                    occurrences.add(new Occurrence(at, kind, field, origin, null, truth, notes, ++groups, true));
+                    occurrences.add(new Occurrence(at, kind, field, origin, null, truth, notes, ++groups, true, List.of()));
                     return;
                 }
                 List<From> from = sourceOf(path.root());
                 int group = ++groups;
                 for (From one : from) {
                     occurrences.add(new Occurrence(at, kind, field, origin, one.method(), truth.and(one.truth()), joined(notes, one.notes()), group,
-                            one.named()));
+                            one.named(), one.route()));
                 }
             }
 
@@ -1282,10 +1480,12 @@ public final class FlowSearch {
                     case Val.Concat concat -> first(concat.parts().stream().filter(Val.Concat.Value.class::isInstance)
                             .map(part -> sourced(((Val.Concat.Value) part).value())), Optional.of(Kind.DERIVED));
                     case Val.Call call -> {
-                        List<From> called = called(call.method(), call.site());
+                        List<From> called = called(call.method(), call.site()).stream().map(one -> one.from(call.site(), call.through())).toList();
                         if (!called.isEmpty()) {
                             yield called;
                         }
+                        // m1(id).secret, m1 in a cycle not solved: the source's result may be what it returned.
+                        summaries.unanswered(call.site()).ifPresent(unsolved::add);
                         List<Val> inputs = new ArrayList<>();
                         call.receiver().ifPresent(inputs::add);
                         inputs.addAll(call.args());
@@ -1320,7 +1520,7 @@ public final class FlowSearch {
                             continue;
                         }
                         int i = 0;
-                        while (i < chosen.size() && !chosen.get(i).method().equals(one.method())) {
+                        while (i < chosen.size() && !(chosen.get(i).method().equals(one.method()) && chosen.get(i).route().equals(one.route()))) {
                             i++;
                         }
                         if (i == chosen.size()) {
@@ -1338,7 +1538,7 @@ public final class FlowSearch {
                             continue;
                         }
                         int i = 0;
-                        while (i < chosen.size() && !chosen.get(i).method().equals(one.method())) {
+                        while (i < chosen.size() && !(chosen.get(i).method().equals(one.method()) && chosen.get(i).route().equals(one.route()))) {
                             i++;
                         }
                         if (i == chosen.size()) {
@@ -1355,7 +1555,15 @@ public final class FlowSearch {
                 if (root instanceof Source.Param param) {
                     return entering(in, param.index()) != Tri.FALSE ? List.of(new From(in, Kind.DIRECT, Tri.TRUE, List.of(), true)) : List.of();
                 }
-                return root instanceof Source.Result result ? called(result.method(), result.site()) : List.of();
+                if (!(root instanceof Source.Result result)) {
+                    return List.of();
+                }
+                List<From> called = called(result.method(), result.site()).stream()
+                        .map(one -> one.from(result.site(), result.through())).toList();
+                if (called.isEmpty()) {
+                    summaries.unanswered(result.site()).ifPresent(unsolved::add);
+                }
+                return called;
             }
 
             /**

@@ -104,13 +104,13 @@ class TuiDependenciesTest {
             assertThat(good.err()).contains("doesn't depend on", "conf2.query:2:19: error UNKNOWN_ASSUMPTION");
 
             // A block around it: a check error in its settings, and a syntax error in its header ...
-            stopped(cursorRun(tui, ++id, "with1.query", "with domain spring, callDepth \"x\" {\n" + GOOD + "\n}\n", 2), "with1.query:1:");
+            stopped(cursorRun(tui, ++id, "with1.query", "with domain spring, flowDepth \"x\" {\n" + GOOD + "\n}\n", 2), "with1.query:1:");
             stopped(cursorRun(tui, ++id, "with2.query", "with domain spring, nosuch {\n" + GOOD + "\n}\n", 2), "with2.query:1:");
             // ... but not a block that isn't around it: one with a check error, or one whose header the parser dropped
             // (with the statements in it) for a syntax error.
-            ran(cursorRun(tui, ++id, "with4.query", "with domain spring {\nwith callDepth 3 ignoreDeadCode {\nexists bean b\n}\n" + GOOD + "\n}\n", 5),
+            ran(cursorRun(tui, ++id, "with4.query", "with domain spring {\nwith flowDepth 3 ignoreDeadCode {\nexists bean b\n}\n" + GOOD + "\n}\n", 5),
                     "with4.query:2:18: error EXPECTED_LBRACE");
-            ran(cursorRun(tui, ++id, "with3.query", "with domain spring, callDepth \"x\" { from bean b select b }\nwith domain spring {\n" + GOOD + "\n}\n", 3),
+            ran(cursorRun(tui, ++id, "with3.query", "with domain spring, flowDepth \"x\" { from bean b select b }\nwith domain spring {\n" + GOOD + "\n}\n", 3),
                     "with3.query:1:");
 
             // A configuration a kept block switches on is kept too: around a definition it uses ...
@@ -133,7 +133,7 @@ class TuiDependenciesTest {
             // A statement the parser dropped after it, or a block it dropped for a broken header, isn't its chain.
             ran(cursorRun(tui, ++id, "after1.query", "with domain spring {\n" + GOOD + "\nfrom bean b where (b.name select b\n}\n", 2),
                     "after1.query:3:");
-            ran(cursorRun(tui, ++id, "after2.query", "with domain spring {\n" + GOOD + "\n// a comment: from here on\nwith callDepth 3 ignoreDeadCode {\n"
+            ran(cursorRun(tui, ++id, "after2.query", "with domain spring {\n" + GOOD + "\n// a comment: from here on\nwith flowDepth 3 ignoreDeadCode {\n"
                     + "exists bean b\n}\n}\n", 2), "after2.query:4:18: error EXPECTED_LBRACE");
 
             // An unrelated error elsewhere in the buffer: shown, and it runs.

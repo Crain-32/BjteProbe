@@ -86,9 +86,10 @@ class FlowQueriesTest {
         assertSame(Flow.of(LEDGER_RECORD.field("salary")).source(LEDGER_RECORD.method("of")).sink(LEDGER_DTO.constructors(), 1).query(),
                 "with domain spring { flow fixture.lineage.LedgerRecord#salary source fixture.lineage.LedgerRecord#of(..) sink fixture.lineage.LedgerDto#new(..) "
                         + "param 1 }");
-        Query<FlowRow> deep = Settings.inheritAndOverride().with(CodeSchema.CALL_DEPTH, 13L).call(() -> Flow.of(TypeRef.named("fixture.lineage.Leaf")
-                .field("salary")).source(TypeRef.named("fixture.lineage.Chain").method("hop12")).query());
-        assertSame(deep, "with domain spring, callDepth 13 { flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..) }");
+        // Twelve calls deep: summaries have no depth bound, so the chain is read through.
+        Query<FlowRow> deep = Flow.of(TypeRef.named("fixture.lineage.Leaf").field("salary")).source(TypeRef.named("fixture.lineage.Chain").method("hop12"))
+                .query();
+        assertSame(deep, "with domain spring { flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..) }");
         assertThat(deep.rows(scan.scan())).extracting(row -> CodeTypes.render(row.value().end())).containsExactly("fixture.lineage.Chain#start(fixture.lineage.PayEntry)");
 
         Var<MethodRef> m = CodeFacts.METHOD.as("m");
@@ -546,14 +547,18 @@ class FlowQueriesTest {
         return method.owner().simpleName() + "#" + method.name();
     }
 
-    /** Completeness tells "no flow" from "maybe hidden": a cut at the default depth is partial, not an empty answer. */
+    /**
+     * Completeness tells "no flow" from "maybe hidden". Summaries have no depth bound, so a chain twelve calls deep (which
+     * {@code callDepth 8} used to cut, partial) is read through: its row, complete; and no flow is complete too.
+     */
     @Test
-    void aCutMakesAnEmptyFlowPartial() {
+    void aDeepChainIsReadThroughAndNoFlowIsComplete() {
         scan = FixtureScan.of(Fixtures.named("boot-4.2"), true);
-        var cut = Queries.run("t", "with domain spring { flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..) }", scan.scan())
+        var deep = Queries.run("t", "with domain spring { flow fixture.lineage.Leaf#salary source fixture.lineage.Chain#hop12(..) }", scan.scan())
                 .results().getFirst();
-        assertThat(cut.completeness()).isEqualTo(Completeness.PARTIAL);
-        assertThat(cut.diagnostics()).extracting(diagnostic -> diagnostic.code()).containsExactly("FLOW_CUT");
+        assertThat(deep.completeness()).isEqualTo(Completeness.COMPLETE);
+        assertThat(deep.diagnostics()).isEmpty();
+        assertThat(deep.render()).contains("fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry)");
         var none = Queries.run("t", "with domain spring { flow fixture.web.Greeting#message source fixture.web.GreetingController#greet(..) }",
                 scan.scan()).results().getFirst();
         assertThat(none.completeness()).isEqualTo(Completeness.COMPLETE);
@@ -563,7 +568,7 @@ class FlowQueriesTest {
      * {@code flowDepth} bounds how deeply flow reads objects of one allocation site nested in each other (a tree a
      * constructor builds, a new value at each level): 16 by default; lowered, the walk stops sooner, raised, it reads
      * deeper. Past it, FLOW_CUT names the setting and the result is partial. The result says it was computed under it.
-     * Text and Java set it as they set callDepth.
+     * Text and Java set it as they set any setting.
      */
     @Test
     void flowDepthMovesTheCut(@TempDir Path dir) throws IOException {
@@ -600,7 +605,7 @@ class FlowQueriesTest {
             assertThat(result.diagnostics()).extracting(Diagnostic::code).containsExactly("FLOW_CUT");
             assertThat(result.diagnostics()).extracting(Diagnostic::message).singleElement().asString()
                     .contains("Node#<init>").endsWith("nest more than flowDepth " + depth + " deep); the subject may be in it");
-            assertThat(result.render()).contains("-- " + (1 + depth) + " rows, partial, under callDepth 8, flowDepth " + depth + ": flow");
+            assertThat(result.render()).contains("-- " + (1 + depth) + " rows, partial, under flowDepth " + depth + ": flow");
         }
 
         TypeRef form = TypeRef.named("probe.Form");
@@ -608,9 +613,9 @@ class FlowQueriesTest {
         Query<FlowRow> raised = Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 32L).call(() -> Flow.of(form.field("query")).sink(db.method("query")).query());
         assertSame(raised, "with domain spring, flowDepth 32 { " + flow + " }");
         assertThat(raised.rows(scan.scan())).hasSize(33);
-        Query<FlowRow> lowered = Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 4L).with(CodeSchema.CALL_DEPTH, 9L)
+        Query<FlowRow> lowered = Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 4L)
                 .call(() -> Flow.of(form.field("query")).sink(db.method("query")).query());
-        assertSame(lowered, "with domain spring, callDepth 9, flowDepth 4 { " + flow + " }");
+        assertSame(lowered, "with domain spring, flowDepth 4 { " + flow + " }");
         assertThat(lowered.rows(scan.scan())).hasSize(5);
     }
 

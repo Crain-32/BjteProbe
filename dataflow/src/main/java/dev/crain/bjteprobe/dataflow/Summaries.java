@@ -32,27 +32,21 @@ import java.util.function.Predicate;
  * parameters symbolic); or not at all, leaving {@link Val.Call}. A summary's writes to its parameters' objects become
  * the caller's writes, so what a callee stores in an object its caller built is not lost.
  *
- * <p>Summaries nest at most {@link Options#maxDepth()} deep. A call past that is a {@link Val.Cut} naming the method
- * where the analysis stopped, with the sources of the values it was given, and a SUMMARY_DEPTH diagnostic.
+ * <p><b>One recursion cycle at a time.</b> Summaries are computed leaves first: a summary is computed after those of
+ * the methods it calls, found on demand by Tarjan's algorithm over the calls the summaries follow. Methods that call
+ * each other (a strongly connected component) are solved together: from no summary for any of them, each is
+ * computed in turn, in a fixed order, with calls among them answered by the others' current summaries, until no
+ * summary changes. After {@link #WIDEN_AFTER} rounds a call inside the cycle answers with what the callee's summary
+ * returns made {@link Val.Opaque}, keeping its sources, so the values stop growing; a cycle that still hasn't settled
+ * after {@link #MAX_ROUNDS} rounds leaves the calls inside it unanswered ({@link Gap}s), with a {@code SUMMARY_CYCLE}
+ * diagnostic. A summary is then the same whichever method was asked first, and there is no depth bound: how long a
+ * statement may take is its {@code timeout}'s to say.
  *
- * <p><b>The cache.</b> A summary is kept under a {@link Key} (the method and a {@link Context}) and reused only
- * where it would come out the same, so results don't depend on the order methods are asked about:
+ * <p><b>The cache.</b> A summary is kept under a {@link Key} (the method and a {@link Context}) once its cycle is
+ * solved, and reused everywhere.
  *
- * <ul>
- *   <li>A summary no depth cut touched is kept with its <em>height</em>, the levels of nested calls below it that
- *       reached the depth check. Computed at level {@code L} (that many summaries deep), its deepest check was at
- *       {@code L + height - 1}; reused at level {@code L'}, the same checks pass while
- *       {@code L' + height - 1 < maxDepth}. A height of 0 (no call it follows) is reusable anywhere.</li>
- *   <li>A summary a cut touched (in its own calls or a nested summary's) is kept for the level it was computed at
- *       only: deeper, the cut comes sooner; shallower, it may not come at all.</li>
- * </ul>
- *
- * What still depends on order is recursion: a call to a method already being summarised is left unknown, so a
- * summary computed inside a recursive cycle differs from one computed outside it, and whichever is computed first is
- * kept.
- *
- * <p><b>Completeness.</b> A call no model or summary answers, or one cut at the depth, is a {@link Gap}: its result is
- * a {@link Val.Call} or {@link Val.Cut}, and what it did with what it was given is unseen. A summary keeps the gaps of
+ * <p><b>Completeness.</b> A call no model or summary answers is a {@link Gap}: its result is a {@link Val.Call}, and
+ * what it did with what it was given is unseen. A summary keeps the gaps of
  * its body that were given its caller's values, and those of the summaries it used ({@link Summary#complete()});
  * {@link #analysis} gives a top-level body's, so {@link FlowSearch} can tell "no flow" from "maybe hidden". Not
  * thread-safe.
@@ -63,24 +57,25 @@ public final class Summaries implements Calls, MethodModel.Context {
      * may run one of stays a {@link Val.Call}, unanswered, whichever other methods it may run (a flow's source among
      * a call's targets); none by default.
      */
-    public record Options(int maxDepth, int maxTargets, Optional<Predicate<MethodRef>> summarize, Optional<Predicate<MethodRef>> visible) {
-        public static final Options DEFAULTS = new Options(8, 4, Optional.empty());
-
-        public Options(int maxDepth, int maxTargets, Optional<Predicate<MethodRef>> summarize) {
-            this(maxDepth, maxTargets, summarize, Optional.empty());
-        }
-
-        public Options withMaxDepth(int depth) {
-            return new Options(depth, maxTargets, summarize, visible);
-        }
+    public record Options(int maxTargets, Optional<Predicate<MethodRef>> summarize, Optional<Predicate<MethodRef>> visible,
+            Optional<Predicate<MethodRef>> tracked) {
+        public static final Options DEFAULTS = new Options(4, Optional.empty(), Optional.empty(), Optional.empty());
 
         public Options summarizing(Predicate<MethodRef> which) {
-            return new Options(maxDepth, maxTargets, Optional.of(which), visible);
+            return new Options(maxTargets, Optional.of(which), visible, tracked);
         }
 
         /** Calls that may run one of {@code which} stay visible as calls. */
         public Options keepingCallsOf(Predicate<MethodRef> which) {
-            return new Options(maxDepth, maxTargets, summarize, Optional.of(which));
+            return new Options(maxTargets, summarize, Optional.of(which), tracked);
+        }
+
+        /**
+         * The results of calls naming one of {@code which} (a flow's sources) record each call they are returned across
+         * ({@link Val.Call#through}): the route a flow reports.
+         */
+        public Options tracking(Predicate<MethodRef> which) {
+            return new Options(maxTargets, summarize, visible, Optional.of(which));
         }
     }
 
@@ -110,30 +105,44 @@ public final class Summaries implements Calls, MethodModel.Context {
         }
     }
 
-    /** A method's summaries: one reusable wherever its height allows, and those a depth cut touched, by level. */
-    private static final class Cached {
-        private Optional<Summary> uncut;
-        private int height;
-        private final Map<Integer, Optional<Summary>> cutAt = new HashMap<>();
-    }
+    /** Rounds a cycle is solved in before calls inside it answer with opaque values. */
+    static final int WIDEN_AFTER = 4;
+    /** Rounds after which a cycle that hasn't settled leaves the calls inside it unanswered. */
+    static final int MAX_ROUNDS = 12;
 
     /**
-     * A body being analysed: the top level (level 0, with no method, so a method may call itself once before
-     * recursion is cut) or a summary being computed (level 1 and down). It collects whether a cut touched anything
-     * below it, the deepest level at which a call reached the depth check, the calls it didn't follow, and (at the
-     * top level) the functions it applied. Both are kept by call site, so the fixpoint's last pass wins.
+     * A body being analysed: the top level (no method) or a summary being computed. It collects the calls it didn't
+     * follow and (at the top level) the functions it applied, both by call site, so the fixpoint's last pass wins.
      */
     private static final class Frame {
         private final MethodRef method;
-        private final int level;
-        private int deepest = -1;
-        private boolean cut;
         private final Map<List<Object>, Gap> gaps = new LinkedHashMap<>();
         private final Map<List<Object>, Invocation> applied = new LinkedHashMap<>();
 
-        Frame(MethodRef method, int level) {
+        Frame(MethodRef method) {
             this.method = method;
-            this.level = level;
+        }
+
+        boolean top() {
+            return method == null;
+        }
+    }
+
+    /**
+     * A cycle being solved: its methods, the round it is in, and the methods found during a round to call back into it
+     * from outside (they belong to it, so it is solved again with them).
+     */
+    private static final class Cycle {
+        private final Set<MethodRef> members;
+        private final Set<MethodRef> joining = new TreeSet<>();
+        private int round;
+        /** This round leaves calls inside the cycle unanswered: it didn't settle. */
+        private boolean unanswered;
+        /** Found to call back into a cycle solved around it, which it joins: solving it alone is pointless. */
+        private boolean abandoned;
+
+        Cycle(Set<MethodRef> members) {
+            this.members = new TreeSet<>(members);
         }
     }
 
@@ -142,9 +151,27 @@ public final class Summaries implements Calls, MethodModel.Context {
     private final MethodModels models;
     private final Options options;
     private final Predicate<MethodRef> summarize;
-    private final Map<Key, Cached> cache = new HashMap<>();
+    private final Map<Key, Optional<Summary>> cache = new HashMap<>();
     private final Deque<Frame> frames = new ArrayDeque<>();
+    /** Tarjan's state over the summaries being computed: each one's place in the search and the lowest it reaches. */
+    private final Map<MethodRef, Integer> order = new HashMap<>();
+    private final Map<MethodRef, Integer> low = new HashMap<>();
+    private final Deque<MethodRef> pending = new ArrayDeque<>();
+    /** Methods whose summary a call reached while it was being computed: they call themselves, through others or not. */
+    private final Set<MethodRef> recursive = new HashSet<>();
+    private int counter;
+    /** The summaries of methods not yet final: computed so far in their search, or in their cycle's current round. */
+    private final Map<MethodRef, Optional<Summary>> current = new HashMap<>();
+    /** The cycles being solved, innermost last. */
+    private final Deque<Cycle> cycles = new ArrayDeque<>();
     private final Set<Diagnostic> diagnostics = new LinkedHashSet<>();
+    /**
+     * Methods of a recursion cycle calls to which were left unanswered, with why ({@code SUMMARY_CYCLE},
+     * {@code SUMMARY_DEPTH}).
+     */
+    private final Map<MethodRef, Diagnostic> cut = new HashMap<>();
+    /** The calls left unanswered so ({@link #unanswered(Site)}). */
+    private final Map<Site, Diagnostic> cutCalls = new HashMap<>();
     /** {@link #genericReturnType}'s answers, by the method a call names: a function of it and the class index alone. */
     private final Map<MethodRef, Optional<GenericType>> genericReturnTypes = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -208,7 +235,7 @@ public final class Summaries implements Calls, MethodModel.Context {
 
     /** {@code body} analysed with its calls answered by models and summaries, as the top level (no summary above it). */
     public Flow analyze(Body body) {
-        frames.push(new Frame(null, 0));
+        frames.push(new Frame(null));
         try {
             return Dataflow.analyze(body, Dataflow.entryValues(body), this);
         } finally {
@@ -226,7 +253,7 @@ public final class Summaries implements Calls, MethodModel.Context {
         if (body.isEmpty()) {
             return Optional.empty();
         }
-        Frame root = new Frame(null, 0);
+        Frame root = new Frame(null);
         frames.push(root);
         try {
             Flow flow = Dataflow.analyze(body.get(), Dataflow.entryValues(body.get()), this);
@@ -276,10 +303,10 @@ public final class Summaries implements Calls, MethodModel.Context {
         if (!summarize.test(constructor)) {
             return fields;
         }
-        frames.push(new Frame(null, 0));
+        frames.push(new Frame(null));
         try {
             Optional<Summary> summary = summary(new Key(constructor, Context.NONE));
-            if (summary.isPresent()) {
+            if (summary.isPresent() && !bottom(summary)) {
                 Substitution substitution = new Substitution(Optional.of(object), object.args(), this);
                 for (CallEffect.Write write : summary.get().writes()) {
                     if (write.base() instanceof Val.This) {
@@ -298,7 +325,7 @@ public final class Summaries implements Calls, MethodModel.Context {
      * parameter the argument given, and a field read of an object the caller built what its constructor stored.
      */
     public Val substitute(Val value, Invocation call) {
-        frames.push(new Frame(null, 0));
+        frames.push(new Frame(null));
         try {
             return new Substitution(call.receiver(), call.args(), this).apply(value);
         } finally {
@@ -306,14 +333,24 @@ public final class Summaries implements Calls, MethodModel.Context {
         }
     }
 
-    /** Diagnostics from every summary computed so far (SUMMARY_DEPTH), in the order they arose. */
+    /** Diagnostics from every summary computed so far (SUMMARY_CYCLE), in the order they arose. */
     public List<Diagnostic> diagnostics() {
         return List.copyOf(diagnostics);
     }
 
+    /**
+     * Why the call at {@code site} was left unanswered, where that is for a recursion cycle its summaries couldn't be
+     * solved for ({@code SUMMARY_CYCLE}, {@code SUMMARY_DEPTH}): what it returns is read in no summary, so a value made
+     * from it may be anything the cycle returns.
+     */
+    Optional<Diagnostic> unanswered(Site site) {
+        // Asked for every call value a search reads, and almost always empty: a lookup would hash the site first.
+        return cutCalls.isEmpty() ? Optional.empty() : Optional.ofNullable(cutCalls.get(site));
+    }
+
     /** {@code method}'s summary, as a call from the top level would get it. */
     public Optional<Summary> summary(MethodRef method) {
-        frames.push(new Frame(null, 0));
+        frames.push(new Frame(null));
         try {
             return summary(new Key(method, Context.NONE));
         } finally {
@@ -321,73 +358,406 @@ public final class Summaries implements Calls, MethodModel.Context {
         }
     }
 
-    /** The summary for a call made from the body at the top of {@link #frames}. */
-    private Optional<Summary> summary(Key key) {
-        Frame caller = frames.peek();
-        int level = caller.level + 1;
-        Cached cached = cache.get(key);
-        if (cached != null) {
-            Optional<Summary> atLevel = cached.cutAt.get(level);
-            if (atLevel != null) {
-                caller.cut = true;
-                caller.deepest = Math.max(caller.deepest, options.maxDepth());
-                return atLevel;
-            }
-            if (cached.uncut != null && (cached.height == 0 || level + cached.height - 1 < options.maxDepth())) {
-                if (cached.height > 0) {
-                    caller.deepest = Math.max(caller.deepest, level + cached.height - 1);
-                }
-                return cached.uncut;
-            }
+    /**
+     * How many summaries may be computed one inside another on the stack ({@link #nesting}). Past it the search
+     * unwinds, as a cancel does, and starts again from the method it had reached ({@link #summary(Key)}): a chain of
+     * calls of any length is read through, with the Java stack never deeper than this many summaries. A thread whose
+     * stack can't hold this many holds fewer ({@link #HOLDS}).
+     */
+    static final int MAX_NESTING = 256;
+
+    /**
+     * How many summaries the current thread's stack was found to hold, where it can't hold {@link #MAX_NESTING}: where
+     * the stack ran out (a {@link StackOverflowError} in a search), the search unwound and the bound became half that
+     * depth for every later search on the thread, so the guard fires before the stack runs out again. A thread's stack
+     * doesn't change, so this is kept per thread, not per instance: an instance is shared by the statements of a scan,
+     * whichever thread runs them.
+     */
+    private static final ThreadLocal<int[]> HOLDS = ThreadLocal.withInitial(() -> new int[] {MAX_NESTING});
+
+    /** Summaries being computed one inside another on this search's stack ({@link #compute}). */
+    private int nesting;
+    /** The deepest {@link #nesting} the search reached since it last started: where the stack ran out, if it did. */
+    private int deepest;
+    /** The bound this search's thread holds: {@link #MAX_NESTING}, or fewer on a small stack ({@link #HOLDS}). */
+    private int limit = MAX_NESTING;
+    /** Set while a recursion cycle longer than {@link #limit} is read: past the bound its calls are cut. */
+    private boolean cutting;
+    /**
+     * The summaries kept while a cycle was cut at a bound below {@link #MAX_NESTING}, which a thread with a larger
+     * stack reads whole: dropped from the cache once the search ends, so they answer only the statement that cut them.
+     */
+    private final List<Key> provisional = new ArrayList<>();
+
+    /** Unwinds a search nested {@link #limit} deep, to start again from {@code key} ({@link #summary(Key)}). */
+    private static final class TooDeep extends dev.crain.bjteprobe.core.Cancellation.Cancelled {
+        private final transient Key key;
+
+        private TooDeep(Key key) {
+            this.key = key;
         }
-        if (frames.stream().anyMatch(frame -> key.method().equals(frame.method))) {
-            return Optional.empty();
-        }
-        // A cancellation check site: each summary computed. A cancelled one leaves its entry empty, so it is computed again.
-        dev.crain.bjteprobe.core.Cancellation.check();
-        Cached entry = cached != null ? cached : new Cached();
-        cache.putIfAbsent(key, entry);
-        Optional<Body> body = index.body(key.method()).filter(found -> !found.blocks().isEmpty());
-        if (body.isEmpty()) {
-            entry.uncut = Optional.empty();
-            entry.height = 0;
-            return Optional.empty();
-        }
-        Frame frame = new Frame(key.method(), level);
-        frames.push(frame);
-        Flow flow;
-        try {
-            flow = Dataflow.analyze(body.get(), Dataflow.entryValues(body.get()), this);
-        } finally {
-            frames.pop();
-        }
-        List<Gap> gaps = frame.gaps.values().stream()
-                .filter(gap -> !gap.invocation().site().method().equals(key.method()) || callerVisible(gap.invocation())).toList();
-        List<CallEffect.Write> writes = escapingWrites(flow);
-        Optional<Summary> summary = Optional.of(new Summary(key.method(), flow.returned(), writes, flow, gaps, escapes(flow, writes)));
-        if (frame.cut) {
-            entry.cutAt.put(level, summary);
-            caller.cut = true;
-        } else {
-            entry.uncut = summary;
-            entry.height = frame.deepest < 0 ? 0 : frame.deepest - level + 1;
-        }
-        caller.deepest = Math.max(caller.deepest, frame.deepest);
-        return summary;
     }
 
     /**
-     * Whether a call made from the current body may follow a summary, noting the check: false past
-     * {@link Options#maxDepth()}, which cuts it.
+     * The summary for a call made from the body at the top of {@link #frames} ({@link #summaryAt}). The outermost call
+     * keeps a list of restarts on the heap: where the search got {@link #limit} deep, it unwinds to here, the method it
+     * reached is summarised first, from here, and the search starts again, finding that summary kept. As summaries
+     * don't depend on the order they are computed in, the answer is the same. A method that comes round again is in a
+     * recursion cycle longer than the bound, which no restart can finish: it is read again with the calls past the
+     * bound cut ({@code SUMMARY_DEPTH}).
+     *
+     * <p>Where the thread's stack runs out before the bound (a caller's thread with a small stack), the overflow is the
+     * guard's trigger: the search unwinds as from the bound, its state is reset to what it was here, the bound is
+     * lowered to half the depth it reached, for this thread from now on, and the search starts again. Only an overflow
+     * with no summary nested to unwind (the stack ran out in the first body) is thrown on.
      */
-    private boolean withinDepth() {
-        Frame current = frames.peek();
-        current.deepest = Math.max(current.deepest, current.level);
-        if (current.level >= options.maxDepth()) {
-            current.cut = true;
-            return false;
+    private Optional<Summary> summary(Key key) {
+        if (nesting > 0) {
+            return summaryAt(key);
         }
-        return true;
+        int[] holds = HOLDS.get();
+        int framesAtEntry = frames.size();
+        Deque<Key> restarts = new ArrayDeque<>();
+        Set<MethodRef> restarted = new HashSet<>();
+        boolean wasCutting = cutting;
+        limit = holds[0];
+        try {
+            while (true) {
+                Key next = restarts.isEmpty() ? key : restarts.peek();
+                deepest = 0;
+                try {
+                    Optional<Summary> summary = summaryAt(next);
+                    if (restarts.isEmpty()) {
+                        return summary;
+                    }
+                    restarts.pop();
+                } catch (TooDeep deep) {
+                    if (!restarted.add(deep.key.method())) {
+                        cutting = true;
+                    }
+                    restarts.push(deep.key);
+                } catch (StackOverflowError overflow) {
+                    // Unwound as from the bound; what each level put in hand may not have been put back as the stack
+                    // ran out, so the search's state is reset to this call's: nothing is under way below it.
+                    reset(framesAtEntry);
+                    int held = Math.min(deepest, limit) / 2;
+                    if (held < 1) {
+                        throw overflow;
+                    }
+                    limit = held;
+                    holds[0] = held;
+                }
+            }
+        } finally {
+            cutting = wasCutting;
+            if (!cutting && !provisional.isEmpty()) {
+                provisional.forEach(cache::remove);
+                provisional.clear();
+            }
+        }
+    }
+
+    /** How many summaries the current thread's stack holds, as far as its searches found: for tests. */
+    static int held() {
+        return HOLDS.get()[0];
+    }
+
+    /**
+     * After the stack ran out: nothing is under way below the outermost call, which began with {@code framesAtEntry}
+     * frames.
+     */
+    private void reset(int framesAtEntry) {
+        while (frames.size() > framesAtEntry) {
+            frames.pop();
+        }
+        nesting = 0;
+        order.clear();
+        low.clear();
+        pending.clear();
+        recursive.clear();
+        current.clear();
+        cycles.clear();
+    }
+
+    /** Keeps {@code summary} for {@code key}; for this search only where a cycle was cut short of the bound. */
+    private void keep(Key key, Optional<Summary> summary) {
+        cache.put(key, summary);
+        if (cutting && limit < MAX_NESTING) {
+            provisional.add(key);
+        }
+    }
+
+    /**
+     * The summary for a call made from the body at the top of {@link #frames}: final once its cycle is solved; while it
+     * is being computed (a call back into a method whose summary is under way, or into the cycle being solved), its
+     * current one, or none yet ({@link #BOTTOM}).
+     */
+    private Optional<Summary> summaryAt(Key key) {
+        MethodRef method = key.method();
+        Optional<Summary> done = cache.get(key);
+        if (done != null) {
+            return done;
+        }
+        Cycle solving = solving(method);
+        if (solving != null) {
+            join(solving);
+            return inside(solving, method);
+        }
+        Integer at = order.get(method);
+        if (at != null) {
+            // A call back into a summary under way: a cycle, solved once the search finishes it.
+            recursive.add(method);
+            lower(at);
+            return current.getOrDefault(method, BOTTOM);
+        }
+        // A cancellation check site: each summary computed. A cancelled one leaves no entry, so it is computed again.
+        dev.crain.bjteprobe.core.Cancellation.check();
+        Optional<Body> body = index.body(method).filter(found -> !found.blocks().isEmpty());
+        if (body.isEmpty()) {
+            keep(key, Optional.empty());
+            return Optional.empty();
+        }
+        if (nesting >= limit) {
+            if (!cutting) {
+                // Unwound as a cancel is: what was under way leaves no entry, and is computed again on the restart.
+                throw new TooDeep(key);
+            }
+            String bound = limit + " deep" + (limit < MAX_NESTING ? " (all this thread's stack holds)" : "");
+            Diagnostic deep = Diagnostic.info("SUMMARY_DEPTH", "Summaries nest " + bound
+                    + " in a recursion cycle longer than that, at " + method.owner().simpleName() + "#" + method.name()
+                    + "; the call is left unanswered", Location.member(method.owner().binaryName(), method.key().render()));
+            diagnostics.add(deep);
+            cut.put(method, deep);
+            return Optional.empty();
+        }
+        int mine = counter++;
+        order.put(method, mine);
+        low.put(method, mine);
+        pending.push(method);
+        Optional<Summary> summary;
+        try {
+            summary = compute(method, body.get());
+        } catch (RuntimeException | Error failed) {
+            forget(method);
+            throw failed;
+        }
+        current.put(method, summary);
+        int reached = low.get(method);
+        lower(reached);
+        if (reached != mine) {
+            // Part of a cycle whose first method is still under way: its summary is final once that one's is.
+            return summary;
+        }
+        List<MethodRef> component = new ArrayList<>();
+        MethodRef popped;
+        do {
+            popped = pending.pop();
+            order.remove(popped);
+            low.remove(popped);
+            component.add(popped);
+        } while (!popped.equals(method));
+        if (component.size() > 1 || recursive.contains(method)) {
+            solve(new TreeSet<>(component));
+        }
+        Cycle outer = joined(component);
+        for (MethodRef member : component) {
+            recursive.remove(member);
+            Optional<Summary> result = current.remove(member);
+            if (outer == null) {
+                keep(new Key(member, Context.NONE), result);
+            }
+        }
+        if (outer != null) {
+            // It calls into a cycle being solved, so it belongs to that cycle: solved with it, not kept now.
+            outer.joining.addAll(component);
+            return summary;
+        }
+        return cache.get(key);
+    }
+
+    /** No summary yet: a call to it answers nothing, as code that hasn't run yet ({@link CallEffect#BOTTOM}). */
+    private static final Optional<Summary> BOTTOM = Optional.of(new Summary(null, Optional.empty(), List.of(), null, List.of(), List.of()));
+
+    /** Whether a summary is {@link #BOTTOM}: none yet, in a cycle being solved. */
+    private static boolean bottom(Optional<Summary> summary) {
+        return summary.isPresent() && summary.get().method() == null;
+    }
+
+    /** {@code method}'s body analysed as a summary: what it returns and writes, and the calls it didn't follow. */
+    private Optional<Summary> compute(MethodRef method, Body body) {
+        Frame frame = new Frame(method);
+        frames.push(frame);
+        nesting++;
+        deepest = Math.max(deepest, nesting);
+        Flow flow;
+        try {
+            flow = Dataflow.analyze(body, Dataflow.entryValues(body), this);
+        } finally {
+            nesting--;
+            frames.pop();
+        }
+        List<Gap> gaps = frame.gaps.values().stream()
+                .filter(gap -> !gap.invocation().site().method().equals(method) || callerVisible(gap.invocation())).toList();
+        List<CallEffect.Write> writes = escapingWrites(flow);
+        return Optional.of(new Summary(method, flow.returned(), writes, flow, gaps, escapes(flow, writes)));
+    }
+
+    /**
+     * Solves a cycle: from no summary for any of its methods, each computed in turn (in their order) with calls among
+     * them answered by the others' current summaries, until a round changes none. Methods found during a round to call
+     * back into it join it, and it is solved again from the start with them.
+     */
+    private void solve(Set<MethodRef> members) {
+        Cycle cycle = new Cycle(members);
+        cycles.addLast(cycle);
+        try {
+            while (true) {
+                cycle.members.forEach(member -> current.put(member, BOTTOM));
+                cycle.round = 0;
+                cycle.unanswered = false;
+                boolean settled = false;
+                while (!settled && cycle.joining.isEmpty() && !cycle.abandoned) {
+                    cycle.round++;
+                    if (cycle.round > MAX_ROUNDS) {
+                        cycle.unanswered = true;
+                        MethodRef first = cycle.members.iterator().next();
+                        Diagnostic unsettled = Diagnostic.info("SUMMARY_CYCLE", "The summaries of " + cycle.members.size()
+                                + " methods calling each other, " + first.owner().simpleName() + "#" + first.name()
+                                + " among them, didn't settle in " + MAX_ROUNDS + " rounds; the calls among them are left unanswered",
+                                Location.member(first.owner().binaryName(), first.key().render()));
+                        diagnostics.add(unsettled);
+                        cycle.members.forEach(member -> cut.put(member, unsettled));
+                    }
+                    settled = true;
+                    for (MethodRef member : cycle.members) {
+                        Optional<Body> body = index.body(member).filter(found -> !found.blocks().isEmpty());
+                        Optional<Summary> next = body.isEmpty() ? Optional.empty() : compute(member, body.get());
+                        if (!same(next, current.get(member))) {
+                            settled = false;
+                        }
+                        current.put(member, next);
+                    }
+                    if (cycle.unanswered) {
+                        break;
+                    }
+                }
+                if (cycle.joining.isEmpty() || cycle.abandoned) {
+                    return;
+                }
+                cycle.members.addAll(cycle.joining);
+                cycle.joining.clear();
+            }
+        } finally {
+            cycles.removeLast();
+        }
+    }
+
+    /** What a call into the cycle being solved answers: the callee's summary this round, opaque past widening, or none. */
+    private Optional<Summary> inside(Cycle cycle, MethodRef method) {
+        if (cycle.unanswered) {
+            return Optional.empty();
+        }
+        Optional<Summary> known = current.getOrDefault(method, BOTTOM);
+        if (cycle.round <= WIDEN_AFTER || known.isEmpty() || bottom(known)) {
+            return known;
+        }
+        Summary summary = known.get();
+        String why = "returned by " + method.owner().simpleName() + "#" + method.name() + ", which calls itself";
+        return Optional.of(new Summary(summary.method(), summary.returned().map(value -> widened(value, why)), summary.writes().stream()
+                .map(write -> new CallEffect.Write(write.base(), write.field(), widened(write.value(), why))).toList(), summary.flow(), summary.gaps(),
+                summary.escapes()));
+    }
+
+    /** A value of a cycle past widening: opaque, with its sources, so a round adds nothing to it the last didn't. */
+    private static Val widened(Val value, String why) {
+        return value instanceof Val.Const || value instanceof Val.Param || value instanceof Val.This ? value : new Val.Opaque(why, value.sources());
+    }
+
+    /** Whether two rounds' summaries of a method say the same. */
+    private static boolean same(Optional<Summary> one, Optional<Summary> other) {
+        if (one == null || other == null || one.isPresent() != other.isPresent()) {
+            return one == other;
+        }
+        if (one.isEmpty()) {
+            return true;
+        }
+        Summary a = one.get();
+        Summary b = other.get();
+        return java.util.Objects.equals(a.method(), b.method()) && a.returned().equals(b.returned()) && a.writes().equals(b.writes())
+                && a.gaps().equals(b.gaps()) && a.escapes().equals(b.escapes());
+    }
+
+    /** The innermost cycle being solved that holds {@code method}, if any. */
+    private Cycle solving(MethodRef method) {
+        java.util.Iterator<Cycle> inner = cycles.descendingIterator();
+        while (inner.hasNext()) {
+            Cycle cycle = inner.next();
+            if (cycle.members.contains(method)) {
+                return cycle;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A call into {@code cycle} from code its round is analysing: the summaries under way between that code and the
+     * cycle's method being computed call back into it, so they belong to it, as do the methods of any cycle solved
+     * inside it that they are in.
+     */
+    private void join(Cycle cycle) {
+        for (Frame frame : frames) {
+            if (frame.top() || cycle.members.contains(frame.method)) {
+                break;
+            }
+            cycle.joining.add(frame.method);
+        }
+        boolean inner = false;
+        for (Cycle each : cycles) {
+            if (each == cycle) {
+                inner = true;
+            } else if (inner) {
+                cycle.joining.addAll(each.members);
+                cycle.joining.addAll(each.joining);
+                each.joining.clear();
+                each.abandoned = true;
+            }
+        }
+    }
+
+    /** The cycle being solved that one of {@code component}'s methods was found to belong to, if any. */
+    private Cycle joined(List<MethodRef> component) {
+        for (Cycle cycle : cycles) {
+            if (component.stream().anyMatch(cycle.joining::contains)) {
+                return cycle;
+            }
+        }
+        return null;
+    }
+
+    /** The caller's search reaches {@code reached}: Tarjan's low link. Not from the top level, which no summary is. */
+    private void lower(int reached) {
+        Frame caller = frames.peek();
+        if (caller == null || caller.top()) {
+            return;
+        }
+        Integer known = low.get(caller.method);
+        if (known != null && reached < known) {
+            low.put(caller.method, reached);
+        }
+    }
+
+    /** A search that failed (cancelled): what was under way is computed again next time. */
+    private void forget(MethodRef failed) {
+        while (!pending.isEmpty()) {
+            MethodRef method = pending.pop();
+            order.remove(method);
+            low.remove(method);
+            current.remove(method);
+            recursive.remove(method);
+            if (method.equals(failed)) {
+                break;
+            }
+        }
     }
 
     // ---- Calls ----
@@ -637,20 +1007,29 @@ public final class Summaries implements Calls, MethodModel.Context {
             gap(Gap.Kind.UNANSWERED, invocation);
             return Optional.empty();
         }
-        if (!withinDepth()) {
-            gap(Gap.Kind.CUT, invocation);
-            return Optional.of(CallEffect.returning(cut(invocation)));
-        }
         Val result = modelled.flatMap(CallEffect::result).orElse(null);
         List<CallEffect.Write> writes = new ArrayList<>(modelled.map(CallEffect::writes).orElse(List.of()));
         List<CallEffect.Escape> escapes = new ArrayList<>(modelled.map(CallEffect::escapes).orElse(List.of()));
-        Substitution substitution = new Substitution(invocation.receiver(), invocation.args(), this);
+        // A visible call's result (a flow's source) coming back across this call records it: its route.
+        Substitution substitution = new Substitution(invocation.receiver(), invocation.args(), this, Optional.of(invocation.site()),
+                method -> options.tracked().isPresent() && options.tracked().get().test(method));
+        boolean known = modelled.isPresent();
         for (MethodRef target : targets) {
             Optional<Summary> summary = summary(new Key(target, Context.NONE));
             if (summary.isEmpty()) {
+                Diagnostic why = cut.get(target);
+                if (why != null) {
+                    cutCalls.put(invocation.site(), why);
+                }
                 gap(Gap.Kind.UNANSWERED, invocation);
                 return Optional.empty();
             }
+            if (bottom(summary) || unreturned(target, summary.get(), invocation)) {
+                // A method of a cycle being solved that has no summary yet, or one that hasn't returned yet: it adds
+                // nothing this round.
+                continue;
+            }
+            known = true;
             summary.get().gaps().forEach(this::inherit);
             result = Dataflow.merge(result, summary.get().returned().map(substitution::apply).orElse(null));
             for (CallEffect.Write write : summary.get().writes()) {
@@ -661,10 +1040,26 @@ public final class Summaries implements Calls, MethodModel.Context {
                         + escape.why()));
             }
         }
+        if (!known) {
+            // Every method it may run is in a cycle being solved, with no summary yet: no value yet, as code not run.
+            return Optional.of(CallEffect.BOTTOM);
+        }
         if (unanswered) {
             gap(Gap.Kind.UNANSWERED, invocation);
         }
         return Optional.of(new CallEffect(Optional.ofNullable(result), writes, escapes, unanswered));
+    }
+
+    /**
+     * Whether {@code summary}, of a method of a cycle being solved, says nothing yet of a call that has a result: it
+     * returns no value (no path to a return has been read with the summaries of this round), and writes nothing, so it
+     * is as no summary yet ({@link #BOTTOM}). Read as an unanswered call instead, its result would go round the cycle,
+     * a round at a time, and the cycle would never settle.
+     */
+    private boolean unreturned(MethodRef target, Summary summary, Invocation invocation) {
+        return summary.returned().isEmpty() && summary.writes().isEmpty() && summary.escapes().isEmpty()
+                && !dev.crain.bjteprobe.code.JvmType.returnType(invocation.method().descriptor()).equals(dev.crain.bjteprobe.code.JvmType.VOID)
+                && solving(target) != null;
     }
 
     /**
@@ -689,9 +1084,10 @@ public final class Summaries implements Calls, MethodModel.Context {
             // caller's array given to a helper whose lambda only reads it reads as not fixed in that caller).
             return all(fn, "captures it in " + Escapes.signature(impl) + ", which may write into it");
         }
-        // Not withinDepth(): a lambda's summary is a function of its code alone, and asking the depth here would mark the
-        // caller's summary as reaching deeper, which costs it its cache (its height).
         Optional<Summary> summary = summary(new Key(impl, Context.NONE));
+        if (bottom(summary)) {
+            return List.of();
+        }
         if (summary.isEmpty()) {
             return all(fn, "captures it in " + Escapes.signature(impl) + ", whose code can't be read, which may write into it");
         }
@@ -733,6 +1129,9 @@ public final class Summaries implements Calls, MethodModel.Context {
         if (summary.isEmpty()) {
             return true;
         }
+        if (bottom(summary)) {
+            return false;
+        }
         boolean instance = fn.kind() != Expr.RefKind.STATIC;
         int captured = fn.captured().size() - (instance && !fn.captured().isEmpty() ? 1 : 0);
         boolean unbound = instance && fn.captured().isEmpty();
@@ -760,13 +1159,8 @@ public final class Summaries implements Calls, MethodModel.Context {
         if (!summarize.test(constructor)) {
             return JdkModels.constructed(object, field, index.hierarchy());
         }
-        if (!withinDepth()) {
-            Invocation construction = new Invocation(object.site(), Expr.InvokeKind.SPECIAL, constructor, Optional.empty(), object.args());
-            gap(Gap.Kind.CUT, construction);
-            return Optional.of(cut(construction));
-        }
         Optional<Summary> summary = summary(new Key(constructor, Context.NONE));
-        if (summary.isEmpty()) {
+        if (summary.isEmpty() || bottom(summary)) {
             return Optional.empty();
         }
         summary.get().gaps().forEach(this::inherit);
@@ -806,19 +1200,6 @@ public final class Summaries implements Calls, MethodModel.Context {
     private static boolean fromCaller(Val value) {
         return value.sources().stream().map(source -> source instanceof Source.Path path ? path.root() : source)
                 .anyMatch(root -> root instanceof Source.Param || root instanceof Source.This || root instanceof Source.Static);
-    }
-
-    private Val cut(Invocation invocation) {
-        TreeSet<Source> sources = new TreeSet<>();
-        sources.add(new Source.Result(invocation.method(), invocation.site()));
-        invocation.receiver().ifPresent(receiver -> sources.addAll(receiver.sources()));
-        invocation.args().forEach(arg -> sources.addAll(arg.sources()));
-        String where = invocation.method().owner().simpleName() + "#" + invocation.method().name();
-        diagnostics.add(Diagnostic.info("SUMMARY_DEPTH", "Stopped following calls " + options.maxDepth() + " deep, at " + where
-                + "; its result is cut, keeping the sources of its arguments",
-                Location.code(invocation.site().method().owner().binaryName(), invocation.site().method().key().render(),
-                        invocation.site().line(), invocation.site().bci())));
-        return new Val.Cut("summary depth " + options.maxDepth() + " at " + where, sources);
     }
 
     // ---- Functions, for models ----
@@ -869,9 +1250,9 @@ public final class Summaries implements Calls, MethodModel.Context {
 
     /** A function the top-level body applied, by site and method: its flow's calls don't list it. */
     private void applied(Invocation invocation) {
-        Frame current = frames.peek();
-        if (current != null && current.level == 0) {
-            current.applied.put(List.of(invocation.site(), invocation.method()), invocation);
+        Frame top = frames.peek();
+        if (top != null && top.top()) {
+            top.applied.put(List.of(invocation.site(), invocation.method()), invocation);
         }
     }
 

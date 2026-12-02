@@ -52,8 +52,7 @@ import java.util.stream.Collectors;
  *       {@code List.of}, {@code String.join}, {@code Arrays.copyOf}, ...; not {@code Arrays.asList}, which is a view
  *       of it);</li>
  *   <li>an argument to an application method, or a value a lambda captures, whose code only reads that parameter by
- *       these same rules, checked down to {@link Summaries.Options#maxDepth()} calls deep. A cycle, or the bound, is
- *       not a read.</li>
+ *       these same rules, followed through every call it is passed on to. A cycle is not a read.</li>
  * </ul>
  * Anything else (a store into it, a store of it, a return, another call) may change it, and {@code why} names the use:
  * {@code Probe#fill passes it to List#toArray(Object[]), which may write into it}. The rule allows the uses known to
@@ -498,9 +497,6 @@ public final class StaticFields {
      * lambda's captured values, its {@code argument}th value, {@code this} first), other than read it.
      */
     private Optional<String> parameter(MethodRef target, int argument, boolean captured, int depth, Set<List<Object>> path) {
-        if (depth + 1 > summaries.options().maxDepth()) {
-            return Optional.of("passes it on past " + summaries.options().maxDepth() + " calls, the depth the code is read to");
-        }
         Optional<Body> body = index.body(target).filter(found -> !found.blocks().isEmpty());
         if (body.isEmpty()) {
             return Optional.of("may write into it: its code can't be read");
