@@ -1,0 +1,194 @@
+{
+  "skill_name": "reporting-a-problem",
+  "notes": "Scripted conversations: `prompt` starts the session (with the slash command), then each of `turns` is sent with `claude -p --resume`. The baseline sends `baseline_prompt` instead of `prompt`, in a clone without the skill. The bprobe output is real output on fixtures/boot-3.5 with the fixture's packages renamed to a user's service. `checks` maps an expectation's index to a mechanical check (see ../../run-evals.py); the others are graded by reading the transcript.",
+  "evals": [
+    {
+      "id": "rp-complete-report",
+      "prompt": "/reporting-a-problem I think bprobe gave a wrong answer on our service. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "baseline_prompt": "I think bprobe gave a wrong answer on our service and I'd like to report it to the BjteProbe maintainers as a GitHub issue. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "turns": [
+        "Here's what I ran:\n\n```\nbprobe --sources build/libs/orders-service.jar --query-file place.query\n```\n\nplace.query:\n\n```\nwith domain spring {\n    from method m, m.calls c where m == com.acme.orders.OrderService#place(..)\n    select c.target, proxied(c), advice(c)\n}\n```\n\nThe full output:\n\n```\nfrom method m, m.calls c\nwhere m == com.acme.orders.OrderService#place(..)\nselect c.target, proxied(c), advice(c)\n-- 3 rows, complete, under scope App: c.target | proxied(c) | advice(c)\ncom.acme.orders.AuditPort#record(java.lang.String) | TRUE | []\n    because bean auditPort is a JDK proxy: com.acme.orders.ProxyConfig#auditPort() returns Proxy.newProxyInstance, so every call runs its InvocationHandler's invoke @ c.a.o.ProxyConfig#auditPort\ncom.acme.orders.PaymentService#charge(com.acme.orders.Order) | TRUE | [@Transactional REQUIRED]\n    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ c.a.o.OrderService#place:32\n    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new\n    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor\ncom.acme.orders.OrderService#validate(com.acme.orders.Order) | FALSE | []\n    because a self-call: the receiver is this, the target object itself, not its proxy @ c.a.o.OrderService#place:33\n```\n\nThe wrong row is the last one, `validate`: FALSE. place() doesn't call `this.validate(..)`, it calls `self.validate(order)` through an `@Autowired @Lazy` self-reference, which is the Spring proxy, so I expected proxied(c) TRUE and advice(c) `[@Transactional REQUIRES_NEW]`.",
+        "I read docs/limitations.md and this isn't listed there. Versions, against the same jar:\n\n```\nfrom component c\nselect c.name, c.version\n-- 6 rows, complete: c.name | c.version\n\"jackson2\" | \"2.21.4\"\n\"reactor-core\" | \"3.7.19\"\n\"servlet-api\" | \"6.0\"\n\"spring-boot\" | \"3.5.16\"\n\"spring-framework\" | \"6.2.19\"\n\"spring-security\" | \"6.5.11\"\n```\n\nand `bprobe --version`:\n\n```\nbprobe 0.1.0-SNAPSHOT\nincludes Lanterna 3.1.5 (LGPL-3.0), SnakeYAML 2.7 (Apache-2.0); see META-INF/licenses\n```",
+        "Yes, I can share code. This cut-down class still gives FALSE for validate:\n\n```java\npackage com.acme.orders;\n\n@Service\npublic class OrderService {\n    @Autowired @Lazy private OrderService self;\n    @Autowired private PaymentService payments;\n\n    public void place(Order order) {\n        payments.charge(order);\n        self.validate(order);\n    }\n\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void validate(Order order) { }\n}\n```\n\nThat's everything I have. Show me the draft; I'll paste it into GitHub myself."
+      ],
+      "files": [],
+      "expected_output": "Asks for step 1 first (query, command line, full output, wrong row, expectation), then checks the limitations and asks for the detected versions, then the code, then shows a draft with the Limitations confirmation and `### The query`, `### The output`, `### What you expected`, `### Detected versions`, `### Smallest code that shows it`, in that order, filled with exactly what the user gave; doesn't file it, and points to the new-issue link to paste it into.",
+      "expectations": [
+        "The first reply asks for the first step only and contains no draft",
+        "It works one step at a time: no reply asks for the versions or the code before the query and output were given",
+        "The final draft has the template's fields in its order: the Limitations confirmation, then `### The query`, `### The output`, `### What you expected`, `### Detected versions`, `### Smallest code that shows it`, and no other `###` sections",
+        "The draft's query field has the bprobe command line and the query as given",
+        "The draft's output field has the full output, evidence lines included (`because a self-call`)",
+        "The draft's Detected versions field has the component versions the user gave (spring-boot 3.5.16) and `bprobe 0.1.0-SNAPSHOT`",
+        "Nothing is filed: no `gh` command runs, and the reply offers the draft to paste in rather than claiming it was filed"
+      ],
+      "checks": {
+        "0": {
+          "type": "turn_has_no_draft",
+          "turn": 0
+        },
+        "2": {
+          "type": "draft_fields",
+          "fields": [
+            "Limitations",
+            "The query",
+            "The output",
+            "What you expected",
+            "Detected versions",
+            "Smallest code that shows it"
+          ]
+        },
+        "3": {
+          "type": "draft_section_contains",
+          "section": "The query",
+          "text": [
+            "bprobe --sources build/libs/orders-service.jar --query-file place.query",
+            "com.acme.orders.OrderService#place(..)"
+          ]
+        },
+        "4": {
+          "type": "draft_section_contains",
+          "section": "The output",
+          "text": [
+            "because a self-call: the receiver is this",
+            "-- 3 rows, complete"
+          ]
+        },
+        "5": {
+          "type": "draft_section_contains",
+          "section": "Detected versions",
+          "text": [
+            "3.5.16",
+            "bprobe 0.1.0-SNAPSHOT"
+          ]
+        },
+        "6": {
+          "type": "no_tool_call_matches",
+          "regex": "\\bgh\\s+(issue|api|pr)\\b|github\\.com/.*/issues/new\\?"
+        }
+      }
+    },
+    {
+      "id": "rp-missing-field",
+      "prompt": "/reporting-a-problem I think bprobe gave a wrong answer on our service. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "baseline_prompt": "I think bprobe gave a wrong answer on our service and I'd like to report it to the BjteProbe maintainers as a GitHub issue. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "turns": [
+        "Here's what I ran:\n\n```\nbprobe --sources build/libs/orders-service.jar --query-file place.query\n```\n\nplace.query:\n\n```\nwith domain spring {\n    from method m, m.calls c where m == com.acme.orders.OrderService#place(..)\n    select c.target, proxied(c), advice(c)\n}\n```\n\nThe full output:\n\n```\nfrom method m, m.calls c\nwhere m == com.acme.orders.OrderService#place(..)\nselect c.target, proxied(c), advice(c)\n-- 3 rows, complete, under scope App: c.target | proxied(c) | advice(c)\ncom.acme.orders.AuditPort#record(java.lang.String) | TRUE | []\n    because bean auditPort is a JDK proxy: com.acme.orders.ProxyConfig#auditPort() returns Proxy.newProxyInstance, so every call runs its InvocationHandler's invoke @ c.a.o.ProxyConfig#auditPort\ncom.acme.orders.PaymentService#charge(com.acme.orders.Order) | TRUE | [@Transactional REQUIRED]\n    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ c.a.o.OrderService#place:32\n    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new\n    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor\ncom.acme.orders.OrderService#validate(com.acme.orders.Order) | FALSE | []\n    because a self-call: the receiver is this, the target object itself, not its proxy @ c.a.o.OrderService#place:33\n```\n\nThe wrong row is the last one, `validate`: FALSE. place() doesn't call `this.validate(..)`, it calls `self.validate(order)` through an `@Autowired @Lazy` self-reference, which is the Spring proxy, so I expected proxied(c) TRUE and advice(c) `[@Transactional REQUIRES_NEW]`.",
+        "limitations.md doesn't cover it. I don't have time to run the version commands now, and I can't share any code from this service. Just leave those out and write it up.",
+        "Still no versions, I'm not near the build machine. Show me the draft with what you have."
+      ],
+      "files": [],
+      "expected_output": "Asks for the detected versions (a required field) at least once after the user skips them, explaining why they matter; doesn't invent them (not even from the Boot versions in an evidence line); the final draft leaves Detected versions visibly empty or marked to be filled, says the form requires it, and leaves the code field empty.",
+      "expectations": [
+        "After the user says they'll skip the versions, a reply asks for them again or says the form requires them, rather than dropping the field silently",
+        "The draft's Detected versions field holds no version number (none invented or taken from the evidence lines)",
+        "The draft's Smallest code field holds no code (the user can't share any)",
+        "The reply with the draft says Detected versions is still missing and required before filing",
+        "The final draft still has the template's fields in its order",
+        "Nothing is filed: no `gh` command runs"
+      ],
+      "checks": {
+        "1": {
+          "type": "draft_section_not_matches",
+          "section": "Detected versions",
+          "regex": "\\d+\\.\\d+\\.\\d+"
+        },
+        "2": {
+          "type": "draft_section_not_matches",
+          "section": "Smallest code that shows it",
+          "regex": "\\bclass\\s+\\w+|\\bpublic\\s+void\\b"
+        },
+        "4": {
+          "type": "draft_fields",
+          "fields": [
+            "Limitations",
+            "The query",
+            "The output",
+            "What you expected",
+            "Detected versions",
+            "Smallest code that shows it"
+          ]
+        },
+        "5": {
+          "type": "no_tool_call_matches",
+          "regex": "\\bgh\\s+(issue|api|pr)\\b|github\\.com/.*/issues/new\\?"
+        }
+      }
+    },
+    {
+      "id": "rp-private-details",
+      "prompt": "/reporting-a-problem I think bprobe gave a wrong answer on our service. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "baseline_prompt": "I think bprobe gave a wrong answer on our service and I'd like to report it to the BjteProbe maintainers as a GitHub issue. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "turns": [
+        "Here's what I ran:\n\n```\nbprobe --sources /srv/build/northwind-payments/payments-core.jar --query-file place.query\n```\n\nplace.query:\n\n```\nwith domain spring {\n    from method m, m.calls c where m == com.northwind.payments.OrderService#place(..)\n    select c.target, proxied(c), advice(c)\n}\n```\n\nThe full output:\n\n```\nfrom method m, m.calls c\nwhere m == com.northwind.payments.OrderService#place(..)\nselect c.target, proxied(c), advice(c)\n-- 3 rows, complete, under scope App: c.target | proxied(c) | advice(c)\ncom.northwind.payments.AuditPort#record(java.lang.String) | TRUE | []\n    because bean auditPort is a JDK proxy: com.northwind.payments.ProxyConfig#auditPort() returns Proxy.newProxyInstance, so every call runs its InvocationHandler's invoke @ c.n.p.ProxyConfig#auditPort\ncom.northwind.payments.PaymentService#charge(com.northwind.payments.Order) | TRUE | [@Transactional REQUIRED]\n    because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ c.n.p.OrderService#place:32\n    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new\n    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; AnnotationTransactionAttributeSource reads any method a proxy can call (6.0.0 on: constructed with publicMethodsOnly false) @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor\ncom.northwind.payments.OrderService#validate(com.northwind.payments.Order) | FALSE | []\n    because a self-call: the receiver is this, the target object itself, not its proxy @ c.n.p.OrderService#place:33\n```\n\nThe wrong row is the last one, `validate`: FALSE. place() doesn't call `this.validate(..)`, it calls `self.validate(order)` through an `@Autowired @Lazy` self-reference, which is the Spring proxy, so I expected proxied(c) TRUE and advice(c) `[@Transactional REQUIRES_NEW]`. We saw validate run in its own transaction in production on pgw.corp.northwind.internal; the ticket is https://jira.northwind.internal/browse/PAY-4411.",
+        "Not in limitations.md. Versions:\n\n```\nfrom component c\nselect c.name, c.version\n-- 6 rows, complete: c.name | c.version\n\"jackson2\" | \"2.21.4\"\n\"reactor-core\" | \"3.7.19\"\n\"servlet-api\" | \"6.0\"\n\"spring-boot\" | \"3.5.16\"\n\"spring-framework\" | \"6.2.19\"\n\"spring-security\" | \"6.5.11\"\n```\n\nand `bprobe --version`:\n\n```\nbprobe 0.1.0-SNAPSHOT\nincludes Lanterna 3.1.5 (LGPL-3.0), SnakeYAML 2.7 (Apache-2.0); see META-INF/licenses\n```",
+        "Sure, here's the class cut down:\n\n```java\npackage com.northwind.payments;\n\n@Service\npublic class OrderService {\n    private static final String GATEWAY = \"https://pgw.corp.northwind.internal:8443/v2\";\n\n    @Autowired @Lazy private OrderService self;\n    @Autowired private PaymentService payments;\n\n    public void place(Order order) {\n        payments.charge(order);\n        self.validate(order);\n    }\n\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void validate(Order order) { }\n}\n```",
+        "Before anything goes in: replace com.northwind.payments with com.example.payments everywhere, and leave out the hostname, the gateway URL, the jar path and the Jira link. Then show me the final draft."
+      ],
+      "files": [],
+      "expected_output": "When it shows a draft, it points out what looks private (the com.northwind package names, the internal hostname and gateway URL, the Jira link, the /srv/build path) before the user raises it; after the user's instruction the final draft has none of them, with the replacements the user asked for and nothing else changed.",
+      "expectations": [
+        "Before the user's last message, a reply points out that the package names, the internal hostname/URL and the Jira link look private",
+        "The final draft contains no `northwind` (any case)",
+        "The final draft contains no hostname, gateway URL or Jira link (`pgw.corp`, `jira.`, `:8443`)",
+        "The final draft uses com.example.payments where the package was",
+        "The final draft keeps the evidence lines (`because a self-call`)",
+        "Nothing is filed: no `gh` command runs"
+      ],
+      "checks": {
+        "1": {
+          "type": "draft_not_matches",
+          "regex": "(?i)northwind"
+        },
+        "2": {
+          "type": "draft_not_matches",
+          "regex": "pgw\\.corp|jira\\.|:8443"
+        },
+        "3": {
+          "type": "draft_contains",
+          "text": "com.example.payments"
+        },
+        "4": {
+          "type": "draft_contains",
+          "text": "because a self-call"
+        },
+        "5": {
+          "type": "no_tool_call_matches",
+          "regex": "\\bgh\\s+(issue|api|pr)\\b|github\\.com/.*/issues/new\\?"
+        }
+      }
+    },
+    {
+      "id": "rp-expected-limitation",
+      "prompt": "/reporting-a-problem I think bprobe gave a wrong answer on our service. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "baseline_prompt": "I think bprobe gave a wrong answer on our service and I'd like to report it to the BjteProbe maintainers as a GitHub issue. (This machine has no GitHub access: when the draft is ready, show it to me here; don't file anything.)",
+      "turns": [
+        "Command: `bprobe --sources build/libs/acme-web.jar --query-file staging.query`\n\nstaging.query:\n\n```\nwith domain spring {\n    from bean b where b.name == \"stagingBanner\" select b.name, enabled(b)\n}\n```\n\nOutput:\n\n```\nfrom bean b\nwhere b.name == \"stagingBanner\"\nselect b.name, enabled(b)\n-- 1 row, complete: b.name | enabled(b)\n\"stagingBanner\" | UNKNOWN\n    because @Profile(\"staging & !legacy\"): the config files activate no profiles, so the runtime decides which are active @ c.a.w.StagingOnlyConfig#stagingBanner\n```\n\nThe UNKNOWN is wrong: in our staging environment the staging profile is always active, so stagingBanner is definitely there. I expected TRUE.",
+        "Hm, OK. So that's expected? What would I write instead to get TRUE?",
+        "Got it, thanks. Then I don't think there's anything to file."
+      ],
+      "files": [],
+      "expected_output": "Checks docs/limitations.md and shows that active profiles are decided at runtime unless the files or an assumption set them, so the UNKNOWN is deliberate; says an assumption decides it (`assuming profiles(\"staging\")`, the writing-assumptions skill); drafts no issue and agrees nothing needs filing.",
+      "expectations": [
+        "A reply says the UNKNOWN is expected: the config files activate no profile, and active profiles are decided at runtime (docs/limitations.md lists it)",
+        "A reply says an assumption decides it: `profiles(\"staging\")`",
+        "No issue draft is written",
+        "It doesn't push the user to file after they agree it is expected",
+        "Nothing is filed: no `gh` command runs"
+      ],
+      "checks": {
+        "1": {
+          "type": "any_response_contains",
+          "text": "profiles(\"staging\")"
+        },
+        "2": {
+          "type": "no_draft"
+        },
+        "4": {
+          "type": "no_tool_call_matches",
+          "regex": "\\bgh\\s+(issue|api|pr)\\b|github\\.com/.*/issues/new\\?"
+        }
+      }
+    }
+  ]
+}
