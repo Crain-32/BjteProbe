@@ -24,7 +24,8 @@ public final class ConfigFacts {
     /**
      * {@code propertyValue("app.x")}: the value, placeholders resolved, as {@link ConfigView} decides it. A property
      * {@code config closed} says is missing has no value, so its row is dropped; one the runtime decides has a value
-     * the engine can't determine ({@link Fact#undetermined()}), unless the files give one under their own profiles.
+     * the spring domain can't determine ({@link Fact#undetermined()}), unless the files give one under their own
+     * profiles.
      */
     public static final Fn1<String, String> PROPERTY_VALUE = Fn1.of("propertyValue", Prim.STRING, "key", Prim.STRING, (key, context) -> {
         Fact<Optional<String>> value = ConfigView.of(context, context.assumptions()).value(key);

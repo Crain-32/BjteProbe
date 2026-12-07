@@ -23,7 +23,7 @@ import java.util.List;
  * </pre>
  *
  * A relative path is relative to the {@code .classpath} file's directory. With at least one {@code lib=} line the
- * libraries are complete ({@code librariesComplete(true)}): they are all the application runs with, as for the engine's
+ * libraries are complete ({@code librariesComplete(true)}): they are all the application runs with, as for the test
  * fixtures and the performance harness's projects; with none, the scan is classes-only and what depends on libraries is
  * UNKNOWN. A {@code classes=} or {@code resources=} path that doesn't exist is skipped, as the engine skips it
  * ({@code MISSING_INPUT}); a missing {@code lib=} is an error, since the libraries would be claimed complete without
@@ -35,6 +35,7 @@ public record ClasspathFile(Path file, List<Path> application, List<Path> librar
         libraries = List.copyOf(libraries);
     }
 
+    /** Reads {@code file}; a mistake in it, or a file that can't be read, is a {@link UsageException}. */
     public static ClasspathFile read(Path file) {
         List<String> lines;
         try {

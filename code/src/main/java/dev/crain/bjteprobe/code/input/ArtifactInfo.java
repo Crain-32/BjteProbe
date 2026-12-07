@@ -26,7 +26,7 @@ public record ArtifactInfo(String fileName, SortedMap<String, String> manifest,
         return Optional.ofNullable(manifest.get(attribute));
     }
 
-    /** An attribute of the manifest section {@code name}, such as {@code jakarta/servlet/}. */
+    /** An attribute of the manifest section {@code section}, such as {@code jakarta/servlet/}. */
     public Optional<String> manifest(String section, String attribute) {
         return Optional.ofNullable(manifestSections.get(section)).map(attributes -> attributes.get(attribute));
     }

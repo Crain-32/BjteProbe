@@ -54,9 +54,13 @@ import java.util.TreeSet;
  * is found again each pass, and only grows after {@link #MONOTONE_AFTER} passes, so the fixpoint still ends.
  */
 public final class Dataflow {
+    /** The most alternatives a {@link Val.OneOf} holds. */
     public static final int MAX_OPTIONS = 8;
+    /** How many times a phi, an array or an object's field may change before it is widened to {@link Val.Opaque}. */
     public static final int WIDEN_AFTER = 3;
+    /** The deepest a value may nest ({@link Val#depth()}). */
     public static final int MAX_DEPTH = 16;
+    /** The most parts a value may have, counting shared parts each time. */
     public static final int MAX_SIZE = 256;
     private static final int MAX_PASSES = 100;
     /** How a store into an object the method didn't allocate starts its escape's reason ({@link Summaries} reads it). */

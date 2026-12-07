@@ -16,12 +16,15 @@ public sealed interface Expr extends Node
     sealed interface Literal extends Expr, Statement.SettingValue permits Str, Int, Bool {
     }
 
+    /** A string literal, {@code "prod"}: {@code value} without its quotes or escapes. */
     record Str(String value) implements Literal {
     }
 
+    /** An integer literal, {@code 16}. */
     record Int(long value) implements Literal {
     }
 
+    /** {@code true} or {@code false}. */
     record Bool(boolean value) implements Literal {
     }
 
@@ -101,9 +104,11 @@ public sealed interface Expr extends Node
     record OrUnknown(Call call) implements Expr {
     }
 
+    /** {@code left op right}: a comparison, {@code and}, {@code or}, {@code has} or {@code in} ({@link Op}). */
     record Binary(Op op, Expr left, Expr right) implements Expr {
     }
 
+    /** {@code not operand}. */
     record Not(Expr operand) implements Expr {
     }
 
@@ -145,9 +150,9 @@ public sealed interface Expr extends Node
         IDENTICAL("===", 4),
         /** {@code !==}: the negation of {@code ===}. */
         NOT_IDENTICAL("!==", 4),
-        /** {@code <} between two {@code Int}s. */
+        /** {@code <} between two {@code Int}s, or two values of a type with a partial order. */
         LT("<", 4),
-        /** {@code >} between two {@code Int}s. */
+        /** {@code >} between two {@code Int}s, or two values of a type with a partial order. */
         GT(">", 4),
         HAS("has", 4),
         /**

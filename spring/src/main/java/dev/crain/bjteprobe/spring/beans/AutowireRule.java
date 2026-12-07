@@ -26,6 +26,7 @@ import dev.crain.bjteprobe.query.schema.Prim;
  * {@code @Priority}'s tie rule (the first tie fails to 6.1.14; from 6.1.15, only a tie at the lowest value).
  */
 public record AutowireRule(long position, Step step, String reason, Location source) {
+    /** A step Spring takes to choose one bean among several candidates for an injection point. */
     public enum Step {
         /** The one {@code @Primary} candidate wins; two or more fail. */
         PRIMARY,

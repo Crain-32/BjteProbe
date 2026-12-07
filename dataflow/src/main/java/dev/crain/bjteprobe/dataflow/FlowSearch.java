@@ -62,7 +62,10 @@ public final class FlowSearch {
      */
     public static final int FLOW_DEPTH = 16;
 
-    /** How the value at the end relates to the subject: a copy of it, computed from it, or seen only past a cut. */
+    /**
+     * How the value at the end relates to the subject: {@code DIRECT}, a copy of it; {@code DERIVED}, computed from it;
+     * {@code CUT}, seen only among the sources of a value the analysis cut.
+     */
     public enum Kind { DIRECT, DERIVED, CUT }
 
     /** What a flow follows. */
@@ -96,7 +99,7 @@ public final class FlowSearch {
 
     /**
      * A sink given as parameters: values entering method {@code method} by its parameter {@code index} (from 0, not
-     * counting {@code this}) as a call's arguments. {@code methods} says which methods have any, for finding the calls.
+     * counting {@code this}) as a call's arguments. {@link #method} says which methods have any, for finding the calls.
      */
     public interface SinkParameters {
         Tri matches(MethodRef method, int index);
@@ -285,7 +288,11 @@ public final class FlowSearch {
     /** Methods indexed by each thread, for tests and measurement ({@link #indexedByThisThread()}). */
     private static final ThreadLocal<long[]> INDEXED_BY_THREAD = ThreadLocal.withInitial(() -> new long[1]);
 
-    /** @param methods the methods to analyse: where sinks are looked for, and the callers a value is followed up through */
+    /**
+     * A search over {@code methods}, with calls answered by {@code summaries}.
+     *
+     * @param methods the methods to analyse: where sinks are looked for, and the callers a value is followed up through
+     */
     public FlowSearch(Summaries summaries, List<MethodRef> methods) {
         this.summaries = summaries;
         this.methods = methods.stream().distinct().sorted().toList();

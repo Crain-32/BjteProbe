@@ -35,6 +35,10 @@ import java.util.Optional;
 public record Bean(StableId id, String name, Kind kind, TypeName beanClass, Optional<GenericType> type, Optional<MethodRef> factoryMethod,
         TypeName declaredBy, ConfigMode mode, List<Condition> conditions, Location source) {
 
+    /**
+     * How the bean is defined: a scanned component, a {@code @Bean} method, a registered auto-configuration class,
+     * or an application class brought in by {@code @Import}.
+     */
     public enum Kind { COMPONENT, BEAN_METHOD, AUTO_CONFIGURATION, IMPORTED }
 
     /**

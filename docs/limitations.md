@@ -69,8 +69,10 @@ $ echo 'with domain spring { flow fixture.lineage.Leaf#salary source fixture.lin
 A value under the minimum is an error:
 
 ```
-$ bprobe --sources app.jar --with 'flowDepth 0' < q.query
+$ bprobe --sources boot-4.2.classpath --with 'flowDepth 0' < q.query
 <--with>:1:11: error SETTING_VALUE: flowDepth is at least 1, not 0
+  flowDepth 0
+            ^
 ```
 
 Raising a bound costs time and memory: a deeper `flowDepth` reads more of every object it meets.
@@ -95,7 +97,7 @@ These are constants in the code, most with their reason in the Javadoc beside th
 | Resolved placeholder value | 65,536 characters | `PLACEHOLDER_TOO_LONG`, unresolved | `Environment.MAX_LENGTH` |
 | Placeholder nesting in one text | 64 | `PLACEHOLDER_TOO_DEEP`; the deepest is read as a plain key | `Placeholders.MAX_NESTING` |
 | SpEL nesting | 256 | `MALFORMED_SPEL` | `SpelParser.MAX_NESTING` |
-| SpEL expression length | 10,000 characters (Spring's own default) | Spring rejects it, and so does the parser | `SpelSyntax.MAX_LENGTH` |
+| SpEL expression length | 10,000 characters (Spring's own default; none before Framework 5.3.27 and 6.0.8) | Spring rejects it, and so does the parser | `SpelSyntax.MAX_LENGTH` |
 | Conditional candidates at one injection point | 10 | Spring's choice is `UNKNOWN` | `Autowiring.MAX_CONDITIONAL` |
 | Readings of one request pattern | 8 | The pattern is unknown | `RequestPattern.MAX_READINGS`, `MatcherRequests.MAX_READINGS` |
 | Lambdas within lambdas in a router function | 16 | `h.definedIn` has no value | `FunctionalHandlers.MAX_LAMBDA_DEPTH` |
@@ -201,7 +203,7 @@ Where these could change an answer, the answer is `UNKNOWN` or says what it didn
 - **Security DSL:** a sub-configuration whose methods return only its own type or `Object`, and whose `and()` the grammar doesn't know, stays opaque until a call the grammar recognises.
   A traced value passed to an interface method of application code isn't followed.
   An IP rule (`hasIpAddress`, `IpAddressAuthorizationManager`) is recorded as written; no address is compared with a request.
-- **`requestMatcherDefault`** in Security 5.8.9 to 5.8.16 and 6.1.6 to 6.4.x is `UNDETERMINED` where `spring.mvc.servlet.path` maps the `DispatcherServlet` elsewhere than `/`: Security decides from the servlet registrations at startup, which aren't modelled.
+- **`requestMatcherDefault`** in Security 5.8.9 to 5.8.16 and 6.1.6 to 6.5.x is `UNDETERMINED` where `spring.mvc.servlet.path` maps the `DispatcherServlet` elsewhere than `/` (and, on 6.5, the application declares no `PathPatternRequestMatcher.Builder` bean, or only ones whose conditions are off): Security decides from the servlet registrations at startup, which aren't modelled.
 - **Adapter order:** `order(b)` is a bean's order in an injected collection.
   Security 5.7 sorts `WebSecurityConfigurerAdapter`s with its own comparator (`WebSecurityConfiguration$AnnotationAwareOrderComparator`), which reads `getOrder()` or the `@Order` on the object's class only, not a `@Bean` method's `@Order` or `@Priority`, so an adapter's place among the chains can differ from its `order(b)`.
 - **Validation:** Framework takes any annotation whose simple name starts with `Valid` as a validation hint; only `@Valid` is modelled.
@@ -227,7 +229,7 @@ Each is a bug.
   It is only compared with `--query-file` and the sources themselves.
 - **Answers are per scan.** Each source is its own scan, and a statement reads one scan; there are no joins across scans.
   Comparing services means comparing the outputs.
-- **A very deeply nested expression** (about 20,000 parentheses) overflows the parser's stack and ends in an internal error (exit 3) rather than a query error.
+- **A very deeply nested expression** (about 100,000 parentheses) overflows the parser's stack and ends in an internal error (exit 3) rather than a query error.
 - **A statement that runs out of Java stack** while it is evaluated keeps the rows it found before, partial, with the warning `STACK_OVERFLOW`; an `exists` is `UNKNOWN`, and the other statements and scans keep their results.
   Summaries nested deep never get there (they start again under a lower bound); what does is recursion elsewhere that a very deep structure drives.
 - **Out of memory exits with status 1** ("the query has errors") and a JVM stack trace.
@@ -428,7 +430,7 @@ Details and figures are in [performance](performance.md).
   It brings none of the included domains' names into scope.
 - Recursive definitions aren't supported: a definition can't call itself or a definition declared after it.
   Walking a call graph is the code built-in's `reaches(a, b)`.
-- `reaches` is a built-in name, so a definition named `reaches` (allowed before) is now `NAME_TAKEN`.
+- `reaches` is a built-in name, so a definition named `reaches` is `NAME_TAKEN`.
 - Building a schema keeps only type symbols; other kinds of symbol are ignored.
 - The code built-in's modifiers are what the class file records, so a modifier javac doesn't write has no attribute: `non-sealed`, and `strictfp` (implicit since Java 17).
   Another compiler's are as it wrote them: a Kotlin class is final unless `open`, and its `internal` is `public` in the class file.

@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li><b>A lambda or method reference</b> makes a function object: its body runs only where the object is called,
  *       which the walk doesn't read, so the step to it is UNKNOWN.</li>
  *   <li><b>Static initializers.</b> A static call, a {@code new} or a static field's use may be a class's first use,
- *       which runs its static initializer (and its superclasses'): UNKNOWN, as it runs once.</li>
+ *       which runs its static initializer (and its application superclasses'): UNKNOWN, as it runs once.</li>
  *   <li><b>Library methods are ends</b>: their code isn't read. A library method may still call application code
  *       back, through what it is given: a library class an application class extends calls the overrides it inherits
  *       code for ({@code put} calling {@code removeEldestEntry}); a library method given an object of a library

@@ -15,11 +15,13 @@ public final class TreeText {
     private final StringBuilder out = new StringBuilder();
     private int depth;
 
+    /** Writes {@code text} as one line at the current depth. */
     public TreeText line(String text) {
         out.append("  ".repeat(depth)).append(text).append('\n');
         return this;
     }
 
+    /** Writes {@code format} formatted with {@code args} (in the root locale) as one line. */
     public TreeText line(String format, Object... args) {
         return line(String.format(java.util.Locale.ROOT, format, args));
     }

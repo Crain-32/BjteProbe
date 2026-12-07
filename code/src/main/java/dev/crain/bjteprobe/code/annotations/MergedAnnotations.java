@@ -7,6 +7,7 @@ import java.util.Optional;
 
 /** Annotations with Spring's merging semantics: meta-annotations, {@code @AliasFor}, repeatable containers, defaults. */
 public interface MergedAnnotations {
+    /** Where {@link #all} looks for annotations. */
     enum Search {
         /** Only annotations written on the element and their meta-annotations. */
         DIRECT,

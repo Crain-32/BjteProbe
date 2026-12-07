@@ -38,7 +38,7 @@ because the deployment may ship the class; on 4.2 the checker also warns UNKNOWN
 since the scan's classpath has no such auto-configuration:
 
 ```
-q.query:4:20: warning UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named TransactionAutoConfiguration; the assumption still stands for the deployment, which may add it, but check the name
+q.query:1:132: warning UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named TransactionAutoConfiguration; the assumption still stands for the deployment, which may add it, but check the name
 ```
 
 No assumption (UNKNOWN, with the reason):
@@ -49,9 +49,9 @@ where m == probe.Caller#run(..)
 select c.target.name, proxied(c), advice(c)
 -- 1 row, complete, under scope App: c.target.name | proxied(c) | advice(c)
 "save" | UNKNOWN | [@Transactional REQUIRED]  [UNKNOWN]
-    because bean svc (Svc) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ probe.Caller#run()V:7@4
+    because bean svc (Svc) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ p.Caller#run:7
     because AopAutoConfiguration's ClassProxyingConfiguration … forces the auto-proxy creator to proxy classes … @ …
-    because no @EnableTransactionManagement, but Boot's TransactionAutoConfiguration enables it when there is a TransactionManager bean, which isn't read @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because no @EnableTransactionManagement, but Boot's TransactionAutoConfiguration enables it when there is a TransactionManager bean, which isn't read @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor
 ```
 
 A configuration switched on for the block (text, then the Java that prints the same text):
@@ -81,7 +81,7 @@ where m == probe.Caller#run(..)
 select c.target.name, proxied(c), advice(c)
 -- 1 row, complete, under scope App, assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"): c.target.name | proxied(c) | advice(c)
 "save" | FALSE | []
-    because no advisor applies to any method of Svc, so Spring doesn't proxy bean svc (Svc) @ probe.Caller#run()V:7@4
+    because no advisor applies to any method of Svc, so Spring doesn't proxy bean svc (Svc) @ p.Caller#run:7
 ```
 
 The statement's own assumption, which is printed in the statement's text and on the row (the `--` line names only
@@ -94,9 +94,9 @@ select c.target.name, proxied(c), advice(c)
 assuming autoconfigured("TransactionAutoConfiguration")
 -- 1 row, complete, under scope App: c.target.name | proxied(c) | advice(c)
 "save" | TRUE | [@Transactional REQUIRED]  assuming autoconfigured("TransactionAutoConfiguration")
-    because bean svc (Svc) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ probe.Caller#run()V:7@4
+    because bean svc (Svc) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ p.Caller#run:7
     because AopAutoConfiguration's ClassProxyingConfiguration … @ …
-    because no @EnableTransactionManagement; Boot's TransactionAutoConfiguration is applied, as assumed, its nested configuration's TransactionManager condition included, and enables it @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because no @EnableTransactionManagement; Boot's TransactionAutoConfiguration is applied, as assumed, its nested configuration's TransactionManager condition included, and enables it @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor
 ```
 
 In Java the statement's own assumption is `.assuming(ConfigAssumptions.autoconfigured("TransactionAutoConfiguration"))`
@@ -169,22 +169,22 @@ With the auto-configuration class's own bean too
 ```
 -- assuming notAutoconfigured("ProbeAutoConfiguration")
 "onTx" | "BEAN_METHOD" | UNKNOWN
-    because @ConditionalOnClass is decided by the running application @ probe.TxProbeConfig#onTx()Ljava/lang/Object;
+    because @ConditionalOnClass is decided by the running application @ p.TxProbeConfig#onTx
 "probeBean" | "BEAN_METHOD" | FALSE  assuming notAutoconfigured("ProbeAutoConfiguration")
-    because Boot doesn't apply the auto-configuration ProbeAutoConfiguration, as assumed, so it registers no bean @ probeauto.ProbeAutoConfiguration#probeBean()Ljava/lang/Object;
+    because Boot doesn't apply the auto-configuration ProbeAutoConfiguration, as assumed, so it registers no bean @ p.ProbeAutoConfiguration#probeBean
 "probeauto.ProbeAutoConfiguration" | "AUTO_CONFIGURATION" | FALSE  assuming notAutoconfigured("ProbeAutoConfiguration")
-    because Boot doesn't apply the auto-configuration ProbeAutoConfiguration, as assumed, so it registers no bean @ probeauto.ProbeAutoConfiguration
+    because Boot doesn't apply the auto-configuration ProbeAutoConfiguration, as assumed, so it registers no bean @ p.ProbeAutoConfiguration
 
 -- assuming autoconfigured("ProbeAutoConfiguration"): the class's own bean is TRUE; probeBean keeps its own (no) conditions
 "onTx" | "BEAN_METHOD" | UNKNOWN
-    because @ConditionalOnClass is decided by the running application @ probe.TxProbeConfig#onTx()Ljava/lang/Object;
+    because @ConditionalOnClass is decided by the running application @ p.TxProbeConfig#onTx
 "probeBean" | "BEAN_METHOD" | TRUE
 "probeauto.ProbeAutoConfiguration" | "AUTO_CONFIGURATION" | TRUE  assuming autoconfigured("ProbeAutoConfiguration")
-    because Boot applies the auto-configuration ProbeAutoConfiguration, as assumed, so its conditions held @ probeauto.ProbeAutoConfiguration
+    because Boot applies the auto-configuration ProbeAutoConfiguration, as assumed, so its conditions held @ p.ProbeAutoConfiguration
 
 -- assuming autoconfigured("TransactionAutoConfiguration")  (boot-3.5)
 "onTx" | TRUE  assuming autoconfigured("TransactionAutoConfiguration")
-    because @ConditionalOnClass names org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration, auto-configurations Boot applies, as assumed @ probe.TxProbeConfig#onTx()Ljava/lang/Object;
+    because @ConditionalOnClass names org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration, auto-configurations Boot applies, as assumed @ p.TxProbeConfig#onTx
 
 -- assuming autoconfigured("org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration", "probeauto.ProbeAutoConfiguration")  (boot-4.2)
 "onTx" | TRUE  assuming autoconfigured("org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration")
@@ -204,7 +204,7 @@ fixture.proxies.AuditPort#record(java.lang.String) | TRUE | []
 fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRUE | [@Transactional REQUIRED]
     because bean paymentService (PaymentService) is proxied (@Transactional REQUIRED on its methods), a CGLIB proxy @ …
     because AopAutoConfiguration's ClassProxyingConfiguration … @ …
-    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; … @ org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration#transactionAdvisor
+    because @EnableTransactionManagement on ProxyConfig: BeanFactoryTransactionAttributeSourceAdvisor, ordered by @EnableTransactionManagement's order; … @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor
 fixture.proxies.OrderService#validate(fixture.proxies.Order) | FALSE | []
 ```
 
@@ -218,9 +218,9 @@ From `spring/src/test/resources/queries/examples.query`, `from configBeans() b w
 ```
 -- nothing stated: 10 rows, including
 "stagingBanner"  [UNKNOWN]
-    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig#stagingBanner
 "cloudOnlyService"  [UNKNOWN]
-    because @Conditional is decided by the running application @ fixture.config.CloudOnlyService
+    because @Conditional is decided by the running application @ f.c.CloudOnlyService
 
 -- assuming config closed: 8 rows; stagingBanner and stagingOnlyConfig are gone (only "default" is active),
 -- cloudOnlyService is still [UNKNOWN] (a modelling gap no assumption decides)
@@ -228,7 +228,7 @@ From `spring/src/test/resources/queries/examples.query`, `from configBeans() b w
 -- assuming profiles("staging"): 10 rows, including
 "auditConfig"
 "stagingBanner"  assuming profiles("staging")
-    because @Profile("staging & !legacy") matches active profiles [staging] @ fixture.config.StagingOnlyConfig#stagingBanner()Ljava/lang/String;
+    because @Profile("staging & !legacy") matches active profiles [staging] @ f.c.StagingOnlyConfig#stagingBanner
 ```
 
 From `environment.query`:
@@ -291,7 +291,7 @@ targets, and the row is labelled `[AMBIGUOUS]` (either may run, read as a branch
 from method m, m.calls c where m == fixture.proxies.OrderService#announce(..) select c.target, targets(c), proxied(c)
 -- 1 row, complete, under scope App: c.target | targets(c) | proxied(c)
 fixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#send(java.lang.String), fixture.proxies.SmsChannel#send(java.lang.String)] | FALSE  [AMBIGUOUS]
-    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ fixture.proxies.OrderService#announce(Ljava/lang/String;)V:64@5
+    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ f.p.OrderService#announce:64
     …
 ```
 
@@ -303,7 +303,7 @@ fixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#se
 
 This row has no `assuming profiles("mail")` label, so the premise shows in the statement's text. Under
 `with … assumptions mail` the header shows it:
-`-- 1 row, complete, under scope App, assumptions mail = profiles("mail"): c.target | targets(c)`.
+`-- 1 row, complete, under scope App, assumptions mail = profiles("mail"): c.target | targets(c) | proxied(c)`.
 
 ## 6. Versions
 
@@ -340,7 +340,8 @@ found at all:
 from handler h
 where h.type == fixture.handlers.SecuredPathsController
 select h.method, h.request
--- 0 rows, complete: h.method | h.request
+-- 0 rows, partial: h.method | h.request
+diagnostic INFO UNVERIFIED_VERSION: The scan can't tell whether [grammar.http-security-customizers] apply to trace, so their rows are UNKNOWN and say what they assume @ -
 diagnostic INFO UNVERIFIED_VERSION: The scan can't tell whether [web.handler.annotated.6.0.10, web.handler.annotated.6.2.8] apply to handler, so their rows are UNKNOWN and say what they assume @ -
 ```
 

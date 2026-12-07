@@ -24,6 +24,7 @@ public final class Matcher<V, S> {
     /** Whether a comparison asks for the branch ({@code ==}) or the node ({@code ===}). */
     public enum Reach { BRANCH, NODE }
 
+    /** What the matcher runs: whether {@code value} matches {@code symbol}, at {@code reach}. */
     @FunctionalInterface
     public interface Impl<V, S> {
         /** TRUE, FALSE, or UNKNOWN when what decides it is missing from the scan (an incomplete hierarchy). */

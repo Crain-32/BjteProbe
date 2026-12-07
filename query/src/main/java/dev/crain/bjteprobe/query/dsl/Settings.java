@@ -16,8 +16,8 @@ import java.util.function.Supplier;
  * {@link ScopedValue} and overridden for a block of code.
  *
  * <pre>
- * Query&lt;...&gt; q = Settings.inheritAndOverride().with(FLOW_DEPTH, 32L).with(SCOPE, CodeScope.ALL).call(() -&gt;
- *         Flow.of(b.field("foo")).source(a.method("x")));
+ * Query&lt;FlowRow&gt; q = Settings.inheritAndOverride().with(FLOW_DEPTH, 32L).with(CodeScope.SETTING, CodeScope.ALL)
+ *         .call(() -&gt; Flow.of(b.field("foo")).source(a.method("x")).query());
  * </pre>
  *
  * The domains a query's names come from are settings too ({@link #domain}), though a query built from domain handles

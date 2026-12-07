@@ -33,9 +33,10 @@ public final class AutoConfigFacts {
                     .forEach(entry -> add(extraction, entry, Mechanism.SPRING_FACTORIES)));
 
     /**
-     * Boot 3.0 and later no longer read spring.factories for auto-configuration. An application that still registers
-     * one there no longer gets it as an auto-configuration: it loads only if component scanning happens to find it,
-     * and then as an ordinary configuration, without auto-configuration ordering. Say so, and register nothing.
+     * Boot 3.0 and later don't read spring.factories for auto-configuration. A class the application registers only
+     * there isn't an auto-configuration: it loads only if component scanning happens to find it, and then as an
+     * ordinary configuration, without auto-configuration ordering. An {@code IGNORED_REGISTRATION} warning for each
+     * of the application's entries says so, and nothing is registered.
      */
     public static final FactStrategy SPRING_FACTORIES_IGNORED = FactStrategy.of("auto-config.spring-factories-ignored",
             Applicability.inRange(RegistrationFiles.FACTORIES.component(),
@@ -64,7 +65,7 @@ public final class AutoConfigFacts {
 
     /**
      * The binary names of the auto-configurations on {@code scan}'s classpath: every class either registration file
-     * lists, the libraries' and the application's, whichever file its Boot version reads (for the checker's
+     * lists, the libraries' and the application's, whatever the Boot version (for the checker's
      * {@code UNKNOWN_AUTOCONFIGURATION}). Empty when the scan has no code index. Read once per scan, not on every
      * statement's check, which would re-read every jar's registration files each time.
      */

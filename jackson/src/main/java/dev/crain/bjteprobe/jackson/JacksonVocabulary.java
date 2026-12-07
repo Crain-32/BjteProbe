@@ -9,15 +9,16 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * What the jackson domain reads, by vocabulary symbol. Jackson 2 ({@code com.fasterxml.jackson.databind}) and Jackson 3
- * ({@code tools.jackson.databind}) share the annotations of {@code com.fasterxml.jackson.annotation}; databind's own
- * annotations, the mappers and {@code TypeReference} moved with databind and core. Every spelling is a candidate in
+ * What the {@code jackson} domain reads, by vocabulary symbol. Jackson 2 ({@code com.fasterxml.jackson.databind}) and
+ * Jackson 3 ({@code tools.jackson.databind}) share the annotations of {@code com.fasterxml.jackson.annotation};
+ * databind's own annotations, the mappers and {@code TypeReference} are in each version's databind and core packages.
+ * Every spelling is a candidate in
  * every version: the classpath decides, and an annotation's name is the same wherever it appears. Boot's Jackson
  * components ({@code @JsonComponent}, {@code @JacksonComponent} from Boot 4.0) are Boot's spelling of a Jackson
  * registration, read here for their nested classes.
  */
 public final class JacksonVocabulary {
-    /** The ids the spring module's platform detection gives Jackson 2 and 3, and Boot. */
+    /** The components of Jackson 2 and 3, and of Boot; every candidate's range is all versions. */
     static final Component JACKSON2 = new Component("jackson2");
     static final Component JACKSON3 = new Component("jackson3");
     static final Component SPRING_BOOT = new Component("spring-boot");
@@ -48,7 +49,7 @@ public final class JacksonVocabulary {
     private JacksonVocabulary() {
     }
 
-    /** Every symbol, for a schema that registers them. */
+    /** Every symbol this class declares. */
     public static List<Symbol> symbols() {
         List<Symbol> all = new java.util.ArrayList<>();
         all.addAll(MEMBER_ANNOTATIONS);

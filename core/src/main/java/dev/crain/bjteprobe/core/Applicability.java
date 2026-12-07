@@ -17,6 +17,10 @@ public record Applicability(List<Requirement> requirements) {
         requirements = List.copyOf(requirements);
     }
 
+    /**
+     * One condition a strategy needs: a component's version in a range, or a symbol present or absent on the classpath.
+     * {@link #test} is UNKNOWN when the platform can't decide it.
+     */
     public sealed interface Requirement extends Assumption permits InRange, Present, Absent {
         Tri test(Platform platform, Vocabulary vocabulary);
     }
@@ -39,6 +43,10 @@ public record Applicability(List<Requirement> requirements) {
         }
     }
 
+    /**
+     * Some spelling of {@code symbol} is on the classpath ({@link Vocabulary#present}); it renders {@code
+     * present("id")}.
+     */
     public record Present(Symbol symbol) implements Requirement {
         @Override
         public Tri test(Platform platform, Vocabulary vocabulary) {
@@ -51,6 +59,7 @@ public record Applicability(List<Requirement> requirements) {
         }
     }
 
+    /** No spelling of {@code symbol} is on the classpath; it renders {@code absent("id")}. */
     public record Absent(Symbol symbol) implements Requirement {
         @Override
         public Tri test(Platform platform, Vocabulary vocabulary) {

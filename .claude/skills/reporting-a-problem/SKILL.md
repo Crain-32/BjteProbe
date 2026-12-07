@@ -41,7 +41,7 @@ If they can't, that's fine; leave the field empty.
 
 ## 5. Draft the issue
 
-Write the draft into the scratchpad as Markdown, one `###` heading per form field (The query, The output, What you expected, Detected versions, Smallest code that shows it), and show it to the user.
+Write the draft into the scratchpad as Markdown, one `###` heading per form field (Limitations with its box ticked, The query, The output, What you expected, Detected versions, Smallest code that shows it), and show it to the user.
 Point out anything that looks private: package names, hostnames, URLs, credentials, internal property values.
 Edit it until they're happy.
 

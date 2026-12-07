@@ -57,6 +57,10 @@ public final class Plan {
         }
     }
 
+    /**
+     * A checked query: a {@link Select} or an {@link Exists}, its variables bound in turn and filtered by {@code
+     * where}.
+     */
     public sealed interface Query permits Select, Exists {
         List<Binding> bindings();
 
@@ -108,6 +112,7 @@ public final class Plan {
     public sealed interface Order permits Key, Merge {
     }
 
+    /** One key: {@code value}, read on each row (or group). */
     public record Key(Value value) implements Order {
     }
 
@@ -115,6 +120,9 @@ public final class Plan {
     public record Merge(Order left, Order right) implements Order {
     }
 
+    /**
+     * An {@code exists}: TRUE where a row of its bindings has a {@code where} that is TRUE (see {@link Result.Truth}).
+     */
     public record Exists(List<Binding> bindings, Optional<Value> where) implements Query {
         public Exists {
             bindings = List.copyOf(bindings);
@@ -138,9 +146,11 @@ public final class Plan {
         }
     }
 
+    /** {@code source name} in a from clause: a variable over the source's rows. */
     public record Binding(String name, Source source) {
     }
 
+    /** What a binding ranges over; {@link #element()} is the type of its rows. */
     public sealed interface Source permits RelationScan, DefRows, Nested, FlowRows, Navigate, Elements, Guarded, Invalid {
         QType<?> element();
     }
@@ -172,15 +182,19 @@ public final class Plan {
     public record CallRows(Source calls) implements Endpoint {
     }
 
+    /** A source's or sink's rows of the schema's parameters. */
     public record ParameterRows(Source parameters) implements Endpoint {
     }
 
+    /** One method reference: {@code A#x(..)}. */
     public record MethodReference(Value method) implements Endpoint {
     }
 
+    /** The rows of a definition or subquery that selects methods. */
     public record MethodRows(Source methods) implements Endpoint {
     }
 
+    /** Every row of a relation, as the scan's fact store holds it. */
     public record RelationScan(RelationDef<?> relation) implements Source {
         @Override
         public QType<?> element() {
@@ -230,6 +244,7 @@ public final class Plan {
         }
     }
 
+    /** {@code from (from ... select x) v}: the rows of a one-column subquery. */
     public record Nested(Select query) implements Source {
         @Override
         public QType<?> element() {
@@ -237,17 +252,27 @@ public final class Plan {
         }
     }
 
+    /** A typed expression, evaluated on one row to a fact; {@link #type()} is its type. */
     public sealed interface Value permits Literal, Variable, Get, SymbolGet, VariantGet, Shorthand, Element, Slice, Call, Builtin, OrUnknown, DefTruth,
             And, Or, Not, Equals, Less, In, Match, GroupKey, Count, Invalid {
         QType<?> type();
     }
 
+    /**
+     * A constant of type {@code type}: a string, an Int, a Bool, an enum constant, a symbol, or a method or field
+     * reference.
+     */
     public record Literal(Object value, QType<?> type) implements Value {
     }
 
+    /**
+     * A name the statement binds (a variable, a spread such as {@code m.tags*}, a definition's parameter, a flow's
+     * named waypoint): its value on the row.
+     */
     public record Variable(String name, QType<?> type) implements Value {
     }
 
+    /** {@code target.attribute}: an attribute of {@code target}'s value. */
     public record Get(Value target, Attr<?, ?> attribute) implements Value {
         @Override
         public QType<?> type() {
@@ -308,6 +333,9 @@ public final class Plan {
     public record Slice(Value list, Optional<Long> from, Optional<Long> to, QType<?> type) implements Value {
     }
 
+    /**
+     * A call of a schema function, {@code f(x, y)}; a call that answers no value drops the row where it is selected.
+     */
     public record Call(FunctionDef function, List<Value> args) implements Value {
         public Call {
             args = List.copyOf(args);
@@ -356,6 +384,7 @@ public final class Plan {
         }
     }
 
+    /** {@code left and right}, in three-valued logic. */
     public record And(Value left, Value right) implements Value {
         @Override
         public QType<?> type() {
@@ -363,6 +392,7 @@ public final class Plan {
         }
     }
 
+    /** {@code left or right}, in three-valued logic. */
     public record Or(Value left, Value right) implements Value {
         @Override
         public QType<?> type() {
@@ -370,6 +400,7 @@ public final class Plan {
         }
     }
 
+    /** {@code not operand}: TRUE and FALSE swap, UNKNOWN stays. */
     public record Not(Value operand) implements Value {
         @Override
         public QType<?> type() {

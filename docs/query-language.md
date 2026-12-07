@@ -24,6 +24,7 @@ fixture.methodsecurity.ReportService#export() | "hasRole('ADMIN'"
 
 (The second row's text is the fixture's deliberately malformed SpEL.)
 Every example in this file was run with `bprobe` on the Boot 4.2 fixture, results trimmed with `…`, except the names marked illustrative.
+The examples over `fixture.route` (flow routes and `verbosity`) read the fixture's route application, a scan of its own, as the `reaches` examples read its reach application.
 
 ## Lexical structure
 
@@ -37,7 +38,7 @@ Text is read one character at a time.
 - **Integers**: decimal digits, up to `Long.MAX_VALUE` (`NUMBER_TOO_LARGE` beyond it).
 - **Punctuation**: `@ # . .. , : ( ) { } [ ] = == === ! != !== * *= < >`, matched longest first.
   `===` is one token, and so is `*=`, so a spread compared without a space, `x*==y`, reads `*=`; write `x* == y`.
-  `!` only marks a call (`!f(x)`); anywhere else it is `EXPECTED_CALL`, whose message says to write `not` or `!=`.
+  `!` only marks a call (`!f(x)`); anywhere else it is `EXPECTED_CALL`, whose message says to write `not` (or `!=`, where `!` follows an operand).
 
 **Reserved words** can never be names:
 
@@ -45,11 +46,11 @@ Text is read one character at a time.
 import def with from where select exists flow assuming and or not has in true false
 ```
 
-A package named `in` is still written after a dot (`@com.in.X`), but not first.
+A package named `in` is still written after a dot (`@com.in.X`), but not first, and not in an `import`, whose every part is a name.
 
-The words `config`, `closed`, `source`, `sink`, `param`, `return`, `groupedBy`, `orderedBy`, `then` and `assumptions` mean something only in place, and are ordinary names elsewhere.
+The words `config`, `closed`, `source`, `sink`, `param`, `return`, `through`, `as`, `groupedBy`, `orderedBy`, `then` and `assumptions` mean something only in place, and are ordinary names elsewhere.
 `count` is the built-in aggregate: no relation, function or definition may take that name.
-Any word, reserved or not, may follow a dot or a `#`, so `b.source`, `a.select` and `A#from` read attributes and members.
+Any word, reserved or not, may follow a dot or a `#` (except in an `import`), so `b.source`, `a.select` and `A#from` read attributes and members.
 
 ## Grammar
 
@@ -150,7 +151,7 @@ There is no `subtypeOf` operator: against a type symbol, `==` already means "thi
 The printer writes text that parses back to an equal tree, and printing that tree again gives the same text.
 `bprobe` echoes each statement this way before its result.
 
-- A top-level query puts `from`/`exists`, `where`, `select`, `groupedBy`, `orderedBy` and `assuming` on separate lines; a flow puts `source`, `sink` (with its `param` or `return`) and `assuming` on separate lines.
+- A top-level query puts `from`/`exists`, `where`, `select`, `groupedBy`, `orderedBy` and `assuming` on separate lines; a flow puts `source`, its waypoints (a line for each waypoint crossed in turn; alternatives joined by `or` share one), `sink` (with its `param` or `return`) and `assuming` on separate lines.
 - A definition's body follows `=` on the next lines, indented four spaces.
 - A subquery is written on one line in parentheses.
 - An expression gets only the parentheses its precedence needs, plus a comparison operand that is itself a comparison.
@@ -449,7 +450,7 @@ Types are checked before anything runs, and every error is reported with its spa
   A row is `[partial]` when its own facts were.
 - **`[AMBIGUOUS]`: a row that holds on one branch.** Where several candidates could serve a call (several beans could be injected into the field it is made on), the call is read as an `if`: a flow, a caller or a target through it is TRUE, meaning "may", with an `AMBIGUOUS: ...` note among its evidence naming the candidates.
   The row prints `[AMBIGUOUS]` after its truth (`... DIRECT  [AMBIGUOUS]`, or `[UNKNOWN]  [AMBIGUOUS]` where the note is why a single value such as `proxied(c)` isn't settled).
-  Java reads it as `row.ambiguous()` and `row.ambiguities()`.
+  Java reads it from the row's fact, as `fact.ambiguous()` and `fact.ambiguities()`.
 
 ### Equality
 
@@ -556,6 +557,11 @@ with domain spring {
 "httpSecurity" | org.springframework.security.web.authentication.www.BasicAuthenticationFilter | UNKNOWN
 …
 "serverHttpSecurity" | UNKNOWN | "AUTHENTICATION"
+diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:20
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:21
+diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:22
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
+diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is given a value the code doesn't fix (p0(id) not fixed: it is a parameter of Clients#account, which its caller passes), so what it configures isn't known @ f.c.Clients#account:32
 ```
 
 The `trace` relation, its grammars and their attributes are the spring domain's; see [domains](domains.md).
@@ -619,6 +625,7 @@ with domain spring {
 -- 2 rows, partial: s.method | s.patterns
 …FilterChainSecurityConfig#api(…HttpSecurity) | ["/admin/**"]
 …MatcherObjectsConfig#matcherChain(…HttpSecurity) | UNKNOWN  [UNKNOWN]
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 ```
 
 The statement prints back with `"/api/**" in s.patterns`.
@@ -661,6 +668,9 @@ with domain spring {
     because the class of the object the @Bean method returns isn't known: it is declared as java.time.Clock, an abstract class @ …
 …
 "greetingController" | FALSE | 2147483647
+    because fixture.web.GreetingController isn't PriorityOrdered, which order(b) orders @ f.w.GreetingController
+    because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ f.w.GreetingController
+    because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
 ```
 
 ### `orderedBy`
@@ -983,7 +993,7 @@ with domain spring {
 
 ```
 -- 1 row, complete: count()
-233
+258
 diagnostic WARNING HYPOTHETICAL_VERSION: The scan has spring-boot 4.2.0, but the statement assumes version("spring-boot", "3.5.0"): strategies are chosen for the assumed version, and the classes are still the scanned ones @ -
 ```
 
@@ -1354,7 +1364,7 @@ le.query:1:30: error EXPECTED_EXPRESSION: There is no <= operator; write 'not a 
 | `UNEXPECTED_CHARACTER` | A character that starts no token. |
 | `UNTERMINATED_STRING`, `BAD_ESCAPE` | A string not closed on its line; an escape other than `\" \\ \n \t \r`. |
 | `NUMBER_TOO_LARGE` | An integer above `Long.MAX_VALUE`. |
-| `EXPECTED_<TOKEN>` | A token was expected (`EXPECTED_LPAREN`, `EXPECTED_SELECT`, `EXPECTED_SOURCE`, ...): punctuation by kind, a word by its upper-case spelling. |
+| `EXPECTED_<TOKEN>` | A token was expected (`EXPECTED_LPAREN`, `EXPECTED_RBRACE`, `EXPECTED_SELECT`, ...): punctuation by kind, a word by its upper-case spelling. |
 | `EXPECTED_NAME` | A name was expected. |
 | `RESERVED_WORD` | A reserved word where a name is expected. |
 | `EXPECTED_STATEMENT` | Something other than `def`, `with`, `from`, `exists`, `flow` or `assumptions` where a statement starts. |
@@ -1457,6 +1467,10 @@ The archive and classpath codes (`NO_CLASSPATH_INDEX`, `UNREADABLE_ARCHIVE`, `NO
 |---|---|---|
 | `DUPLICATE_CLASS` | warning | A class is in two sources, at least one the application's; the first on the classpath hides the other. |
 | `DUPLICATE_LIBRARY_CLASSES` | info | Classes are in more than one library; the first on the classpath wins (one line for all of them). |
+| `UNREADABLE_CLASS` | warning | A class file can't be parsed; the class is treated as missing. |
+| `PLATFORM_DETECTORS` | info | More than one platform detector recognised the input: which one decided, and the others set aside. |
+| `NO_PLATFORM` | warning | No platform detector is installed or recognised the input; the scan has a bare platform, with no components or versions. |
+| `NO_FIXPOINT` | warning | A method's dataflow was still changing after its last pass. |
 | `LIFT_FAILED` | warning | A method's code couldn't be lifted; it has no body. |
 | `UNSUPPORTED_BYTECODE` | warning | A method's bytecode has a shape the lifter doesn't support (an inconsistent stack, say); its body is empty. |
 | `OPAQUE_INVOKEDYNAMIC` | info | An `invokedynamic` whose bootstrap isn't a lambda, string concatenation, a record's methods or a pattern `switch`; its result is opaque. |

@@ -11,6 +11,7 @@ public sealed interface AnnotationValue
     /** Java source spelling. */
     String render();
 
+    /** A string. */
     record Str(String value) implements AnnotationValue {
         @Override
         public String render() {
@@ -26,6 +27,7 @@ public sealed interface AnnotationValue
         }
     }
 
+    /** An enum constant: its enum type and the constant's name. */
     record EnumConst(TypeName type, String name) implements AnnotationValue {
         @Override
         public String render() {
@@ -33,6 +35,7 @@ public sealed interface AnnotationValue
         }
     }
 
+    /** A class literal ({@code String.class}, {@code int.class}). */
     record ClassLit(JvmType type) implements AnnotationValue {
         @Override
         public String render() {
@@ -40,6 +43,7 @@ public sealed interface AnnotationValue
         }
     }
 
+    /** An annotation given as the value of another annotation's element. */
     record Nested(AnnotationInfo annotation) implements AnnotationValue {
         @Override
         public String render() {
@@ -47,6 +51,7 @@ public sealed interface AnnotationValue
         }
     }
 
+    /** An array of values, in the order written. */
     record Arr(List<AnnotationValue> values) implements AnnotationValue {
         public Arr {
             values = List.copyOf(values);

@@ -17,11 +17,13 @@ public record ParamInfo(Optional<String> name, NameSource nameSource, JvmType ty
         annotations = List.copyOf(annotations);
     }
 
+    /** Where a parameter's name was read from. */
     public enum NameSource {
         /** The {@code MethodParameters} attribute, written by {@code javac -parameters} and by Kotlin. */
         METHOD_PARAMETERS,
         /** The {@code LocalVariableTable}, written by {@code javac -g}. Only methods with code have one. */
         LOCAL_VARIABLE_TABLE,
+        /** Neither: the class file records no name for it. */
         NONE
     }
 }

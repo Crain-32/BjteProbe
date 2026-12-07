@@ -16,6 +16,7 @@ public final class SpringComponents {
     public static final Component JACKSON3 = new Component("jackson3");
     /** The Servlet specification version: below 5.0 is javax.servlet, 5.0 and later is jakarta.servlet. */
     public static final Component SERVLET_API = new Component("servlet-api");
+    /** Versioned as reactor-core. */
     public static final Component REACTOR = new Component("reactor-core");
 
     private SpringComponents() {

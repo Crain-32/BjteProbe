@@ -88,21 +88,30 @@ import java.util.List;
  *   <li>{@code spring.autoconfig}: {@code registration};</li>
  *   <li>{@code spring.beans}: the bean model, {@code enabled}, {@code holds}, bean order ({@code defaultOrder},
  *       {@code getOrder}, {@code priorityOrdered}, {@code order}, {@code objectClass}, {@code registered}, and
- *       {@code builtObject}, the version fact {@code objectClass} reads for a library builder), {@code beanNameCheck} and the
- *       {@code Beans} scope;</li>
+ *       {@code builtObject}, the version fact {@code objectClass} reads for a library builder),
+ *       {@code beanNameCheck}, the {@code Beans} scope, and the bean Spring injects ({@code autowireRule}, a version
+ *       fact, and {@code candidates});</li>
  *   <li>{@code spring.grammar}: {@code trace}, each grammar's steps (a variant of {@code trace}'s rows, told apart
- *       by {@code grammar}) and the attributes and types it declares, and the families of grammars, with the web-security
- *       family's {@code request}, which the security area computes from its version facts;</li>
+ *       by {@code grammar}) and the attributes and types it declares, and the families of grammars, with the
+ *       web-security family's {@code request}, which the security area computes from its version facts; and the
+ *       library methods that can set a security chain's request matcher, by version ({@code matcherWriter},
+ *       {@code chainlessCallback});</li>
  *   <li>{@code spring.security}: what Security and Boot decide by default, by version ({@code requestMatcherDefault},
  *       {@code authorizationDispatcherTypes}, {@code methodSecurityDefault}, {@code rolePrefix},
  *       {@code methodSecurityTemplates}, {@code bootDefaultChain}, {@code reactiveMethodSecurityDefault},
- *       {@code jwtAuthorityDefault}, {@code resourceServerProperty}, {@code adapterChainConflict}, {@code chainValidation}), and roles ordered
- *       by the role hierarchies ({@code role}, {@code authority}, the {@code edge} navigation of {@code trace}'s
- *       steps);</li>
+ *       {@code jwtAuthorityDefault}, {@code resourceServerProperty}, {@code adapterChainConflict},
+ *       {@code chainValidation}, {@code mvcMatcherFallback}, {@code unmatchedRequest}), roles ordered by the role
+ *       hierarchies ({@code role}, {@code authority}, the {@code edge} navigation of {@code trace}'s steps), and the
+ *       {@code customizerBean} navigation of a {@code Method};</li>
  *   <li>{@code spring.web}: request denotations ({@code RequestPattern}, in a {@code PathDialect}), the functions
  *       {@code covers}, {@code overlaps} and {@code moreSpecific} over them, and how MVC and WebFlux match paths by
- *       version ({@code mvcPathMatching}, {@code antPathMatching}, {@code webfluxPathMatching}). Shared, like
- *       {@code spring.beans}: every area may read it;</li>
+ *       version ({@code mvcPathMatching}, {@code antPathMatching}, {@code webfluxPathMatching}), whether WebMvc.fn's
+ *       mapping can match a request ({@code routerFunctionsMatchable}); the handlers ({@code Handler},
+ *       {@code handler}, {@code handlerDetection}, {@code isHandler}, {@code pathPrefix},
+ *       {@code resolvePlaceholders}), what a parameter is bound from
+ *       ({@code simpleValueType}, {@code parameterNameDiscovery}, {@code parameterAnnotationInheritance},
+ *       {@code binding}) and what a handler writes ({@code responseWrapper}, {@code writesBody},
+ *       {@code responseType}). Shared, like {@code spring.beans}: every area may read it;</li>
  *   <li>{@code spring.dataflow}: what {@code flow} means; how deeply it reads objects nested in objects made at the
  *       same place is the built-in {@code flowDepth}. Calls
  *       through Spring: {@code targets}, {@code proxied} and {@code advice} of a call site, and the version facts they

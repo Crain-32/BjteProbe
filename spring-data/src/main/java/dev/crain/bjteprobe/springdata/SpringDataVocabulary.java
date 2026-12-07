@@ -7,7 +7,10 @@ import dev.crain.bjteprobe.core.Symbol.TypeSym;
 import dev.crain.bjteprobe.core.VersionRange;
 import java.util.List;
 
-/** What the springData domain reads: Spring Data Commons' repository marker and definition annotation. */
+/**
+ * What the {@code springData} domain reads: Spring Data Commons' repository marker interface,
+ * {@code @RepositoryDefinition} and {@code @NoRepositoryBean}.
+ */
 public final class SpringDataVocabulary {
     static final Component SPRING_DATA = new Component("spring-data-commons");
 
@@ -21,6 +24,7 @@ public final class SpringDataVocabulary {
     private SpringDataVocabulary() {
     }
 
+    /** Every symbol this class declares. */
     public static List<Symbol> symbols() {
         return List.of(REPOSITORY, REPOSITORY_DEFINITION, NO_REPOSITORY_BEAN);
     }

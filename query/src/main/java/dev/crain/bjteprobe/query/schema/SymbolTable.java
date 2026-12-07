@@ -48,13 +48,19 @@ public final class SymbolTable {
     public sealed interface Lookup permits Found, Ambiguous, Missing {
     }
 
-    /** @param literal true for a literal binary name, which no symbol of the vocabulary has */
+    /**
+     * The name names one symbol.
+     *
+     * @param literal true for a literal binary name, which no symbol of the vocabulary has
+     */
     public record Found(TypeSym symbol, boolean literal) implements Lookup {
     }
 
+    /** A simple name that names several symbols, {@code candidates}, where the lookup sees it. */
     public record Ambiguous(List<TypeSym> candidates) implements Lookup {
     }
 
+    /** A simple name no symbol has. */
     public record Missing() implements Lookup {
     }
 

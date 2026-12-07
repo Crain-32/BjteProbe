@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * One way of extracting facts, for the versions where it applies: the "how" that changes when Spring does. Every
+ * One way of extracting facts, for the versions where it applies: the "how" that changes when a library does. Every
  * strategy registered for a relation whose applicability isn't FALSE runs, and their rows are combined:
  *
  * <ul>

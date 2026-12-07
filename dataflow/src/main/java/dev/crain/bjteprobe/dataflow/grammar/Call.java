@@ -23,7 +23,7 @@ import java.util.function.Function;
  * ({@link StaticFields}), its array's elements spread as written ones are; a parameter that holds text, of a helper or
  * lambda the trace followed ({@code requestMatchers(paths)}), is what the caller passed at that call, read the same
  * way. Where the code doesn't fix such a field or parameter, the argument stays as written and {@link #unfixed()} says
- * why, so the step can where the grammar's readings of the effect read it.
+ * why, so the step can report it where the grammar's readings of the effect read it.
  */
 public final class Call {
     private final Invocation invocation;

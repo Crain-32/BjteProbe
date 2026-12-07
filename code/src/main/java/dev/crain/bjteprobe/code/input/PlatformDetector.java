@@ -8,7 +8,7 @@ import java.util.Optional;
  * classpath, and whether its libraries are complete. A domain registers one in
  * {@code META-INF/services/dev.crain.bjteprobe.code.input.PlatformDetector} (spring's wraps
  * {@code SpringPlatform.detect}), and a front end that builds scans finds them with {@link PlatformDetectors#detect},
- * knowing nothing of the domain: platform detection is an engine SPI that the Spring domain registers and the cli loads
+ * knowing nothing of the domain: platform detection is an engine SPI that the spring domain registers and the cli loads
  * with {@link java.util.ServiceLoader}.
  *
  * <p>It lives in {@code code}, beside {@link Input} and {@link TypeReferences}, not in {@code core} beside

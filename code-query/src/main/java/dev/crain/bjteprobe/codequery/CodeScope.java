@@ -42,9 +42,11 @@ public record CodeScope(Condition condition) {
     public sealed interface Condition permits App, All, Package, Module, Named, And, Or {
     }
 
+    /** The application's own classes. */
     public record App() implements Condition {
     }
 
+    /** Every class on the classpath, application and libraries, not the JDK. */
     public record All() implements Condition {
     }
 
@@ -60,6 +62,7 @@ public record CodeScope(Condition condition) {
     public record Named(String word) implements Condition {
     }
 
+    /** Classes every condition in {@code all} holds for. */
     public record And(List<Condition> all) implements Condition {
         public And {
             all = List.copyOf(all);

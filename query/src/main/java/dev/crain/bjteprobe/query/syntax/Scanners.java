@@ -4,10 +4,10 @@ import java.util.Optional;
 import java.util.OptionalLong;
 
 /**
- * Scanners for the tokens the engine's little languages share: names, decimal integers and quoted strings. Each one
- * starts at the cursor and consumes what it reads; when nothing of its kind starts there it returns empty (or false)
- * and consumes nothing. What is wrong with a token is added to {@code problems} and lexing carries on, with the same
- * codes in every language: {@code UNTERMINATED_STRING}, {@code BAD_ESCAPE} and {@code NUMBER_TOO_LARGE}.
+ * Scanners for the tokens the little languages this package serves share: names, decimal integers and quoted strings.
+ * Each one starts at the cursor and consumes what it reads; when nothing of its kind starts there it returns empty (or
+ * false) and consumes nothing. What is wrong with a token is added to {@code problems} and lexing carries on, with the
+ * same codes in every language: {@code UNTERMINATED_STRING}, {@code BAD_ESCAPE} and {@code NUMBER_TOO_LARGE}.
  */
 public final class Scanners {
     private Scanners() {

@@ -5,7 +5,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** {@code constantValue} is a compile-time constant (a {@code static final} primitive or string). */
+/**
+ * A field as its class file declares it. {@code constantValue} is a compile-time constant (a {@code static final}
+ * primitive or string).
+ */
 public record FieldInfo(String name, JvmType type, Optional<GenericType> genericType, Set<AccessFlag> flags,
         List<AnnotationInfo> annotations, Optional<Object> constantValue) {
     public FieldInfo {

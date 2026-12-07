@@ -137,6 +137,10 @@ public class Grammar<S extends Enum<S>, E extends Effect> {
         return name;
     }
 
+    /**
+     * Declares a grammar: its roots, its transitions in matching order, and each state's policy for calls it doesn't
+     * recognise; {@link #builder} starts one.
+     */
     public static final class Builder<S extends Enum<S>, E extends Effect> {
         private final String name;
         private final Class<S> states;

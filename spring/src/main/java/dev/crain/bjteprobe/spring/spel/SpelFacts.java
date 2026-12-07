@@ -99,7 +99,10 @@ public final class SpelFacts {
         };
     }
 
-    /** {@code @ConditionalOnExpression}'s text as Boot reads it: wrapped in {@code #{...}} unless it starts with {@code #{}. */
+    /**
+     * {@code @ConditionalOnExpression}'s text as Boot reads it: wrapped in {@code #{...}} unless it starts with
+     * <code>#{</code>.
+     */
     static String wrap(String expression) {
         return expression.startsWith("#{") ? expression : "#{" + expression + "}";
     }
@@ -168,7 +171,7 @@ public final class SpelFacts {
 
     /**
      * Whether {@code @ConditionalOnExpression(expression)} holds, as Boot's {@code OnExpressionCondition} decides:
-     * the expression is wrapped in {@code #{...}} unless it starts with {@code #{}, placeholders are resolved, and
+     * the expression is wrapped in {@code #{...}} unless it starts with <code>#{</code>, placeholders are resolved, and
      * the result must be a Boolean, null counting as false (javap of 2.7.18, 3.5.16 and 4.2.0: the same in each).
      * As for every condition, the value is UNKNOWN when the configuration can't decide it.
      */
