@@ -446,7 +446,7 @@ fixture.web.GreetingController#greet(java.lang.String) | "name" | org.springfram
 fixture.web.GreetingController#create(fixture.web.Greeting) | "greeting" | jakarta.validation.Valid | TRUE
 fixture.web.GreetingController#create(fixture.web.Greeting) | "greeting" | org.springframework.web.bind.annotation.RequestBody | TRUE
 
-from trace s, s.method.enclosing e, bean b, b.beanMethod bm
+from trace s, s.method.enclosing e, bean b, b.factoryCode bm
 where s.grammar == "httpSecurity" and s.kind == "Ignore" and bm == e
 select s.location, s.method, e, b.name
 -- 4 rows, partial: s.location | s.method | e | b.name

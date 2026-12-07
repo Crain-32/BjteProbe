@@ -668,7 +668,7 @@ Typing filters it (each word anywhere in the line, in any order); Enter inserts 
 
 ```
  bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
-─ names: 3 of 579 · filter: bean decl ──────────────────────────────────────────────────────────
+─ names: 3 of 580 · filter: bean decl ──────────────────────────────────────────────────────────
  attribute  Bean.declaredBy: Type  · spring.beans, spring.security
  attribute  BeanRegistration.declaredBy: Type  · spring.beans
  attribute  ComponentScan.declaredOn: Type  · spring.beans

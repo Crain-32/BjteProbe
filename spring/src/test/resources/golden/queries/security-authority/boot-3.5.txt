@@ -1,4 +1,4 @@
-from bean b, b.beanMethod m, chainRoots() c, mechanisms() s
+from bean b, b.factoryCode m, chainRoots() c, mechanisms() s
 where c.method == m and s.root == c.root and enabled(b)
 select b.name, order(b), s.effect
 orderedBy priorityOrdered(b), order(b), registered(b), s.index
@@ -77,7 +77,7 @@ org.springframework.security.oauth2.server.resource.authentication.JwtAuthentica
 org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter | "setJwtGrantedAuthoritiesConverter" | "new JwtGrantedAuthoritiesConverter()" | TRUE
     because unless setJwtGrantedAuthoritiesConverter sets it, its authorities come from a JwtGrantedAuthoritiesConverter with that converter's defaults; a chain's jwt() uses its jwtAuthenticationConverter(..), else the JwtAuthenticationConverter bean, else a new JwtAuthenticationConverter @ o.s.s.o.s.r.a.JwtAuthenticationConverter#jwtGrantedAuthoritiesConverter
 
-from bean b, b.beanMethod m, chainRoots() r, converterSettings() e, converterSets() c
+from bean b, b.factoryCode m, chainRoots() r, converterSettings() e, converterSets() c
 where e.grammar == "httpSecurity" and c.grammar == "authority" and r.method == m and e.root == r.root and c.object == e.argObject
 select b.name, e.argType, c.call, c.value, c.valueType
 -- 2 rows, partial: b.name | e.argType | c.call | c.value | c.valueType

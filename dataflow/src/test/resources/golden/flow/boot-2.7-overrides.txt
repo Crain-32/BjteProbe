@@ -1,0 +1,71 @@
+fixture.overrides.BaseSecurityConfig#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.overrides.BaseSecurityConfig#authorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+  returns new GrantedAuthorityDefaults("ROLE_")
+
+fixture.overrides.BaseSecurityConfig#raw()Lorg/springframework/security/web/SecurityFilterChain;
+  returns new DefaultSecurityFilterChain(new AntPathRequestMatcher("/base/**"), Filter[]{})
+
+fixture.overrides.BaseSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L31 p0(http).HttpSecurity#antMatcher("/api/**")
+  call L31 p0(http).HttpSecurity#antMatcher("/api/**").HttpSecurity#authorizeHttpRequests(fn BaseSecurityConfig#lambda$api$0)
+  call L32 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.overrides.BaseSecurityConfig#rest(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L38 p0(http).HttpSecurity#authorizeHttpRequests(fn BaseSecurityConfig#lambda$rest$0)
+  call L39 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.overrides.BaseSecurityConfig#lambda$rest$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L38 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L38 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.overrides.BaseSecurityConfig#lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L31 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L31 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.overrides.OverridesApplication#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.overrides.OverridesApplication#main([Ljava/lang/String;)V
+  call L13 SpringApplication#run(OverridesApplication.class, p0(args))
+
+fixture.overrides.OverridesController#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.overrides.OverridesController#open()Ljava/lang/String;
+  returns "open"
+
+fixture.overrides.OverridesController#base()Ljava/lang/String;
+  returns "base"
+
+fixture.overrides.OverridesController#apiA()Ljava/lang/String;
+  returns "a"
+
+fixture.overrides.OverridesController#custom()Ljava/lang/String;
+  returns "custom"
+
+fixture.overrides.OverridesController#other()Ljava/lang/String;
+  returns "other"
+
+fixture.overrides.OverridingSecurityConfig#<init>()V
+  call L15 this.BaseSecurityConfig#<init>()
+
+fixture.overrides.OverridingSecurityConfig#authorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+  returns new GrantedAuthorityDefaults("PERM_")
+
+fixture.overrides.OverridingSecurityConfig#raw()Lorg/springframework/security/web/SecurityFilterChain;
+  returns new DefaultSecurityFilterChain(new AntPathRequestMatcher("/open/**"), Filter[]{})
+
+fixture.overrides.OverridingSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L31 p0(http).HttpSecurity#antMatcher("/api/**")
+  call L31 p0(http).HttpSecurity#antMatcher("/api/**").HttpSecurity#authorizeHttpRequests(fn OverridingSecurityConfig#lambda$api$0)
+  call L32 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.overrides.OverridingSecurityConfig#lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L31 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L31 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
