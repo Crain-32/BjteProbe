@@ -1,0 +1,96 @@
+from bean b
+where startsWith(b.declaredBy.name, "fixture.configfiles.")
+select b.name, enabled(b)
+-- 0 rows, complete: b.name | enabled(b)
+
+from boot() c
+select propertyValue("fixture.ext"), propertyValue("fixture.order"), propertyValue("fixture.xml")
+-- 1 row, complete: propertyValue("fixture.ext") | propertyValue("fixture.order") | propertyValue("fixture.xml")
+UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.ext is not set in the config files, so the runtime decides it @ -
+    because fixture.order is not set in the config files, so the runtime decides it @ -
+    because fixture.xml is not set in the config files, so the runtime decides it @ -
+
+from boot() c
+select propertyValue("fixture.scalars.hex"), propertyValue("fixture.scalars.oct"), propertyValue("fixture.scalars.bin"), propertyValue("fixture.scalars.plus"), propertyValue("fixture.scalars.ver"), propertyValue("fixture.scalars.sexa"), propertyValue("fixture.scalars.under"), propertyValue("fixture.scalars.exp"), propertyValue("fixture.scalars.inf"), propertyValue("fixture.scalars.big"), propertyValue("fixture.scalars.date")
+-- 1 row, complete: propertyValue("fixture.scalars.hex") | propertyValue("fixture.scalars.oct") | propertyValue("fixture.scalars.bin") | propertyValue("fixture.scalars.plus") | propertyValue("fixture.scalars.ver") | propertyValue("fixture.scalars.sexa") | propertyValue("fixture.scalars.under") | propertyValue("fixture.scalars.exp") | propertyValue("fixture.scalars.inf") | propertyValue("fixture.scalars.big") | propertyValue("fixture.scalars.date")
+UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.scalars.hex is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.oct is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.bin is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.plus is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.ver is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.sexa is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.under is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.exp is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.inf is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.big is not set in the config files, so the runtime decides it @ -
+    because fixture.scalars.date is not set in the config files, so the runtime decides it @ -
+
+from boot() c
+select propertyValue("fixture.separated"), propertyValue("fixture.separated-on-x")
+-- 1 row, complete: propertyValue("fixture.separated") | propertyValue("fixture.separated-on-x")
+UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.separated is not set in the config files, so the runtime decides it @ -
+    because fixture.separated-on-x is not set in the config files, so the runtime decides it @ -
+
+from boot() c
+select propertyValue("fixture.separated"), propertyValue("fixture.separated-on-x")
+assuming config closed
+-- 0 rows, complete: propertyValue("fixture.separated") | propertyValue("fixture.separated-on-x")
+
+from boot() c
+select propertyValue("fixture.separated"), propertyValue("fixture.separated-on-x")
+assuming profiles("x")
+-- 1 row, complete: propertyValue("fixture.separated") | propertyValue("fixture.separated-on-x")
+UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.separated is not set in the config files, so the runtime decides it @ -
+    because fixture.separated-on-x is not set in the config files, so the runtime decides it @ -
+
+from boot() c
+select propertyValue("fixture.cloud"), resolve("${fixture.cloud}")
+-- 1 row, complete: propertyValue("fixture.cloud") | resolve("${fixture.cloud}")
+UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.cloud is not set in the config files, so the runtime decides it @ -
+    because ${fixture.cloud} depends on [fixture.cloud], which the config files don't set @ -
+
+from boot() c
+select propertyValue("fixture.cloud"), resolve("${fixture.cloud}")
+assuming config closed
+-- 0 rows, complete: propertyValue("fixture.cloud") | resolve("${fixture.cloud}")
+
+from configDocument d
+where d.onCloudPlatform != ""
+select d.file, d.index, d.onCloudPlatform
+-- 0 rows, complete: d.file | d.index | d.onCloudPlatform
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26
+
+from configDocument d
+where d.propertySource != ""
+select d.file, d.propertySource
+-- 0 rows, complete: d.file | d.propertySource
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26
+
+from injection i
+where startsWith(i.bean.class.name, "fixture.configfiles.")
+select i.member, resolve(i.value)
+-- 0 rows, complete: i.member | resolve(i.value)
+
+from property p
+where startsWith(p.key, "fixture.")
+select p.key, p.value, p.source, effective(p)
+-- 9 rows, complete: p.key | p.value | p.source | effective(p)
+"fixture.feature" | "off" | build/resources/main!/application.yml:12 | UNKNOWN
+    because Which value of fixture.feature wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:12
+"fixture.retry.backoff-millis" | "250" | build/resources/main!/application.yml:15 | TRUE
+"fixture.retry.maxAttempts" | "3" | build/resources/main!/application.yml:14 | FALSE
+"fixture.users-endpoint" | "${fixture.users-url}/users" | build/resources/main!/application.yml:11 | TRUE
+"fixture.users-url" | "http://users-service" | build/resources/main!/application.yml:10 | UNKNOWN
+    because Which value of fixture.users-url wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:10
+"fixture.feature" | "on" | build/resources/main!/application.yml:28 | UNKNOWN
+    because Which value of fixture.feature wins depends on the active profiles, which the runtime decides @ build/resources/main!/application.yml:28
+"fixture.echo" | "${fixture.echo}-${fixture.echo}" | build/resources/main!/application.properties:4 | TRUE
+"fixture.retry.max-attempts" | "5" | build/resources/main!/application.properties:2 | TRUE
+"fixture.users-url" | "http://users-service.staging" | build/resources/main!/application-staging.properties:1 | UNKNOWN
+    because Which value of fixture.users-url wins depends on the active profiles, which the runtime decides @ build/resources/main!/application-staging.properties:1
+diagnostic INFO PROPERTY_DEPRECATED: spring.profiles is deprecated; use spring.config.activate.on-profile @ build/resources/main!/application.yml:26

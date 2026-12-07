@@ -5,7 +5,7 @@ import dev.crain.bjteprobe.query.schema.AttrSym;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Every symbol the engine knows about Spring and the libraries around it. */
+/** Every symbol the spring domain knows about Spring and the libraries around it. */
 public final class SpringVocabulary {
     private static final List<Symbol> SYMBOLS;
     private static final List<AttrSym<?>> ATTRIBUTES;

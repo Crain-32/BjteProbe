@@ -1,7 +1,7 @@
 from trace s
 where s.outcome == "ROOT"
 select s.grammar, s.state, s.call, s.args, s.root
--- 35 rows, complete: s.grammar | s.state | s.call | s.args | s.root
+-- 39 rows, complete: s.grammar | s.state | s.call | s.args | s.root
 "httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.auth.AuthChainsConfig#apiChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;Lfixture/web/AuditFilter;)Lorg/springframework/security/web/SecurityFilterChain;:31@6
 "httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.auth.AuthChainsConfig#webChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:44@10
 "httpSecurity" | "HTTP" | "" | "p0(http)" | fixture.security.chain.FilterChainSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;:21@10
@@ -37,6 +37,10 @@ select s.grammar, s.state, s.call, s.args, s.root
 "webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/items\"), fn OrderHandler#list(p0(orders))" | fixture.routers.RouterConfig#lambda$orderRoutes$3(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:40@16
 "webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/public/routes/{id}\"), fn OrderHandler#get(p0(orders))" | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:47@16
 "webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/orders\"), fn OrderHandler#list(p0(orders))" | fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:50@102
+"webMvcFn" | "BUILDER" | "route" | "" | fixture.routers.RouterConfig#chainedRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:60@0
+"webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/chained/and\"), fn OrderHandler#list(p0(orders))" | fixture.routers.RouterConfig#chainedRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:64@63
+"webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/inner\"), fn OrderHandler#list(p0(orders))" | fixture.routers.RouterConfig#chainedRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:65@92
+"webMvcFn" | "ROUTER" | "route" | "RequestPredicates#GET(\"/chained/and-other\"), fn OrderHandler#list(p0(orders))" | fixture.routers.RouterConfig#chainedRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;:66@116
 diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:20
 diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.webClient of this (p1(webClientBuilder).Builder#baseUrl("http://orders-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:21
 diagnostic WARNING TRACE_HANDED: httpClient: CLIENT is written into Clients.restClient of this (p2(restClientBuilder).Builder#baseUrl("http://billing-service").Builder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:22
@@ -600,7 +604,7 @@ diagnostic WARNING TRACE_UNFIXED: httpClient: REST_TEMPLATE.getForObject is give
 from trace s
 where (s.grammar == "webMvcFn" or s.grammar == "webFluxFn") and (s.kind == "Route" or s.kind == "Nest")
 select s.method, s.index, s.depth, s.kind, s.predicate, s.patterns, s.httpMethods, s.handler
--- 16 rows, complete: s.method | s.index | s.depth | s.kind | s.predicate | s.patterns | s.httpMethods | s.handler
+-- 22 rows, complete: s.method | s.index | s.depth | s.kind | s.predicate | s.patterns | s.httpMethods | s.handler
 fixture.routedcalls.RoutedOrderRoutes#routedOrders(fixture.routedcalls.RoutedOrderHandler) | 0 | 0 | "Route" | "POST(\"/routed/orders/{id}\")" | ["/routed/orders/{id}"] | ["POST"] | fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest)
 fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 1 | 0 | "Nest" | "path(\"/orders\")" | ["/orders"] | [] | UNKNOWN
 fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler) | 2 | 1 | "Route" | "GET(\"/{id}\")" | ["/{id}"] | ["GET"] | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest)
@@ -617,6 +621,12 @@ fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 2 | 0 
 fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 3 | 0 | "Route" | "GET(\"/orders\")" | ["/orders"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
 fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 4 | 0 | "Route" | "GET(\"/search\").and(param(\"q\", \"all\"))" | ["/search"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
 fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | 5 | 0 | "Nest" | "path(\"/v2\")" | ["/v2"] | [] | UNKNOWN
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | 1 | 0 | "Route" | "GET(\"/chained/built\")" | ["/chained/built"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | 3 | 0 | "Route" | "GET(\"/chained/and-route\")" | ["/chained/and-route"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | 4 | 0 | "Route" | "GET(\"/chained/and\")" | ["/chained/and"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | 6 | 0 | "Route" | "GET(\"/inner\")" | ["/inner"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | 7 | 0 | "Nest" | "path(\"/chained/nest\")" | ["/chained/nest"] | [] | UNKNOWN
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | 8 | 0 | "Route" | "GET(\"/chained/and-other\")" | ["/chained/and-other"] | ["GET"] | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest)
 
 from trace c
 where c.grammar == "httpSecurity" and c.outcome == "ROOT"

@@ -139,7 +139,7 @@ public final class SpringLiveCode implements LiveCodeContributor {
                 }
                 Bean bean = row.value();
                 round.made(bean.beanClass());
-                bean.factoryMethod().ifPresent(round::entry);
+                bean.factoryCode(round.index().hierarchy()).ifPresent(round::entry);
             }
             registrationFiles(round, names);
             for (TypeInfo type : round.index().applicationTypes()) {

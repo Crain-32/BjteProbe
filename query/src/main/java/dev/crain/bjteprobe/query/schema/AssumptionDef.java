@@ -9,7 +9,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * An assumption a query may state: {@code profiles("prod", "eu")} (literal arguments of one type, any number of
+ * An assumption a query may state: {@code flags("prod", "eu")} (literal arguments of one type, any number of
  * them) or {@code config closed} (none). Arguments are literals, so assumptions are known before anything runs.
  * {@link #make} throws {@link IllegalArgumentException} for arguments it can't accept, and the type checker reports
  * the message.
@@ -35,14 +35,17 @@ public final class AssumptionDef {
     }
 
     /**
-     * What an assumption of a kind says, one {@link Intent} per key: {@code profiles(..)} one, under {@code profiles};
-     * {@code version("spring-boot", ..)} one per component; {@code autoconfigured("A", "B")} one per class.
+     * What an assumption of a kind says, one {@link Intent} per key: {@code flags(..)} one, under {@code flags};
+     * {@code version("acme-lib", ..)} one per component; {@code present("A", "B")} one per class.
      */
     @FunctionalInterface
     public interface Intents {
         List<Intent> of(Assumption assumption);
 
-        /** The whole assumption, under one fixed key: a kind stated once per statement ({@code profiles}, {@code config closed}). */
+        /**
+         * The whole assumption, under one fixed key: a kind stated once per statement ({@code flags},
+         * {@code config closed}).
+         */
         static Intents key(String key) {
             return assumption -> List.of(new Intent(key, assumption));
         }
@@ -80,7 +83,7 @@ public final class AssumptionDef {
 
     /**
      * {@code name(a, b, ...)}: one or more literal arguments of {@code type}, saying what {@code intents} declares:
-     * {@code version("spring-boot", ...)} and {@code version("spring-framework", ...)} may appear together.
+     * {@code version("acme-lib", ...)} and {@code version("acme-runtime", ...)} may appear together.
      */
     public static <V> AssumptionDef variadic(String name, QType<V> type, Function<List<V>, Assumption> make, Intents intents) {
         return new AssumptionDef(name, Optional.of(type), args -> make.apply(args.stream().map(type.javaType()::cast).toList()), intents,

@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 
 /**
  * What a recognised call configures. Each grammar declares its effects as a sealed interface of records, so consumers
- * switch over them exhaustively. What differs between versions (an API, a matcher kind) is a field of the record, not
- * something a normalisation erases.
+ * switch over them exhaustively. What differs between versions (an API, which overload was called) is a field of the
+ * record, not something a normalisation erases.
  */
 public interface Effect {
     /** The effect's kind: the record's simple name, such as {@code Match} or {@code Access}. */
@@ -18,7 +18,7 @@ public interface Effect {
         return getClass().getSimpleName();
     }
 
-    /** {@code Kind(field, ...)}, for goldens and the {@code trace} relation. */
+    /** {@code Kind(field, ...)}, for goldens and a domain's relations. */
     String render();
 
     /**

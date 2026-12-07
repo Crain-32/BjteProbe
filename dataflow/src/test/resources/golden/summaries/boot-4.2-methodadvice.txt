@@ -1,0 +1,92 @@
+fixture.methodadvice.AdminOperations#<init>()V
+  call L9 this.BaseOperations#<init>()
+
+fixture.methodadvice.AdminOperations#restart()Ljava/lang/String;
+  returns "restarted"
+
+fixture.methodadvice.BaseOperations#<init>()V
+  call L4 this.Object#<init>()
+
+fixture.methodadvice.BaseOperations#status()Ljava/lang/String;
+  returns "up"
+
+fixture.methodadvice.Caller#<init>(Lfixture/methodadvice/MetaService;Lfixture/methodadvice/ReportService;Lfixture/methodadvice/LedgerService;Lfixture/methodadvice/AdminOperations;Lfixture/methodadvice/SecuredOperations;Lfixture/methodadvice/MarkedOperations;)V
+  call L15 this.Object#<init>()
+  write L16 this.admin = p3(admin)
+  write L17 this.secured = p4(secured)
+  write L18 this.marked = p5(marked)
+  write L19 this.meta = p0(meta)
+  write L20 this.report = p1(report)
+  write L21 this.ledger = p2(ledger)
+
+fixture.methodadvice.Caller#twoComposed()Ljava/lang/String;
+  call L25 this.meta.MetaService#meta()
+  returns "meta"
+
+fixture.methodadvice.Caller#interfaceAndSuperclass()Ljava/lang/String;
+  call L29 this.report.ReportService#export()
+  returns "report"
+
+fixture.methodadvice.Caller#interfaceAndImplementation()Ljava/lang/String;
+  call L33 this.ledger.LedgerService#post()
+  returns "posted"
+
+fixture.methodadvice.Caller#inheritedUnderPreAuthorize()Ljava/lang/String;
+  call L37 this.admin.AdminOperations#status()
+  returns "up"
+
+fixture.methodadvice.Caller#ownUnderPreAuthorize()Ljava/lang/String;
+  call L41 this.admin.AdminOperations#restart()
+  returns "restarted"
+
+fixture.methodadvice.Caller#inheritedUnderSecured()Ljava/lang/String;
+  call L45 this.secured.SecuredOperations#status()
+  returns "up"
+
+fixture.methodadvice.Caller#ownUnderSecured()Ljava/lang/String;
+  call L49 this.secured.SecuredOperations#rotate()
+  returns "rotated"
+
+fixture.methodadvice.Caller#inheritedUnderMarkedClass()Ljava/lang/String;
+  call L53 this.marked.MarkedOperations#status()
+  returns "up"
+
+fixture.methodadvice.LedgerService#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.methodadvice.LedgerService#post()Ljava/lang/String;
+  returns "posted"
+
+fixture.methodadvice.MarkedOperations#<init>()V
+  call L12 this.BaseOperations#<init>()
+
+fixture.methodadvice.MetaService#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.methodadvice.MetaService#meta()Ljava/lang/String;
+  returns "meta"
+
+fixture.methodadvice.MethodAdviceApplication#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.methodadvice.MethodAdviceApplication#main([Ljava/lang/String;)V
+  call L10 SpringApplication#run(MethodAdviceApplication.class, p0(args))
+
+fixture.methodadvice.MethodAdviceConfig#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.methodadvice.ReportBase#<init>()V
+  call L5 this.Object#<init>()
+
+fixture.methodadvice.ReportService#<init>()V
+  call L7 this.ReportBase#<init>()
+
+fixture.methodadvice.ReportService#export()Ljava/lang/String;
+  returns "report"
+
+fixture.methodadvice.SecuredOperations#<init>()V
+  call L9 this.BaseOperations#<init>()
+
+fixture.methodadvice.SecuredOperations#rotate()Ljava/lang/String;
+  returns "rotated"
+

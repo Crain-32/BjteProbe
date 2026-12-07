@@ -15,10 +15,14 @@ public interface Input extends AutoCloseable {
     /** True when the libraries the application runs with were all given, so a missing class is really absent. */
     boolean librariesComplete();
 
-    /** The main attributes of the outer archive's manifest, for a Boot jar or war; empty otherwise. */
+    /** The main attributes of the outer archive's manifest, for an executable jar or war; empty otherwise. */
     Optional<SortedMap<String, String>> launcherManifest();
 
-    /** Problems met while opening the input, such as an unreadable nested jar. */
+    /**
+     * Problems met while opening the input, such as an unreadable nested jar. A platform detector copies them into the
+     * scan's {@link dev.crain.bjteprobe.core.Platform#diagnostics()}; no statement's result includes them, and they
+     * make nothing partial.
+     */
     List<Diagnostic> diagnostics();
 
     default List<ClassSource> sources(Origin origin) {

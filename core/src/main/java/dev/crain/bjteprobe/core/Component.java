@@ -1,8 +1,8 @@
 package dev.crain.bjteprobe.core;
 
 /**
- * Something on a scanned classpath whose version matters: {@code spring-framework}, {@code spring-boot},
- * {@code jackson3}. The ids of well-known components are defined next to the rules that detect them.
+ * Something on a scanned classpath whose version matters: a library such as {@code acme-lib} or {@code acme-lib3}.
+ * The ids of well-known components are defined next to the rules that detect them.
  */
 public record Component(String id) implements Comparable<Component> {
     @Override

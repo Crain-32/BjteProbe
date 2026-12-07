@@ -8,11 +8,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * The servlet domain's {@code ignoreDeadCode} rule: once a reached class has {@code @ServletComponentScan}, every
- * application class annotated {@code @WebServlet}, {@code @WebFilter} or {@code @WebListener} is made (every method of
- * it reached), in any package. Not handled: the scan's packages aren't read, so a component outside them is kept live
- * (generous: it may be dead code that still counts). Run where the servlet domain is in scope, or a domain that
- * includes it ({@code spring}).
+ * The {@code servlet} domain's {@code ignoreDeadCode} rule: once a reached class has {@code @ServletComponentScan},
+ * every application class annotated {@code @WebServlet}, {@code @WebFilter} or {@code @WebListener} is made (every
+ * method of it reached), in any package. Not handled: the scan's packages aren't read, so a component outside them is
+ * kept live (generous: it may be dead code that still counts). Run where the {@code servlet} domain is in scope, or a
+ * domain that includes it ({@code spring}).
  */
 public final class ServletLiveCode implements LiveCodeContributor {
     @Override

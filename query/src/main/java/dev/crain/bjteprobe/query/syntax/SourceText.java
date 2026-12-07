@@ -3,7 +3,7 @@ package dev.crain.bjteprobe.query.syntax;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Text to be parsed, with a name for messages ({@code beans.query}, {@code <cli>}) and line lookup for spans. */
+/** Text to be parsed, with a name for messages ({@code items.query}, {@code <cli>}) and line lookup for spans. */
 public final class SourceText {
     private final String name;
     private final String text;

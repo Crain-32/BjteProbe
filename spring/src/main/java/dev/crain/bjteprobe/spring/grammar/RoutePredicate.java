@@ -122,6 +122,7 @@ public sealed interface RoutePredicate {
         }
     }
 
+    /** {@code left.and(right)}. */
     record And(RoutePredicate left, RoutePredicate right) implements RoutePredicate {
         @Override
         public String render() {
@@ -129,6 +130,7 @@ public sealed interface RoutePredicate {
         }
     }
 
+    /** {@code left.or(right)}. */
     record Or(RoutePredicate left, RoutePredicate right) implements RoutePredicate {
         @Override
         public String render() {
@@ -136,6 +138,7 @@ public sealed interface RoutePredicate {
         }
     }
 
+    /** {@code predicate.negate()}. */
     record Not(RoutePredicate predicate) implements RoutePredicate {
         @Override
         public String render() {

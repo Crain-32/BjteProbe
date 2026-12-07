@@ -1,6 +1,8 @@
 package dev.crain.bjteprobe.spring.beans;
 
 import dev.crain.bjteprobe.code.GenericType;
+import dev.crain.bjteprobe.code.Hierarchy;
+import dev.crain.bjteprobe.code.MethodInfo;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.TypeName;
 import dev.crain.bjteprobe.codequery.CodeTypes;
@@ -33,7 +35,22 @@ import java.util.Optional;
 public record Bean(StableId id, String name, Kind kind, TypeName beanClass, Optional<GenericType> type, Optional<MethodRef> factoryMethod,
         TypeName declaredBy, ConfigMode mode, List<Condition> conditions, Location source) {
 
+    /**
+     * How the bean is defined: a scanned component, a {@code @Bean} method, a registered auto-configuration class,
+     * or an application class brought in by {@code @Import}.
+     */
     public enum Kind { COMPONENT, BEAN_METHOD, AUTO_CONFIGURATION, IMPORTED }
+
+    /**
+     * The method whose code makes a {@code @Bean} method's object: Spring invokes the factory method on the
+     * configuration class's instance, so where that class (or one between) overrides an inherited {@code @Bean} method
+     * without repeating {@code @Bean}, the override runs, selected as the JVM selects it ({@link Hierarchy#dispatch}).
+     * {@code factoryMethod} itself otherwise (a static one, or where the selection needs a class the scan doesn't have);
+     * empty for a bean no method makes. {@code factoryMethod} stays the method whose annotations define the bean.
+     */
+    public Optional<MethodRef> factoryCode(Hierarchy hierarchy) {
+        return factoryMethod.map(method -> hierarchy.dispatch(declaredBy, method).map(MethodInfo::ref).orElse(method));
+    }
 
     /**
      * {@code FULL}: {@code @Configuration} with proxied {@code @Bean} methods. {@code LITE}: {@code @Bean} methods

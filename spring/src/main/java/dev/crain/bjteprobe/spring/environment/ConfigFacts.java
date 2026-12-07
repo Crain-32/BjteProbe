@@ -17,11 +17,15 @@ public final class ConfigFacts {
     public static final RelationDef<Property> PROPERTY = RelationDef.of("property", Property.TYPE);
     /** How this Framework parses {@code ${...}} placeholders, where versions differ: one row per version context. */
     public static final RelationDef<PlaceholderSyntax> PLACEHOLDER_SYNTAX = RelationDef.of("placeholderSyntax", PlaceholderSyntax.TYPE);
+    /** How this Framework reads profile expressions, where versions differ: one row per version context. */
+    public static final RelationDef<ProfileExpressionSyntax> PROFILE_EXPRESSION_SYNTAX = RelationDef.of("profileExpressionSyntax",
+            ProfileExpressionSyntax.TYPE);
 
     /**
      * {@code propertyValue("app.x")}: the value, placeholders resolved, as {@link ConfigView} decides it. A property
      * {@code config closed} says is missing has no value, so its row is dropped; one the runtime decides has a value
-     * the engine can't determine ({@link Fact#undetermined()}), unless the files give one under their own profiles.
+     * the spring domain can't determine ({@link Fact#undetermined()}), unless the files give one under their own
+     * profiles.
      */
     public static final Fn1<String, String> PROPERTY_VALUE = Fn1.of("propertyValue", Prim.STRING, "key", Prim.STRING, (key, context) -> {
         Fact<Optional<String>> value = ConfigView.of(context, context.assumptions()).value(key);

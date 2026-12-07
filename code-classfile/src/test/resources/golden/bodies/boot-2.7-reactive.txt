@@ -71,11 +71,59 @@ fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server
     v8 = static reactor.core.publisher.Mono#just(Ljava/lang/Object;)Lreactor/core/publisher/Mono;(v7)
     return v8
 
+fixture.webflux.ReactiveGreetingController#zones(Ljava/time/ZoneOffset;Ljava/time/ZoneId;)Lreactor/core/publisher/Mono;
+  params v0(this) v1(offset) v2(zone)
+  b0:
+    v3 = static java.lang.String#valueOf(Ljava/lang/Object;)Ljava/lang/String;(v1)
+    v4 = static reactor.core.publisher.Mono#just(Ljava/lang/Object;)Lreactor/core/publisher/Mono;(v3)
+    return v4
+
+fixture.webflux.ReactiveGreetingController#reason()Lreactor/core/publisher/Mono;
+  params v0(this)
+  b0:
+    v1 = "made"
+    v2 = new fixture.webflux.Greeting(Ljava/lang/String;)V(v1)
+    v3 = static reactor.core.publisher.Mono#just(Ljava/lang/Object;)Lreactor/core/publisher/Mono;(v2)
+    return v3
+
+fixture.webflux.ReactiveGreetingController#object()Ljava/lang/Object;
+  params v0(this)
+  b0:
+    v1 = static org.springframework.http.ResponseEntity#accepted()Lorg/springframework/http/ResponseEntity$BodyBuilder;()
+    v2 = "accepted"
+    v3 = interface org.springframework.http.ResponseEntity$BodyBuilder#body(Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity; on v1(v2)
+    return v3
+
 fixture.webflux.ReactiveGreetingController#delete(Ljava/lang/String;)Lreactor/core/publisher/Mono;
   params v0(this) v1(name)
   b0:
     v2 = static reactor.core.publisher.Mono#empty()Lreactor/core/publisher/Mono;()
     return v2
+
+fixture.webflux.ReactiveHiddenBase#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.webflux.ReactiveHiddenBase#hidden()Lreactor/core/publisher/Mono;
+  params v0(this)
+  b0:
+    v1 = "hidden"
+    v2 = static reactor.core.publisher.Mono#just(Ljava/lang/Object;)Lreactor/core/publisher/Mono;(v1)
+    return v2
+
+fixture.webflux.ReactiveHiddenController#<init>()V
+  params v0(this)
+  b0:
+    special fixture.webflux.ReactiveHiddenBase#<init>()V on v0()
+    return
+
+fixture.webflux.ReactiveHiddenController#hidden()Lreactor/core/publisher/Mono;
+  params v0(this)
+  b0:
+    v1 = special fixture.webflux.ReactiveHiddenBase#hidden()Lreactor/core/publisher/Mono; on v0()
+    return v1
 
 fixture.webflux.ReactivePageController#<init>()V
   params v0(this)
@@ -247,6 +295,30 @@ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webfl
     v30 = interface org.springframework.web.reactive.function.server.RouterFunction#andRoute(Lorg/springframework/web/reactive/function/server/RequestPredicate;Lorg/springframework/web/reactive/function/server/HandlerFunction;)Lorg/springframework/web/reactive/function/server/RouterFunction; on v18(v27, v29)
     return v30
 
+fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;
+  params v0(this) v1(orders)
+  b0:
+    v2 = static org.springframework.web.reactive.function.server.RouterFunctions#route()Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;()
+    v3 = "/rx-chained/built"
+    v4 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
+    v5 = fn org.springframework.web.reactive.function.server.HandlerFunction.handle -> virtual fixture.webflux.routers.ReactiveOrderHandler#list(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono; capturing(v1)
+    v6 = interface org.springframework.web.reactive.function.server.RouterFunctions$Builder#GET(Ljava/lang/String;Lorg/springframework/web/reactive/function/server/HandlerFunction;)Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder; on v2(v3, v5)
+    v7 = interface org.springframework.web.reactive.function.server.RouterFunctions$Builder#build()Lorg/springframework/web/reactive/function/server/RouterFunction; on v6()
+    v8 = "/rx-chained/and-route"
+    v9 = static org.springframework.web.reactive.function.server.RequestPredicates#GET(Ljava/lang/String;)Lorg/springframework/web/reactive/function/server/RequestPredicate;(v8)
+    v10 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
+    v11 = fn org.springframework.web.reactive.function.server.HandlerFunction.handle -> virtual fixture.webflux.routers.ReactiveOrderHandler#list(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono; capturing(v1)
+    v12 = interface org.springframework.web.reactive.function.server.RouterFunction#andRoute(Lorg/springframework/web/reactive/function/server/RequestPredicate;Lorg/springframework/web/reactive/function/server/HandlerFunction;)Lorg/springframework/web/reactive/function/server/RouterFunction; on v7(v9, v11)
+    v13 = "/rx-chained/nest"
+    v14 = static org.springframework.web.reactive.function.server.RequestPredicates#path(Ljava/lang/String;)Lorg/springframework/web/reactive/function/server/RequestPredicate;(v13)
+    v15 = "/{*rest}"
+    v16 = static org.springframework.web.reactive.function.server.RequestPredicates#GET(Ljava/lang/String;)Lorg/springframework/web/reactive/function/server/RequestPredicate;(v15)
+    v17 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
+    v18 = fn org.springframework.web.reactive.function.server.HandlerFunction.handle -> virtual fixture.webflux.routers.ReactiveOrderHandler#list(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono; capturing(v1)
+    v19 = static org.springframework.web.reactive.function.server.RouterFunctions#route(Lorg/springframework/web/reactive/function/server/RequestPredicate;Lorg/springframework/web/reactive/function/server/HandlerFunction;)Lorg/springframework/web/reactive/function/server/RouterFunction;(v16, v18)
+    v20 = interface org.springframework.web.reactive.function.server.RouterFunction#andNest(Lorg/springframework/web/reactive/function/server/RequestPredicate;Lorg/springframework/web/reactive/function/server/RouterFunction;)Lorg/springframework/web/reactive/function/server/RouterFunction; on v12(v14, v19)
+    return v20
+
 fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
   params v0(request)
   b0:
@@ -304,6 +376,32 @@ fixture.webflux.security.ReactiveChainsConfig#applicationChain(Lorg/springframew
     v3 = virtual org.springframework.security.config.web.server.ServerHttpSecurity#authorizeExchange(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/web/server/ServerHttpSecurity; on v1(v2)
     v4 = virtual org.springframework.security.config.web.server.ServerHttpSecurity#build()Lorg/springframework/security/web/server/SecurityWebFilterChain; on v1()
     return v4
+
+fixture.webflux.security.ReactiveChainsConfig#pingDenied()Lorg/springframework/security/config/Customizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.Customizer.customize -> static fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)V
+    return v1
+
+fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)V
+  params v0(http)
+  b0:
+    v1 = fn org.springframework.security.config.Customizer.customize -> static fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
+    v2 = virtual org.springframework.security.config.web.server.ServerHttpSecurity#authorizeExchange(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/web/server/ServerHttpSecurity; on v0(v1)
+    return
+
+fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
+  params v0(exchanges)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)
+    v3 = 0
+    v4 = "/rx-ping"
+    v2[v3] = v4
+    v5 = virtual org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec#pathMatchers([Ljava/lang/String;)Ljava/lang/Object; on v0(v2)
+    v6 = (org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec$Access) v5
+    v7 = virtual org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec$Access#denyAll()Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec; on v6()
+    return
 
 fixture.webflux.security.ReactiveChainsConfig#lambda$applicationChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
   params v0(exchanges)

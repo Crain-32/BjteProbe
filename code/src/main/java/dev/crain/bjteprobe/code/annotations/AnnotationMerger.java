@@ -28,8 +28,8 @@ import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Spring's annotation merging, computed from class files. For an annotation written on an element (the root), each
- * meta-annotation's attributes take, in order:
+ * Annotation merging as a framework defines it ({@link MergeRules}), computed from class files. For an annotation
+ * written on an element (the root), each meta-annotation's attributes take, in order:
  * <ol>
  *   <li>the root's value of an attribute that aliases it through an {@code @AliasFor} chain (even the root's
  *       default);</li>
@@ -125,7 +125,7 @@ public final class AnnotationMerger implements MergedAnnotations {
         return aggregates;
     }
 
-    /** Spring's TYPE_HIERARCHY order: interfaces of a type before its superclass, recursively. Object is skipped. */
+    /** The {@code TYPE_HIERARCHY} order: interfaces of a type before its superclass, recursively. Object is skipped. */
     private List<TypeName> typeHierarchy(TypeName type) {
         List<TypeName> order = new ArrayList<>();
         Set<TypeName> seen = new HashSet<>();
@@ -218,7 +218,7 @@ public final class AnnotationMerger implements MergedAnnotations {
     private record Attr(String name, JvmType type, Optional<AnnotationValue> defaultValue, Optional<AttrRef> aliasFor) {
     }
 
-    /** An annotation type: its attributes in declaration order, and the meta-annotations Spring follows. */
+    /** An annotation type: its attributes in declaration order, and the meta-annotations merging follows. */
     private record TypeModel(TypeName type, Map<String, Attr> attributes, List<AnnotationInfo> metaAnnotations,
             Optional<TypeName> contained) {
     }
@@ -433,8 +433,9 @@ public final class AnnotationMerger implements MergedAnnotations {
 
     /**
      * {@code attribute} first, then the other attributes of the same annotation that are aliases of it: declared as
-     * a pair, or (implicitly) aliasing attributes that are themselves aliases, at any depth. For {@code @GetMapping},
-     * {@code value} and {@code path} are mirrors because they alias {@code @RequestMapping}'s mirrored pair.
+     * a pair, or (implicitly) aliasing attributes that are themselves aliases, at any depth. For an {@code @Get}
+     * meta-annotated with {@code @Route}, {@code value} and {@code path} are mirrors because they alias
+     * {@code @Route}'s mirrored pair.
      */
     private List<String> mirrorSet(TypeModel model, String attribute) {
         List<String> set = new ArrayList<>();

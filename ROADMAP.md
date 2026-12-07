@@ -15,7 +15,7 @@ Which other services a service calls, and with what:
 - in the spring domain, `@HttpExchange` and Feign client interfaces, recognised through its vocabulary;
 - in the spring domain, base URLs taken from bean configuration and properties;
 - in the engine, several scans in one workspace, so a client call in one service can be joined to the endpoint it reaches in another.
-  Ids already carry the scan's name, and a join by value equality works across scans today.
+  Ids already carry the scan's name, so two scans' ids never collide; a statement reads one scan, so there are no joins across scans today ([limitations](docs/limitations.md)).
 
 Prerequisites in the engine: its JDK method models treat `Stream.collect` as producing a `List` whatever the collector, so a URL built with `collect(joining("/"))` is not followed correctly; and method models are keyed by owner and name rather than by vocabulary symbol.
 
@@ -23,7 +23,6 @@ Prerequisites in the engine: its JDK method models treat `Stream.collect` as pro
 
 Where a field of a request or response body comes from, and where it goes:
 
-- `flow` with a `route`: the calls between a value's origin and where it lands, not only that it gets there;
 - sanitisers: a value that passes through one counts as clean for a sink;
 - in the `jackson` domain, Jackson's property model per version (Jackson 2 and 3), so JSON property names map to fields and accessors;
 - in the engine's dataflow, access-path summaries, generic binding, and models of collections and reactive types.

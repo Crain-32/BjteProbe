@@ -27,16 +27,17 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The jackson domain's {@code ignoreDeadCode} rules (what a library calls by reflection is the library's domain's
- * rule), found through {@code META-INF/services/dev.crain.bjteprobe.codequery.LiveCodeContributor} and run where the
- * jackson domain is in scope, or a domain that includes it ({@code spring}).
+ * The {@code jackson} domain's {@code ignoreDeadCode} rules (what a library calls by reflection is the library's
+ * domain's rule), found through {@code META-INF/services/dev.crain.bjteprobe.codequery.LiveCodeContributor} and run
+ * where the {@code jackson} domain is in scope, or a domain that includes it ({@code spring}).
  *
  * <p><b>A type Jackson reads or writes</b> ({@link #bound}): Jackson makes it (any constructor, a {@code @JsonCreator}
  * factory, a static {@code valueOf}/{@code fromString}), calls its setters, getters and record accessors and any method
  * a Jackson annotation marks, and whatever then runs on the object (a map key's {@code toString}); so it is made whole,
  * with its application subtypes (a polymorphic reader's), and so are its properties' types, the type arguments of their
- * signatures ({@code List<LDto>}) and its fields' types ({@link JavaBeans}). Which types those are, the library that hands them to Jackson says: spring's provider passes a
- * handler's {@code @RequestBody} and response types. Jackson's own: a class literal given to a mapper
+ * signatures ({@code List<LDto>}) and its fields' types ({@link JavaBeans}). Which types those are, the library that
+ * hands them to Jackson says, through {@link #bound}: the spring domain passes a handler's {@code @RequestBody} and
+ * response types. Jackson's own: a class literal given to a mapper
  * ({@code mapper.readValue(json, Dto.class)}), and a {@code TypeReference}'s type argument.
  *
  * <p><b>Classes Jackson makes by annotation:</b> each class value of {@code @JsonSerialize}, {@code @JsonDeserialize}

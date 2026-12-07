@@ -1,0 +1,165 @@
+fixture.globalsecurity.AdminOperations#<init>()V
+  params v0(this)
+  b0:
+    special fixture.globalsecurity.BaseOperations#<init>()V on v0()
+    return
+
+fixture.globalsecurity.AdminOperations#restart()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "restarted"
+    return v1
+
+fixture.globalsecurity.BaseOperations#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.globalsecurity.BaseOperations#status()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "up"
+    return v1
+
+fixture.globalsecurity.BothService#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.globalsecurity.BothService#archive()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "archived"
+    return v1
+
+fixture.globalsecurity.Caller#<init>(Lfixture/globalsecurity/PreClassService;Lfixture/globalsecurity/SecuredRolesService;Lfixture/globalsecurity/BothService;Lfixture/globalsecurity/AdminOperations;Lfixture/globalsecurity/SecuredOperations;Lfixture/globalsecurity/MarkedOperations;)V
+  params v0(this) v1(preClass) v2(securedRoles) v3(both) v4(admin) v5(secured) v6(marked)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    v0.fixture.globalsecurity.Caller#admin = v4
+    v0.fixture.globalsecurity.Caller#secured = v5
+    v0.fixture.globalsecurity.Caller#marked = v6
+    v0.fixture.globalsecurity.Caller#preClass = v1
+    v0.fixture.globalsecurity.Caller#securedRoles = v2
+    v0.fixture.globalsecurity.Caller#both = v3
+    return
+
+fixture.globalsecurity.Caller#classPreMethodSecured()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#preClass
+    v2 = virtual fixture.globalsecurity.PreClassService#report()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.Caller#securedAndRolesAllowed()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#securedRoles
+    v2 = virtual fixture.globalsecurity.SecuredRolesService#purge()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.Caller#bothOnMethod()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#both
+    v2 = virtual fixture.globalsecurity.BothService#archive()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.Caller#inheritedUnderPreAuthorize()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#admin
+    v2 = virtual fixture.globalsecurity.AdminOperations#status()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.Caller#ownUnderPreAuthorize()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#admin
+    v2 = virtual fixture.globalsecurity.AdminOperations#restart()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.Caller#inheritedUnderSecured()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#secured
+    v2 = virtual fixture.globalsecurity.SecuredOperations#status()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.Caller#ownUnderSecured()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#secured
+    v2 = virtual fixture.globalsecurity.SecuredOperations#rotate()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.Caller#inheritedUnderMarkedClass()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = getfield v0.fixture.globalsecurity.Caller#marked
+    v2 = virtual fixture.globalsecurity.MarkedOperations#status()Ljava/lang/String; on v1()
+    return v2
+
+fixture.globalsecurity.GlobalSecurityApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.globalsecurity.GlobalSecurityApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.globalsecurity.GlobalSecurityApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.globalsecurity.GlobalSecurityConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.globalsecurity.MarkedOperations#<init>()V
+  params v0(this)
+  b0:
+    special fixture.globalsecurity.BaseOperations#<init>()V on v0()
+    return
+
+fixture.globalsecurity.PreClassService#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.globalsecurity.PreClassService#report()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "report"
+    return v1
+
+fixture.globalsecurity.SecuredOperations#<init>()V
+  params v0(this)
+  b0:
+    special fixture.globalsecurity.BaseOperations#<init>()V on v0()
+    return
+
+fixture.globalsecurity.SecuredOperations#rotate()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "rotated"
+    return v1
+
+fixture.globalsecurity.SecuredRolesService#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.globalsecurity.SecuredRolesService#purge()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "purged"
+    return v1
+

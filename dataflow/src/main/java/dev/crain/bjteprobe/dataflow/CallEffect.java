@@ -28,6 +28,7 @@ public record CallEffect(Optional<Val> result, List<Write> writes, List<Escape> 
         this(result, writes, List.of());
     }
 
+    /** A store of {@code value} into {@code field} of {@code base}, in the caller's terms. */
     public record Write(Val base, FieldRef field, Val value) {
     }
 

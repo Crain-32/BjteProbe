@@ -79,7 +79,8 @@ record Fact<T>(T value, Tri truth, Completeness completeness, List<Evidence> evi
 Labels propagate through joins and function calls: a row's label is the union of what settled it, and for `a and b` that is false because `a` is, only `a`'s.
 
 A statement's `Result` adds its completeness, its diagnostics (`INFO`, `WARNING`, `ERROR`, each with a stable code such as `FLOW_CUT` or `NO_BODY`), and the settings the answer depended on.
-Here the files decide most beans' conditions, but no file activates a profile, so `@Profile("staging & !legacy")` is the runtime's to decide:
+Here the files decide most beans' conditions, but no file activates a profile, so `@Profile("staging & !legacy")` is the runtime's to decide.
+`configBeans()` is the definition in [writing-queries](writing-queries.md#definitions-and-imports), the beans declared in `fixture.config`, so the statement needs it before it:
 
 ```
 from configBeans() b
@@ -109,7 +110,7 @@ Without them, the engine reads the configuration files this way:
 - What the files leave unsaid is the runtime's.
   A property they don't set, read with no default, is UNKNOWN; so are profiles they don't activate, since deployments usually set them (`SPRING_PROFILES_ACTIVE`).
 - SpEL follows the same rule: Spring resolves the placeholders first, so an expression's value carries the labels of the properties it read.
-- `config closed` makes the files the whole configuration: a missing property is missing, and with no profiles activated `default` is active.
+- `config closed` makes the files the whole configuration: a missing property is missing, and with no profiles activated the default profiles apply (`spring.profiles.default`, else `default`).
   `profiles(...)` sets the active profiles outright.
 
 The [writing queries](writing-queries.md) guide covers assumptions in practice.
@@ -164,6 +165,7 @@ See [extending](extending.md).
 `CodeIndex` (`code`) is the program as the engine sees it: every class the scan can reach, read lazily, without running anything.
 It gives types (`TypeInfo`: supertypes, annotations, fields, methods, generic signatures), the class hierarchy, resources (`application.yml`, `META-INF/spring/*.imports`), and a method's body as SSA.
 An implementation never throws for a problem in the scanned code: it leaves a type missing, records it in `missingTypes()`, and adds a diagnostic, and the facts that needed it become partial.
+A problem with the input itself (a nested jar that can't be read, a `classes=` path that doesn't exist, a war with no `WEB-INF/classes`) is different: the input skips what it can't read and records a diagnostic (`UNREADABLE_ARCHIVE`, `MISSING_INPUT`, `NO_APPLICATION_CLASSES`) with the scan's `Platform`, which no statement's result includes and which makes nothing partial; `bprobe` doesn't print it ([limitations](limitations.md)).
 
 `ClassFileCodeIndex` (`code-classfile`) implements it over an `Input`: application classes and resources, plus library jars.
 `librariesComplete` says whether the libraries are the whole runtime class path, which lets the vocabulary say a class is absent rather than unknown.
@@ -239,7 +241,7 @@ So every call `flow` follows is an edge of the graph `reaches` walks (a test che
 
 ### Builder grammars
 
-Much Spring configuration is a builder DSL: `http.authorizeHttpRequests(a -> a.requestMatchers("/admin/**") .hasRole("ADMIN"))`.
+Much Spring configuration is a builder DSL: `http.authorizeHttpRequests(a -> a.requestMatchers("/admin/**").hasRole("ADMIN"))`.
 A **grammar** (`dataflow.grammar.Grammar<S, E>`) describes one as data: a state enum `S`, a sealed effect type `E`, the root types a trace starts from, and transitions keyed by vocabulary method symbols, so a method that doesn't exist in a generation never matches.
 
 The `Tracer` follows values, not syntax: a chain, a local variable and a lambda's parameter trace the same way, and a traced value passed to an application helper is followed into it, so a helper's steps are part of its caller's chain.

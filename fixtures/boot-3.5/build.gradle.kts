@@ -11,6 +11,9 @@ fixture {
     // A servlet application of its own holding the chain configurations Security refuses or that leave chains dead
     // (fixture.findings), so the main application is one Spring starts. Its own scan and goldens.
     sourceSet("findings", release = 17, standalone = true)
+    // An application Spring refuses to start, one shape per class (fixture.startup): its own scan, read by
+    // StartupRefusedTest, so the other applications stay ones Spring starts.
+    sourceSet("startup", release = 17, standalone = true)
     // Chains handed to code the tracer doesn't follow, and kept lambdas (fixture.handoff). Its own scan, read by
     // HandoffTest only, so the authorization server it uses stays off the main application's classpath.
     sourceSet("handoff", release = 17, standalone = true)
@@ -28,9 +31,27 @@ fixture {
     // Flow paths from endpoints to a repository through a cache (fixture.route): its own scan, so the main
     // application's answers don't move.
     sourceSet("route", release = 17, standalone = true)
+    // The profiles the config files activate, as Boot binds them (fixture.profiles): its own scan, read by
+    // EnvironmentTest only, so the main application's profiles don't move.
+    sourceSet("profiles", release = 17, standalone = true)
+    // An application whose config files activate no profile (fixture.profiles.fallback), so the fallback applies.
+    sourceSet("fallbackprofiles", release = 17, standalone = true)
+    // Config files read as Boot reads them (fixture.configfiles): encodings, file types and orders, YAML scalars.
+    sourceSet("configfiles", release = 17, standalone = true)
     // A call chain of 1000 methods, longer than summaries nest on one Java stack, beside one of 3 (fixture.deep): its own
     // scan, read by DeepChainFlowTest and the executable's test only. Chain.java is generated (ChainSourcesTask).
     sourceSet("deep", release = 17, standalone = true)
+    // Method security under @EnableGlobalMethodSecurity's three sources (fixture.globalsecurity): its own scan, read by
+    // ProxiesTest only, so the main application's interceptors don't change.
+    sourceSet("globalsecurity", release = 17, standalone = true)
+    // Method security under @EnableMethodSecurity (fixture.methodadvice): its own scan, read by ProxiesTest only, so the
+    // main application's answers don't move.
+    sourceSet("methodadvice", release = 17, standalone = true)
+    // Security chains built without HttpSecurity, and what chains do with requests no rule matches (fixture.chains): its own
+    // scan, read by EndpointQueriesTest, so the main application's answers don't move.
+    sourceSet("chains", release = 17, standalone = true)
+    // Security beans whose conditions are off (fixture.conditionaldefaults): its own scan, read by SecurityDefaultsTest.
+    sourceSet("conditionaldefaults", release = 17, standalone = true)
 }
 
 dependencies {
@@ -50,6 +71,10 @@ dependencies {
     // The findings application (fixture.findings): MVC and Security only.
     "findingsImplementation"("org.springframework.boot:spring-boot-starter-web")
     "findingsImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The startup application (fixture.startup): MVC and Security only.
+    "startupImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "startupImplementation"("org.springframework.boot:spring-boot-starter-security")
 
     // The handoff application (fixture.handoff), with the authorization server whose defaults set a chain's matcher.
     "handoffImplementation"("org.springframework.boot:spring-boot-starter-web")
@@ -73,9 +98,23 @@ dependencies {
     // The route application (fixture.route): MVC, Spring Data Commons for Repository; caching is in spring-context.
     "routeImplementation"("org.springframework.boot:spring-boot-starter-web")
     "routeImplementation"("org.springframework.data:spring-data-commons")
+    // The profiles application (fixture.profiles): Boot's config data and nothing else.
+    "profilesImplementation"("org.springframework.boot:spring-boot-starter")
+    "fallbackprofilesImplementation"("org.springframework.boot:spring-boot-starter")
+    "configfilesImplementation"("org.springframework.boot:spring-boot-starter")
     // The deep application (fixture.deep): MVC, Spring Data Commons for Repository.
     "deepImplementation"("org.springframework.boot:spring-boot-starter-web")
     "deepImplementation"("org.springframework.data:spring-data-commons")
+    // The global method security application (fixture.globalsecurity): Security only.
+    "globalsecurityImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The method security application (fixture.methodadvice): Security only.
+    "methodadviceImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The chains application (fixture.chains): MVC and Security only.
+    "chainsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "chainsImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The conditional defaults application (fixture.conditionaldefaults): MVC and Security only.
+    "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-security")
 }
 
 // fixture.deep's Chain: 1000 calls one inside another, generated rather than written out.

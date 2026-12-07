@@ -1,0 +1,162 @@
+fixture.chains.ChainsApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.chains.ChainsApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.chains.ChainsApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.chains.ChainsConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.chains.ChainsConfig#raw()Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this)
+  b0:
+    v1 = static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher#withDefaults()Lorg/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher$Builder;()
+    v2 = "/open/**"
+    v3 = virtual org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher$Builder#matcher(Ljava/lang/String;)Lorg/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher; on v1(v2)
+    v4 = 0
+    v5 = newarray jakarta.servlet.Filter(v4)
+    v6 = new org.springframework.security.web.DefaultSecurityFilterChain(Lorg/springframework/security/web/util/matcher/RequestMatcher;[Ljakarta/servlet/Filter;)V(v3, v5)
+    return v6
+
+fixture.chains.ChainsConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/api/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.chains.ChainsConfig#lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v6(v7)
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v10 = (org.springframework.security.web.SecurityFilterChain) v9
+    return v10
+
+fixture.chains.ChainsConfig#rest(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = fn org.springframework.security.config.Customizer.customize -> static fixture.chains.ChainsConfig#lambda$rest$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
+    v4 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v5 = (org.springframework.security.web.SecurityFilterChain) v4
+    return v5
+
+fixture.chains.ChainsConfig#denyCustom()Lorg/springframework/security/config/Customizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.Customizer.customize -> static fixture.chains.ChainsConfig#lambda$denyCustom$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+    return v1
+
+fixture.chains.ChainsConfig#lambda$denyCustom$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(http)
+  b0: catches to [b3]
+    v1 = fn org.springframework.security.config.Customizer.customize -> static fixture.chains.ChainsConfig#lambda$denyCustom$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    goto b1
+  b1: catches to [b3]
+    v2 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v0(v1)
+    goto b2
+  b2: catches to [b3]
+    goto b4
+  b3:
+    v3 = caught java.lang.Exception    // e
+    v4 = new java.lang.IllegalStateException(Ljava/lang/Throwable;)V(v3)
+    throw v4
+  b4:
+    goto b5
+  b5:
+    return
+
+fixture.chains.ChainsConfig#lambda$denyCustom$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(rules)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)
+    v3 = 0
+    v4 = "/custom/**"
+    v2[v3] = v4
+    v5 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#requestMatchers([Ljava/lang/String;)Ljava/lang/Object; on v0(v2)
+    v6 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v5
+    v7 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#denyAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v6()
+    return
+
+fixture.chains.ChainsConfig#lambda$rest$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(rules)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
+fixture.chains.ChainsConfig#lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(rules)
+  b0:
+    v1 = getstatic org.springframework.http.HttpMethod#GET
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/api/a"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#requestMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Ljava/lang/Object; on v0(v1, v3)
+    v7 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v6
+    v8 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v7()
+    return
+
+fixture.chains.ChainsController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.chains.ChainsController#open()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "open"
+    return v1
+
+fixture.chains.ChainsController#apiA()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "a"
+    return v1
+
+fixture.chains.ChainsController#apiB()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "b"
+    return v1
+
+fixture.chains.ChainsController#fieldedX()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "fx"
+    return v1
+
+fixture.chains.ChainsController#fieldedY()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "fy"
+    return v1
+
+fixture.chains.ChainsController#custom()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "custom"
+    return v1
+
+fixture.chains.ChainsController#other()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "other"
+    return v1
+

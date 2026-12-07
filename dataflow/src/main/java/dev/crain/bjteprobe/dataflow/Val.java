@@ -66,6 +66,7 @@ public sealed interface Val extends Comparable<Val> {
         }
     }
 
+    /** A class literal ({@code Foo.class}), of {@code type}. */
     record ClassLit(JvmType type) implements Val {
         @Override
         public String render() {
@@ -83,6 +84,10 @@ public sealed interface Val extends Comparable<Val> {
         }
     }
 
+    /**
+     * The method's parameter {@code index} (from 0, not counting {@code this}), with its name where the class file
+     * keeps it.
+     */
     record Param(int index, Optional<String> name) implements Val {
         @Override
         public String render() {
@@ -100,6 +105,7 @@ public sealed interface Val extends Comparable<Val> {
         }
     }
 
+    /** The method's receiver, {@code this}. */
     record This() implements Val {
         @Override
         public String render() {
@@ -214,7 +220,6 @@ public sealed interface Val extends Comparable<Val> {
         }
     }
 
-    /** The result of a call nothing models: the method, what it was called on and with. */
     /**
      * A call's result nothing answered. {@code through}: for a call a flow keeps visible (its source), the calls its
      * result was returned across on the way here, nearest the call first, each once: the route a flow reports. Not
@@ -277,12 +282,15 @@ public sealed interface Val extends Comparable<Val> {
             parts = List.copyOf(parts);
         }
 
+        /** One part of a concatenation, in order: constant text or a value. */
         public sealed interface Part permits Text, Value {
         }
 
+        /** Constant text. */
         public record Text(String text) implements Part {
         }
 
+        /** A value's text; the analysis folds a constant into {@link Text} instead. */
         public record Value(Val value) implements Part {
         }
 
@@ -352,8 +360,8 @@ public sealed interface Val extends Comparable<Val> {
     }
 
     /**
-     * A value an area models itself ({@link DomainValue}): dataflow carries it, merges two where paths meet when the
-     * area can ({@link DomainValue#merge}) and substitutes the values it holds ({@link DomainValue#substitute}), but
+     * A value a domain models itself ({@link DomainValue}): dataflow carries it, merges two where paths meet when the
+     * domain can ({@link DomainValue#merge}) and substitutes the values it holds ({@link DomainValue#substitute}), but
      * never reads it.
      */
     record Domain(DomainValue value) implements Val {
@@ -391,8 +399,9 @@ public sealed interface Val extends Comparable<Val> {
     }
 
     /**
-     * A value the analysis stopped following ({@code reason}: too deep, too large, or a call chain past the summary
-     * depth), computed from {@code sources}. Never empty-handed: the sources are what was known where it stopped.
+     * A value the analysis stopped following ({@code reason}: {@code depth}, for a part nested deeper than
+     * {@link Dataflow#MAX_DEPTH}, or cut to keep a value within {@link Dataflow#MAX_SIZE} parts), computed from
+     * {@code sources}. Never empty-handed: the sources are what was known where it stopped.
      */
     record Cut(String reason, SortedSet<Source> sources) implements Val {
         public Cut {

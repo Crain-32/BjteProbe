@@ -111,6 +111,7 @@ public final class FlowDef<R> {
         }
     }
 
+    /** What the schema runs for a {@code flow}: the rows for one request. */
     @FunctionalInterface
     public interface Impl<R> {
         /**

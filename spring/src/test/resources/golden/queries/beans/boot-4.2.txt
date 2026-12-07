@@ -5,7 +5,7 @@ fixture.FixtureApplication | "fixture"
 
 from bean b
 select b.name, b.kind, b.type, b.declaredBy, b.mode
--- 233 rows, complete: b.name | b.kind | b.type | b.declaredBy | b.mode
+-- 258 rows, complete: b.name | b.kind | b.type | b.declaredBy | b.mode
 "accountService" | "COMPONENT" | "fixture.methodsecurity.families.AccountService" | fixture.methodsecurity.families.AccountService | "NONE"
 "accounts" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.negated.NegatedSecurityConfig | "NONE"
 "adminChain" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.ordered.OrderedChainsConfig | "NONE"
@@ -31,6 +31,7 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "bindingController" | "COMPONENT" | "fixture.handlers.BindingController" | fixture.handlers.BindingController | "NONE"
 "brightLamp" | "COMPONENT" | "fixture.sinkset.BrightLamp" | fixture.sinkset.BrightLamp | "NONE"
 "catalogController" | "COMPONENT" | "fixture.handlers.CatalogController" | fixture.handlers.CatalogController | "NONE"
+"chainedRoutes" | "BEAN_METHOD" | "org.springframework.web.servlet.function.RouterFunction<?>" | fixture.routers.RouterConfig | "NONE"
 "channelChain" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.dsl.DslChainsConfig | "NONE"
 "clients" | "COMPONENT" | "fixture.client.Clients" | fixture.client.Clients | "NONE"
 "closedChain" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.findings.OpenChainsConfig | "NONE"
@@ -45,6 +46,7 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "conventionController" | "COMPONENT" | "fixture.annotations.ConventionController" | fixture.annotations.ConventionController | "NONE"
 "courierConfig" | "COMPONENT" | "fixture.beanfields.CourierConfig" | fixture.beanfields.CourierConfig | "FULL"
 "createdWorker" | "COMPONENT" | "fixture.reflective.CreatedWorker" | fixture.reflective.CreatedWorker | "NONE"
+"declaredStage" | "BEAN_METHOD" | "fixture.injection.Stage" | fixture.injection.StageConfig | "NONE"
 "dial" | "COMPONENT" | "fixture.qualified.Dial" | fixture.qualified.Dial | "NONE"
 "dispatch" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.dispatch.DispatcherSecurityConfig | "NONE"
 "dispatcherSecurityConfig" | "COMPONENT" | "fixture.security.dispatch.DispatcherSecurityConfig" | fixture.security.dispatch.DispatcherSecurityConfig | "FULL"
@@ -88,6 +90,7 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "fallbackChain" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.findings.OpenChainsConfig | "NONE"
 "familiesService" | "COMPONENT" | "fixture.methodsecurity.families.FamiliesService" | fixture.methodsecurity.families.FamiliesService | "NONE"
 "fastLane" | "COMPONENT" | "fixture.qualified.FastLane" | fixture.qualified.FastLane | "NONE"
+"fastStage" | "BEAN_METHOD" | "fixture.injection.FastStage" | fixture.injection.StageConfig | "NONE"
 "featureConfig" | "COMPONENT" | "fixture.config.FeatureConfig" | fixture.config.FeatureConfig | "FULL"
 "featureGreeting" | "BEAN_METHOD" | "fixture.web.Greeting" | fixture.config.FeatureConfig | "NONE"
 "feedA" | "COMPONENT" | "fixture.feed.FeedA" | fixture.feed.FeedA | "NONE"
@@ -101,6 +104,9 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "fixtureClock" | "BEAN_METHOD" | "java.time.Clock" | fixture.autoconfig.FixtureAutoConfiguration | "NONE"
 "flare" | "COMPONENT" | "fixture.qualified.FlareSignal" | fixture.qualified.FlareSignal | "NONE"
 "forwarder" | "COMPONENT" | "fixture.beanfields.Forwarder" | fixture.beanfields.Forwarder | "NONE"
+"gadgetConfig" | "COMPONENT" | "fixture.injection.GadgetConfig" | fixture.injection.GadgetConfig | "FULL"
+"gadgetFactory" | "COMPONENT" | "fixture.injection.GadgetFactory" | fixture.injection.GadgetFactory | "NONE"
+"gadgetUser" | "COMPONENT" | "fixture.injection.GadgetUser" | fixture.injection.GadgetUser | "NONE"
 "gate" | "COMPONENT" | "fixture.feed.Gate" | fixture.feed.Gate | "NONE"
 "grantedAuthorityDefaults" | "BEAN_METHOD" | "org.springframework.security.config.core.GrantedAuthorityDefaults" | fixture.security.auth.AuthChainsConfig | "NONE"
 "greetingApiController" | "COMPONENT" | "fixture.web.GreetingApiController" | fixture.web.GreetingApiController | "NONE"
@@ -111,6 +117,7 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "handlerPathConfig" | "COMPONENT" | "fixture.handlers.HandlerPathConfig" | fixture.handlers.HandlerPathConfig | "FULL"
 "haulEscort" | "COMPONENT" | "fixture.qualified.HaulEscort" | fixture.qualified.HaulEscort | "NONE"
 "headController" | "COMPONENT" | "fixture.handlers.HeadController" | fixture.handlers.HeadController | "NONE"
+"hiddenBaseController" | "COMPONENT" | "fixture.handlers.HiddenBaseController" | fixture.handlers.HiddenBaseController | "NONE"
 "highGauge" | "COMPONENT" | "fixture.qualified.HighGauge" | fixture.qualified.HighGauge | "NONE"
 "hush" | "BEAN_METHOD" | "fixture.qualified.Pump" | fixture.qualified.PumpConfig | "NONE"
 "ignoreStatic" | "BEAN_METHOD" | "org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer" | fixture.security.ignoring.IgnoringConfig | "NONE"
@@ -124,9 +131,11 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "jwtAuthenticationConverter" | "BEAN_METHOD" | "org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter" | fixture.security.auth.AuthChainsConfig | "NONE"
 "lambdaTask" | "BEAN_METHOD" | "java.lang.Runnable" | fixture.order.OrderConfig | "NONE"
 "lamp" | "COMPONENT" | "fixture.sinkset.Lamp" | fixture.sinkset.Lamp | "NONE"
+"lazyUser" | "COMPONENT" | "fixture.injection.LazyUser" | fixture.injection.LazyUser | "NONE"
 "ledgerService" | "COMPONENT" | "fixture.methodsecurity.families.LedgerService" | fixture.methodsecurity.families.LedgerService | "NONE"
 "legacyAutoConfiguration" | "COMPONENT" | "fixture.autoconfig.LegacyAutoConfiguration" | fixture.autoconfig.LegacyAutoConfiguration | "LITE"
 "limitsSettings" | "COMPONENT" | "fixture.config.LimitsSettings" | fixture.config.LimitsSettings | "NONE"
+"loanGadget" | "BEAN_METHOD" | "org.springframework.beans.factory.FactoryBean<fixture.injection.Gadget>" | fixture.injection.GadgetConfig | "NONE"
 "lookout" | "COMPONENT" | "fixture.qualified.Lookout" | fixture.qualified.Lookout | "NONE"
 "loudPump" | "COMPONENT" | "fixture.qualified.LoudPump" | fixture.qualified.LoudPump | "NONE"
 "lowGauge" | "COMPONENT" | "fixture.qualified.LowGauge" | fixture.qualified.LowGauge | "NONE"
@@ -135,6 +144,8 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "mappingFormsController" | "COMPONENT" | "fixture.handlers.MappingFormsController" | fixture.handlers.MappingFormsController | "NONE"
 "matcherChain" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.matchers.MatcherObjectsConfig | "NONE"
 "matcherObjectsConfig" | "COMPONENT" | "fixture.security.matchers.MatcherObjectsConfig" | fixture.security.matchers.MatcherObjectsConfig | "FULL"
+"meter" | "BEAN_METHOD" | "fixture.injection.Meter" | fixture.injection.MeterConfig | "NONE"
+"meterConfig" | "COMPONENT" | "fixture.injection.MeterConfig" | fixture.injection.MeterConfig | "FULL"
 "methodSecurityConfig" | "COMPONENT" | "fixture.methodsecurity.MethodSecurityConfig" | fixture.methodsecurity.MethodSecurityConfig | "FULL"
 "named" | "COMPONENT" | "fixture.web.NamedController" | fixture.web.NamedController | "NONE"
 "nbBase" | "COMPONENT" | "fixture.flowdispatch.NbBase" | fixture.flowdispatch.NbBase | "NONE"
@@ -145,10 +156,12 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "ncUser" | "COMPONENT" | "fixture.flowdispatch.NcUser" | fixture.flowdispatch.NcUser | "NONE"
 "negatedSecurityConfig" | "COMPONENT" | "fixture.security.negated.NegatedSecurityConfig" | fixture.security.negated.NegatedSecurityConfig | "FULL"
 "nightDesk" | "COMPONENT" | "fixture.qualified.NightDesk" | fixture.qualified.NightDesk | "NONE"
+"objectResponsesController" | "COMPONENT" | "fixture.handlers.ObjectResponsesController" | fixture.handlers.ObjectResponsesController | "NONE"
 "onCallPager" | "COMPONENT" | "fixture.notify.OnCallPager" | fixture.notify.OnCallPager | "NONE"
 "oneTimeTokenSent" | "BEAN_METHOD" | "org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler" | fixture.security.users.UsersConfig | "NONE"
 "openChain" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.findings.OpenChainsConfig | "NONE"
 "openChainsConfig" | "COMPONENT" | "fixture.security.findings.OpenChainsConfig" | fixture.security.findings.OpenChainsConfig | "FULL"
+"optionalConstructorsUser" | "COMPONENT" | "fixture.injection.OptionalConstructorsUser" | fixture.injection.OptionalConstructorsUser | "NONE"
 "orderConfig" | "COMPONENT" | "fixture.order.OrderConfig" | fixture.order.OrderConfig | "FULL"
 "orderController" | "COMPONENT" | "fixture.proxies.OrderController" | fixture.proxies.OrderController | "NONE"
 "orderHandler" | "COMPONENT" | "fixture.routers.OrderHandler" | fixture.routers.OrderHandler | "NONE"
@@ -175,6 +188,8 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "proxyConfig" | "COMPONENT" | "fixture.proxies.ProxyConfig" | fixture.proxies.ProxyConfig | "FULL"
 "pumpConfig" | "COMPONENT" | "fixture.qualified.PumpConfig" | fixture.qualified.PumpConfig | "FULL"
 "qualDock" | "COMPONENT" | "fixture.qualified.QualDock" | fixture.qualified.QualDock | "NONE"
+"quietTallyAwareUser" | "COMPONENT" | "fixture.injection.QuietTallyAwareUser" | fixture.injection.QuietTallyAwareUser | "NONE"
+"quietTallyUser" | "COMPONENT" | "fixture.injection.QuietTallyUser" | fixture.injection.QuietTallyUser | "NONE"
 "rawAppleBox" | "COMPONENT" | "fixture.beanrules.RawAppleBox" | fixture.beanrules.RawAppleBox | "NONE"
 "rawRawBox" | "COMPONENT" | "fixture.beanrules.RawRawBox" | fixture.beanrules.RawRawBox | "NONE"
 "rawUser" | "COMPONENT" | "fixture.beanrules.RawUser" | fixture.beanrules.RawUser | "NONE"
@@ -184,9 +199,11 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "reactiveReportService" | "COMPONENT" | "fixture.reactive.ReactiveReportService" | fixture.reactive.ReactiveReportService | "NONE"
 "reactiveSecurityConfig" | "COMPONENT" | "fixture.reactive.ReactiveSecurityConfig" | fixture.reactive.ReactiveSecurityConfig | "FULL"
 "reader" | "COMPONENT" | "fixture.feed.Reader" | fixture.feed.Reader | "NONE"
+"realGadget" | "COMPONENT" | "fixture.injection.RealGadget" | fixture.injection.RealGadget | "NONE"
 "receiptService" | "COMPONENT" | "fixture.proxies.ReceiptService" | fixture.proxies.ReceiptService | "NONE"
 "reflectWorker" | "COMPONENT" | "fixture.reflective.ReflectWorker" | fixture.reflective.ReflectWorker | "NONE"
 "registry" | "COMPONENT" | "fixture.qualified.Registry" | fixture.qualified.Registry | "NONE"
+"reportConfig" | "COMPONENT" | "fixture.injection.ReportConfig" | fixture.injection.ReportConfig | "FULL"
 "reportService" | "COMPONENT" | "fixture.methodsecurity.ReportService" | fixture.methodsecurity.ReportService | "NONE"
 "reportingService" | "COMPONENT" | "fixture.methodsecurity.templates.ReportingService" | fixture.methodsecurity.templates.ReportingService | "NONE"
 "reportsChain" | "BEAN_METHOD" | "org.springframework.security.web.SecurityFilterChain" | fixture.security.ordered.OrderedChainsConfig | "NONE"
@@ -204,10 +221,18 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 "shipments" | "COMPONENT" | "fixture.beanfields.Shipments" | fixture.beanfields.Shipments | "NONE"
 "slowLane" | "COMPONENT" | "fixture.qualified.SlowLane" | fixture.qualified.SlowLane | "NONE"
 "smsChannel" | "COMPONENT" | "fixture.proxies.SmsChannel" | fixture.proxies.SmsChannel | "NONE"
+"stageConfig" | "COMPONENT" | "fixture.injection.StageConfig" | fixture.injection.StageConfig | "FULL"
+"stageUser" | "COMPONENT" | "fixture.injection.StageUser" | fixture.injection.StageUser | "NONE"
 "stagingBanner" | "BEAN_METHOD" | "java.lang.String" | fixture.config.StagingOnlyConfig | "NONE"
 "stagingOnlyConfig" | "COMPONENT" | "fixture.config.StagingOnlyConfig" | fixture.config.StagingOnlyConfig | "LITE"
 "standby" | "COMPONENT" | "fixture.beanfields.Standby" | fixture.beanfields.Standby | "NONE"
 "staticRoutes" | "BEAN_METHOD" | "org.springframework.web.servlet.function.RouterFunction<org.springframework.web.servlet.function.ServerResponse>" | fixture.routers.RouterConfig | "NONE"
+"submitController" | "COMPONENT" | "fixture.handlers.SubmitController" | fixture.handlers.SubmitController | "NONE"
+"tally" | "COMPONENT" | "fixture.injection.Tally" | fixture.injection.Tally | "NONE"
+"tallyAwareUser" | "COMPONENT" | "fixture.injection.TallyAwareUser" | fixture.injection.TallyAwareUser | "NONE"
+"tallyHolder" | "COMPONENT" | "fixture.injection.TallyHolder" | fixture.injection.TallyHolder | "NONE"
+"tallyReport" | "BEAN_METHOD" | "fixture.injection.TallyReport" | fixture.injection.ReportConfig | "NONE"
+"tallyUser" | "COMPONENT" | "fixture.injection.TallyUser" | fixture.injection.TallyUser | "NONE"
 "templateConfig" | "COMPONENT" | "fixture.methodsecurity.templates.TemplateConfig" | fixture.methodsecurity.templates.TemplateConfig | "FULL"
 "templateDefaults" | "BEAN_METHOD" | "org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults" | fixture.methodsecurity.templates.TemplateConfig | "NONE"
 "tenantService" | "COMPONENT" | "fixture.methodsecurity.TenantService" | fixture.methodsecurity.TenantService | "NONE"
@@ -242,7 +267,7 @@ select b.name, b.kind, b.type, b.declaredBy, b.mode
 
 from injection i
 select i.bean.name, i.kind, i.member, i.index, i.type, i.qualifier, i.required
--- 110 rows, complete: i.bean.name | i.kind | i.member | i.index | i.type | i.qualifier | i.required
+-- 127 rows, complete: i.bean.name | i.kind | i.member | i.index | i.type | i.qualifier | i.required
 "accounts" | "METHOD_PARAMETER" | "accounts" | 0 | "org.springframework.security.config.annotation.web.builders.HttpSecurity" | "" | TRUE
 "adminChain" | "METHOD_PARAMETER" | "adminChain" | 0 | "org.springframework.security.config.annotation.web.builders.HttpSecurity" | "" | TRUE
 "alerts" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.notify.Notifier" | "" | TRUE
@@ -252,6 +277,7 @@ select i.bean.name, i.kind, i.member, i.index, i.type, i.qualifier, i.required
 "apiChain" | "METHOD_PARAMETER" | "apiChain" | 1 | "fixture.web.AuditFilter" | "" | TRUE
 "argsWorker" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.reflective.Tool" | "" | TRUE
 "auditor" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.qualified.Ledger" | "" | TRUE
+"chainedRoutes" | "METHOD_PARAMETER" | "chainedRoutes" | 0 | "fixture.routers.OrderHandler" | "" | TRUE
 "channelChain" | "METHOD_PARAMETER" | "channelChain" | 0 | "org.springframework.security.config.annotation.web.builders.HttpSecurity" | "" | TRUE
 "clients" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "org.springframework.boot.restclient.RestTemplateBuilder" | "" | TRUE
 "clients" | "CONSTRUCTOR_PARAMETER" | "<init>" | 1 | "org.springframework.web.reactive.function.client.WebClient$Builder" | "" | TRUE
@@ -288,8 +314,14 @@ select i.bean.name, i.kind, i.member, i.index, i.type, i.qualifier, i.required
 "fallbackChain" | "METHOD_PARAMETER" | "fallbackChain" | 0 | "org.springframework.security.config.annotation.web.builders.HttpSecurity" | "" | TRUE
 "featureGreeting" | "METHOD_PARAMETER" | "featureGreeting" | 0 | "fixture.config.UsersSettings" | "" | TRUE
 "forwarder" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.beanfields.Courier" | "" | TRUE
+"gadgetUser" | "FIELD" | "gadgets" | -1 | "java.util.List<fixture.injection.Gadget>" | "" | TRUE
+"gadgetUser" | "FIELD" | "gadgetsByName" | -1 | "java.util.Map<java.lang.String, fixture.injection.Gadget>" | "" | TRUE
+"gadgetUser" | "FIELD" | "made" | -1 | "fixture.injection.Gadget" | "gadgetFactory" | TRUE
+"gadgetUser" | "FIELD" | "factory" | -1 | "fixture.injection.GadgetFactory" | "" | TRUE
 "haulEscort" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.qualified.Hauler" | "truck" | TRUE
 "junction" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.qualified.Lane" | "" | TRUE
+"lazyUser" | "FIELD" | "absentLater" | -1 | "fixture.injection.Absent" | "" | TRUE
+"lazyUser" | "FIELD" | "tallyLater" | -1 | "fixture.injection.Tally" | "" | TRUE
 "limitsSettings" | "FIELD" | "maxRequests" | -1 | "int" | "" | TRUE
 "limitsSettings" | "FIELD" | "region" | -1 | "java.lang.String" | "" | TRUE
 "lookout" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.qualified.Signal" | "" | TRUE
@@ -299,6 +331,9 @@ select i.bean.name, i.kind, i.member, i.index, i.type, i.qualifier, i.required
 "ncUser" | "FIELD" | "p" | -1 | "fixture.flowdispatch.NcPort" | "" | TRUE
 "nightDesk" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.qualified.Hauler" | "drone" | TRUE
 "openChain" | "METHOD_PARAMETER" | "openChain" | 0 | "org.springframework.security.config.annotation.web.builders.HttpSecurity" | "" | TRUE
+"optionalConstructorsUser" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.injection.Absent" | "" | FALSE
+"optionalConstructorsUser" | "CONSTRUCTOR_PARAMETER" | "<init>" | 1 | "fixture.injection.Tally" | "" | FALSE
+"optionalConstructorsUser" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.injection.Tally" | "" | FALSE
 "orderController" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.proxies.OrderService" | "" | TRUE
 "orderController" | "CONSTRUCTOR_PARAMETER" | "<init>" | 1 | "fixture.proxies.PriceService" | "" | TRUE
 "orderController" | "CONSTRUCTOR_PARAMETER" | "<init>" | 2 | "fixture.proxies.ReceiptService" | "" | TRUE
@@ -338,7 +373,14 @@ select i.bean.name, i.kind, i.member, i.index, i.type, i.qualifier, i.required
 "rsUser" | "METHOD_PARAMETER" | "setRsBeta" | 0 | "fixture.beanrules.RsGate" | "" | TRUE
 "shipments" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.beanfields.Courier" | "" | TRUE
 "shipments" | "FIELD" | "wired" | -1 | "fixture.beanfields.Courier" | "" | TRUE
+"stageUser" | "FIELD" | "stages" | -1 | "java.util.List<fixture.injection.Stage>" | "" | TRUE
+"stageUser" | "FIELD" | "fast" | -1 | "fixture.injection.FastStage" | "" | TRUE
 "staticRoutes" | "METHOD_PARAMETER" | "staticRoutes" | 0 | "fixture.routers.OrderHandler" | "" | TRUE
+"tallyAwareUser" | "METHOD_PARAMETER" | "useTally" | 0 | "fixture.injection.Tally" | "" | TRUE
+"tallyHolder" | "FIELD" | "held" | -1 | "fixture.injection.Tally" | "" | TRUE
+"tallyReport" | "FIELD" | "tally" | -1 | "fixture.injection.Tally" | "" | TRUE
+"tallyReport" | "FIELD" | "absent" | -1 | "fixture.injection.Absent" | "" | FALSE
+"tallyUser" | "METHOD_PARAMETER" | "setTally" | 0 | "fixture.injection.Tally" | "" | TRUE
 "tieUser" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.beanrules.TiePort" | "" | TRUE
 "twMixer" | "CONSTRUCTOR_PARAMETER" | "<init>" | 0 | "fixture.flowdispatch.TwA" | "" | TRUE
 "twMixer" | "CONSTRUCTOR_PARAMETER" | "<init>" | 1 | "fixture.flowdispatch.TwB" | "" | TRUE
@@ -608,7 +650,7 @@ select b.name, getOrder(b.class) == 5, getOrder(b.class) != 5, !getOrder(b.class
 from bean b
 where b.kind == "BEAN_METHOD"
 select b.name, b.class, objectClass(b)
--- 48 rows, complete: b.name | b.class | objectClass(b)
+-- 54 rows, complete: b.name | b.class | objectClass(b)
 "accounts" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
     because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.n.NegatedSecurityConfig#accounts
 "adminChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
@@ -624,10 +666,14 @@ select b.name, b.class, objectClass(b)
     because the class of the object the @Bean method returns isn't known: it is declared as fixture.proxies.AuditPort, an interface @ f.p.ProxyConfig#auditPort
 "auditTrail" | java.lang.String | java.lang.String
     because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ f.c.AuditConfig#auditTrail
+"chainedRoutes" | org.springframework.web.servlet.function.RouterFunction | UNKNOWN  [UNKNOWN]
+    because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ f.r.RouterConfig#chainedRoutes
 "channelChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
     because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.d.DslChainsConfig#channelChain
 "closedChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
     because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.f.OpenChainsConfig#closedChain
+"declaredStage" | fixture.injection.Stage | fixture.injection.FastStage
+    because the @Bean method returns a new fixture.injection.FastStage @ f.i.StageConfig#declaredStage
 "dispatch" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
     because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.d.DispatcherSecurityConfig#dispatch
 "dslChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
@@ -640,6 +686,8 @@ select b.name, b.class, objectClass(b)
     because the @Bean method returns a new fixture.beanfields.ExpressCourier @ f.b.CourierConfig#expressCourier
 "fallbackChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
     because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.f.OpenChainsConfig#fallbackChain
+"fastStage" | fixture.injection.FastStage | fixture.injection.FastStage
+    because the @Bean method returns a new fixture.injection.FastStage @ f.i.StageConfig#fastStage
 "featureGreeting" | fixture.web.Greeting | fixture.web.Greeting
     because the @Bean method returns a new fixture.web.Greeting @ f.c.FeatureConfig#featureGreeting
 "firstTask" | java.lang.Runnable | java.lang.Runnable
@@ -660,8 +708,12 @@ select b.name, b.class, objectClass(b)
     because the @Bean method returns a new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter @ f.s.a.AuthChainsConfig#jwtAuthenticationConverter
 "lambdaTask" | java.lang.Runnable | java.lang.Runnable
     because the @Bean method returns a lambda, whose class implements only java.lang.Runnable @ f.o.OrderConfig#lambdaTask
+"loanGadget" | org.springframework.beans.factory.FactoryBean | fixture.injection.LoanGadgetFactory
+    because the @Bean method returns a new fixture.injection.LoanGadgetFactory @ f.i.GadgetConfig#loanGadget
 "matcherChain" | org.springframework.security.web.SecurityFilterChain | org.springframework.security.web.DefaultSecurityFilterChain
     because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.s.m.MatcherObjectsConfig#matcherChain
+"meter" | fixture.injection.Meter | fixture.injection.PreciseMeter
+    because the @Bean method returns a new fixture.injection.PreciseMeter @ f.i.MeterConfig#meter
 "ncPort" | fixture.flowdispatch.NcPort | UNKNOWN  [UNKNOWN]
     because the class of the object the @Bean method returns isn't known: it is declared as fixture.flowdispatch.NcPort, an interface @ f.f.NcConfig#ncPort
 "ncSupplier" | java.util.function.Supplier | java.util.function.Supplier
@@ -691,6 +743,8 @@ select b.name, b.class, objectClass(b)
     because read as the @Bean method's declared type, java.lang.String, since what it returns isn't a new object @ f.c.StagingOnlyConfig#stagingBanner
 "staticRoutes" | org.springframework.web.servlet.function.RouterFunction | UNKNOWN  [UNKNOWN]
     because the class of the object the @Bean method returns isn't known: it is declared as org.springframework.web.servlet.function.RouterFunction, an interface @ f.r.RouterConfig#staticRoutes
+"tallyReport" | fixture.injection.TallyReport | fixture.injection.TallyReport
+    because the @Bean method returns a new fixture.injection.TallyReport @ f.i.ReportConfig#tallyReport
 "templateDefaults" | org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults | org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults
     because the @Bean method returns a new org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults @ f.m.t.TemplateConfig#templateDefaults
 "tieA" | fixture.beanrules.TieA | fixture.beanrules.TieA

@@ -32,6 +32,36 @@ class EnvironmentTest {
         }
     }
 
+    /**
+     * The profiles applications' config files activate profiles as Boot binds them (fixture.profiles), or none, so the
+     * default profiles apply (fixture.profiles.fallback).
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void activatesProfilesAsBootBindsThem(Fixture fixture) {
+        try (FixtureScan scan = FixtureScan.of(fixture, "profiles")) {
+            Golden.assertMatches("queries/profiles/" + fixture.name() + "-profiles.txt", QueryFile.run(scan, "profiles.query"));
+        }
+        try (FixtureScan scan = FixtureScan.of(fixture, "fallbackprofiles")) {
+            Golden.assertMatches("queries/profiles/" + fixture.name() + "-fallbackprofiles.txt", QueryFile.run(scan, "profiles.query"));
+        }
+        try (FixtureScan scan = FixtureScan.of(fixture, true)) {
+            Golden.assertMatches("queries/profiles/" + fixture.name() + ".txt", QueryFile.run(scan, "profiles.query"));
+        }
+    }
+
+    /** The config files application's files, read as Boot reads them (fixture.configfiles). */
+    @ParameterizedTest
+    @FixtureSource
+    void readsConfigFilesAsBootDoes(Fixture fixture) {
+        try (FixtureScan scan = FixtureScan.of(fixture, "configfiles")) {
+            Golden.assertMatches("queries/configfiles/" + fixture.name() + "-configfiles.txt", QueryFile.run(scan, "configfiles.query"));
+        }
+        try (FixtureScan scan = FixtureScan.of(fixture, true)) {
+            Golden.assertMatches("queries/configfiles/" + fixture.name() + ".txt", QueryFile.run(scan, "configfiles.query"));
+        }
+    }
+
     @ParameterizedTest
     @FixtureSource
     void resolvesPropertiesForEachProfile(Fixture fixture) {
@@ -52,8 +82,10 @@ class EnvironmentTest {
             assertThat(defaults.get("fixture.users-endpoint")).map(Environment.Resolution::value).contains("http://users-service/users");
             assertThat(staging.get("fixture.users-endpoint")).map(Environment.Resolution::value).contains("http://users-service.staging/users");
             assertThat(defaults.get("fixture.users-endpoint").orElseThrow().consulted()).containsExactly("fixture.usersendpoint", "fixture.usersurl");
-            // application.properties beats application.yml, and maxAttempts is max-attempts.
-            assertThat(defaults.get("fixture.retry.maxAttempts")).map(Environment.Resolution::value).contains("5");
+            // application.properties beats application.yml, and max-attempts, in canonical form, finds maxAttempts too.
+            assertThat(defaults.get("fixture.retry.max-attempts")).map(Environment.Resolution::value).contains("5");
+            // A name not in canonical form is looked up as written, as Spring does: only application.yml writes it so.
+            assertThat(defaults.get("fixture.retry.maxAttempts")).map(Environment.Resolution::value).contains("3");
             assertThat(defaults.resolve("${fixture.unknown:fallback}-${fixture.missing}").unresolved()).containsExactly("fixture.missing");
         }
     }
@@ -141,6 +173,20 @@ class EnvironmentTest {
         }
     }
 
+    /** Without Framework's jar the version is open, so an expression the two parsers read apart is UNKNOWN. */
+    @ParameterizedTest
+    @FixtureSource("boot-4.2")
+    void anUnknownFrameworkVersionMakesProfileExpressionsTheParsersReadApartUnknown(Fixture fixture) {
+        try (FixtureScan scan = FixtureScan.of(fixture, false)) {
+            ConfigView view = ConfigView.of(scan.facts(), List.of(new ActiveProfiles(List.of("cloud"))));
+            Fact<Tri> apart = view.profilesMatch(List.of("!!cloud & staging"), "@Profile(\"!!cloud & staging\")", dev.crain.bjteprobe.core.Location.NOWHERE);
+            assertThat(apart.value()).isEqualTo(Tri.UNKNOWN);
+            assertThat(apart.evidence()).extracting(Evidence::fact).first().asString().contains("reads differently");
+            Fact<Tri> agreed = view.profilesMatch(List.of("cloud & !staging"), "@Profile(\"cloud & !staging\")", dev.crain.bjteprobe.core.Location.NOWHERE);
+            assertThat(agreed.value()).isEqualTo(Tri.TRUE);
+        }
+    }
+
     /** Without Framework's jar, a 3.5 classes-only scan could be on 6.1 or 6.2: where their rules disagree, UNKNOWN. */
     @ParameterizedTest
     @FixtureSource("boot-3.5")
@@ -173,11 +219,71 @@ class EnvironmentTest {
         }
     }
 
+    /** The files' profiles as Boot binds them, from documents written here: {@code key=value} lines, one document each. */
+    private static FileProfiles fileProfiles(String... lines) {
+        java.util.TreeMap<String, PropertyEntry> entries = new java.util.TreeMap<>();
+        for (String line : lines) {
+            String key = line.substring(0, line.indexOf('='));
+            entries.put(PropertyKey.canonical(key), new PropertyEntry(key, line.substring(line.indexOf('=') + 1),
+                    dev.crain.bjteprobe.core.Location.NOWHERE));
+        }
+        ConfigDocument document = new ConfigDocument(dev.crain.bjteprobe.core.StableId.of("configDocument", "application.properties", "0"),
+                "application.properties", 0, Optional.empty(), List.of(), Optional.empty(), Optional.empty(), Tri.FALSE, entries);
+        return Environment.of(List.of(document), List.of()).fileProfiles();
+    }
+
+    /** A placeholder in the active profiles that the files resolve, or don't: only the runtime could fill the latter. */
+    @Test
+    void placeholdersInTheActiveProfilesResolveAgainstTheFiles() {
+        assertThat(fileProfiles("spring.profiles.active=${stage}", "stage=prod")).satisfies(files -> {
+            assertThat(files.active()).containsExactly("prod");
+            assertThat(files.unresolved()).isEmpty();
+            assertThat(files.defaulted()).isEmpty();
+        });
+        assertThat(fileProfiles("spring.profiles.active=${stage:dev}").active()).containsExactly("dev");
+        // A group's members follow it, depth first, each once.
+        assertThat(fileProfiles("spring.profiles.active=a, b", "spring.profiles.group.a=g, h", "spring.profiles.group.g=x, a").active())
+                .containsExactly("a", "g", "x", "h", "b");
+        assertThat(fileProfiles("spring.profiles.active=${stage}").unresolved()).extracting(Evidence::fact).containsExactly(
+                "spring.profiles.active depends on [stage], which the config files don't set, so the runtime decides which profiles are active");
+    }
+
     @Test
     void relaxedKeysCompareWithoutCaseDashesOrUnderscores() {
         assertThat(PropertyKey.canonical("fixture.retry.maxAttempts")).isEqualTo(PropertyKey.canonical("fixture.retry.max-attempts"))
                 .isEqualTo(PropertyKey.canonical("FIXTURE.RETRY.MAX_ATTEMPTS")).isEqualTo("fixture.retry.maxattempts");
         assertThat(PropertyKey.canonical("servers[0].Host-Name")).isEqualTo("servers[0].hostname");
+    }
+
+    /** Boot's .properties documents: a separator beside a comment with the same prefix doesn't split. */
+    @Test
+    void propertiesFilesSplitAsBootSplitsThem() {
+        java.util.function.Function<String, List<String>> split = text -> {
+            String[] lines = text.split("\\R", -1);
+            return ConfigFiles.propertiesDocuments(lines).stream()
+                    .map(range -> String.join("|", java.util.Arrays.asList(lines).subList(range[0], range[1]))).toList();
+        };
+        assertThat(split.apply("k=base\n#---\nk2=x")).containsExactly("k=base", "k2=x");
+        assertThat(split.apply("k=base\n!---\nk2=x")).containsExactly("k=base", "k2=x");
+        assertThat(split.apply("k=base\n#---   \nk2=x")).containsExactly("k=base", "k2=x");
+        // A comment before it with the same prefix: no split. With the other prefix: a split.
+        assertThat(split.apply("k=base\n# note\n#---\nk2=x")).containsExactly("k=base|# note|#---|k2=x");
+        assertThat(split.apply("k=base\n! note\n#---\nk2=x")).containsExactly("k=base|! note", "k2=x");
+        // A comment right after it joins the documents again.
+        assertThat(split.apply("k=base\n#---\n# note\nk2=x")).containsExactly("k=base|#---|# note|k2=x");
+        // Not at the start of the line, or a value continued onto the line: no separator.
+        assertThat(split.apply("k=base\n #---\nk2=x")).containsExactly("k=base| #---|k2=x");
+        assertThat(split.apply("k=a\\\n#---\nk2=x")).containsExactly("k=a\\|#---|k2=x");
+        // An empty document is dropped.
+        assertThat(split.apply("k=base\n#---\n#---\nk2=x")).containsExactly("k=base", "k2=x");
+    }
+
+    /** Spring looks a name up relaxed only in Boot's canonical form; any other name only as written. */
+    @Test
+    void onlyCanonicalNamesAreLookedUpRelaxed() {
+        assertThat(List.of("fixture.retry.max-attempts", "servers[0].host", "a.b[Key_X]", "a1.b-2")).allMatch(PropertyKey::isCanonicalForm);
+        assertThat(List.of("fixture.retry.maxAttempts", "a.b_c", "A.B", "a.t ", "a..b", ".a", "a.", "a.-b", "a[0", ""))
+                .noneMatch(PropertyKey::isCanonicalForm);
     }
 
     @Test
@@ -196,5 +302,33 @@ class EnvironmentTest {
                                 ^""");
         assertThatThrownBy(() -> ProfileExpression.matches("(a & b", staging)).hasMessageContaining("Missing )");
         assertThatThrownBy(() -> ProfileExpression.matches("a &", staging)).hasMessageContaining("ends early");
+    }
+
+    /**
+     * Framework 5.3 to 7.0 guess at what 7.1 refuses, and read !! differently: Profiles.of's answers on 6.2.19 and
+     * 7.1.0 with profile a active, or an error.
+     */
+    @Test
+    void profileExpressionsFollowEachFrameworksParser() {
+        Set<String> a = Set.of("a");
+        ProfileExpressionSyntax lenient = ProfileExpressionSyntax.LENIENT;
+        ProfileExpressionSyntax strict = ProfileExpressionSyntax.STRICT;
+        assertThat(ProfileExpression.matches("!!a & b", a, lenient)).isTrue();
+        assertThat(ProfileExpression.matches("!!a & b", a, strict)).isFalse();
+        assertThat(ProfileExpression.matches("a & & b", Set.of("a", "b"), lenient)).isTrue();
+        assertThat(ProfileExpression.matches("a & & b", Set.of("a", "b"), strict)).isTrue();
+        assertThat(ProfileExpression.matches("a b", Set.of("a b"), lenient)).isTrue();
+        assertThat(ProfileExpression.matches("(a)(b)", Set.of("b"), lenient)).isTrue();
+        assertThat(ProfileExpression.matches("a &", a, lenient)).isTrue();
+        assertThat(ProfileExpression.matches("& a", a, lenient)).isTrue();
+        assertThat(ProfileExpression.matches("a !b", Set.of(), lenient)).isTrue();
+        assertThat(ProfileExpression.matches("a | (b", Set.of("b"), lenient)).isTrue();
+        assertThat(ProfileExpression.matches("a) | b", Set.of("b"), lenient)).isTrue();
+        assertThat(ProfileExpression.matches("!(a) b", Set.of("b"), lenient)).isTrue();
+        for (String refused : List.of("a b", "a &", "& a", "(a)(b)", "a !b", "a | (b", "a) | b", "!(a) b")) {
+            assertThatThrownBy(() -> ProfileExpression.matches(refused, a, strict)).as(refused)
+                    .hasMessageContaining("MALFORMED_PROFILE_EXPRESSION");
+        }
+        assertThatThrownBy(() -> ProfileExpression.matches("a & b | c", a, lenient)).hasMessageContaining("Mixed & and |");
     }
 }

@@ -56,7 +56,7 @@ final class Coverage {
             return detected.version().isPresent() || uncovered.equals(List.of(detected.range()));
         }
 
-        /** {@code spring.beans.defaultOrder has no body for spring-framework 5.2.0}, or a part of an inferred range. */
+        /** {@code acme.items.defaultOrder has no body for acme-lib 5.2.0}, or a part of an inferred range. */
         @Override
         public Optional<String> noBody(String name) {
             if (detected.version().isPresent()) {

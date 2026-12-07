@@ -9,8 +9,8 @@ import java.util.TreeSet;
 
 /**
  * The value of the {@code domain} setting: the domains a {@code with} block brings in, as written. One is written
- * bare ({@code with domain spring}), several as a list ({@code with domain [spring, messaging]}), each a namespace
- * ({@code spring}) or one area of it ({@code spring.beans}). Unlike the other settings, a nested block adds to the
+ * bare ({@code with domain acme}), several as a list ({@code with domain [acme, other]}), each a namespace
+ * ({@code acme}) or one area of it ({@code acme.items}). Unlike the other settings, a nested block adds to the
  * domains around it rather than replacing them, and the setting is read when a query is checked, not when it runs.
  *
  * @param written the domains, sorted, each once
@@ -23,13 +23,13 @@ public record Domains(List<String> written) {
     public Domains {
         TreeSet<String> all = new TreeSet<>(written);
         all.forEach(Domain::new);
-        // A namespace includes its areas: [spring, spring.beans] is spring.
+        // A namespace includes its areas: [acme, acme.items] is acme.
         List<String> each = List.copyOf(all);
         all.removeIf(path -> each.stream().anyMatch(other -> path.startsWith(other + ".")));
         written = List.copyOf(all);
     }
 
-    /** {@code with domain spring}, {@code with domain [spring, messaging]}. */
+    /** {@code with domain acme}, {@code with domain [acme, other]}. */
     public static Domains of(String... written) {
         return new Domains(Arrays.asList(written));
     }

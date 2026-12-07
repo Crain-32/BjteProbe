@@ -39,9 +39,10 @@ import java.util.Set;
  * The configuration is switched on inside the file's domains, because the checker reads a configuration's assumptions
  * with the domains of the block that switches it on: {@code --assume 'profiles("prod")'} then works on a file that says
  * {@code with domain spring { ... }}. A file that names no domain has no outer block, so a domain's assumption needs
- * {@code --with 'domain spring'}, and the error says so against the flag. The domains are those the file's
- * {@code with domain} settings name, at any depth, that the schema knows (an unknown one is the file's own error,
- * reported once, where it is written).
+ * {@code --with 'domain spring'}, and the error says so against the flag. Without {@code --assume} there is no outer
+ * block either: {@code --with W} alone wraps the file's statements in {@code with W { ... }}. The domains are those
+ * the file's {@code with domain} settings name, at any depth, that the schema knows (an unknown one is the file's own
+ * error, reported once, where it is written).
  *
  * <p>The configuration's name is {@code <cli>}, which the grammar can't write, so no name the file declares or switches
  * on can clash with it: the wrap is a tree, never text. A header prints {@code assumptions <cli> = ...}, which doesn't
@@ -84,7 +85,7 @@ public final class QueryDocument {
 
     /**
      * Parses {@code file} and the flags. A syntax error in a flag is a {@link UsageException} naming the flag; one in
-     * the file is left for {@link #syntaxErrors()}.
+     * the file is left for {@link #syntaxProblems()}.
      */
     public static QueryDocument of(SourceText file, Optional<String> with, Optional<String> assume) {
         Parsed parsed = Parser.parse(file);
@@ -204,6 +205,7 @@ public final class QueryDocument {
         return syntax;
     }
 
+    /** Whether {@link #syntaxProblems()} holds an error. */
     public boolean hasSyntaxErrors() {
         return syntax.stream().anyMatch(Problem::isError);
     }

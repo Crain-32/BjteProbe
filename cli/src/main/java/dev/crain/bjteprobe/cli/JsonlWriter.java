@@ -28,7 +28,8 @@ import java.util.function.Function;
 /**
  * The {@code jsonl} format: one JSON object per line, each with its {@code "kind"} and {@code "scan"}. Per scan, in
  * order: the run's warnings, then for each statement its {@code statement} line, its {@code row} lines and its
- * {@code summary}; or, when the query has errors, an {@code error} line each. The schema is in docs/cli.md.
+ * {@code summary}; or, when the query has errors, an {@code error} line per error and a {@code warning} line per
+ * warning. The schema is in docs/cli.md.
  */
 public final class JsonlWriter {
     private JsonlWriter() {

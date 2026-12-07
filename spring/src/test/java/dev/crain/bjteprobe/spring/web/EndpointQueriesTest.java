@@ -1,5 +1,7 @@
 package dev.crain.bjteprobe.spring.web;
 
+import static org.assertj.core.api.Assumptions.assumeThat;
+
 import dev.crain.bjteprobe.spring.FixtureScan;
 import dev.crain.bjteprobe.spring.QueryFile;
 import dev.crain.bjteprobe.testkit.Fixture;
@@ -59,5 +61,29 @@ class EndpointQueriesTest {
         scan = FixtureScan.of(fixture, "findings");
         Golden.assertMatches("queries/security-endpoints/" + fixture.name() + "-findings.txt",
                 QueryFile.run(scan, "security-endpoints.query"));
+    }
+
+    /**
+     * The adapters application (Boot 2.7): an adapter that overrides only configure(WebSecurity) builds the adapter's own
+     * any-request chain, ahead of a permitAll one, so every endpoint is authenticated.
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void adaptersSecurityEndpointsMatchGolden(Fixture fixture) {
+        assumeThat(fixture.sourceSets()).as("WebSecurityConfigurerAdapter is gone from Security 6").containsKey("adapters");
+        scan = FixtureScan.of(fixture, "adapters");
+        Golden.assertMatches("queries/security-endpoints/" + fixture.name() + "-adapters.txt",
+                QueryFile.run(scan, "security-endpoints.query"));
+    }
+
+    /**
+     * The chains application: a chain bean built without HttpSecurity (new DefaultSecurityFilterChain(matcher)), first,
+     * which takes its requests from the chains after it.
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void chainsSecurityEndpointsMatchGolden(Fixture fixture) {
+        scan = FixtureScan.of(fixture, "chains");
+        Golden.assertMatches("queries/security-endpoints/" + fixture.name() + "-chains.txt", QueryFile.run(scan, "security-endpoints.query"));
     }
 }

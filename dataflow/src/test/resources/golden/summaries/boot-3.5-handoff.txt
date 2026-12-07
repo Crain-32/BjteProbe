@@ -752,6 +752,23 @@ fixture.handoff.escapes.EscapesConfig#lambda$patternElementChain$0([Ljava/lang/S
 fixture.handoff.escapes.PathHolder#<init>()V
   call L4 this.Object#<init>()
 
+fixture.handoff.fielded.FieldedRulesConfig#<init>()V
+  call L15 this.Object#<init>()
+
+fixture.handoff.fielded.FieldedRulesConfig#fieldedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L21 p0(http).HttpSecurity#authorizeHttpRequests(FieldedRulesConfig.RULES)
+  call L22 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.handoff.fielded.FieldedRulesConfig#lambda$static$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L17 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/fielded/x"})
+  call L17 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/fielded/x"}).AuthorizedUrl#denyAll()
+  call L17 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/fielded/x"}).AuthorizedUrl#denyAll().AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L17 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/fielded/x"}).AuthorizedUrl#denyAll().AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.handoff.fielded.FieldedRulesConfig#<clinit>()V
+  write L16 FieldedRulesConfig.RULES = fn FieldedRulesConfig#lambda$static$0
+
 fixture.handoff.held.AdminChains#<init>()V
   call L10 this.Object#<init>()
 

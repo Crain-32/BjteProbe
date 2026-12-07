@@ -171,7 +171,7 @@ public final class WebCustomizers {
             }
             Objects objects = objects(bean, index, facts);
             boolean runs = objects.bodies().stream().anyMatch(writers::contains)
-                    || bean.factoryMethod().filter(writers::contains).isPresent()
+                    || bean.factoryCode(index.hierarchy()).filter(writers::contains).isPresent()
                     || objects.classes().stream().anyMatch(type -> entry(type, outermost, customizer, configurer, index));
             if (runs) {
                 Tri truth = row.truth().and(customizer.or(configurer));
@@ -216,7 +216,7 @@ public final class WebCustomizers {
         if (bean.kind() != Bean.Kind.BEAN_METHOD || bean.factoryMethod().isEmpty()) {
             return new Objects(Set.of(), Set.of(bean.beanClass()), Optional.empty());
         }
-        Optional<Val> returned = Summaries.of(index).summary(bean.factoryMethod().get()).flatMap(Summary::returned);
+        Optional<Val> returned = Summaries.of(index).summary(bean.factoryCode(index.hierarchy()).orElseThrow()).flatMap(Summary::returned);
         Set<MethodRef> bodies = new LinkedHashSet<>();
         Set<TypeName> classes = new LinkedHashSet<>();
         if (returned.isPresent() && read(returned.get(), bodies, classes)) {

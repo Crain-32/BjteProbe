@@ -25,7 +25,8 @@ import java.util.stream.Collectors;
  *
  * <ul>
  *   <li>Active profiles: those {@code profiles(...)} names; else those the files activate
- *       ({@code spring.profiles.active} or {@code .include}); else, under {@code config closed}, {@code default}.
+ *       ({@code spring.profiles.active} or {@code .include}, as {@link FileProfiles} reads them); else, under
+ *       {@code config closed}, {@code default}.
  *       Otherwise the runtime decides them (deployments usually do), and anything a profile-specific document sets
  *       is UNKNOWN.</li>
  *   <li>A property the files don't set is UNKNOWN, unless {@code config closed} says it is missing.</li>
@@ -49,7 +50,8 @@ public final class ConfigView {
     private final Optional<ActiveProfiles> assumed;
     private final boolean closed;
     private final Environment environment;
-    private final boolean filesSetProfiles;
+    /** The profiles the files activate, whether or not the statement assumes others. */
+    private final FileProfiles files;
     /** Each placeholder syntax the version context allows, when more than one does; the first is {@link #environment}'s. */
     private final List<Reading> readings;
 
@@ -57,17 +59,25 @@ public final class ConfigView {
     private record Reading(Environment environment, String requires) {
     }
 
-    private ConfigView(List<ConfigDocument> documents, List<Fact<PlaceholderSyntax>> syntaxes, Optional<ActiveProfiles> assumed,
-            boolean closed) {
+    /** Each profile expression reading the version context allows; the first is the one documents are applied with. */
+    private final List<Fact<ProfileExpressionSyntax>> expressionReadings;
+
+    private ConfigView(List<ConfigDocument> documents, List<Fact<PlaceholderSyntax>> syntaxes,
+            List<Fact<ProfileExpressionSyntax>> expressionSyntaxes, Optional<ActiveProfiles> assumed, boolean closed) {
         this.documents = documents;
         this.assumed = assumed;
         this.closed = closed;
         List<Fact<PlaceholderSyntax>> possible = syntaxes.stream().filter(syntax -> syntax.truth() != Tri.FALSE).toList();
         Optional<Fact<PlaceholderSyntax>> decided = possible.stream().filter(syntax -> syntax.truth() == Tri.TRUE).findFirst();
         PlaceholderSyntax primary = decided.or(() -> possible.stream().findFirst()).map(Fact::value).orElse(PlaceholderSyntax.LATEST);
-        this.environment = Environment.of(documents, assumed.map(ActiveProfiles::profiles).orElse(List.of()), primary);
-        Environment files = assumed.isEmpty() ? environment : Environment.of(documents, List.of());
-        this.filesSetProfiles = files.entry("spring.profiles.active").isPresent() || files.entry("spring.profiles.include").isPresent();
+        List<Fact<ProfileExpressionSyntax>> readable = expressionSyntaxes.stream().filter(syntax -> syntax.truth() != Tri.FALSE).toList();
+        Optional<Fact<ProfileExpressionSyntax>> expressionDecided = readable.stream().filter(syntax -> syntax.truth() == Tri.TRUE).findFirst();
+        this.expressionReadings = expressionDecided.map(List::of).orElse(readable.isEmpty()
+                ? List.of(Fact.of(ProfileExpressionSyntax.LATEST)) : readable);
+        this.environment = Environment.of(documents, assumed.map(ActiveProfiles::profiles).orElse(List.of()), primary,
+                expressionReadings.getFirst().value());
+        this.files = (assumed.isEmpty() ? environment
+                : Environment.of(documents, List.of(), primary, expressionReadings.getFirst().value())).fileProfiles();
         this.readings = decided.isPresent() || possible.size() < 2 ? List.of() : possible.stream()
                 .map(syntax -> new Reading(environment.withSyntax(syntax.value()),
                         syntax.assumptions().stream().map(Assumption::render).collect(Collectors.joining(" and "))))
@@ -88,7 +98,8 @@ public final class ConfigView {
         }
         // Read the relations outside the map: extracting them must not happen inside a map update.
         List<ConfigDocument> documents = facts.rows(ConfigFacts.CONFIG_DOCUMENT).stream().map(Fact::value).toList();
-        ConfigView view = new ConfigView(documents, facts.rows(ConfigFacts.PLACEHOLDER_SYNTAX), assumed, closed);
+        ConfigView view = new ConfigView(documents, facts.rows(ConfigFacts.PLACEHOLDER_SYNTAX), facts.rows(ConfigFacts.PROFILE_EXPRESSION_SYNTAX),
+                assumed, closed);
         synchronized (views) {
             return views.computeIfAbsent(key, ignored -> view);
         }
@@ -102,9 +113,13 @@ public final class ConfigView {
         return environment.activeProfiles();
     }
 
-    /** Whether the active profiles are known: assumed, set by the files, or {@code default} under {@code config closed}. */
+    /**
+     * Whether the active profiles are known: assumed, set by the files, or {@code default} under {@code config closed}.
+     * A placeholder in the files' profile keys that only the runtime could fill leaves them unknown, even under
+     * {@code config closed}.
+     */
     public boolean profilesDecided() {
-        return assumed.isPresent() || filesSetProfiles || closed;
+        return assumed.isPresent() || files.unresolved().isEmpty() && (files.set() || closed);
     }
 
     /** What deciding the profiles relied on. */
@@ -112,7 +127,7 @@ public final class ConfigView {
         if (assumed.isPresent()) {
             return List.of(assumed.get());
         }
-        return filesSetProfiles ? List.of() : List.of(new ConfigClosed());
+        return files.set() ? List.of() : List.of(new ConfigClosed());
     }
 
     /**
@@ -143,8 +158,17 @@ public final class ConfigView {
             Fact<Optional<String>> files = Fact.of(resolution.map(Environment.Resolution::value));
             result = (resolution.isEmpty() || resolution.get().complete() ? files.withTruth(Tri.UNKNOWN) : files.<Optional<String>>undetermined())
                     .because(new Evidence(profileDependence(key, consulted), at(key)));
+        } else if (propertySourceDependence(key, consulted).isPresent()) {
+            Fact<Optional<String>> files = Fact.of(resolution.map(Environment.Resolution::value));
+            result = (resolution.isEmpty() || resolution.get().complete() ? files.withTruth(Tri.UNKNOWN) : files.<Optional<String>>undetermined())
+                    .because(new Evidence(propertySourceDependence(key, consulted).get(), at(key)));
+        } else if (platformDependence(key, consulted).isPresent()) {
+            Fact<Optional<String>> files = Fact.of(resolution.map(Environment.Resolution::value));
+            result = (resolution.isEmpty() || resolution.get().complete() ? files.withTruth(Tri.UNKNOWN) : files.<Optional<String>>undetermined())
+                    .because(new Evidence(platformDependence(key, consulted).get(), at(key)));
         } else {
-            List<Assumption> basis = sensitive ? profileBasis() : List.of();
+            List<Assumption> basis = new ArrayList<>(sensitive ? profileBasis() : List.of());
+            basis.addAll(platformBasis(consulted));
             if (resolution.isEmpty()) {
                 if (closed || hasDefault) {
                     List<Assumption> relied = new ArrayList<>(basis);
@@ -200,8 +224,17 @@ public final class ConfigView {
             Fact<String> files = Fact.of(resolution.value());
             result = (resolution.complete() ? files.withTruth(Tri.UNKNOWN) : files.<String>undetermined())
                     .because(new Evidence(profileDependence(text, resolution.consulted()), at));
+        } else if (propertySourceDependence(text, resolution.consulted()).isPresent()) {
+            Fact<String> files = Fact.of(resolution.value());
+            result = (resolution.complete() ? files.withTruth(Tri.UNKNOWN) : files.<String>undetermined())
+                    .because(new Evidence(propertySourceDependence(text, resolution.consulted()).get(), at));
+        } else if (platformDependence(text, resolution.consulted()).isPresent()) {
+            Fact<String> files = Fact.of(resolution.value());
+            result = (resolution.complete() ? files.withTruth(Tri.UNKNOWN) : files.<String>undetermined())
+                    .because(new Evidence(platformDependence(text, resolution.consulted()).get(), at));
         } else {
-            List<Assumption> basis = sensitive ? profileBasis() : List.of();
+            List<Assumption> basis = new ArrayList<>(sensitive ? profileBasis() : List.of());
+            basis.addAll(platformBasis(resolution.consulted()));
             if (!resolution.cycles().isEmpty()) {
                 result = Fact.of(resolution.value()).<String>undetermined().because(new Evidence(circular(text, resolution), at))
                         .assuming(basis);
@@ -245,16 +278,46 @@ public final class ConfigView {
     /** Whether any of {@code expressions} matches the active profiles: {@code @Profile}'s question. */
     public Fact<Tri> profilesMatch(List<String> expressions, String written, Location at) {
         if (!profilesDecided()) {
+            if (!files.unresolved().isEmpty()) {
+                Fact<Tri> unknown = Fact.of(Tri.UNKNOWN, new Evidence(written + ": the active profiles depend on a placeholder", at));
+                for (Evidence why : files.unresolved()) {
+                    unknown = unknown.because(why);
+                }
+                return unknown;
+            }
             return Fact.of(Tri.UNKNOWN, new Evidence(written + ": the config files activate no profiles, so the runtime decides which are active", at));
         }
-        boolean matches;
-        try {
-            matches = ProfileExpression.anyMatches(expressions, Set.copyOf(activeProfiles()));
-        } catch (IllegalArgumentException malformed) {
-            return Fact.of(Tri.UNKNOWN, new Evidence(written + ": " + malformed.getMessage(), at));
+        // Each reading the version context allows; where they disagree, the answer is the version's to decide.
+        List<String> outcomes = new ArrayList<>();
+        for (Fact<ProfileExpressionSyntax> reading : expressionReadings) {
+            try {
+                outcomes.add(ProfileExpression.anyMatches(expressions, Set.copyOf(activeProfiles()), reading.value()) ? "matches" : "doesn't match");
+            } catch (IllegalArgumentException malformed) {
+                outcomes.add(malformed.getMessage());
+            }
         }
-        return Fact.of(Tri.of(matches), new Evidence(written + (matches ? " matches" : " doesn't match") + " active profiles " + activeProfiles(), at))
-                .assuming(profileBasis());
+        if (outcomes.stream().distinct().count() > 1) {
+            Fact<Tri> unknown = Fact.of(Tri.UNKNOWN, new Evidence(written + " reads differently with each version's profile expression rules",
+                    at));
+            for (int i = 0; i < outcomes.size(); i++) {
+                String requires = expressionReadings.get(i).assumptions().stream().map(Assumption::render).collect(Collectors.joining(" and "));
+                unknown = unknown.because(new Evidence(expressionReadings.get(i).value() + " (" + requires + "): " + outcomes.get(i), at));
+            }
+            return unknown;
+        }
+        String outcome = outcomes.getFirst();
+        if (!outcome.equals("matches") && !outcome.equals("doesn't match")) {
+            return Fact.of(Tri.UNKNOWN, new Evidence(written + ": " + outcome, at));
+        }
+        boolean matches = outcome.equals("matches");
+        Fact<Tri> result = Fact.of(Tri.of(matches), new Evidence(written + (matches ? " matches" : " doesn't match") + " active profiles "
+                + activeProfiles(), at)).assuming(profileBasis());
+        if (assumed.isEmpty()) {
+            for (Evidence why : files.defaulted()) {
+                result = result.because(why);
+            }
+        }
+        return result;
     }
 
     /** Whether {@code property} is the entry that wins for its key under the active profiles. */
@@ -264,8 +327,90 @@ public final class ConfigView {
             return Fact.of(Tri.UNKNOWN, new Evidence("Which value of " + property.key() + " wins depends on the active profiles, which the runtime decides",
                     property.source()));
         }
-        boolean wins = environment.entry(property.key()).filter(entry -> entry.at().equals(property.source())).isPresent();
-        return Fact.of(Tri.of(wins)).assuming(sensitive ? profileBasis() : List.of());
+        if (property.document().propertySource().isPresent()) {
+            PropertyEntry winner = environment.all().get(property.canonicalKey());
+            if (winner != null && winner.at().equals(property.source())) {
+                return Fact.of(Tri.UNKNOWN, new Evidence("This value of " + property.key() + " wins if Spring processes "
+                        + property.document().propertySource().get() + ", whose @PropertySource names " + property.document().file(),
+                        property.source()));
+            }
+        }
+        Optional<String> platform = platformDependence(property.key(), List.of(property.canonicalKey()));
+        if (platform.isPresent()) {
+            return Fact.of(Tri.UNKNOWN, new Evidence("Which value of " + property.key() + " wins depends on the cloud platform the application"
+                    + " runs on", property.source()));
+        }
+        PropertyEntry winner = environment.all().get(property.canonicalKey());
+        boolean wins = winner != null && winner.at().equals(property.source());
+        List<Assumption> basis = new ArrayList<>(sensitive ? profileBasis() : List.of());
+        basis.addAll(platformBasis(List.of(property.canonicalKey())));
+        return Fact.of(Tri.of(wins)).assuming(basis);
+    }
+
+    /**
+     * Why {@code subject} is UNKNOWN when a key it reads takes its value from a {@code @PropertySource} file: Spring
+     * reads that file only once it processes the class that names it, which the config files don't decide. Empty
+     * when no key does.
+     */
+    private Optional<String> propertySourceDependence(String subject, Collection<String> consulted) {
+        List<String> owners = new ArrayList<>();
+        for (String canonical : consulted) {
+            PropertyEntry winner = environment.all().get(canonical);
+            if (winner == null) {
+                continue;
+            }
+            environment.applied().stream()
+                    .filter(document -> document.propertySource().isPresent() && document.entries().get(canonical) == winner)
+                    .findFirst()
+                    .ifPresent(document -> owners.add(winner.key() + " from " + document.file() + " (@PropertySource on "
+                            + document.propertySource().get() + ")"));
+        }
+        if (owners.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(subject + " reads " + String.join(", ", owners) + ", which Spring adds only once it processes that class;"
+                + " the config files don't set it");
+    }
+
+    /** Whether the cloud platform is known: the files name it, or under {@code config closed} none is active. */
+    private boolean platformDecided() {
+        return closed || environment.cloudPlatform().isPresent();
+    }
+
+    /** What deciding the platform relied on. */
+    private List<Assumption> platformBasis() {
+        return environment.cloudPlatform().isPresent() ? List.of() : List.of(new ConfigClosed());
+    }
+
+    /** The keys among {@code canonicalKeys} that a document activated on a cloud platform sets, with that platform. */
+    private List<String> platformKeys(Collection<String> canonicalKeys) {
+        List<String> keys = new ArrayList<>();
+        for (String canonical : canonicalKeys) {
+            documents.stream()
+                    .filter(document -> document.cloudPlatform().isPresent() && document.rejected() != Tri.TRUE)
+                    .filter(document -> document.entries().containsKey(canonical))
+                    .findFirst()
+                    .ifPresent(document -> keys.add(document.entries().get(canonical).key()));
+        }
+        return keys;
+    }
+
+    /** Why {@code subject} is UNKNOWN while the cloud platform is the runtime's: empty when it isn't. */
+    private Optional<String> platformDependence(String subject, Collection<String> consulted) {
+        List<String> keys = platformKeys(consulted);
+        if (keys.isEmpty() || platformDecided()) {
+            return Optional.empty();
+        }
+        String which = keys.size() == 1 && PropertyKey.canonical(keys.getFirst()).equals(PropertyKey.canonical(subject))
+                ? subject + " is set"
+                : subject + " reads " + String.join(", ", keys) + ", which " + (keys.size() == 1 ? "is" : "are") + " set";
+        return Optional.of(which + " by a document activated on a cloud platform (spring.config.activate.on-cloud-platform), and the"
+                + " platform the application runs on decides whether it applies");
+    }
+
+    /** The assumptions deciding the platform relied on, where {@code consulted} reads a key a platform's document sets. */
+    private List<Assumption> platformBasis(Collection<String> consulted) {
+        return platformKeys(consulted).isEmpty() ? List.of() : platformBasis();
     }
 
     /** Whether a document that applies only under some profiles sets any of these keys, so profiles could change them. */

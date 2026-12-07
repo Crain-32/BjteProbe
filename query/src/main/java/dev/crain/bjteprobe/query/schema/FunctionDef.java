@@ -6,7 +6,7 @@ import dev.crain.bjteprobe.core.Location;
 import java.util.List;
 
 /**
- * A function written in Java, callable from both DSLs: {@code enabled(b)}. The operator {@code has} calls the
+ * A function written in Java, callable from both DSLs: {@code active(i)}. The operator {@code has} calls the
  * function of that name. Create one through {@link Fn1} or {@link Fn2}, which also give the Java DSL a typed
  * handle.
  *
@@ -15,7 +15,7 @@ import java.util.List;
  * whose value is null, never an in-band value such as {@code ""}.
  *
  * <p>Each argument comes with where it was read: an attribute's {@link Attr#origin} ({@code i.value} is read at the
- * {@code @Value} it came from), or {@link Location#NOWHERE} for a literal or a computed value.
+ * annotation it came from), or {@link Location#NOWHERE} for a literal or a computed value.
  *
  * <p>A function whose body is for some versions of a library says which ({@link #covers}, given with
  * {@link Fn1#covering}). On a scan that has the library at a version none covers, a call has no body: its value is
@@ -30,9 +30,11 @@ public final class FunctionDef {
     private final List<CoarseKey<Object>> keys;
     private final List<Applicability.InRange> covers;
 
+    /** A parameter: its name, as messages and the Java DSL write it, and its type. */
     public record ParamDef(String name, QType<?> type) {
     }
 
+    /** The function's body: its value for {@code args}, each read at the matching {@code origins} entry. */
     @FunctionalInterface
     public interface Impl {
         Fact<?> apply(List<Object> args, List<Location> origins, FunctionContext context);

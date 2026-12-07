@@ -18,6 +18,7 @@ public sealed interface Terminator {
 
     List<Var> operands();
 
+    /** An unconditional jump to block {@code target}. */
     record Goto(int target, int bci, int line) implements Terminator {
         @Override
         public List<Integer> successors() {
@@ -59,6 +60,7 @@ public sealed interface Terminator {
         }
     }
 
+    /** A {@code tableswitch} or {@code lookupswitch}: the target block of each case value, and the default's. */
     record Switch(Var key, SortedMap<Integer, Integer> cases, int defaultTarget, int bci, int line) implements Terminator {
         @Override
         public List<Integer> successors() {
@@ -79,6 +81,7 @@ public sealed interface Terminator {
         }
     }
 
+    /** A return, with its value unless the method is {@code void}. */
     record Return(Optional<Var> value, int bci, int line) implements Terminator {
         @Override
         public List<Integer> successors() {
@@ -96,6 +99,7 @@ public sealed interface Terminator {
         }
     }
 
+    /** An {@code athrow} of {@code exception}. */
     record Throw(Var exception, int bci, int line) implements Terminator {
         @Override
         public List<Integer> successors() {

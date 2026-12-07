@@ -17,6 +17,7 @@ import dev.crain.bjteprobe.spring.beans.AnnotationConfigStrategy;
 import dev.crain.bjteprobe.spring.beans.AutowireRules;
 import dev.crain.bjteprobe.spring.beans.Autowiring;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
+import dev.crain.bjteprobe.spring.beans.BeanNameChecks;
 import dev.crain.bjteprobe.spring.beans.BeanOrder;
 import dev.crain.bjteprobe.spring.beans.BuiltObjects;
 import dev.crain.bjteprobe.spring.environment.ConfigAssumptions;
@@ -24,6 +25,7 @@ import dev.crain.bjteprobe.spring.environment.ConfigFacts;
 import dev.crain.bjteprobe.spring.environment.ConfigFilesStrategy;
 import dev.crain.bjteprobe.spring.environment.PlaceholderKey;
 import dev.crain.bjteprobe.spring.environment.PlaceholderSyntaxStrategies;
+import dev.crain.bjteprobe.spring.environment.ProfileExpressionStrategies;
 import dev.crain.bjteprobe.spring.environment.ProfileActivationStrategies;
 import dev.crain.bjteprobe.spring.environment.PropertyName;
 import dev.crain.bjteprobe.spring.flow.Advice;
@@ -31,6 +33,8 @@ import dev.crain.bjteprobe.spring.flow.Flows;
 import dev.crain.bjteprobe.spring.flow.Proxies;
 import dev.crain.bjteprobe.spring.flow.ProxyDefaults;
 import dev.crain.bjteprobe.spring.grammar.AuthorityGrammar;
+import dev.crain.bjteprobe.spring.grammar.ChainBeans;
+import dev.crain.bjteprobe.spring.grammar.CustomizerBeans;
 import dev.crain.bjteprobe.spring.grammar.GrammarFacts;
 import dev.crain.bjteprobe.spring.grammar.RouterGrammar;
 import dev.crain.bjteprobe.spring.grammar.MatcherWriters;
@@ -44,6 +48,7 @@ import dev.crain.bjteprobe.spring.security.ReactiveSecurityDefaults;
 import dev.crain.bjteprobe.spring.security.Roles;
 import dev.crain.bjteprobe.spring.security.SecurityConflicts;
 import dev.crain.bjteprobe.spring.security.SecurityDefaults;
+import dev.crain.bjteprobe.spring.security.UnmatchedRequests;
 import dev.crain.bjteprobe.spring.spel.SpelFacts;
 import dev.crain.bjteprobe.spring.spel.SpelSyntaxStrategies;
 import dev.crain.bjteprobe.spring.vocabulary.SpringVocabulary;
@@ -83,21 +88,30 @@ import java.util.List;
  *   <li>{@code spring.autoconfig}: {@code registration};</li>
  *   <li>{@code spring.beans}: the bean model, {@code enabled}, {@code holds}, bean order ({@code defaultOrder},
  *       {@code getOrder}, {@code priorityOrdered}, {@code order}, {@code objectClass}, {@code registered}, and
- *       {@code builtObject}, the version fact {@code objectClass} reads for a library builder) and the
- *       {@code Beans} scope;</li>
+ *       {@code builtObject}, the version fact {@code objectClass} reads for a library builder),
+ *       {@code beanNameCheck}, the {@code Beans} scope, and the bean Spring injects ({@code autowireRule}, a version
+ *       fact, and {@code candidates});</li>
  *   <li>{@code spring.grammar}: {@code trace}, each grammar's steps (a variant of {@code trace}'s rows, told apart
- *       by {@code grammar}) and the attributes and types it declares, and the families of grammars, with the web-security
- *       family's {@code request}, which the security area computes from its version facts;</li>
+ *       by {@code grammar}) and the attributes and types it declares, and the families of grammars, with the
+ *       web-security family's {@code request}, which the security area computes from its version facts; and the
+ *       library methods that can set a security chain's request matcher, by version ({@code matcherWriter},
+ *       {@code chainlessCallback});</li>
  *   <li>{@code spring.security}: what Security and Boot decide by default, by version ({@code requestMatcherDefault},
  *       {@code authorizationDispatcherTypes}, {@code methodSecurityDefault}, {@code rolePrefix},
  *       {@code methodSecurityTemplates}, {@code bootDefaultChain}, {@code reactiveMethodSecurityDefault},
- *       {@code jwtAuthorityDefault}, {@code resourceServerProperty}, {@code adapterChainConflict}, {@code chainValidation}), and roles ordered
- *       by the role hierarchies ({@code role}, {@code authority}, the {@code edge} navigation of {@code trace}'s
- *       steps);</li>
+ *       {@code jwtAuthorityDefault}, {@code resourceServerProperty}, {@code adapterChainConflict},
+ *       {@code chainValidation}, {@code mvcMatcherFallback}, {@code unmatchedRequest}), roles ordered by the role
+ *       hierarchies ({@code role}, {@code authority}, the {@code edge} navigation of {@code trace}'s steps), and the
+ *       {@code customizerBean} navigation of a {@code Method};</li>
  *   <li>{@code spring.web}: request denotations ({@code RequestPattern}, in a {@code PathDialect}), the functions
  *       {@code covers}, {@code overlaps} and {@code moreSpecific} over them, and how MVC and WebFlux match paths by
- *       version ({@code mvcPathMatching}, {@code antPathMatching}, {@code webfluxPathMatching}). Shared, like
- *       {@code spring.beans}: every area may read it;</li>
+ *       version ({@code mvcPathMatching}, {@code antPathMatching}, {@code webfluxPathMatching}), whether WebMvc.fn's
+ *       mapping can match a request ({@code routerFunctionsMatchable}); the handlers ({@code Handler},
+ *       {@code handler}, {@code handlerDetection}, {@code isHandler}, {@code pathPrefix},
+ *       {@code resolvePlaceholders}), what a parameter is bound from
+ *       ({@code simpleValueType}, {@code parameterNameDiscovery}, {@code parameterAnnotationInheritance},
+ *       {@code binding}) and what a handler writes ({@code responseWrapper}, {@code writesBody},
+ *       {@code responseType}). Shared, like {@code spring.beans}: every area may read it;</li>
  *   <li>{@code spring.dataflow}: what {@code flow} means; how deeply it reads objects nested in objects made at the
  *       same place is the built-in {@code flowDepth}. Calls
  *       through Spring: {@code targets}, {@code proxied} and {@code advice} of a call site, and the version facts they
@@ -149,12 +163,14 @@ public final class SpringSchema implements SchemaProvider {
 
         // Configuration
         schema.domain("spring.environment").relation(ConfigFacts.ACTIVATION_KEY).relation(ConfigFacts.CONFIG_DOCUMENT)
-                .relation(ConfigFacts.PROPERTY).relation(ConfigFacts.PLACEHOLDER_SYNTAX)
+                .relation(ConfigFacts.PROPERTY).relation(ConfigFacts.PLACEHOLDER_SYNTAX).relation(ConfigFacts.PROFILE_EXPRESSION_SYNTAX)
                 .strategy(ProfileActivationStrategies.WITH_LEGACY_KEY)
                 .strategy(ProfileActivationStrategies.ON_PROFILE_ONLY)
                 .strategy(new ConfigFilesStrategy())
                 .strategy(PlaceholderSyntaxStrategies.PROPERTY_PLACEHOLDER_HELPER)
                 .strategy(PlaceholderSyntaxStrategies.PLACEHOLDER_PARSER)
+                .strategy(ProfileExpressionStrategies.LENIENT)
+                .strategy(ProfileExpressionStrategies.STRICT)
                 .function(ConfigFacts.PROPERTY_VALUE)
                 .function(ConfigFacts.RESOLVE)
                 .function(ConfigFacts.EFFECTIVE)
@@ -183,6 +199,8 @@ public final class SpringSchema implements SchemaProvider {
                 .function(BeanFacts.HOLDS)
                 .word(CodeScope.SETTING, BeanFacts.BEANS.render())
                 .relation(BeanFacts.DEFAULT_ORDER).strategy(BeanOrder.DEFAULT_ORDER)
+                .relation(BeanFacts.BEAN_NAME_CHECK).strategy(BeanNameChecks.FIVE).strategy(BeanNameChecks.SIX_TWO)
+                .strategy(BeanNameChecks.SEVEN)
                 .relation(BeanFacts.BUILT_OBJECT)
                 .function(BeanFacts.GET_ORDER)
                 .function(BeanFacts.PRIORITY_ORDERED)
@@ -199,6 +217,10 @@ public final class SpringSchema implements SchemaProvider {
         // family registers it with the rest.
         MatcherRequests.attributes();
         Schema.Area grammar = schema.domain("spring.grammar").relation(GrammarFacts.TRACE).strategy(GrammarFacts.TRACES);
+        // Chains no application method builds through HttpSecurity: Security 5's adapter default, chain beans built directly.
+        ChainBeans.strategies().forEach(grammar::strategy);
+        // Security 7's Customizer<HttpSecurity> beans, as the first steps of the chains they customize.
+        grammar.strategy(CustomizerBeans.HTTP_SECURITY_CUSTOMIZERS);
         GrammarFacts.GRAMMARS.forEach(each -> grammar.variant(each.variant()));
         GrammarFacts.FAMILIES.forEach(grammar::family);
         // Which library methods can set a security chain's request matcher, by version: what a read-past may reach.
@@ -230,6 +252,9 @@ public final class SpringSchema implements SchemaProvider {
         // How MvcRequestMatcher matches a request no handler maps, by version.
         MvcMatcherFallbacks.relations().forEach(security::relation);
         MvcMatcherFallbacks.strategies().forEach(security::strategy);
+        // What a chain's authorization does with a request none of its rules matches, by version.
+        UnmatchedRequests.relations().forEach(security::relation);
+        UnmatchedRequests.strategies().forEach(security::strategy);
 
         // Web: request denotations, the functions relating them, and how MVC and WebFlux match paths, by version.
         Schema.Area web = schema.domain("spring.web").type(RequestPattern.TYPE).type(PathDialect.TYPE)

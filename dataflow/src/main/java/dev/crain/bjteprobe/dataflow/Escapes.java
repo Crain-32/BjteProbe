@@ -30,7 +30,7 @@ import java.util.TreeSet;
  *       ({@link #RECEIVER_READERS}: {@code list.size()}) or argument ({@link StaticFields#READERS}:
  *       {@code Arrays.stream(paths)}). Without them, {@code list.size()} would unfix {@code list.get(0)}.</li>
  *   <li>A read of an escaped slot is wholly opaque, as an unfixed parameter is, rather than what was written with an
- *       opaque value beside it ({@code oneof("/a/**" | opaque)}): that would read "an {@code /a/**} matcher" TRUE
+ *       opaque value beside it ({@code oneof("/a/**" | opaque)}): that would read "includes {@code /a/**}" TRUE
  *       where the lambda replaced it.</li>
  * </ul>
  */
@@ -183,7 +183,10 @@ public final class Escapes {
         }
     }
 
-    /** A slot as a reason names it: {@code String[]{0: "/a/**"}[0]}, {@code an element of new ArrayList()}, {@code new ChainHolder().http}. */
+    /**
+     * A slot as a reason names it: {@code String[]{0: "a"}[0]}, {@code an element of new ArrayList()},
+     * {@code new Holder().b}.
+     */
     static String slot(Val base, FieldRef field) {
         if (field.equals(Containers.ELEMENTS)) {
             return "an element of " + base.render();
@@ -194,7 +197,7 @@ public final class Escapes {
         return base.render() + "." + field.name();
     }
 
-    /** A field a lambda writes, as a reason names it: {@code its field http}, {@code its elements}, {@code its keys}. */
+    /** A field a lambda writes, as a reason names it: {@code its field b}, {@code its elements}, {@code its keys}. */
     static String field(FieldRef field) {
         return field.equals(Containers.ELEMENTS) ? "its elements" : field.equals(Containers.KEYS) ? "its keys" : "its field " + field.name();
     }

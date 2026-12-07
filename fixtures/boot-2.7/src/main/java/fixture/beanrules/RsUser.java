@@ -4,9 +4,9 @@ import javax.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 /**
- * @Resource resolves by name first (CommonAnnotationBeanPostProcessor.autowireResource): rsBeta and named get RsBeta;
- * other, whose name no bean has, falls back to the type, and gets the @Primary RsAlpha; the setter's property rsBeta
- * names RsBeta.
+ * {@code @Resource} resolves by name first (CommonAnnotationBeanPostProcessor.autowireResource): rsBeta and named get
+ * RsBeta; other, whose name no bean has, falls back to the type, and gets the @Primary RsAlpha; the setter's property
+ * rsBeta names RsBeta.
  */
 @Component
 public class RsUser {

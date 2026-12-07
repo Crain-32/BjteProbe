@@ -142,6 +142,11 @@ public final class BeanAwareResolver implements CallResolver {
             TreeSet<MethodRef> targets = new TreeSet<>();
             TreeSet<MethodRef> handlers = new TreeSet<>();
             for (Bean bean : candidates) {
+                if (index.hierarchy().isSubtype(bean.beanClass(), declared.name()) != Tri.TRUE
+                        && objectClass.apply(bean).filter(type -> index.hierarchy().isSubtype(type, declared.name()) == Tri.TRUE).isEmpty()) {
+                    // A bean injected as something its class isn't (a FactoryBean's product): its object's class isn't read.
+                    return fallback.dispatch(invocation);
+                }
                 Optional<MethodRef> target = concreteTarget(bean.beanClass(), invocation.method())
                         .or(() -> objectClass.apply(bean).flatMap(type -> concreteTarget(type, invocation.method())));
                 if (target.isPresent()) {
@@ -186,7 +191,7 @@ public final class BeanAwareResolver implements CallResolver {
         }
         Optional<Val.Call> known = proxyBeans.get(bean);
         if (known == null) {
-            known = returned.apply(bean.factoryMethod().get()).filter(proxies::isCreation).map(Val.Call.class::cast);
+            known = returned.apply(bean.factoryCode(index.hierarchy()).orElseThrow()).filter(proxies::isCreation).map(Val.Call.class::cast);
             proxyBeans.put(bean, known);
         }
         return known;
