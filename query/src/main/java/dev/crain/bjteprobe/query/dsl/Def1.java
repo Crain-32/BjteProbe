@@ -11,9 +11,9 @@ import java.util.function.Function;
  * A definition with one parameter that returns rows of {@code T}:
  *
  * <pre>
- * static final Def1&lt;TypeSym, Item&gt; ANNOTATED_WITH = def("annotatedWith", param("a", ANNOTATION), a -&gt; {
- *     Var&lt;Item&gt; i = ITEM.as("i");
- *     return from(i).where(i.get(CLASS).has(a)).select(i);
+ * static final Def1&lt;TypeSym, Bean&gt; ANNOTATED_WITH = def("annotatedWith", param("a", ANNOTATION), a -&gt; {
+ *     Var&lt;Bean&gt; b = BEAN.as("b");
+ *     return from(b).where(b.get(CLASS).has(a)).select(b);
  * });
  * </pre>
  *

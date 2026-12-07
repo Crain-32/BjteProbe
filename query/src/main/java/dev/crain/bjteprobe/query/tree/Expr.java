@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * An expression. Names are left as written: whether {@code b} is a variable or a type, and whether
- * {@code @Audited} is a vocabulary symbol, is the type checker's business, so the parser and the Java DSL
+ * {@code @RestController} is a vocabulary symbol, is the type checker's business, so the parser and the Java DSL
  * build the same tree.
  */
 public sealed interface Expr extends Node
@@ -16,23 +16,20 @@ public sealed interface Expr extends Node
     sealed interface Literal extends Expr, Statement.SettingValue permits Str, Int, Bool {
     }
 
-    /** A string literal, {@code "prod"}: {@code value} without its quotes or escapes. */
     record Str(String value) implements Literal {
     }
 
-    /** An integer literal, {@code 16}. */
     record Int(long value) implements Literal {
     }
 
-    /** {@code true} or {@code false}. */
     record Bool(boolean value) implements Literal {
     }
 
-    /** A bare name: a variable, a definition's parameter, or a type ({@code Runnable}). */
+    /** A bare name: a variable, a definition's parameter, or a type ({@code Repository}). */
     record Name(String name) implements Expr {
     }
 
-    /** {@code @Audited}, {@code @acme.annotation.Audited}, {@code @com.acme.Logged}. */
+    /** {@code @RestController}, {@code @web.bind.annotation.RestController}, {@code @com.acme.Audited}. */
     record AnnotationRef(String name) implements Expr {
     }
 
@@ -44,27 +41,27 @@ public sealed interface Expr extends Node
     }
 
     /**
-     * {@code a.@Audited.value}: the typed attribute {@code attribute} of the annotation {@code annotation} (as
+     * {@code a.@PreAuthorize.value}: the typed attribute {@code attribute} of the annotation {@code annotation} (as
      * written, like {@link AnnotationRef#name()}), read from a row the where clause narrows to it. Every
      * single-element annotation's element is {@code value} (JLS 9.7.3), so the name alone doesn't say whose it is;
-     * the Java DSL's {@code a.get(Audited.VALUE)} builds this. A row that isn't that annotation has no value.
+     * the Java DSL's {@code a.get(PreAuthorize.VALUE)} builds this. A row that isn't that annotation has no value.
      * After a fully qualified id, text writes {@code :} before the attribute
-     * ({@code a.@acme.annotation.Audited:value}). Text written with dots only parses with the first name as
-     * the annotation ({@code a.@acme.annotation} followed by attributes), and the type checker reads it at the longest
+     * ({@code a.@web.bind.annotation.RequestMapping:value}). Text written with dots only parses with the first name as
+     * the annotation ({@code a.@web.bind} followed by attributes), and the type checker reads it at the longest
      * symbol id it knows.
      */
     record Qualified(Expr target, String annotation, String attribute) implements Expr {
     }
 
     /**
-     * {@code s.*a.mode}: the attribute {@code attribute} that the variant {@code grammar} (such as a grammar's steps)
-     * declares for its rows, read from a row. {@code *} marks a variant, as {@code @} marks an annotation in
-     * {@link Qualified}. A row of another variant has no value: the value narrows and the rows stay.
+     * {@code s.*httpSecurity.matcherKind}: the attribute {@code attribute} that the grammar {@code grammar} declares for
+     * its trace steps, read from a trace step. {@code *} marks a grammar, as {@code @} marks an annotation in
+     * {@link Qualified}. A step of another grammar has no value: the value narrows and the rows stay.
      */
     record GrammarQualified(Expr target, String grammar, String attribute) implements Expr {
     }
 
-    /** {@code target[0]} or {@code target[0:2]}: a selection from a list, as JSON paths write it. */
+    /** {@code target[0]} or {@code target[0:2]}: a selection from a list, as JSON paths and SpEL write it. */
     record Index(Expr target, Selector selector) implements Expr {
     }
 
@@ -99,16 +96,14 @@ public sealed interface Expr extends Node
 
     /**
      * {@code !f(x)}: the call, whose "no value" (a FALSE fact, which drops the row) becomes UNKNOWN, keeping the row:
-     * {@code !sizeOf(i.class)} on a class that isn't {@code Sized}.
+     * {@code !getOrder(b.class)} on a class that isn't {@code Ordered}.
      */
     record OrUnknown(Call call) implements Expr {
     }
 
-    /** {@code left op right}: a comparison, {@code and}, {@code or}, {@code has} or {@code in} ({@link Op}). */
     record Binary(Op op, Expr left, Expr right) implements Expr {
     }
 
-    /** {@code not operand}. */
     record Not(Expr operand) implements Expr {
     }
 
@@ -150,9 +145,9 @@ public sealed interface Expr extends Node
         IDENTICAL("===", 4),
         /** {@code !==}: the negation of {@code ===}. */
         NOT_IDENTICAL("!==", 4),
-        /** {@code <} between two {@code Int}s, or two values of a type with a partial order. */
+        /** {@code <} between two {@code Int}s. */
         LT("<", 4),
-        /** {@code >} between two {@code Int}s, or two values of a type with a partial order. */
+        /** {@code >} between two {@code Int}s. */
         GT(">", 4),
         HAS("has", 4),
         /**

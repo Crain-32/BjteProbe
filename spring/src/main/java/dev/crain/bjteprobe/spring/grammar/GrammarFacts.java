@@ -1,7 +1,6 @@
 package dev.crain.bjteprobe.spring.grammar;
 
 import dev.crain.bjteprobe.code.CodeIndex;
-import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.core.Applicability;
 import dev.crain.bjteprobe.core.Diagnostic;
 import dev.crain.bjteprobe.core.Evidence;
@@ -9,26 +8,16 @@ import dev.crain.bjteprobe.core.Fact;
 import dev.crain.bjteprobe.core.Location;
 import dev.crain.bjteprobe.core.Tri;
 import dev.crain.bjteprobe.core.VersionRange;
-import dev.crain.bjteprobe.dataflow.Val;
 import dev.crain.bjteprobe.dataflow.grammar.Effect;
 import dev.crain.bjteprobe.dataflow.grammar.Grammar;
 import dev.crain.bjteprobe.dataflow.grammar.Trace;
 import dev.crain.bjteprobe.dataflow.grammar.Tracer;
-import dev.crain.bjteprobe.dataflow.grammar.Transition;
-import dev.crain.bjteprobe.dataflow.Val;
-import dev.crain.bjteprobe.core.Symbol;
-import java.util.function.Function;
 import dev.crain.bjteprobe.query.schema.Extraction;
 import dev.crain.bjteprobe.query.schema.FactStrategy;
 import dev.crain.bjteprobe.query.schema.Reads;
 import dev.crain.bjteprobe.query.schema.Family;
 import dev.crain.bjteprobe.query.schema.RelationDef;
-import dev.crain.bjteprobe.spring.beans.Bean;
-import dev.crain.bjteprobe.spring.beans.BeanFacts;
-import dev.crain.bjteprobe.spring.beans.Enabled;
-import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.platform.SpringComponents;
-import dev.crain.bjteprobe.spring.vocabulary.SpringSecurity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,17 +28,15 @@ public final class GrammarFacts {
     /**
      * Every step of every application method's trace, grammar by grammar, in trace order. Its completeness is kept per
      * chain ({@code root}): a chain where a value was dropped or calls were read past may be missing steps, and only
-     * it, so an {@code exists} restricted to another chain ({@code s.root == r.root}) is still settled. A join reads
-     * the chain of every row of the binding before it, rows the where clause drops included ({@code from trace c, trace
-     * s where c.outcome == "ROOT" and s.root == c.root} reads every step's chain), and each read counts. A chain's
-     * steps share its {@code grammar}, and its {@code ROOT} step is there however partial the rest is, so a read
-     * narrowed to some grammars ({@code s.grammar == "httpSecurity"}) is as complete as those grammars' chains, and a
-     * read of the chains' roots ({@code c.outcome == "ROOT"}) is complete. A security chain that only read past calls
-     * that can't set its request matcher is partial in every kind of step but {@code SecurityMatcher} ({@link
-     * ReadPast}), so a read of its {@code SecurityMatcher} steps ({@code s.root == c.root and s.kind ==
-     * "SecurityMatcher"}) is complete. Each diagnostic about a chain ({@code TRACE_HANDED}, {@code TRACE_UNFIXED}, ...)
-     * is about its partition, so a read narrowed to some grammars shows only those grammars' chains' problems: a
-     * statement shows only the problems of the grammars it reads.
+     * it, so an {@code exists} restricted to another chain ({@code s.root == r.root}) is still settled. A chain's steps
+     * share its {@code grammar}, and its {@code ROOT} step is there however partial the rest is, so a read narrowed to
+     * some grammars ({@code s.grammar == "httpSecurity"}) is as complete as those grammars' chains, and a read of the
+     * chains' roots ({@code c.outcome == "ROOT"}) is complete. A security chain that only read past calls that can't
+     * set its request matcher is partial in every kind of step but {@code SecurityMatcher} ({@link ReadPast}), so a
+     * read of its {@code SecurityMatcher} steps ({@code s.root == c.root and s.kind == "SecurityMatcher"}) is complete.
+     * Each diagnostic about a chain ({@code TRACE_HANDED}, {@code TRACE_UNFIXED}, ...) is about its partition, so a
+     * read narrowed to some grammars shows only those grammars' chains' problems: a statement shows only the problems
+     * of the grammars it reads.
      */
     public static final RelationDef<TraceStep<?>> TRACE = RelationDef.partitioned("trace", TraceStep.TYPE, TraceStep.ROOT)
             .sharing(TraceStep.GRAMMAR).headedBy(TraceStep.OUTCOME, "ROOT").scopedBy(TraceStep.KIND);
@@ -148,11 +135,7 @@ public final class GrammarFacts {
                 extraction.rows(MatcherWriters.MATCHER_WRITER).stream().filter(row -> row.truth() != Tri.FALSE).map(Fact::value).toList(),
                 extraction.rows(MatcherWriters.CHAINLESS_CALLBACK).stream().filter(row -> row.truth() == Tri.TRUE).map(Fact::value).toList())
                 : null;
-        Function<Symbol.MethodSym, Set<String>> names = method -> extraction.scan().vocabulary().resolve(method).names();
         for (Trace<S, E> trace : traces) {
-            if (grammar == HttpSecurityGrammar.GRAMMAR) {
-                refusedChains(extraction, trace);
-            }
             List<TraceStep<E>> rows = TraceStep.rows(extraction.scan(), grammar, trace);
             for (int at = 0; at < rows.size(); at++) {
                 Trace.Step<S, E> step = trace.steps().get(at);
@@ -194,8 +177,7 @@ public final class GrammarFacts {
                 // Each says why this chain may be missing steps: it is about the chain, so a statement shows it only where it
                 // reads the chain's grammar.
                 for (Trace.Step<S, E> lost : why) {
-                    diagnostics(grammar, lost, readPast == null ? Optional.empty() : Optional.of(unscoped), names).forEach(diagnostic -> extraction.diagnose(TRACE, at,
-                            diagnostic));
+                    diagnostics(grammar, lost, readPast == null ? Optional.empty() : Optional.of(unscoped)).forEach(diagnostic -> extraction.diagnose(TRACE, at, diagnostic));
                 }
                 for (Trace.Step<S, E> writer : unread.getOrDefault(root, List.of())) {
                     extraction.diagnose(TRACE, at, Diagnostic.warning("TRACE_UNREAD_MATCHER", grammar.name() + ": " + writer.state() + "." + writer.method()
@@ -207,118 +189,11 @@ public final class GrammarFacts {
     }
 
     /**
-     * The customizer a handed step's call was given, where the call is one the grammar follows into its customizer
-     * (a transition from the step's state that customizes an argument) and that argument isn't a function the tracer
-     * reads: {@code authorizeHttpRequests(RULES)}, with the customizer in a field.
-     */
-    private static <S extends Enum<S>, E extends Effect> Optional<Val> customizer(Grammar<S, E> grammar, Trace.Step<S, E> lost,
-            Function<Symbol.MethodSym, Set<String>> names) {
-        if (lost.called().isEmpty()) {
-            return Optional.empty();
-        }
-        String called = lost.called().get().name();
-        for (Transition<S, E> transition : grammar.transitions()) {
-            if (transition.from().isEmpty() || !lost.states().contains(transition.from().get()) || transition.customize().isEmpty()) {
-                continue;
-            }
-            int argument = transition.customize().getAsInt();
-            boolean named = names.apply(transition.method()).stream().anyMatch(name -> name.equals(called) || name.startsWith(called + "("));
-            if (named && argument < lost.args().size() && !(lost.args().get(argument) instanceof Val.Fn)) {
-                return Optional.of(lost.args().get(argument));
-            }
-        }
-        return Optional.empty();
-    }
-
-    /** What kind of value a customizer the tracer can't follow is, by how the method got it. */
-    private static String kind(Val given) {
-        return switch (given) {
-            case Val.Static ignored -> "a static field's value";
-            case Val.Field ignored -> "a field's value";
-            case Val.Param ignored -> "a parameter";
-            case Val.Call ignored -> "a method's result";
-            default -> "an object";
-        };
-    }
-
-    /**
-     * Chains the HttpSecurity configurers refuse while the bean method builds them, in every version with the methods
-     * ({@code STARTUP_REFUSED} on the chain): a rule after {@code anyRequest()} ({@code AbstractRequestMatcherRegistry},
-     * "Can't configure requestMatchers after anyRequest"); {@code authorizeRequests} and {@code authorizeHttpRequests}
-     * in one chain ("authorizeHttpRequests cannot be used in conjunction with authorizeRequests"); and a role given to
-     * {@code hasRole} or {@code hasAnyRole} that starts with {@code ROLE_} ("should not start with ROLE_"), which the
-     * SpEL {@code hasRole} accepts. An error where Spring builds the chain for sure (its bean is defined and enabled), and,
-     * for the role, no {@code GrantedAuthorityDefaults} bean may set another prefix; a warning otherwise.
-     */
-    private static <S extends Enum<S>, E extends Effect> void refusedChains(Extraction extraction, Trace<S, E> trace) {
-        java.util.SortedMap<Integer, List<Trace.Step<S, E>>> chains = new java.util.TreeMap<>();
-        trace.steps().forEach(step -> chains.computeIfAbsent(step.root(), root -> new ArrayList<>()).add(step));
-        chains.forEach((root, steps) -> {
-            Location at = TraceStep.location(trace.steps().get(root).site());
-            // Each API has a registry of its own: a rule is after anyRequest() only in the same one.
-            SecurityEffect.Api api = null;
-            Set<SecurityEffect.Api> anyRequest = new java.util.TreeSet<>();
-            Set<SecurityEffect.Api> apis = new java.util.TreeSet<>();
-            for (Trace.Step<S, E> step : steps) {
-                Effect effect = step.effect().orElse(null);
-                if (effect instanceof SecurityEffect.Authorize authorize) {
-                    api = authorize.api();
-                    apis.add(api);
-                } else if (effect instanceof SecurityEffect.AnyRequest && api != null) {
-                    anyRequest.add(api);
-                } else if (effect instanceof SecurityEffect.Match && api != null && anyRequest.remove(api)) {
-                    refused(extraction, trace, at, Tri.TRUE, step.method() + " after anyRequest() in " + CodeTypes.render(trace.method()),
-                            "Security refuses a rule after anyRequest() (IllegalStateException: Can't configure " + step.method()
-                                    + " after anyRequest)", TraceStep.location(step.site()));
-                } else if (effect instanceof SecurityEffect.Access access && (access.rule().equals("hasRole") || access.rule().equals("hasAnyRole"))) {
-                    for (Val arg : access.args()) {
-                        if (arg instanceof Val.Const constant && constant.value() instanceof String role && role.startsWith("ROLE_")) {
-                            refused(extraction, trace, at, rolePrefixSure(extraction), access.rule() + "(\"" + role + "\") in "
-                                    + CodeTypes.render(trace.method()), "Security refuses a role that starts with ROLE_ there, since it prepends "
-                                    + "the prefix itself (IllegalArgumentException: " + role + " should not start with ROLE_)", TraceStep.location(step.site()));
-                        }
-                    }
-                }
-            }
-            if (apis.size() > 1) {
-                refused(extraction, trace, at, Tri.TRUE, "authorizeRequests and authorizeHttpRequests in one chain in " + CodeTypes.render(trace.method()),
-                        "Security refuses the two together (IllegalStateException: authorizeHttpRequests cannot be used in conjunction with "
-                                + "authorizeRequests)", at);
-            }
-        });
-    }
-
-    /** TRUE where no {@code GrantedAuthorityDefaults} bean may set another role prefix than {@code ROLE_}, else UNKNOWN. */
-    private static Tri rolePrefixSure(Extraction extraction) {
-        Set<String> defaults = extraction.scan().vocabulary().resolve(SpringSecurity.GRANTED_AUTHORITY_DEFAULTS).names();
-        boolean may = extraction.rows(BeanFacts.BEAN).stream()
-                .anyMatch(row -> row.truth() != Tri.FALSE && defaults.contains(row.value().beanClass().binaryName()));
-        return may ? Tri.UNKNOWN : Tri.TRUE;
-    }
-
-    /** One refusal of a chain, an error or a warning by whether Spring builds the chain, and {@code shape}'s own certainty. */
-    private static <S extends Enum<S>, E extends Effect> void refused(Extraction extraction, Trace<S, E> trace, Location chain, Tri shape,
-            String what, String why, Location at) {
-        Tri built = Tri.UNKNOWN;
-        for (Fact<Bean> row : extraction.rows(BeanFacts.BEAN)) {
-            Bean bean = row.value();
-            boolean builds = bean.factoryMethod().map(trace.method()::equals).orElse(false)
-                    || bean.kind() != Bean.Kind.BEAN_METHOD && bean.beanClass().equals(trace.method().owner());
-            if (builds) {
-                built = row.truth().and(Enabled.of(bean, extraction, List.of()).value());
-                break;
-            }
-        }
-        StartupRefused.of(built.and(shape), what, why, "if Spring builds the chain" + (shape == Tri.TRUE ? "" : " and no GrantedAuthorityDefaults "
-                + "bean sets another role prefix"), at).ifPresent(diagnostic -> extraction.diagnose(TRACE, chain, diagnostic));
-    }
-
-    /**
      * Why {@code lost}'s chain may be missing something: it was cut or dropped, it read past calls the grammar doesn't
      * recognise, or it is given a value the code doesn't fix.
      */
     private static <S extends Enum<S>, E extends Effect> List<Diagnostic> diagnostics(Grammar<S, E> grammar, Trace.Step<S, E> lost,
-            Optional<Optional<String>> scope, Function<Symbol.MethodSym, Set<String>> names) {
+            Optional<Optional<String>> scope) {
         String step = grammar.name() + ": " + lost.state() + "." + lost.method();
         List<Diagnostic> all = new ArrayList<>();
         if (lost.outcome() == Trace.Outcome.HANDED && lost.called().isEmpty() && lost.method().equals(Tracer.THROW)) {
@@ -338,13 +213,6 @@ public final class GrammarFacts {
                     + lost.holder().get().render() + "." + lost.method() + "(" + lost.renderArgs() + ") hands it to "
                     + lost.called().map(called -> called.owner().binaryName() + "#" + called.name()).orElse(lost.method())
                     + ", which the tracer doesn't follow; what it does with the chain is not traced", TraceStep.location(lost.site())));
-        } else if (lost.outcome() == Trace.Outcome.HANDED && customizer(grammar, lost, names).isPresent()) {
-            // The grammar follows the call into its customizer, but the customizer given isn't a lambda or method reference
-            // the tracer can read: the library calls it with the chain, so name it, not the call.
-            Val given = customizer(grammar, lost, names).get();
-            all.add(Diagnostic.warning("TRACE_HANDED", step + "(" + lost.renderArgs() + ") hands the chain to the customizer it is given, "
-                    + given.render() + ", " + kind(given) + ", which the tracer doesn't follow (it follows a lambda or method reference written "
-                    + "there); what the customizer does with the chain is not traced", TraceStep.location(lost.site())));
         } else if (lost.outcome() == Trace.Outcome.HANDED) {
             // A value of the chain given to code the tracer doesn't follow, partial in every kind.
             all.add(Diagnostic.warning("TRACE_HANDED", step + "(" + lost.renderArgs() + ") hands a value of the chain to "

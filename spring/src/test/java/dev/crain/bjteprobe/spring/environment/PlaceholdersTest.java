@@ -53,7 +53,7 @@ class PlaceholdersTest {
         }
         SortedMap<String, PropertyEntry> entries = new TreeMap<>();
         properties.forEach((key, value) -> entries.put(PropertyKey.canonical(key), new PropertyEntry(key, value, Location.NOWHERE)));
-        ConfigDocument document = new ConfigDocument(new StableId("test"), "application.properties", 0, Optional.empty(), List.of(), Optional.empty(), Optional.empty(), Tri.FALSE, entries);
+        ConfigDocument document = new ConfigDocument(new StableId("test"), "application.properties", 0, Optional.empty(), List.of(), Tri.FALSE, entries);
         return Environment.of(List.of(document), List.of(), syntax);
     }
 

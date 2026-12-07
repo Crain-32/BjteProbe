@@ -327,7 +327,7 @@ public final class FunctionalHandlers {
 
         /** The routes of a router function bean: those of the value its {@code @Bean} method returns. */
         List<ReadRoute> bean(Bean bean) {
-            Optional<MethodRef> method = bean.factoryCode(index.hierarchy());
+            Optional<MethodRef> method = bean.factoryMethod();
             if (method.isEmpty()) {
                 unread("the router function bean " + bean.name() + " isn't made by a @Bean method", Location.NOWHERE);
                 return List.of();
@@ -430,14 +430,12 @@ public final class FunctionalHandlers {
         /**
          * A builder's routes: every step of its chain ({@code root}) that adds one, wherever it is (in a {@code nest} or
          * {@code path} lambda the builder is given, a helper it is passed to), each with the predicates of the
-         * {@code Consumer} nests around it; a {@code Supplier} nest's are the router its lambda returns. A call made on
-         * the built router ({@code build().andRoute(..)}) shares the chain but isn't the builder's: it adds its routes to
-         * the value it returns, which {@link #at} reads.
+         * {@code Consumer} nests around it; a {@code Supplier} nest's are the router its lambda returns.
          */
         private List<ReadRoute> builder(Trace<RouterState, RouterEffect> trace, int root, List<RoutePredicate> nests, boolean maybe) {
             List<ReadRoute> all = new ArrayList<>();
             for (Trace.Step<RouterState, RouterEffect> step : trace.steps()) {
-                if (step.root() != root || step.effect().isEmpty() || !step.states().contains(RouterState.BUILDER)) {
+                if (step.root() != root || step.effect().isEmpty()) {
                     continue;
                 }
                 List<RoutePredicate> around = new ArrayList<>(nests);

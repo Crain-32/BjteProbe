@@ -4,11 +4,11 @@ import java.util.List;
 
 /**
  * Which variants of an entity type a Java DSL source ranges over, its rows typed {@code U}: one {@link Variant} (a
- * relation's {@code a} steps), or a union of variants typed by a {@link Family} they share
+ * grammar's trace steps), or a union of variants typed by a {@link Family} they share
  * ({@link Family#union}). {@code RelationDef.of(variants)} binds a variable to them, which prints as the where
- * conjunct that narrows it in text: {@code s.format == "a"}, or an {@code or} of them.
+ * conjunct that narrows it in text: {@code s.grammar == "httpSecurity"}, or an {@code or} of them.
  *
- * @param <U> the rows, as Java sees them: {@code Step<AKind>}
+ * @param <U> the rows, as Java sees them: {@code TraceStep<SecurityEffect>}
  */
 public interface Variants<U> {
     /** The entity type whose rows these are. */

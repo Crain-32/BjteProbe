@@ -89,14 +89,6 @@ class BeanModelTest {
         Golden.assertMatches("queries/beans/" + fixture.name() + ".txt", QueryFile.run(scan, "beans.query"));
     }
 
-    /** injection.query: the shapes of fixture.injection, whose answers depend on how Spring creates and wires beans. */
-    @ParameterizedTest
-    @FixtureSource
-    void injectionShapesMatchGolden(Fixture fixture) {
-        scan = FixtureScan.of(fixture, true);
-        Golden.assertMatches("queries/injection/" + fixture.name() + ".txt", QueryFile.run(scan, "injection.query"));
-    }
-
     /** Security 5's @EnableWebSecurity is a @Configuration, so a class with only that is scanned; from 6.0 it isn't. */
     @ParameterizedTest
     @FixtureSource

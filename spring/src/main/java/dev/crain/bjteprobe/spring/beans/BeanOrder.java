@@ -125,7 +125,7 @@ public final class BeanOrder {
      * {@link #priorityOrdered} orders. Where it isn't known whether the object is {@code PriorityOrdered}, the order
      * keeps its value, UNKNOWN, saying why.
      */
-    public static Fact<Long> order(Bean bean, FactAccess facts) {
+    static Fact<Long> order(Bean bean, FactAccess facts) {
         Fact<Tri> priority = isPriorityOrdered(bean, facts);
         return switch (priority.value()) {
             case TRUE -> priority.<Long>withValue(null).withTruth(Tri.FALSE);
@@ -280,9 +280,9 @@ public final class BeanOrder {
         if (facts.scan().facet(CodeIndex.class).isEmpty()) {
             return unknown(new Evidence("the scan has no code index", bean.source()));
         }
-        CodeIndex index = facts.scan().require(CodeIndex.class);
-        MethodRef method = bean.factoryCode(index.hierarchy()).orElseThrow();
+        MethodRef method = bean.factoryMethod().get();
         Location at = location(method);
+        CodeIndex index = facts.scan().require(CodeIndex.class);
         Optional<Val> returned = Summaries.of(index).summary(method).flatMap(Summary::returned);
         if (returned.orElse(null) instanceof Val.Fn lambda) {
             // A lambda's or method reference's class implements only its interface, and carries no annotations.

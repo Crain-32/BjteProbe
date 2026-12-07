@@ -70,23 +70,15 @@ from bootDefaultChain c
 select c.configuration, c.index, c.kind, c.effect, c.applies
 -- 5 rows, complete: c.configuration | c.index | c.kind | c.effect | c.applies
 org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration | 0 | "Authorize" | "Authorize(EXPRESSIONS)" | FALSE
-    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration | 1 | "AnyRequest" | "AnyRequest" | FALSE
-    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration | 2 | "Access" | "Access(authenticated)" | FALSE
-    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration | 3 | "Authentication" | "Authentication(FORM_LOGIN)" | FALSE
-    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration | 4 | "Authentication" | "Authentication(HTTP_BASIC)" | FALSE
-    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
-
-from unmatchedRequest u
-select u.api, u.granted, u.reason
--- 2 rows, complete: u.api | u.granted | u.reason
-EXPRESSIONS | TRUE | "FilterSecurityInterceptor finds no attributes for it, a public invocation, which it lets through (rejectPublicInvocations is false)"
-    because FilterSecurityInterceptor finds no attributes for it, a public invocation, which it lets through (rejectPublicInvocations is false) @ o.s.s.w.a.i.FilterSecurityInterceptor
-MANAGER | TRUE | "RequestMatcherDelegatingAuthorizationManager abstains, and AuthorizationFilter lets a request with no decision through"
-    because RequestMatcherDelegatingAuthorizationManager abstains, and AuthorizationFilter lets a request with no decision through @ o.s.s.w.a.i.RequestMatcherDelegatingAuthorizationManager
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 
 from requestMatcherDefault d, trace s
 where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind == "REQUEST"

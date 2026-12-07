@@ -1,7 +1,0 @@
-assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")
-
-with domain spring, assumptions noTx {
-    from method m, m.calls c
-    where m == fixture.proxies.OrderService#place(..)
-    select c.target, proxied(c), advice(c)
-}

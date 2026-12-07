@@ -19,8 +19,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Builds Spring Boot jars and wars from a fixture's compiled classes and libraries, with the layouts Boot's build
- * plugins produce, without running them; also plain wars and zips. No loader classes are written: the engine never
- * runs an archive.
+ * plugins produce, without running them. No loader classes are written: the engine never runs an archive.
  */
 public final class SyntheticArchives {
     private static final long FIXED_TIME = 315532800000L; // 1980-01-01, as reproducible builds use
@@ -28,16 +27,12 @@ public final class SyntheticArchives {
     private SyntheticArchives() {
     }
 
-    /** The layout of a Boot archive {@link #bootArchive} writes: its launcher and its root directory. */
     public enum Layout {
         /** Boot 2.x to 3.1: {@code org.springframework.boot.loader.JarLauncher}. */
         CLASSIC_JAR("org.springframework.boot.loader.JarLauncher", "BOOT-INF/"),
-        /** Boot 3.2 and later: the launcher is in {@code org.springframework.boot.loader.launch}. */
+        /** Boot 3.2 and later: the launcher moved to {@code org.springframework.boot.loader.launch}. */
         LAUNCH_JAR("org.springframework.boot.loader.launch.JarLauncher", "BOOT-INF/"),
-        /**
-         * An executable war with the Boot 3.2 launcher; the servlet container's jars ({@code tomcat-embed*}) go to
-         * {@code WEB-INF/lib-provided}.
-         */
+        /** An executable war; the servlet container's jars go to {@code WEB-INF/lib-provided}. */
         WAR("org.springframework.boot.loader.launch.WarLauncher", "WEB-INF/");
 
         final String launcher;
@@ -49,7 +44,6 @@ public final class SyntheticArchives {
         }
     }
 
-    /** A variation on a Boot archive's usual contents, for {@link #bootArchive}. */
     public enum Option {
         /** Leave out {@code classpath.idx}, as archives built before Boot 2.3 do. */
         NO_INDEX,

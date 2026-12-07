@@ -45,16 +45,12 @@ class FunctionalHandlersTest {
         }
     }
 
-    /**
-     * Each route's patterns, by the method that handles it and its patterns' text, in row order; each route is one row
-     * (a route chained onto a built router, build().andRoute(..), isn't the builder's as well).
-     */
+    /** Each route's patterns, by the method that handles it and its patterns' text, in row order. */
     private static Map<String, Handler> routes(FixtureScan scan) {
         Map<String, Handler> routes = new LinkedHashMap<>();
         for (Handler handler : scan.relation(Handlers.HANDLER).values()) {
             if (handler.kind() == Kind.FUNCTIONAL) {
-                String key = String.join(",", handler.httpMethods()) + " " + String.join(",", handler.patterns());
-                assertThat(routes.put(key, handler)).as("one row for " + key).isNull();
+                routes.put(String.join(",", handler.httpMethods()) + " " + String.join(",", handler.patterns()), handler);
             }
         }
         return routes;
@@ -68,16 +64,14 @@ class FunctionalHandlersTest {
         List<String> expected = new java.util.ArrayList<>(List.of("GET /orders/{id}", "POST /orders/**", "GET /orders", "GET /orders-text",
                 "GET /catalog/items", "GET /public/routes/{id}", "POST,PUT /admin/routes", "DELETE /<?>", "GET /v2/orders", "GET /v2/search",
                 // fixture.routedcalls: a handler calling a @Transactional service.
-                "POST /routed/orders/{id}",
-                // RouterConfig#chainedRoutes: routes chained onto a built router.
-                "GET /chained/built", "GET /chained/and-route", "GET /chained/and", "GET /chained/nest/inner", "GET /chained/and-other"));
+                "POST /routed/orders/{id}"));
         if (fixture.bootMajor() == 4) {
             expected.add(3, "GET /orders/latest");
         }
         assertThat(routes.keySet()).containsExactlyInAnyOrderElementsOf(expected);
         assertThat(routes.values()).allSatisfy(route -> {
             assertThat(route.stack()).isEqualTo(Stack.SERVLET);
-            assertThat(route.bean().name()).isIn("orderRoutes", "staticRoutes", "routedOrders", "chainedRoutes");
+            assertThat(route.bean().name()).isIn("orderRoutes", "staticRoutes", "routedOrders");
             // Always the PathPattern dialect: MVC's router functions parse with a PathPatternParser whatever MVC matches with.
             assertThat(route.request().alternatives()).allSatisfy(alternative -> assertThat(alternative.dialect().kind())
                     .isEqualTo(PathDialect.Kind.PATH_PATTERN));
@@ -224,8 +218,7 @@ class FunctionalHandlersTest {
         scan = FixtureScan.of(fixture, "reactive");
         Map<String, Handler> routes = routes(scan);
         assertThat(routes.keySet()).containsExactlyInAnyOrder("GET /rx-orders/{id}", "POST /rx-orders/**", "GET /rx-orders-json", "GET /rx-ping",
-                "GET /rx-static/items", "GET /rx-static/search", "DELETE /rx-items/{id}", "GET /rx-chained/built", "GET /rx-chained/and-route",
-                "GET /rx-chained/nest/{*rest}");
+                "GET /rx-static/items", "GET /rx-static/search", "DELETE /rx-items/{id}");
         assertThat(routes.values()).allSatisfy(route -> assertThat(route.stack()).isEqualTo(Stack.REACTIVE));
         // accept(TEXT_PLAIN).negate() asks for a header, not a path: the request stays exact.
         assertThat(routes.get("DELETE /rx-items/{id}").request().exact()).isTrue();

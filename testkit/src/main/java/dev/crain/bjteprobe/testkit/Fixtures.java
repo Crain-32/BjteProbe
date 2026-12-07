@@ -15,7 +15,6 @@ import java.util.TreeMap;
 
 /** The fixture matrix handed to a module's tests by the {@code bjteprobe.fixture-consumer} plugin. */
 public final class Fixtures {
-    /** The system property that lists the fixture manifests, separated by the path separator. */
     public static final String PROPERTY = "bjteprobe.fixtures";
 
     private static volatile List<Fixture> all;
@@ -42,7 +41,6 @@ public final class Fixtures {
         return fixtures;
     }
 
-    /** The fixture {@code name}; a {@link NoSuchElementException} if there is none. */
     public static Fixture named(String name) {
         return all().stream()
                 .filter(fixture -> fixture.name().equals(name))

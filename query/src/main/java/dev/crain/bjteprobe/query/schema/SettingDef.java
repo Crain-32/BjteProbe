@@ -17,7 +17,6 @@ import java.util.function.Function;
  * text would ({@link #write}) for the Java DSL.
  */
 public final class SettingDef<V> {
-    /** Reads a setting's value from what a {@code with} block writes. */
     @FunctionalInterface
     public interface Reader<V> {
         /** The value {@code written} sets; throws {@link IllegalArgumentException} saying what is wrong. */

@@ -62,10 +62,7 @@ public final class FlowSearch {
      */
     public static final int FLOW_DEPTH = 16;
 
-    /**
-     * How the value at the end relates to the subject: {@code DIRECT}, a copy of it; {@code DERIVED}, computed from it;
-     * {@code CUT}, seen only among the sources of a value the analysis cut.
-     */
+    /** How the value at the end relates to the subject: a copy of it, computed from it, or seen only past a cut. */
     public enum Kind { DIRECT, DERIVED, CUT }
 
     /** What a flow follows. */
@@ -99,7 +96,7 @@ public final class FlowSearch {
 
     /**
      * A sink given as parameters: values entering method {@code method} by its parameter {@code index} (from 0, not
-     * counting {@code this}) as a call's arguments. {@link #method} says which methods have any, for finding the calls.
+     * counting {@code this}) as a call's arguments. {@code methods} says which methods have any, for finding the calls.
      */
     public interface SinkParameters {
         Tri matches(MethodRef method, int index);
@@ -191,8 +188,8 @@ public final class FlowSearch {
      * the call resolver says it may run, and whether a model or summary answers it. {@code handlers} are what a
      * dispatcher runs in their place (a JDK proxy's {@code InvocationHandler#invoke}): the call reaches them, as a sink
      * or on the way below a source, though no summary answers it with them. {@code ambiguous} says why the targets and
-     * handlers are each only possibly run. {@code empty}: the call runs none of the application's methods (the
-     * resolver knows nothing fills its receiver); {@code gaveUp}: the class hierarchy didn't list what it may run.
+     * handlers are each only possibly run. {@code empty}: the call runs none of the application's methods (Spring
+     * injects nothing into its receiver); {@code gaveUp}: the class hierarchy didn't list what it may run.
      */
     public record CallSite(MethodRef in, Invocation invocation, List<MethodRef> targets, boolean answered, List<MethodRef> handlers,
             Optional<String> ambiguous, boolean branch, Optional<CallResolver.Empty> empty, Optional<CallResolver.GaveUp> gaveUp) {
@@ -288,11 +285,7 @@ public final class FlowSearch {
     /** Methods indexed by each thread, for tests and measurement ({@link #indexedByThisThread()}). */
     private static final ThreadLocal<long[]> INDEXED_BY_THREAD = ThreadLocal.withInitial(() -> new long[1]);
 
-    /**
-     * A search over {@code methods}, with calls answered by {@code summaries}.
-     *
-     * @param methods the methods to analyse: where sinks are looked for, and the callers a value is followed up through
-     */
+    /** @param methods the methods to analyse: where sinks are looked for, and the callers a value is followed up through */
     public FlowSearch(Summaries summaries, List<MethodRef> methods) {
         this.summaries = summaries;
         this.methods = methods.stream().distinct().sorted().toList();
@@ -698,9 +691,9 @@ public final class FlowSearch {
         List<Match> matches = new ArrayList<>();
         Set<MethodRef> seen = new HashSet<>();
         if (dispatch.empty().isPresent()) {
-            // Nothing fills the receiver (the dispatch lists no method), so the call runs none of the application's
-            // methods: no target is a match. The method it names is one only as far as an object the scan doesn't read
-            // (a library's) may fill the receiver: UNKNOWN, with the dispatch's reason.
+            // Spring injects nothing into the receiver (targets(c) is []), so the call runs none of the application's
+            // methods: no target is a match. The method it names is one only as far as a bean the scan doesn't read (a
+            // library's) may fill the point: UNKNOWN, with targets(c)'s reason.
             Tri through = named.and(dispatch.empty().get().named());
             if (through != Tri.FALSE) {
                 matches.add(new Match(invocation.method(), through, false, Optional.of(dispatch.empty().get().why())));
@@ -710,8 +703,8 @@ public final class FlowSearch {
         if (named != Tri.FALSE && !targets.contains(invocation.method())) {
             // The method the code names, not one it may run (an interface's): the call is surely a call of it, so its
             // row is as sure as the match, with no note. Where it is also one the call may run (a call on a concrete
-            // class whose subclass is another candidate), it is labelled as that candidate, below: Lamp#shine runs
-            // only where a Lamp object serves the call.
+            // class whose subclass is another bean), it is labelled as that candidate, below: Lamp#shine runs only
+            // where the Lamp bean serves the call.
             matches.add(new Match(invocation.method(), named, false, Optional.empty()));
             seen.add(invocation.method());
         }
@@ -780,7 +773,7 @@ public final class FlowSearch {
      * Where a value came from, with a source: the source method (one a call names, or one it may run), whether it is
      * that result itself or computed from it, how sure, and the call's note where the method is one of several
      * candidates. {@code named}: matched as the method the call names (or a parameter), not one only among its targets.
-     * Also the notes of calls the resolver says run nothing that the value passed through (UNKNOWN).
+     * Also the notes of calls Spring's choice makes run nothing that the value passed through (UNKNOWN).
      */
     private record From(MethodRef method, Kind kind, Tri truth, List<Note> notes, boolean named, List<Site> route) {
         From {
@@ -804,7 +797,7 @@ public final class FlowSearch {
             return new From(method, kind, truth, notes, named, all);
         }
 
-        /** This, through a call that runs nothing unless library code fills its receiver: UNKNOWN, with its note. */
+        /** This, through a call that runs nothing unless a library bean fills its receiver: UNKNOWN, with its note. */
         From through(Note note) {
             List<Note> all = new ArrayList<>(notes);
             if (!all.contains(note)) {
@@ -1062,8 +1055,8 @@ public final class FlowSearch {
                 } else if (chosen.get(i).truth() != Tri.TRUE && occurrence.truth() == Tri.TRUE
                         && chosen.stream().filter(other -> java.util.Objects.equals(other.source(), occurrence.source())
                                 && other.route().equals(occurrence.route())).count() == 1) {
-                    // The same source read surely in a later group (q.get() beside empty.get(), whose receiver
-                    // nothing fills) keeps its sure row.
+                    // The same source read surely in a later group (q.get() beside empty.get(), whose receiver Spring
+                    // injects nothing into) keeps its sure row.
                     chosen.set(i, occurrence);
                 }
             }
@@ -1166,8 +1159,8 @@ public final class FlowSearch {
         }
 
         /**
-         * Where a value comes out of a call the resolver says runs nothing ({@link CallSite#empty}), that call's
-         * note: anything computed by it exists only if an object the scan doesn't read fills the receiver.
+         * Where a value comes out of a call Spring's choice makes run nothing ({@link CallSite#empty}), that call's
+         * note: anything computed by it exists only if a bean the scan doesn't read fills the receiver.
          */
         private Optional<Note> empty(MethodRef named, Site site) {
             return bySite.getOrDefault(site, List.of()).stream().filter(candidate -> candidate.invocation().method().equals(named))
@@ -1218,8 +1211,8 @@ public final class FlowSearch {
             /** Occurrences of one value read: a place's occurrences of one group are each reported there. */
             private int groups;
             /**
-             * The notes of the calls the resolver says run nothing that the value being read is an input of: what
-             * is found inside comes out only if a library's object fills the receiver, UNKNOWN.
+             * The notes of the calls Spring's choice makes run nothing that the value being read is an input of: what
+             * is found inside comes out only if a library's bean fills the receiver, UNKNOWN.
              */
             private final Deque<Note> through = new ArrayDeque<>();
 
@@ -1306,7 +1299,7 @@ public final class FlowSearch {
                     case Val.OneOf oneOf -> oneOf.options().forEach(option -> visit(option, at, kind, declared, holders));
                     case Val.Fn fn -> fn.captured().forEach(captured -> visit(captured, at, Kind.DERIVED, Optional.empty(), holders));
                     case Val.Opaque opaque -> sources(opaque.sources(), at, Kind.DERIVED);
-                    // A domain's value is computed from its sources, as an opaque one is: dataflow doesn't read it.
+                    // An area's value is computed from its sources, as an opaque one is: dataflow doesn't read it.
                     case Val.Domain domain -> sources(domain.sources(), at, Kind.DERIVED);
                     case Val.Cut cut -> {
                         sources(cut.sources(), at, Kind.CUT);
@@ -1497,7 +1490,7 @@ public final class FlowSearch {
                         call.receiver().ifPresent(inputs::add);
                         inputs.addAll(call.args());
                         List<From> derived = first(inputs.stream().map(this::sourced), Optional.of(Kind.DERIVED));
-                        // Computed by a call that runs nothing unless a library's object fills its receiver.
+                        // Computed by a call that runs nothing unless a library's bean fills its receiver.
                         Optional<Note> empty = empty(call.method(), call.site());
                         yield empty.isEmpty() ? derived : derived.stream().map(one -> one.through(empty.get())).toList();
                     }
@@ -1575,8 +1568,7 @@ public final class FlowSearch {
 
             /**
              * A call's result whose declared type's arguments hold the subject ({@code List<Order>}, {@code Optional<Order>},
-             * {@code CompletableFuture<Order>}): its elements, {@code at[]}, where the call itself says no more (its
-             * method isn't analysed).
+             * {@code Mono<Order>}): its elements, {@code at[]}, where the call itself says no more (its method isn't analysed).
              */
             private void elements(Val.Call call, String at, Kind kind) {
                 Optional<GenericType> generic = summaries.genericReturnType(call.method());

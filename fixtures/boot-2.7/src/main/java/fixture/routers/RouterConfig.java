@@ -48,19 +48,4 @@ public class RouterConfig {
                 .andNest(path("/v2"), route(GET("/orders"), orders::list)
                         .andRoute(GET("/search").and(param("q", "all")), orders::list));
     }
-
-    /**
-     * Routes chained onto a built router: build() makes the RouterFunction, and each call after it adds one route, as
-     * Spring maps it: andRoute(..), and(..), andNest(..) and andOther(..), one row each.
-     */
-    @Bean
-    public RouterFunction<?> chainedRoutes(OrderHandler orders) {
-        return route()
-                .GET("/chained/built", orders::list)
-                .build()
-                .andRoute(GET("/chained/and-route"), orders::list)
-                .and(route(GET("/chained/and"), orders::list))
-                .andNest(path("/chained/nest"), route(GET("/inner"), orders::list))
-                .andOther(route(GET("/chained/and-other"), orders::list));
-    }
 }

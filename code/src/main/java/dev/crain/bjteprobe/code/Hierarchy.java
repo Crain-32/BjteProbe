@@ -36,8 +36,7 @@ public interface Hierarchy {
      * one, or beside a package-private one of another package, is passed over.
      * Where the scan can't resolve the call (its class is missing), the first method that isn't private or static is
      * taken, as for a public method.
-     * Empty if what runs is abstract, several default methods are equally specific, or a type the selection needs is
-     * missing.
+     * Empty if what runs is abstract, or a type the selection needs is missing.
      */
     Optional<MethodInfo> dispatch(TypeName runtimeType, MethodRef named);
 
@@ -55,9 +54,9 @@ public interface Hierarchy {
 
     /**
      * The type arguments {@code type} gives to its generic supertype {@code generic}, following type variables
-     * through intermediate supertypes: for {@code class Scores extends Base<String>} and
-     * {@code class Base<K> implements Map<K, Integer>}, {@code typeArguments(Scores, Map)} is
-     * {@code [String, Integer]}. Empty when {@code generic} is not a supertype, or is reached only raw.
+     * through intermediate supertypes: for {@code class UserRepo extends Base<User>} and
+     * {@code class Base<T> implements CrudRepository<T, Long>}, {@code typeArguments(UserRepo, CrudRepository)} is
+     * {@code [User, Long]}. Empty when {@code generic} is not a supertype, or is reached only raw.
      */
     Optional<List<GenericType>> typeArguments(TypeName type, TypeName generic);
 

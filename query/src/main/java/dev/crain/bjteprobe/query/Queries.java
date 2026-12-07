@@ -136,7 +136,7 @@ public final class Queries {
 
     /**
      * Loads what the first statement in a JVM would otherwise load: the installed schema (every provider's domains,
-     * relations, functions and types, which can be over a thousand classes), the parser and the checker.
+     * relations, functions and types, ~1,260 classes once the spring domain is installed), the parser and the checker.
      * A REPL calls it at start-up and a CLI before its first query, so that statement costs what later ones do. It
      * reads no scan, and calling it again costs nothing. It is an explicit call, rather than a pre-load at scan creation
      * or on each domain's first use.
@@ -158,11 +158,10 @@ public final class Queries {
 
     /**
      * A prime of {@code scan}: builds what a statement inside {@code with <settings> { ... }}, assuming
-     * {@code assumptions}, would build on first use, for each domain that has a {@link Primer} (say, a call-site
-     * index, a model of the program's objects, and {@code m.callers}' index), so a statement run after it finds them
-     * ready.
-     * {@code settings} is a {@code with}'s setting list ({@code domain acme, flowDepth 32}) and {@code assumptions} a
-     * list of assumptions ({@code flags("prod"), config closed}), each blank for none: what a front end's
+     * {@code assumptions}, would build on first use, for each domain that has a {@link Primer} (the spring domain: its
+     * call-site index, beans and advice, and {@code m.callers}' index), so a statement run after it finds them ready.
+     * {@code settings} is a {@code with}'s setting list ({@code domain spring, flowDepth 32}) and {@code assumptions} a
+     * list of assumptions ({@code profiles("prod"), config closed}), each blank for none: what a front end's
      * {@code --with} and {@code --assume} say. Nothing runs until {@link Prime#start()} or {@link Prime#run()}; with no
      * prime, nothing is built ahead. Throws {@link QueryException} where the settings or assumptions don't check.
      * A generic hook filled by the domains' {@link Primer}s.

@@ -52,8 +52,8 @@ import java.util.Optional;
  * <pre>
  * expression  = logicalOr [ "=" logicalOr | "?:" expression | "?" expression ":" expression ]
  * logicalOr   = logicalAnd { ("or" | "||") logicalAnd }
- * logicalAnd  = relational { ("and" | "&amp;&amp;") relational }
- * relational  = sum [ ("==" | "!=" | "&lt;" | "&lt;=" | ">" | ">=" | "instanceof" | "matches" | "between") sum ]
+ * logicalAnd  = relational { ("and" | "&&") relational }
+ * relational  = sum [ ("==" | "!=" | "<" | "<=" | ">" | ">=" | "instanceof" | "matches" | "between") sum ]
  * sum         = product { ("+" | "-") product | "++" product }
  * product     = power { ("*" | "/" | "%") power }
  * power       = unary "^" unary | unary [ "++" | "--" ]

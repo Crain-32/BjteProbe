@@ -24,11 +24,11 @@ import java.util.Optional;
  * and {@code ===} the node (one of the symbol's spellings in this scan).
  */
 public final class CodeMatchers {
-    /** {@code t == Runnable}, {@code t === com.acme.Orders}. */
+    /** {@code t == Repository}, {@code t === com.acme.Orders}. */
     public static final Matcher<TypeName, TypeSym> TYPE = Matcher.of(CodeTypes.TYPE, Builtins.TYPE_REF, CodeMatchers::type);
 
     /**
-     * {@code m == Runnable#run(..)}: a method with that name and parameters on the type or a subtype (an
+     * {@code m == Repository#findById(..)}: a method with that name and parameters on the type or a subtype (an
      * override or implementation); {@code ===}: on exactly that type.
      */
     public static final Matcher<MethodRef, MemberRef.Method> METHOD = Matcher.of(CodeTypes.METHOD, Builtins.METHOD_REF,

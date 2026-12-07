@@ -110,19 +110,6 @@ class SecurityDefaultsTest {
         Golden.assertMatches("queries/security-defaults/" + fixture.name() + ".txt", QueryFile.run(scan, "security-defaults.query"));
     }
 
-    /**
-     * The conditional defaults application: a chain bean, a GrantedAuthorityDefaults bean and (6.5) a
-     * PathPatternRequestMatcher.Builder bean whose conditions are off count for nothing: Boot's default chain applies,
-     * the role prefix is ROLE_, and requestMatchers(String) builds Mvc matchers.
-     */
-    @ParameterizedTest
-    @FixtureSource
-    void conditionalDefaultsMatchGolden(Fixture fixture) {
-        scan = FixtureScan.of(fixture, "conditionaldefaults");
-        Golden.assertMatches("queries/security-defaults/" + fixture.name() + "-conditionaldefaults.txt",
-                QueryFile.run(scan, "security-defaults.query"));
-    }
-
     /** 5.7 builds no matcher from strings; 6.5 decides from the servlets (Mvc for Boot's single DispatcherServlet); 7 always PathPattern. */
     @ParameterizedTest
     @FixtureSource

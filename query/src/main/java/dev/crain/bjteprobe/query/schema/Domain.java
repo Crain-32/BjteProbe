@@ -6,13 +6,13 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * A domain: a namespace a module's area registers its names under, such as {@code acme.items} or {@code acme.paths}.
- * A query brings it in with a setting, {@code with domain acme { ... }}; only the built-ins are in scope without
- * one. Its path's first part is the namespace that bundles every area under it: {@code with domain acme} brings in
- * {@code acme.items}, {@code acme.paths} and the rest, and {@code with domain acme.items} that one area.
+ * A domain: a namespace a module's area registers its names under, such as {@code spring.beans} or {@code spring.web}.
+ * A query brings it in with a setting, {@code with domain spring { ... }}; only the built-ins are in scope without
+ * one. Its path's first part is the namespace that bundles every area under it: {@code with domain spring} brings in
+ * {@code spring.beans}, {@code spring.web} and the rest, and {@code with domain spring.beans} that one area.
  *
  * <p>When two domains in scope register one name, a query qualifies it with the area's path or the trailing parts of
- * it, the last one alone where that is unique: {@code paths.matches(p, q)}, {@code acme.paths.matches(p, q)}.
+ * it, the last one alone where that is unique: {@code web.covers(p, q)}, {@code spring.web.covers(p, q)}.
  */
 public record Domain(String path) implements Comparable<Domain> {
     public Domain {
@@ -29,7 +29,7 @@ public record Domain(String path) implements Comparable<Domain> {
         return List.of(path.split("\\."));
     }
 
-    /** The namespace that bundles this area: the first part of its path ({@code acme}). */
+    /** The namespace that bundles this area: the first part of its path ({@code spring}). */
     public String bundle() {
         return parts().getFirst();
     }
@@ -39,17 +39,14 @@ public record Domain(String path) implements Comparable<Domain> {
         return path.equals(written) || path.startsWith(written + ".");
     }
 
-    /**
-     * Whether {@code qualifier} names this domain: its path, or the trailing parts of it ({@code paths} for
-     * {@code acme.paths}).
-     */
+    /** Whether {@code qualifier} names this domain: its path, or the trailing parts of it ({@code web} for {@code spring.web}). */
     public boolean qualifiedBy(String qualifier) {
         return path.equals(qualifier) || path.endsWith("." + qualifier);
     }
 
     /**
      * The shortest qualifier that names this domain and none of {@code others}: its last part where that is unique
-     * ({@code paths}), else more of its path ({@code acme.paths}).
+     * ({@code web}), else more of its path ({@code spring.web}).
      */
     public String qualifier(Collection<Domain> others) {
         List<String> parts = parts();

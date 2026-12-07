@@ -510,8 +510,8 @@ public final class Evaluator {
         private final Map<Rows<?>, Map<Object, Map<Attr<?, ?>, Set<Object>>>> shared = Evaluator.this.shared;
         /**
          * The diagnostics a read of a partitioned relation's rows shows ({@link #shown}), by the rows and then the values
-         * its filters allow of the shared attributes: a statement that reads {@code step} once per chain, each read
-         * narrowed to one format, works them out once.
+         * its filters allow of the shared attributes: a statement that reads {@code trace} once per chain, each read narrowed
+         * to one grammar, works them out once.
          */
         private final Map<Rows<?>, Map<List<List<Map<Attr<?, ?>, Set<Object>>>>, List<Diagnostic>>> kept = Evaluator.this.kept;
         /** What the statement read: partial when anything it read may be missing rows. */
@@ -849,10 +849,9 @@ public final class Evaluator {
         /**
          * {@code rows}, sorted, with a row labelled UNKNOWN where its place among the rows tied with it on every key
          * before a partially ordered one isn't known: the key's values for it and one of them are undetermined
-         * ({@link PartialOrder#undetermined}), which the evidence says. Objects of
-         * equal order may be listed by where they are registered, and those from different classes UNKNOWN, since
-         * a registration order the scan doesn't know decides between them. Rows are tied when every earlier key puts
-         * them together:
+         * ({@link PartialOrder#undetermined}), which the evidence says. Beans of
+         * equal order are listed by where they are registered, and those from different classes are UNKNOWN, since
+         * Spring's registration order decides between them. Rows are tied when every earlier key puts them together:
          * equal values, both undetermined, or both without a value. A key with no partial order leaves no two of its values
          * undetermined, so its position is skipped: the pairs are compared only where a partial order can answer, and an
          * orderedBy over Ints or strings stays linear.
@@ -956,7 +955,7 @@ public final class Evaluator {
 
         /**
          * TRUE if a row is TRUE; FALSE only if there are no rows and every relation this {@code exists} read (itself, or
-         * through what it calls) was complete, where it read: a read restricted to one partition (one chain) is as
+         * through what it calls) was complete, where it read: a read restricted to one partition (one trace chain) is as
          * complete as that partition. What the rest of the statement read doesn't decide it, but its reads still make
          * the statement's completeness.
          *
@@ -1070,7 +1069,7 @@ public final class Evaluator {
         }
 
         /**
-         * The bucket of an outer value that looks something up (a keyed call's argument such as {@code e.pattern}), or
+         * The bucket of an outer value that looks something up (a keyed call's argument such as {@code m.request}), or
          * null to bind every row. The call reads it for any row it is made for, so
          * reading it here once more changes nothing, unless no row would have reached the call: so where reading it
          * reported anything the statement hadn't reported yet (its completeness, the innermost exists's, a diagnostic, a
@@ -1145,7 +1144,7 @@ public final class Evaluator {
 
         /**
          * A source's rows. For a relation read restricted to one partition (the value its rows' partition key must
-         * equal), what it may be missing is that partition's: a relation partial in one chain is complete for a
+         * equal), what it may be missing is that partition's: a relation partial in one trace chain is complete for a
          * read of another. A read narrowed to the partitions' heads, or to partitions with some values of an attribute
          * they share, is as complete as those ({@link Levels}).
          */
@@ -1275,12 +1274,12 @@ public final class Evaluator {
          * one about the relation as a whole, and each one about some partitions ({@link Rows.Partitions#about}) where
          * the read may keep a row of one of them. That is where the partition's values of the attributes the partitions
          * share ({@link RelationDef#sharing}) may satisfy some alternative of every filter, as {@link #completeness}
-         * reads them, but on those attributes alone: a read narrowed to some formats ({@code s.format ==
-         * "a"}) shows those formats' chains' problems, and no other's, so a statement shows only the
-         * problems of the formats it reads. Where that can't be told it shows them: a read with no such filter, a
+         * reads them, but on those attributes alone: a read narrowed to some grammars ({@code s.grammar ==
+         * "httpSecurity"}) shows those grammars' chains' problems, and no other's, so a statement shows only the
+         * problems of the grammars it reads. Where that can't be told it shows them: a read with no such filter, a
          * value that can't be determined, a partition with no rows or with a value that can't be.
          * <p>
-         * Only the attributes the partitions share narrow, not the key ({@code s.chain == c.chain}) nor the head or
+         * Only the attributes the partitions share narrow, not the key ({@code s.root == c.root}) nor the head or
          * scope. What a statement's relations, functions and attributes read besides its own reads adds the problems
          * they declare ({@link #declared}).
          * <p>
@@ -1338,17 +1337,17 @@ public final class Evaluator {
          * Adds the problems of the partitions the statement's relations, functions and attributes declare they read
          * ({@link Reads}, {@link Uses}): each one about such a partition (its rows' value of the shared attribute is
          * one declared, or can't be told), and each one about the relation as a whole, as a read narrowed to those
-         * values shows ({@link #shown}). {@code f("x") > f("y")} reads the {@code b} chains, so a
-         * statement that calls {@code f} shows their problems, whatever formats its own {@code step} reads name: a
-         * relation or function declares the formats it reads, and a statement shows them, through definitions too. A
+         * values shows ({@link #shown}). {@code role("ADMIN") > role("USER")} reads the {@code authority} chains, so a
+         * statement that compares roles shows their problems, whatever grammars its own {@code trace} reads name: a
+         * relation or function declares the grammars it reads, and a statement shows them, through definitions too. A
          * declaration of the receivers' own partitions adds nothing: the read that bound the receiver shows them. The
          * rows read change nothing else: the statement's rows and completeness are what it read itself.
          * <p>
-         * It reads the declared relation's rows as the statement would, so a statement that reads only a relation
-         * {@code r} that declares it reads {@code step} makes the scan's {@code step} relation, every format's
-         * chains, once: a fresh JVM's first {@code from r x} went from 0.41 s to 1.33 s on a four-service corpus. Not
-         * done: extracting a relation's partitions by the shared attribute's value (a strategy per format), so that one
-         * format's chains' problems would need only that format's chains.
+         * It reads the declared relation's rows as the statement would, so a statement that reads only {@code handler}
+         * makes the scan's {@code trace} relation, every grammar's chains, once: a fresh JVM's first
+         * {@code from handler h}, on a four-service Spring Security corpus, 0.41 s to 1.33 s. Not done: extracting a
+         * relation's partitions by the shared attribute's value (a strategy per grammar), so that the router chains'
+         * problems would need only the router chains.
          */
         void declared(Plan.Query query) {
             for (Reads reads : Uses.of(schema, query)) {
@@ -1668,18 +1667,17 @@ public final class Evaluator {
          * tests). {@code missing} for a value that doesn't exist, with nothing in doubt, which equals nothing:
          * <ul>
          *   <li>an element past the end of a list that has a value ({@code x[5]} of a list of two);</li>
-         *   <li>a call whose function says it has no value (a FALSE fact), its library present:
-         *   {@code sizeOf(i.class)} for a class that isn't {@code Sized}. A function whose library is absent from the
-         *   classpath has no value too, but compares as UNKNOWN in the query, and {@code !f(x)} turns no value into
-         *   UNKNOWN;</li>
-         *   <li>a qualified attribute on a row that is definitely another annotation ({@code a.@Audited.level} on a
-         *   {@code @Logged} row), or a variant's attribute on a row of a variant the read doesn't list
-         *   ({@code s.*a.mode} on a {@code b} step);</li>
+         *   <li>a call whose function says it has no value (a FALSE fact), its library present: {@code getOrder(b.class)} for
+         *   a class that isn't {@code Ordered}. A function whose library is absent from the classpath has no value too, but
+         *   compares as UNKNOWN in the query, and {@code !f(x)} turns no value into UNKNOWN;</li>
+         *   <li>a qualified attribute on a row that is definitely another annotation ({@code a.@PreFilter.filterTarget} on a
+         *   {@code @PostFilter} row), or a variant's attribute on a row of a variant the read doesn't list
+         *   ({@code s.*httpSecurity.anchorType} on a {@code serverHttpSecurity} step);</li>
          *   <li>an attribute, element, slice, {@code type(..)} or {@code str(..)} of a missing value.</li>
          * </ul>
          * Its fact keeps the label of what it was read from, saying why, rather than the FALSE that drops a row where the
-         * value is selected. An undetermined value isn't missing, nor is one a reading leaves out ({@code mode} on an
-         * {@code a} step of a kind it doesn't read), which compares as UNKNOWN.
+         * value is selected. An undetermined value isn't missing, nor is one a reading leaves out ({@code matcherKind} on an
+         * {@code Access} step), which compares as UNKNOWN.
          */
         private record Operand(Fact<?> fact, boolean missing) {
         }

@@ -4,15 +4,12 @@ import java.util.Optional;
 import java.util.SortedSet;
 
 /**
- * One place classes and resources come from: a class directory, a jar, or a part of an executable archive such as
+ * One place classes and resources come from: a class directory, a jar, or a part of a Boot archive such as
  * {@code BOOT-INF/classes}. Names are paths inside the source with {@code /}; class names are internal names
- * ({@code com/acme/Greeter}).
+ * ({@code fixture/web/GreetingController}).
  */
 public interface ClassSource {
-    /**
-     * A machine-independent name, used in locations: a jar's file name ({@code acme-lib-1.4.2.jar}), or a path
-     * inside the archive for a part of one ({@code BOOT-INF/classes}, {@code BOOT-INF/lib/acme-lib-1.4.2.jar}).
-     */
+    /** A machine-independent name, used in locations: {@code spring-core-5.3.31.jar}, {@code BOOT-INF/classes}. */
     String name();
 
     Origin origin();

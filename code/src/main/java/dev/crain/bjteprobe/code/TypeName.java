@@ -1,7 +1,7 @@
 package dev.crain.bjteprobe.code;
 
 /**
- * A class or interface, by binary name: {@code java.util.Map$Entry}, {@code com.acme.Greeter}.
+ * A class or interface, by binary name: {@code java.util.Map$Entry}, {@code fixture.web.GreetingController}.
  * Nested types keep their {@code $}, so a name maps to exactly one class file.
  */
 public record TypeName(String binaryName) implements Comparable<TypeName> {

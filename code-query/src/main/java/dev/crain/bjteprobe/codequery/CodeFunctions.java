@@ -41,7 +41,7 @@ public final class CodeFunctions {
      * path reaches one where application code on it calls it. {@code reaches(m, m)} is TRUE only through a cycle.
      *
      * <p>Outside every domain the calls are dispatched by the class hierarchy ({@link dev.crain.bjteprobe.code.calls.CallGraph}); under a domain
-     * that contributes a {@link DispatchContributor} (one that knows which object a field holds), by that domain. What
+     * that contributes a {@link DispatchContributor} (the spring domain's {@code targets(c)}), by that domain. What
      * {@code a} reaches is walked once per scan, start, and dispatch in scope with what it reads
      * ({@link DispatchContributor#key}), and each {@code b} tested against it, so a join over {@code b} doesn't walk
      * again.

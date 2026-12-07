@@ -5,10 +5,6 @@ import dev.crain.bjteprobe.code.MethodInfo;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.TypeInfo;
 import dev.crain.bjteprobe.code.TypeName;
-import dev.crain.bjteprobe.code.ir.Block;
-import dev.crain.bjteprobe.code.ir.Body;
-import dev.crain.bjteprobe.code.ir.Expr;
-import dev.crain.bjteprobe.code.ir.Stmt;
 import dev.crain.bjteprobe.code.annotations.Annotated;
 import dev.crain.bjteprobe.code.annotations.Merged;
 import dev.crain.bjteprobe.code.annotations.MergedAnnotations;
@@ -30,8 +26,6 @@ import dev.crain.bjteprobe.spring.annotations.MergedAnnotation;
 import dev.crain.bjteprobe.spring.annotations.SpringAnnotations;
 import dev.crain.bjteprobe.spring.beans.Bean;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
-import dev.crain.bjteprobe.spring.beans.Enabled;
-import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.environment.ConfigFacts;
 import dev.crain.bjteprobe.spring.environment.Property;
 import dev.crain.bjteprobe.spring.environment.PropertyKey;
@@ -58,7 +52,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.Function;
 
 /**
  * The {@code handler} relation's annotated rows: every method Spring's {@code RequestMappingHandlerMapping} maps, for
@@ -157,77 +150,29 @@ public final class Handlers {
                         ? PathMatching.mvcDialects(extraction) : PathMatching.webfluxDialects(extraction));
                 List<Fact<List<Part>>> stackPaths;
                 if (stack.value() == Stack.SERVLET) {
-                    if (servletPaths == null) {
-                        servletPaths = servletPaths(extraction);
-                        refusedServletPaths(extraction);
-                    }
+                    servletPaths = servletPaths == null ? servletPaths(extraction) : servletPaths;
                     stackPaths = servletPaths;
                 } else {
                     stackPaths = List.of(Fact.of(List.of()));
                 }
                 List<Fact<Optional<PathPrefix>>> choices = prefixChoices(type, stack.value(), prefixes, extraction);
                 Fact<?> label = label(bean, stack, handler.withTruth(handler.value() == Tri.TRUE ? handler.truth() : Tri.UNKNOWN));
-                Tri enabled = Enabled.of(bean.value(), extraction, List.of()).value();
-                for (Mapped method : methods(type, index, ref -> annotations.findAny(new Annotated.OnMethod(ref), requestMapping,
-                        MergedAnnotations.Search.TYPE_HIERARCHY))) {
+                for (MethodInfo method : methods(type, index)) {
+                    Optional<Merged> methodMapping = annotations.findAny(new Annotated.OnMethod(method.ref()), requestMapping,
+                            MergedAnnotations.Search.TYPE_HIERARCHY);
+                    if (methodMapping.isEmpty()) {
+                        continue;
+                    }
                     for (Fact<PathDialect> dialect : stackDialects) {
                         for (Fact<Optional<PathPrefix>> choice : choices) {
                             for (Fact<List<Part>> servletPath : stackPaths) {
-                                Handler row = row(bean.value(), type, stack.value(), method.invoked().ref(), typeMapping, method.mapping(),
-                                        dialect.value(), choice.value(), servletPath.value(), rules);
+                                Handler row = row(bean.value(), type, stack.value(), method.ref(), typeMapping, methodMapping.get(), dialect.value(),
+                                        choice.value(), servletPath.value(), rules);
                                 extraction.add(HANDLER, label(label, dialect, choice, servletPath).withValue(row));
-                                // Refused whichever servlet path applies: the readings are alternatives, the pattern the same.
-                                refusedPatterns(extraction, row, dialect.value(), label(label, dialect, choice).truth().and(enabled));
                             }
                         }
                     }
                 }
-            }
-        }
-    }
-
-    /**
-     * A pattern PathPatternParser rejects: {@code **} or a capture of the rest ({@code {*rest}}) before the end
-     * ("No more pattern data allowed after {*...} or ** pattern element"), which stops the application when Spring
-     * registers the mapping ({@code STARTUP_REFUSED}). Framework 5.3 combines a class's {@code /cls/**} with a method's
-     * {@code /m} into such a pattern; 6.0 on doesn't.
-     */
-    private static void refusedPatterns(Extraction extraction, Handler row, PathDialect dialect, Tri reached) {
-        if (dialect.kind() != PathDialect.Kind.PATH_PATTERN) {
-            return;
-        }
-        for (String pattern : row.patterns()) {
-            String[] segments = pattern.split("/", -1);
-            for (int i = 0; i < segments.length - 1; i++) {
-                if (segments[i].equals("**") || segments[i].startsWith("{*")) {
-                    StartupRefused.of(reached, "The mapping " + pattern + " of " + render(row.method()), "PathPatternParser rejects " + segments[i]
-                            + " before the end of a pattern (PatternParseException: No more pattern data allowed after {*...} or ** pattern element)",
-                            "if Spring maps it with a PathPatternParser", row.source()).ifPresent(extraction::diagnose);
-                    break;
-                }
-            }
-        }
-    }
-
-    /**
-     * A {@code spring.mvc.servlet.path} Boot refuses ({@code STARTUP_REFUSED}): one with a wildcard ("Path must not
-     * contain wildcards"), or one that doesn't start with {@code /}, which makes the error page's location relative
-     * ("Error page location [sv/error] must start with a '/'"). For sure where the value applies (the last declaration in a
-     * document every profile reads), maybe where it is in a profile-specific document.
-     */
-    private static void refusedServletPaths(Extraction extraction) {
-        List<Property> declared = values(extraction, SpringBoot.MVC_SERVLET_PATH);
-        List<Property> everywhere = declared.stream().filter(property -> !property.document().profileSpecific()).toList();
-        for (Property property : declared) {
-            Tri applies = property.document().profileSpecific() ? Tri.UNKNOWN : Tri.of(property == everywhere.getLast());
-            String value = property.value().trim();
-            String what = property.key() + "=" + property.value() + " in " + property.document().render();
-            if (value.contains("*")) {
-                StartupRefused.of(applies, what, "Boot maps the DispatcherServlet at a path without wildcards (IllegalArgumentException: Path must "
-                        + "not contain wildcards)", "if that document applies", property.source()).ifPresent(extraction::diagnose);
-            } else if (!value.isEmpty() && !value.startsWith("/")) {
-                StartupRefused.of(applies, what, "the error page's location under it doesn't start with a / (IllegalArgumentException: Error page "
-                        + "location [" + value + "/error] must start with a '/')", "if that document applies", property.source()).ifPresent(extraction::diagnose);
             }
         }
     }
@@ -331,28 +276,17 @@ public final class Handlers {
         return !own.isEmpty() || type.isEmpty() ? own : type.get().string("version").orElse("");
     }
 
-    /** A method Spring maps on a handler class: the method it invokes, and its mapping annotation. */
-    record Mapped(MethodInfo invoked, Merged mapping) {
-    }
-
     /**
-     * The methods {@code MethodIntrospector.selectMethods} maps on {@code type}, with their mappings ({@code mapping}
-     * reads a method's mapping annotation, its overridden methods' included): its own and its superclasses' (not
-     * {@code Object}'s), the most specific of each signature, and its interfaces' default methods; no constructor, and
-     * no abstract method (it is mapped through its implementation).
-     *
-     * <p>A compiler-made bridge is no method of its own, but it decides which superclass methods Spring maps. Where it
-     * stands for an override (a generic method the class overrides with its own type), the superclass method of its
-     * signature is that override, which Spring's {@code BridgeMethodResolver.findBridgedMethod} maps once. Where it
-     * stands for a method the class inherits ({@link #bridgedMethod}), Spring maps the bridge, which
-     * {@code ClassUtils.getMostSpecificMethod} finds on the class, and invokes the inherited method: a visibility bridge
-     * (javac's public copy of a public method of a package-private superclass), or a bridge implementing a generic
-     * interface method with an inherited one, whose mapping is read through the bridge, the interface's included. Such a
-     * bridge with a signature of its own isn't mapped where the inherited method has a mapping of its own, as
-     * {@code MethodIntrospector} skips a bridge whose bridged method has one.
+     * The methods {@code MethodIntrospector.selectMethods} offers on {@code type}: its own and its superclasses' (not
+     * {@code Object}'s), the most specific of each signature (a subclass's bridge resolving a superclass's generic method
+     * to its override), and its interfaces' default methods; no bridge or other
+     * compiler-made method, no constructor, and no abstract method (it is mapped through its implementation).
      */
-    static List<Mapped> methods(TypeName type, CodeIndex index, Function<MethodRef, Optional<Merged>> mapping) {
-        Map<String, Optional<Mapped>> found = new LinkedHashMap<>();
+    static List<MethodInfo> methods(TypeName type, CodeIndex index) {
+        Map<String, MethodInfo> found = new LinkedHashMap<>();
+        // A bridge in a subclass stands for the override it calls: a superclass method of its signature (a generic
+        // method the subclass overrides with its own type) is that override, which Spring's
+        // BridgeMethodResolver.findBridgedMethod maps once, so it is no method of its own.
         Set<String> bridged = new LinkedHashSet<>();
         TypeName current = type;
         Set<TypeName> seen = new LinkedHashSet<>();
@@ -363,25 +297,10 @@ public final class Handlers {
             }
             for (MethodInfo method : info.get().methods()) {
                 String key = method.name() + method.ref().descriptor();
-                if (found.containsKey(key) || bridged.contains(key)) {
-                    continue;
-                }
-                if (mappable(method)) {
-                    found.put(key, mapping.apply(method.ref()).map(merged -> new Mapped(method, merged)));
+                if (mappable(method) && !bridged.contains(key)) {
+                    found.putIfAbsent(key, method);
                 } else if (method.is(AccessFlag.BRIDGE)) {
-                    Optional<MethodInfo> inherited = bridgedMethod(type, method, index)
-                            .filter(target -> index.hierarchy().superclasses(method.ref().owner()).contains(target.ref().owner()));
-                    if (inherited.isEmpty()) {
-                        bridged.add(key);
-                        continue;
-                    }
-                    MethodInfo target = inherited.get();
-                    Optional<Merged> own = mapping.apply(target.ref());
-                    if (!target.key().equals(method.key()) && own.isPresent()) {
-                        bridged.add(key);
-                        continue;
-                    }
-                    found.put(key, own.or(() -> mapping.apply(method.ref())).map(merged -> new Mapped(target, merged)));
+                    bridged.add(key);
                 }
             }
             current = info.get().superclass().orElse(null);
@@ -389,56 +308,9 @@ public final class Handlers {
         for (TypeName supertype : index.hierarchy().supertypes(type)) {
             index.type(supertype).filter(TypeInfo::isInterface).ifPresent(info -> info.methods().stream().filter(Handlers::mappable)
                     .filter(method -> !bridged.contains(method.name() + method.ref().descriptor()))
-                    .forEach(method -> found.computeIfAbsent(method.name() + method.ref().descriptor(),
-                            key -> mapping.apply(method.ref()).map(merged -> new Mapped(method, merged)))));
+                    .forEach(method -> found.putIfAbsent(method.name() + method.ref().descriptor(), method)));
         }
-        return found.values().stream().flatMap(Optional::stream).filter(mapped -> !mapped.invoked().is(AccessFlag.ABSTRACT)).toList();
-    }
-
-    /**
-     * The method a bridge calls, as it runs on an object of class {@code type}: the bridged method Spring's
-     * {@code BridgeMethodResolver} finds, read from the bridge's code. Empty where the code can't be read or names no
-     * method of the bridge's name.
-     */
-    static Optional<MethodInfo> bridgedMethod(TypeName type, MethodInfo bridge, CodeIndex index) {
-        Optional<Body> body = index.body(bridge.ref());
-        if (body.isEmpty()) {
-            return Optional.empty();
-        }
-        for (Block block : body.get().blocks()) {
-            for (Stmt statement : block.statements()) {
-                Expr expr = switch (statement) {
-                    case Stmt.Assign assign -> assign.expr();
-                    case Stmt.Eval eval -> eval.expr();
-                    default -> null;
-                };
-                if (expr instanceof Expr.Invoke invoke && invoke.method().name().equals(bridge.name()) && invoke.kind() != Expr.InvokeKind.STATIC) {
-                    return invoke.kind() == Expr.InvokeKind.SPECIAL ? index.hierarchy().resolve(invoke.method().owner(), invoke.method().key())
-                            : index.hierarchy().dispatch(type, invoke.method());
-                }
-            }
-        }
-        return Optional.empty();
-    }
-
-    /**
-     * The bridge Spring maps {@code invoked} through on handler class {@code type}: a bridge declared between them that
-     * stands for the inherited method ({@link #methods}). Empty where none does.
-     */
-    static Optional<MethodRef> bridgeFor(TypeName type, MethodRef invoked, CodeIndex index) {
-        for (TypeName current = type; current != null && !current.equals(invoked.owner()); ) {
-            Optional<TypeInfo> info = index.type(current);
-            if (info.isEmpty()) {
-                return Optional.empty();
-            }
-            for (MethodInfo method : info.get().methods(invoked.name())) {
-                if (method.is(AccessFlag.BRIDGE) && bridgedMethod(type, method, index).filter(target -> target.ref().equals(invoked)).isPresent()) {
-                    return Optional.of(method.ref());
-                }
-            }
-            current = info.get().superclass().orElse(null);
-        }
-        return Optional.empty();
+        return found.values().stream().filter(method -> !method.is(AccessFlag.ABSTRACT)).toList();
     }
 
     private static boolean mappable(MethodInfo method) {

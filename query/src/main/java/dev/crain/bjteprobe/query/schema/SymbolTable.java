@@ -13,11 +13,11 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 /**
- * How text names type symbols ({@code @Audited}):
+ * How text names type symbols ({@code @RestController}):
  *
  * <ul>
  *   <li>by simple name, when one symbol has it, or when an import picks one;</li>
- *   <li>by symbol id ({@code acme.annotation.Audited}), always;</li>
+ *   <li>by symbol id ({@code web.bind.annotation.RestController}), always;</li>
  *   <li>a dotted name that is no symbol id is a literal binary class name, for the application's own types. It is
  *       matched as written, with no version awareness.</li>
  * </ul>
@@ -48,19 +48,13 @@ public final class SymbolTable {
     public sealed interface Lookup permits Found, Ambiguous, Missing {
     }
 
-    /**
-     * The name names one symbol.
-     *
-     * @param literal true for a literal binary name, which no symbol of the vocabulary has
-     */
+    /** @param literal true for a literal binary name, which no symbol of the vocabulary has */
     public record Found(TypeSym symbol, boolean literal) implements Lookup {
     }
 
-    /** A simple name that names several symbols, {@code candidates}, where the lookup sees it. */
     public record Ambiguous(List<TypeSym> candidates) implements Lookup {
     }
 
-    /** A simple name no symbol has. */
     public record Missing() implements Lookup {
     }
 
@@ -116,7 +110,7 @@ public final class SymbolTable {
         return new TypeSym(binaryName, List.of(new Candidate(binaryName, LITERAL, VersionRange.ALL)));
     }
 
-    /** The last segment of a symbol id, after any {@code $}: {@code util.Map$Entry} → {@code Entry}. */
+    /** The last segment of a symbol id, after any {@code $}: {@code WebClient$Builder} → {@code Builder}. */
     public static String simpleName(String id) {
         String last = id.substring(id.lastIndexOf('.') + 1);
         return last.substring(last.lastIndexOf('$') + 1);

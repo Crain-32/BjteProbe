@@ -23,8 +23,7 @@ import java.util.function.Function;
  *       {@code info} diagnostic {@code PLATFORM_DETECTORS}, which other detectors also recognised it and were set
  *       aside. Deterministic whatever the class path's order, and a second domain can't silently change a scan.</li>
  *   <li><b>None installed, or none recognises the input:</b> a bare platform: no components; a class is present when
- *       the input or the JDK has it, absent when the libraries are complete, else present when application code
- *       refers to it ({@link TypeReferences}) and UNKNOWN otherwise; libraries complete as the
+ *       the input or the JDK has it, absent when the libraries are complete, else UNKNOWN; libraries complete as the
  *       input says; the input's diagnostics plus a warning {@code NO_PLATFORM}. Queries still run, and every answer
  *       that needs a component's version is UNKNOWN or FALSE exactly as the input's completeness says, rather than
  *       the scan failing to load.</li>

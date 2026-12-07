@@ -84,12 +84,6 @@ org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAu
 org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 4 | "Authentication" | "Authentication(HTTP_BASIC)" | FALSE
     because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.s.a.w.s.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 
-from unmatchedRequest u
-select u.api, u.granted, u.reason
--- 1 row, complete: u.api | u.granted | u.reason
-MANAGER | FALSE | "RequestMatcherDelegatingAuthorizationManager denies a request no mapping matches"
-    because RequestMatcherDelegatingAuthorizationManager denies a request no mapping matches @ o.s.s.w.a.i.RequestMatcherDelegatingAuthorizationManager
-
 from requestMatcherDefault d, trace s
 where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind == "REQUEST"
 select s.method, s.kind, s.patterns, d.kind

@@ -351,7 +351,7 @@ final class ClassReader {
         return TypeName.ofInternal(entry.asInternalName());
     }
 
-    /** {@code Ljava/lang/Deprecated;} → {@code java.lang.Deprecated}. */
+    /** {@code Lorg/springframework/stereotype/Component;} → {@code org.springframework.stereotype.Component}. */
     private static TypeName descriptorType(String descriptor) {
         return TypeName.ofInternal(descriptor.substring(1, descriptor.length() - 1));
     }

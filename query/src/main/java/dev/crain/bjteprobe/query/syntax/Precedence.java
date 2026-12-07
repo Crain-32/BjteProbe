@@ -18,7 +18,6 @@ public final class Precedence {
     private Precedence() {
     }
 
-    /** How a run of operators of one power groups: from the left, from the right, or not at all. */
     public enum Associativity { LEFT, RIGHT, NONE }
 
     /** An infix operator at the parser's position. */

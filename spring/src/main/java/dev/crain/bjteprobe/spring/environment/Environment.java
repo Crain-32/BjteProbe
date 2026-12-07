@@ -31,17 +31,13 @@ public final class Environment {
     private final List<ConfigDocument> applied;
     private final SortedMap<String, PropertyEntry> effective;
     private final PlaceholderSyntax syntax;
-    private final FileProfiles files;
-    /** The cloud platform the files name ({@code spring.main.cloud-platform}), if they name one. */
-    private Optional<String> cloudPlatform = Optional.empty();
 
     private Environment(List<String> activeProfiles, List<ConfigDocument> applied, SortedMap<String, PropertyEntry> effective,
-            PlaceholderSyntax syntax, FileProfiles files) {
+            PlaceholderSyntax syntax) {
         this.activeProfiles = activeProfiles;
         this.applied = applied;
         this.effective = effective;
         this.syntax = syntax;
-        this.files = files;
     }
 
     /** As {@link #of(List, Collection, PlaceholderSyntax)}, with the newest placeholder rules. */
@@ -50,87 +46,67 @@ public final class Environment {
     }
 
     /**
-     * With no {@code profiles} given, the active profiles are those the files activate ({@link FileProfiles}), or
-     * {@code default} when they activate none. Placeholders are read with {@code syntax}.
+     * With no {@code profiles} given, the active profiles are those the files set with {@code spring.profiles.active}
+     * (and {@code .include}), or {@code default} when they set none. Placeholders are read with {@code syntax}.
      */
     public static Environment of(List<ConfigDocument> documents, Collection<String> profiles, PlaceholderSyntax syntax) {
-        return of(documents, profiles, syntax, ProfileExpressionSyntax.LATEST);
-    }
-
-    /** As {@link #of(List, Collection, PlaceholderSyntax)}, reading documents' profile expressions with {@code expressions}. */
-    public static Environment of(List<ConfigDocument> documents, Collection<String> profiles, PlaceholderSyntax syntax,
-            ProfileExpressionSyntax expressions) {
-        List<ConfigDocument> base = documents.stream()
-                .filter(document -> document.profile().isEmpty() && document.propertySource().isEmpty())
-                .toList();
-        List<ConfigDocument> unconditional = base.stream()
-                .filter(document -> document.activation().isEmpty() && document.cloudPlatform().isEmpty() && document.rejected() != Tri.TRUE)
-                .toList();
-        Environment initial = new Environment(List.of(), unconditional, effective(unconditional), syntax, FileProfiles.NONE);
-        FileProfiles files = FileProfiles.read(unconditional, initial);
-        // Boot reads the platform before any activated document: spring.main.cloud-platform, else what it detects at
-        // runtime, which counts as none here (the view says when that is unknown).
-        Optional<String> platform = initial.get(CLOUD_PLATFORM).filter(Resolution::complete).map(Resolution::value)
-                .map(String::strip);
-        SequencedSet<String> active = new LinkedHashSet<>(profiles.isEmpty() ? files.active() : profiles);
+        List<ConfigDocument> base = documents.stream().filter(document -> document.profile().isEmpty()).toList();
+        SequencedSet<String> active = new LinkedHashSet<>(profiles);
+        if (active.isEmpty()) {
+            for (ConfigDocument document : base) {
+                if (document.activation().isEmpty() && document.rejected() != Tri.TRUE) {
+                    split(document, "spring.profiles.active").ifPresent(names -> {
+                        active.clear();
+                        active.addAll(names);
+                    });
+                    split(document, "spring.profiles.include").ifPresent(active::addAll);
+                }
+            }
+        }
+        if (active.isEmpty()) {
+            active.add("default");
+        }
         java.util.Set<String> activeSet = Collections.unmodifiableSet(new LinkedHashSet<>(active));
-        // @PropertySource files come below every config file, and don't take part in choosing the profiles.
-        List<ConfigDocument> applied = new ArrayList<>(documents.stream()
-                .filter(document -> document.propertySource().isPresent() && document.rejected() != Tri.TRUE)
-                .toList());
+        List<ConfigDocument> applied = new ArrayList<>();
         for (ConfigDocument document : base) {
-            if (applies(document, activeSet, expressions) && onPlatform(document, platform)) {
+            if (applies(document, activeSet)) {
                 applied.add(document);
             }
         }
         for (String profile : active) {
             for (ConfigDocument document : documents) {
-                if (document.profile().filter(profile::equals).isPresent() && applies(document, activeSet, expressions)
-                        && onPlatform(document, platform)) {
+                if (document.profile().filter(profile::equals).isPresent() && applies(document, activeSet)) {
                     applied.add(document);
                 }
             }
         }
-        Environment environment = new Environment(List.copyOf(active), List.copyOf(applied), effective(applied), syntax, files);
-        environment.cloudPlatform = platform;
-        return environment;
-    }
-
-    /** The key that names the cloud platform, overriding Boot's detection. */
-    static final String CLOUD_PLATFORM = "spring.main.cloud-platform";
-
-    /** Whether a document activated on a cloud platform applies on {@code platform}, compared as Boot binds the enum. */
-    private static boolean onPlatform(ConfigDocument document, Optional<String> platform) {
-        return document.cloudPlatform().isEmpty()
-                || platform.isPresent() && PropertyKey.canonical(platform.get()).equals(PropertyKey.canonical(document.cloudPlatform().get()));
-    }
-
-    private static SortedMap<String, PropertyEntry> effective(List<ConfigDocument> applied) {
         TreeMap<String, PropertyEntry> effective = new TreeMap<>();
         applied.forEach(document -> effective.putAll(document.entries()));
-        return Collections.unmodifiableSortedMap(effective);
+        return new Environment(List.copyOf(active), List.copyOf(applied), Collections.unmodifiableSortedMap(effective), syntax);
     }
 
-    private static boolean applies(ConfigDocument document, java.util.Set<String> active, ProfileExpressionSyntax expressions) {
+    private static boolean applies(ConfigDocument document, java.util.Set<String> active) {
         if (document.rejected() == Tri.TRUE) {
             return false;
         }
-        try {
-            return document.activation().isEmpty() || ProfileExpression.anyMatches(document.activation(), active, expressions);
-        } catch (IllegalArgumentException malformed) {
-            // Boot refuses to start on it; no profile makes the document apply.
-            return false;
+        return document.activation().isEmpty() || ProfileExpression.anyMatches(document.activation(), active);
+    }
+
+    private static Optional<List<String>> split(ConfigDocument document, String key) {
+        PropertyEntry entry = document.entries().get(PropertyKey.canonical(key));
+        if (entry == null) {
+            List<String> indexed = document.entries().entrySet().stream()
+                    .filter(item -> item.getKey().startsWith(PropertyKey.canonical(key) + "["))
+                    .map(item -> item.getValue().value().strip())
+                    .toList();
+            return indexed.isEmpty() ? Optional.empty() : Optional.of(indexed);
         }
+        return Optional.of(List.of(entry.value().split("\\s*,\\s*")));
     }
 
     /** The same properties, with placeholders read by {@code other}'s rules. */
     public Environment withSyntax(PlaceholderSyntax other) {
-        if (other.equals(syntax)) {
-            return this;
-        }
-        Environment environment = new Environment(activeProfiles, applied, effective, other, files);
-        environment.cloudPlatform = cloudPlatform;
-        return environment;
+        return other.equals(syntax) ? this : new Environment(activeProfiles, applied, effective, other);
     }
 
     public PlaceholderSyntax syntax() {
@@ -139,16 +115,6 @@ public final class Environment {
 
     public List<String> activeProfiles() {
         return activeProfiles;
-    }
-
-    /** The cloud platform the files name with {@code spring.main.cloud-platform}; without one, none is active here. */
-    public Optional<String> cloudPlatform() {
-        return cloudPlatform;
-    }
-
-    /** The profiles the files activate, whether or not {@link #activeProfiles()} are theirs. */
-    public FileProfiles fileProfiles() {
-        return files;
     }
 
     /** The documents that apply, lowest precedence first. */
@@ -161,23 +127,9 @@ public final class Environment {
         return effective;
     }
 
-    /**
-     * The winning entry for {@code key}. Its value is as written, placeholders included. A key in canonical form
-     * ({@link PropertyKey#isCanonicalForm}) matches any relaxed form in the files; any other key, as Spring looks it
-     * up, only a key written exactly so.
-     */
+    /** The winning entry for {@code key}, in any relaxed form. Its value is as written, placeholders included. */
     public Optional<PropertyEntry> entry(String key) {
-        if (PropertyKey.isCanonicalForm(key)) {
-            return Optional.ofNullable(effective.get(PropertyKey.canonical(key)));
-        }
-        for (ConfigDocument document : applied.reversed()) {
-            for (PropertyEntry entry : document.entries().values()) {
-                if (entry.key().equals(key)) {
-                    return Optional.of(entry);
-                }
-            }
-        }
-        return Optional.empty();
+        return Optional.ofNullable(effective.get(PropertyKey.canonical(key)));
     }
 
     /**
@@ -309,8 +261,7 @@ public final class Environment {
 
         /** {@code name}'s value, resolved once per resolution; {@code at} is the placeholder that reads it, if any. */
         private String valueOf(String name, PropertyEntry entry, Placeholders.Parsed parsed, Placeholders.Placeholder at) {
-            // A name looked up exactly is its own key: it may find another entry than its relaxed form does.
-            String key = PropertyKey.isCanonicalForm(name) ? PropertyKey.canonical(name) : "exactly " + name;
+            String key = PropertyKey.canonical(name);
             String known = resolved.get(key);
             if (known != null) {
                 return known;

@@ -3,7 +3,6 @@ package dev.crain.bjteprobe.spring.flow;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.TypeName;
 import dev.crain.bjteprobe.codequery.CodeTypes;
-import dev.crain.bjteprobe.core.Tri;
 import dev.crain.bjteprobe.query.schema.Attr;
 import dev.crain.bjteprobe.query.schema.EntityType;
 import dev.crain.bjteprobe.query.schema.EnumType;
@@ -23,10 +22,8 @@ import dev.crain.bjteprobe.query.schema.Prim;
  * @param order      the order its advisor sorts by (lower runs first, outside); {@code @Async}'s goes before every other
  *                   advisor on an existing proxy, whatever its order
  * @param method     the method it was read on: the target method, or a method it overrides
- * @param fails      whether the advisor fails every call here instead of running it: method security that finds more of
- *                   its annotations than it allows ({@code AnnotationConfigurationException})
  */
-public record Advice(Family family, TypeName annotation, String attributes, long order, MethodRef method, boolean fails) {
+public record Advice(Family family, TypeName annotation, String attributes, long order, MethodRef method) {
     /** The advisors read: annotation-driven ones. {@code @Aspect} pointcuts are not read. */
     public enum Family {
         /** {@code @Transactional}, Spring's or JTA's: {@code BeanFactoryTransactionAttributeSourceAdvisor}. */
@@ -57,7 +54,6 @@ public record Advice(Family family, TypeName annotation, String attributes, long
     public static final Attr<Advice, String> ATTRIBUTES = TYPE.attr("attributes", Prim.STRING, Advice::attributes);
     public static final Attr<Advice, Long> ORDER = TYPE.attr("order", Prim.INT, Advice::order);
     public static final Attr<Advice, MethodRef> METHOD = TYPE.attr("method", CodeTypes.METHOD, Advice::method);
-    public static final Attr<Advice, Tri> FAILS = TYPE.attr("fails", Prim.BOOL, advice -> Tri.of(advice.fails()));
 
     /** {@code @Transactional REQUIRED}: the annotation's simple name, then its attributes when it has any. */
     public String render() {

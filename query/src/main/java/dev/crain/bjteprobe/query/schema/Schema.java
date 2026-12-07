@@ -36,13 +36,13 @@ import dev.crain.bjteprobe.query.tree.Statement;
  * <p><b>Built-ins and domains.</b> What a provider registers on the {@link Builder} itself is a built-in, in scope in
  * every query: the code built-in ({@code type}, {@code method}, {@code field}, {@code scope}) does, and nothing that
  * carries a library's knowledge should. Everything else registers under a {@link Domain} ({@link Builder#domain}),
- * and a query brings it in with {@code with domain acme { ... }}. Relations, functions and the definitions a
+ * and a query brings it in with {@code with domain spring { ... }}. Relations, functions and the definitions a
  * domain exports share one namespace per domain; two domains may register one name, and a query that brings in both
- * qualifies it ({@code paths.matches}). Settings, assumptions and type names are unique across domains, but a query
- * sees them only once their domain is in scope. A domain's variants and families of an entity type
- * ({@link Area#variant}, {@link Area#family}), and the navigations it gives another's type, are read only where it is
- * in scope, and their attributes' types are its types. Symbols, components, matchers, the typed attributes of symbols
- * and strategies belong to no domain: a value carries what they mean, and the scan picks each relation's strategies.
+ * qualifies it ({@code web.covers}). Settings, assumptions and type names are unique across domains, but a query sees
+ * them only once their domain is in scope. A domain's variants and families of an entity type ({@link Area#variant},
+ * {@link Area#family}), and the navigations it gives another's type, are read only where it is in scope, and their
+ * attributes' types are its types. Symbols, components, matchers, the typed attributes of symbols and strategies
+ * belong to no domain: a value carries what they mean, and the scan picks each relation's strategies.
  *
  * <p>Every schema has the assumption {@code version("component", "3.2.0")} (or a range, {@code "[3.0,4.0)"}) for
  * each registered component: it narrows the platform before strategies are gated.
@@ -53,15 +53,15 @@ public final class Schema {
     /** The built-in aggregate, {@code count()}: no relation, function or definition may take its name. */
     public static final String COUNT = "count";
     /**
-     * The built-in setting that switches assumption configurations on for a block: {@code assumptions strict = ...}
-     * declares one, and {@code with assumptions strict { ... }} states its assumptions for every statement in the
-     * block. It is read when a query is checked.
+     * The built-in setting that switches assumption configurations on for a block: {@code assumptions noTx = ...}
+     * declares one, and {@code with assumptions noTx { ... }} states its assumptions for every statement in the block.
+     * It is read when a query is checked.
      */
     public static final String ASSUMPTIONS = "assumptions";
     /** The name of the built-in version assumption. */
     public static final String VERSION = "version";
     /**
-     * The built-in setting that brings domains into scope: {@code with domain acme { ... }}. It is read when a query
+     * The built-in setting that brings domains into scope: {@code with domain spring { ... }}. It is read when a query
      * is checked, and a nested block adds to the domains around it; Java sets it on
      * {@link dev.crain.bjteprobe.query.dsl.Settings} like any other.
      */
@@ -70,8 +70,8 @@ public final class Schema {
     /**
      * The engine setting {@code ignoreDeadCode}: whether to ignore dead code, off by default, so the default is the
      * safest interpretation of the application and a user opts into a more permissive one. Off, code the analysis can't
-     * show runs still counts as code that may run; on, it contributes nothing: a call in a callback no object is
-     * known to invoke, and a {@code new O(..)} in code no entry point reaches. Of the kind of
+     * show runs still counts as code that may run; on, it contributes nothing: an {@code ignoring()} in code no
+     * customizer bean is known to run, and a {@code new O(..)} in code no entry point reaches. Of the kind of
      * {@code flowDepth}, needing no domain, and not an assumption: no {@code assuming} names it.
      * Text switches it on bare, {@code with ignoreDeadCode { ... }}, and off inside such a block,
      * {@code with ignoreDeadCode false { ... }}; Java, {@code Settings.inheritAndOverride().ignoreDeadCode(true)} or
@@ -154,7 +154,7 @@ public final class Schema {
             return def instanceof RelationDef<?> ? "relation" : def instanceof FunctionDef ? "function" : "definition";
         }
 
-        /** As a message writes where it is: {@code acme.items}, or {@code built in}. */
+        /** As a message writes where it is: {@code spring.beans}, or {@code built in}. */
         public String where() {
             return domain.map(Domain::path).orElse("built in");
         }
@@ -341,9 +341,9 @@ public final class Schema {
     }
 
     /**
-     * What {@code written} means where the domains {@code inScope} accepts are in scope: a name ({@code matches}), or
-     * one qualified by its domain's path or the trailing parts of it ({@code paths.matches},
-     * {@code acme.paths.matches}). A built-in is found by its name alone, wherever the query is.
+     * What {@code written} means where the domains {@code inScope} accepts are in scope: a name ({@code covers}), or one
+     * qualified by its domain's path or the trailing parts of it ({@code web.covers}, {@code spring.web.covers}). A
+     * built-in is found by its name alone, wherever the query is.
      */
     public Lookup lookup(String written, Predicate<Domain> inScope) {
         int dot = written.lastIndexOf('.');
@@ -403,9 +403,9 @@ public final class Schema {
 
     /**
      * The domains {@code domain} brings in, transitively, as each including domain declared at registration
-     * ({@code schema.domain("acme").includes("a", "b")}): not {@code domain} itself, unless a cycle leads
-     * back to it. A domain brings in what it, or a namespace above it, declares: {@code acme.paths} brings in what
-     * {@code acme} includes. An inclusion is read only for {@code ignoreDeadCode}'s contributors
+     * ({@code schema.domain("spring").includes("jackson", "servlet")}): not {@code domain} itself, unless a cycle leads
+     * back to it. A domain brings in what it, or a namespace above it, declares: {@code spring.web} brings in what
+     * {@code spring} includes. An inclusion is read only for {@code ignoreDeadCode}'s contributors
      * ({@code LiveCode.active}); it brings no name into scope, since no included domain registers one.
      */
     public Set<Domain> included(Domain domain) {
@@ -475,17 +475,14 @@ public final class Schema {
         return typeDomains.getOrDefault(type.name(), Set.of());
     }
 
-    /**
-     * The domain that predefines {@code word} as a value of {@code setting} ({@code Items} for {@code scope}), if one
-     * does.
-     */
+    /** The domain that predefines {@code word} as a value of {@code setting} ({@code Beans} for {@code scope}), if one does. */
     public Optional<Domain> domainOf(SettingDef<?> setting, String word) {
         return Optional.ofNullable(words.getOrDefault(setting, Map.of()).get(word));
     }
 
     /**
      * How a Java DSL query writes a relation, function or definition: by its name, qualified by its domain where
-     * another domain registers the same name ({@code paths.matches}), so the text means it whatever else is in scope.
+     * another domain registers the same name ({@code web.covers}), so the text means it whatever else is in scope.
      */
     public String written(Object def) {
         String name = switch (def) {
@@ -612,7 +609,7 @@ public final class Schema {
         }
 
         /**
-         * The area {@code path} ({@code acme.items}), to register a domain's names under: a query sees them only
+         * The area {@code path} ({@code spring.beans}), to register a domain's names under: a query sees them only
          * where a {@code with domain} block brings that domain in.
          */
         public Area domain(String path) {
@@ -659,7 +656,7 @@ public final class Schema {
         }
 
         /**
-         * Typed attributes of symbols ({@code @Audited}'s {@code value}), which a row narrowed to the symbol may
+         * Typed attributes of symbols ({@code @PreAuthorize}'s {@code value}), which a row narrowed to the symbol may
          * read. A symbol's attributes have distinct names.
          */
         public Builder attributes(Collection<? extends AttrSym<?>> more) {
@@ -733,7 +730,7 @@ public final class Schema {
 
         /**
          * A definition written with the Java DSL that queries may call by name, as they call a function: text
-         * {@code from active(x) i}, and a Java query prints the call rather than the definition. Its body is checked
+         * {@code from handlers(x) h}, and a Java query prints the call rather than the definition. Its body is checked
          * where it is called, with the domains its names come from.
          */
         public Builder definition(Def definition) {
@@ -795,8 +792,8 @@ public final class Schema {
 
         /**
          * A variant of an entity type ({@link EntityType#variant}): the rows a where clause narrows a variable to
-         * ({@code s.format == "a"}), and the attributes it declares for them. Its attributes' types are
-         * registered with it, so a definition may name them ({@code Mode}). A variant nothing registers is read
+         * ({@code s.grammar == "httpSecurity"}), and the attributes it declares for them. Its attributes' types are
+         * registered with it, so a definition may name them ({@code MatcherKind}). A variant nothing registers is read
          * wherever its type is, as a built-in's; a domain's ({@link Area#variant}) only where that domain is in scope.
          * Register a variant once its attributes are declared: from where its class has been initialised.
          */
@@ -888,9 +885,9 @@ public final class Schema {
     }
 
     /**
-     * One area of a domain, which a provider registers names under: {@code schema.domain("acme.items").relation(ITEM)}.
-     * A query sees them only where {@code with domain} brings the area in ({@code with domain acme}, or
-     * {@code with domain acme.items}). What belongs to no domain (strategies, matchers, symbols' typed attributes,
+     * One area of a domain, which a provider registers names under: {@code schema.domain("spring.beans").relation(BEAN)}.
+     * A query sees them only where {@code with domain} brings the area in ({@code with domain spring}, or
+     * {@code with domain spring.beans}). What belongs to no domain (strategies, matchers, symbols' typed attributes,
      * symbols, components) registers as on the builder.
      */
     public static final class Area {
@@ -910,9 +907,9 @@ public final class Schema {
 
         /**
          * The domains this one brings in, declared by the including domain at registration:
-         * {@code schema.domain("acme").includes("a", "b")}, so that
-         * {@code with domain acme, ignoreDeadCode { .. }} runs {@code a}'s and {@code b}'s {@code LiveCodeContributor}s
-         * too, and {@code with domain a} {@code a}'s only. Inclusion is transitive ({@link Schema#included}). A
+         * {@code schema.domain("spring").includes("jackson", "servlet")}, so that
+         * {@code with domain spring, ignoreDeadCode { .. }} runs jackson's and servlet's {@code LiveCodeContributor}s
+         * too, and {@code with domain jackson} jackson's only. Inclusion is transitive ({@link Schema#included}). A
          * domain no provider registers brings nothing in.
          */
         public Area includes(String... paths) {
@@ -988,7 +985,7 @@ public final class Schema {
 
         /**
          * Declares what the relation, function, navigation or flow registered just before reads of partitioned
-         * relations besides a statement's own reads ({@link Reads}): {@code area.function(F).reads(..)}. A
+         * relations besides a statement's own reads ({@link Reads}): {@code security.function(Roles.ROLE).reads(..)}. A
          * statement that uses it shows the problems about those partitions, and the test build fails where a reader
          * reads one it doesn't declare ({@link ReadCheck}).
          */
@@ -1000,9 +997,7 @@ public final class Schema {
             return this;
         }
 
-        /**
-         * The same for {@code handle}, registered anywhere: an attribute of a family or variant ({@code pattern}), say.
-         */
+        /** The same for {@code handle}, registered anywhere: an attribute of a family or variant ({@code request}), say. */
         public Area reads(Object handle, Reads... reads) {
             builder.reads(handle, reads);
             return this;
@@ -1010,7 +1005,7 @@ public final class Schema {
 
         /**
          * What another's navigation means where this domain is in scope: {@code m.callers} written under
-         * {@code with domain acme} reads {@code under} (the call sites the domain resolves to {@code m}), and
+         * {@code with domain spring} reads {@code under} (the call sites whose {@code targets(c)} reach {@code m}), and
          * outside it the built-in's. One text, read in two scopes, so the query says which by its {@code with} block;
          * {@code under} is {@code attribute} read by another getter ({@link MultiAttr#readBy}), not a navigation of its own.
          */
@@ -1026,7 +1021,7 @@ public final class Schema {
 
         /**
          * That this domain shapes what another's navigation reads where it is in scope, through an SPI rather than a
-         * getter of its own ({@code m.callers} follows the call graph, whose dispatch a domain may contribute to):
+         * getter of its own ({@code m.callers} follows the call graph, whose dispatch the spring domain contributes):
          * the navigation is read as it is, and a print of a query that uses it names this domain, so the text runs
          * with the same domains as the query.
          */
@@ -1034,14 +1029,14 @@ public final class Schema {
             return implies(attribute, attribute);
         }
 
-        /** A word this domain predefines as a value of another's {@code setting} ({@code Items} for {@code scope}). */
+        /** A word this domain predefines as a value of another's {@code setting} ({@code Beans} for {@code scope}). */
         public Area word(SettingDef<?> setting, String word) {
             builder.word(setting, word, domain);
             return this;
         }
 
         /**
-         * A variant of an entity type, this domain's or another's ({@code a} of {@code step}'s rows): a
+         * A variant of an entity type, this domain's or another's ({@code httpSecurity} of {@code trace}'s steps): a
          * query narrows to it, qualifies by it and reads its attributes only where this domain is in scope. See
          * {@link Builder#variant}.
          */

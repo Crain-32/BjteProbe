@@ -1,8 +1,5 @@
 package fixture.webflux;
 
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -12,7 +9,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
@@ -41,25 +37,6 @@ public class ReactiveGreetingController {
     public Mono<String> trace(ServerWebExchange exchange, @RequestHeader("X-Trace") String trace,
             @CookieValue(name = "session", required = false) String session) {
         return Mono.just(exchange.getRequest().getPath() + " " + trace + " " + session);
-    }
-
-    /** A ZoneOffset isn't the request's (ServerWebExchangeMethodArgumentResolver takes ZoneId by identity); a ZoneId is. */
-    @GetMapping("/zones")
-    public Mono<String> zones(ZoneOffset offset, ZoneId zone) {
-        return Mono.just(String.valueOf(offset));
-    }
-
-    /** WebFlux reads @ResponseStatus's status alone: the greeting is the body, reason or not. */
-    @PostMapping("/reason")
-    @ResponseStatus(code = HttpStatus.CREATED, reason = "made")
-    public Mono<Greeting> reason() {
-        return Mono.just(new Greeting("made"));
-    }
-
-    /** Declared Object: ResponseEntityResultHandler reads the value's class, so headers alone would write no body. */
-    @GetMapping("/object")
-    public Object object() {
-        return ResponseEntity.accepted().body("accepted");
     }
 
     @DeleteMapping("/{name}")

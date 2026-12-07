@@ -8,24 +8,18 @@ import java.util.Optional;
 
 /**
  * A call in a method's code, as the class file writes it ({@code m.calls c}, {@code m.callers c}): the method the
- * instruction names, not the one that runs, which the class hierarchy and the objects at run time decide. Pure Java:
- * nothing here knows a library.
+ * instruction names, not the one that runs, which the class hierarchy and the beans decide. Pure Java: nothing here
+ * knows a library.
  *
  * @param method   the method whose code makes the call
- * @param index    on a call site the code built-in lists ({@code m.calls}, {@code m.callers}, the call graph): its
- *                 place among {@code method}'s calls, in bytecode order from 0. A call site a domain makes itself
- *                 holds something else here: the instruction's bytecode offset (one made for a call the dataflow
- *                 reached), or -1 (one made for a place where the built-in lists no call, such as a call the IR
- *                 makes of a normalised form). So it is a position only on the built-in's call sites; elsewhere the
- *                 same number may be another call's position
+ * @param index    its place among {@code method}'s calls, in bytecode order from 0
  * @param kind     how it calls
  * @param target   the method the instruction names ({@code A#x(..)} for {@code a.x()} with {@code a} declared as an
  *                 {@code A}); a constructor for {@link CallKind#NEW}; the implementation for a lambda or method
  *                 reference
  * @param receiver what the call is made on
  * @param field    for a {@link Receiver#FIELD} receiver, the field it was read from, as the instruction names it
- * @param param    for a {@link Receiver#PARAM} receiver, the parameter's position in the descriptor from 0
- *                 ({@code this} isn't one), as code-query's {@code Parameter.index} counts it; else -1
+ * @param param    for a {@link Receiver#PARAM} receiver, the parameter's index ({@link Parameter#index}); else -1
  * @param location the instruction: {@code method}, its line and bytecode offset
  */
 public record CallSite(MethodRef method, int index, CallKind kind, MethodRef target, Receiver receiver, Optional<FieldRef> field,
@@ -56,13 +50,13 @@ public record CallSite(MethodRef method, int index, CallKind kind, MethodRef tar
     public enum Receiver {
         /** The method's own object: {@code this.x()}, {@code x()}, {@code super.x()}, {@code super(..)}. */
         THIS,
-        /** A value read from a field, an instance field or a static one: {@code this.items.add(..)}. */
+        /** A value read from a field, an instance field or a static one: {@code this.repository.save(..)}. */
         FIELD,
         /** One of the method's parameters (not {@code this}). */
         PARAM,
         /** An object the method makes with {@code new}, and a {@code new}'s constructor call itself. */
         NEW,
-        /** What another call returned: a builder chain's {@code sb.append(..).toString()}. */
+        /** What another call returned: a builder chain's {@code http.csrf(..).build()}. */
         RESULT,
         /** Any other value: a local whose definitions disagree, an array's element, a constant, a caught exception. */
         LOCAL,

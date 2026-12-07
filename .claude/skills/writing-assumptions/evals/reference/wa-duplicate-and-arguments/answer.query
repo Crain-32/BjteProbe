@@ -1,6 +1,0 @@
-with domain spring {
-    from bean b where b.name == "stagingBanner" select b.name, enabled(b) assuming profiles("staging")
-    from bean b where b.name == "stagingBanner" select b.name, enabled(b) assuming profiles("legacy")
-    from method m, m.calls c where m == fixture.proxies.OrderService#place(..) select c.target, proxied(c), advice(c)
-        assuming autoconfigured("TransactionAutoConfiguration")
-}

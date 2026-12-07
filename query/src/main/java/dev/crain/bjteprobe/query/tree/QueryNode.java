@@ -55,7 +55,6 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
         }
     }
 
-    /** {@code exists from ... where ...}, with its own {@code assuming}: a {@code Bool} answer. */
     record Exists(From from, List<Assume> assuming) implements Comprehension {
         public Exists {
             assuming = List.copyOf(assuming);
@@ -194,13 +193,12 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     }
 
     /**
-     * {@code source name}: {@code item i}, {@code annotatedWith(@Audited) c}, {@code (from ...) f},
+     * {@code source name}: {@code bean b}, {@code annotatedWith(@RestController) c}, {@code (from ...) f},
      * {@code m.annotation a}, {@code m.tags* t}.
      */
     record Binding(String name, Source source) implements Node {
     }
 
-    /** What a binding ranges over: a relation, a call, a subquery, a navigation or a spread. */
     sealed interface Source extends Node permits Relation, Invoke, Subquery, Navigate, Expr.Spread {
     }
 
@@ -212,32 +210,30 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     }
 
     /**
-     * What a flow starts at, passes through or ends at: a method reference ({@code A#x(..)}), a definition call
-     * returning methods (or parameters, or call sites), or a subquery selecting them.
+     * The methods a flow starts or ends at: a method reference ({@code A#x(..)}), a definition call returning
+     * methods, or a subquery selecting them.
      */
     sealed interface Endpoint extends Node permits Expr.MethodRef, Invoke, Subquery {
     }
 
-    /** A fact relation, by name: {@code item}. */
+    /** A fact relation, by name: {@code bean}. */
     record Relation(String name) implements Source {
     }
 
-    /** A definition or function that returns rows: {@code annotatedWith(@Audited)}. */
+    /** A definition or function that returns rows: {@code annotatedWith(@RestController)}. */
     record Invoke(String function, List<Expr> args) implements Source, Endpoint {
         public Invoke {
             args = List.copyOf(args);
         }
     }
 
-    /** {@code (from ... select x)}: a query in parentheses, whose rows a binding or a flow's endpoint reads. */
     record Subquery(QueryNode query) implements Source, Endpoint {
     }
 
-    /** An assumption as written: {@code flags("prod")} or {@code config closed}. */
+    /** An assumption as written: {@code profiles("prod")} or {@code config closed}. */
     sealed interface Assume extends Node permits AssumeCall, ConfigClosed {
     }
 
-    /** {@code name(args)}: {@code flags("prod")}, {@code version("acme-lib", "3.2.0")}. */
     record AssumeCall(String name, List<Expr> args) implements Assume {
         public AssumeCall {
             args = List.copyOf(args);

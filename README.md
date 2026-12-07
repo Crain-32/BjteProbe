@@ -39,7 +39,7 @@ echo 'from handler h select h.request, h.method orderedBy h.method' \
 from handler h
 select h.request, h.method
 orderedBy h.method
--- 91 rows, complete: h.request | h.method
+-- 78 rows, complete: h.request | h.method
 GET,HEAD /status (PATH_PATTERN) | fixture.annotations.ConventionController#status()
 GET,HEAD /warehouse/list (PATH_PATTERN) | fixture.handlers.AbstractListController#list()
 …

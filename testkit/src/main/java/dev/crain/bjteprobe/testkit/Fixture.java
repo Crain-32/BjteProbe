@@ -14,12 +14,10 @@ public record Fixture(String name, String bootVersion, Map<String, SourceSet> so
         sourceSets = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(sourceSets));
     }
 
-    /** The {@code main} source set. */
     public SourceSet main() {
         return sourceSet("main");
     }
 
-    /** The source set {@code name}; a {@link NoSuchElementException} if there is none. */
     public SourceSet sourceSet(String name) {
         SourceSet sourceSet = sourceSets.get(name);
         if (sourceSet == null) {
@@ -52,7 +50,6 @@ public record Fixture(String name, String bootVersion, Map<String, SourceSet> so
             return libraries.stream().filter(library -> !library.isLocal()).toList();
         }
 
-        /** The library jar {@code group:artifact}; a {@link NoSuchElementException} if it isn't on the classpath. */
         public Library library(String group, String artifact) {
             return jars().stream()
                     .filter(library -> library.group().equals(group) && library.artifact().equals(artifact))
@@ -61,13 +58,8 @@ public record Fixture(String name, String bootVersion, Map<String, SourceSet> so
         }
     }
 
-    /**
-     * {@code coordinates} is {@code group:artifact:version} for a module, {@code project:path} for another Gradle
-     * project's output, and {@code local:name} (the file's name) for anything else, such as another source set's
-     * output.
-     */
+    /** {@code coordinates} is {@code group:artifact:version} for a module, {@code local:name} for another source set's output. */
     public record Library(String coordinates, Path path) {
-        /** Whether this is another project's or source set's output rather than a module from a repository. */
         public boolean isLocal() {
             return coordinates.startsWith("local:") || coordinates.startsWith("project:");
         }

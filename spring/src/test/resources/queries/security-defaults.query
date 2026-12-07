@@ -15,8 +15,6 @@ from rolePrefix r select r.prefix, r.basis, r.bean, r.source
 from methodSecurityTemplates t select t.expanded, t.basis, t.bean, t.type, t.source
 // Boot's default chain, in Boot's order, and whether the application leaves it in place.
 from bootDefaultChain c select c.configuration, c.index, c.kind, c.effect, c.applies
-// What a chain's authorization does with a request none of its rules matches: let through or denied, by API and version.
-from unmatchedRequest u select u.api, u.granted, u.reason
 
 // Joined with the traces: the patterns given as strings, and the matcher the default builds for them.
 from requestMatcherDefault d, trace s

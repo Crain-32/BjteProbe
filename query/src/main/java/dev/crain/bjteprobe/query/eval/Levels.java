@@ -19,21 +19,15 @@ import java.util.stream.Stream;
  *
  * <p><b>Partitions.</b> A binding over a {@link dev.crain.bjteprobe.query.schema.RelationDef#partitioned
  * partitioned} relation is restricted to one partition when a conjunct equates its partition key with a value known
- * before it is bound ({@code s.key == c.key}, {@code s.key == key} for a definition's parameter): only rows of
+ * before it is bound ({@code s.root == r.root}, {@code s.root == root} for a definition's parameter): only rows of
  * that partition can make the where clause TRUE, so what the read may be missing is that partition's. The restriction
- * is found in the plan, not declared by the query. The binding is read once for each row of the bindings before it,
- * before the where clause is evaluated, so also for rows the where clause then drops, and each of those reads counts
- * towards the statement's completeness: {@code from r c, r s where c.kind == "a" and s.key == c.key} reads the
- * partition of every row of {@code c}, not only of those whose kind is {@code "a"}, and is partial if any of those
- * partitions is. A conjunct equating an attribute the partitions share with a value narrows that read (below), and
- * the binding is read only for the rows of an earlier binding whose source has only the rows wanted (a subquery or a
- * definition).
+ * is found in the plan, not declared by the query.
  *
  * <p><b>Narrowed to partitions.</b> Without a key, a read is still narrowed by a conjunct that equates an attribute the
  * relation's partitions share ({@link dev.crain.bjteprobe.query.schema.RelationDef#sharing}) with values known before
- * it is bound, or an {@code or} of such equalities on one attribute ({@code s.format == "a"},
- * {@code (s.format == "a" or s.format == "b")}): only partitions with those values can make the where clause TRUE.
- * And a conjunct that equates the head's attribute with its value ({@code c.kind == "HEAD"}, {@link
+ * it is bound, or an {@code or} of such equalities on one attribute ({@code s.grammar == "httpSecurity"},
+ * {@code (s.grammar == "a" or s.grammar == "b")}): only partitions with those values can make the where clause TRUE.
+ * And a conjunct that equates the head's attribute with its value ({@code c.outcome == "ROOT"}, {@link
  * dev.crain.bjteprobe.query.schema.RelationDef#headedBy}) reads only rows no partition misses. The same rules as a
  * key's: a top-level conjunct, written with variables, attributes and literals.
  *
@@ -44,8 +38,8 @@ import java.util.stream.Stream;
  * for the answer to be the same, nothing skipped may have done anything else. So the call's argument on the binding's
  * row and every conjunct before it read only rows (see {@link #pure}), and only the last binding is bucketed, since
  * skipping an earlier one would skip reading the sources after it, whose completeness and diagnostics the statement
- * reports. The argument known before the binding may look something up ({@code matches(e.pattern, s.path)},
- * {@code pattern} a {@link dev.crain.bjteprobe.query.schema.Family#lookup lookup} attribute of {@code e}): it is read
+ * reports. The argument known before the binding may look something up ({@code covers(m.request, h.request)},
+ * {@code request} a {@link dev.crain.bjteprobe.query.schema.Family#lookup lookup} attribute of {@code m}): it is read
  * once per earlier row to find its bucket, and the call would read the same value for any of the rows skipped. Reading
  * it once more is the same as reading it again for another row, except where no row would have read it at all (no row
  * reaches the call); so where that read reports anything the statement hadn't yet (a setting, a diagnostic, a partial
@@ -62,13 +56,13 @@ import java.util.stream.Stream;
  * by {@code hashCode()}, no value and the {@code Bool} UNKNOWN in {@code ANY}, never on a type's {@code ==}.
  *
  * <p><b>Alternatives.</b> A conjunct narrows a read by the rows it allows: an equality on an attribute of the row, an
- * {@code or} of conjuncts (either side's rows), an {@code and} (both sides'). So {@code s.key == c.key and
- * (s.kind == "Guard" and matches(..) or s.kind == "HEAD" and ..)} reads chain {@code c}'s
- * {@code Guard} steps and its head, and is as complete as those; the scope attribute
+ * {@code or} of conjuncts (either side's rows), an {@code and} (both sides'). So {@code s.root == c.root and
+ * (s.kind == "SecurityMatcher" and covers(..) or s.outcome == "ROOT" and ..)} reads chain {@code c}'s
+ * {@code SecurityMatcher} steps and its head, and is as complete as those; the scope attribute
  * ({@link dev.crain.bjteprobe.query.schema.RelationDef#scopedBy}) narrows as a shared one and the head's do. The
  * narrowing to partitions above is the case of one equality or an {@code or} of them. Without {@code and}s inside an
  * {@code or}, each read would need a top-level conjunct of its own, with the query split to give it one:
- * a definition that checks a chain would read its head and its guards in two {@code exists}.
+ * {@code chainMeets} would read its root and its matchers in two {@code exists}.
  */
 final class Levels {
     /**
@@ -237,8 +231,8 @@ final class Levels {
      * What a row must satisfy for {@code condition} to hold, as alternatives of constraints on its own attributes: an
      * equality between an attribute of {@code name}'s row and a value known before the binding is one constraint; an
      * {@code or} allows either side's alternatives; an {@code and} each pair of its sides'. Anything else allows any
-     * row: one alternative with no constraint. So {@code (s.kind == "Guard" and matches(..) or
-     * s.kind == "HEAD" and ..)} allows a {@code Guard} row, or a head.
+     * row: one alternative with no constraint. So {@code (s.kind == "SecurityMatcher" and covers(..) or
+     * s.outcome == "ROOT" and ..)} allows a {@code SecurityMatcher} row, or a head.
      */
     private static List<List<Shared>> alternatives(Plan.Value condition, String name, Set<String> later) {
         switch (condition) {

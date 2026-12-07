@@ -29,7 +29,7 @@ public interface FactAccess {
 
     /**
      * Says the caller reads the partitions of {@code relation} whose rows have {@code value} of {@code by} by other means
-     * than its rows (the chains of one format, computed again from the scan). A reader declares what it reads
+     * than its rows (the traces of a grammar, computed again: {@code Traces.all}). A reader declares what it reads
      * ({@link Reads}); the test build checks it ({@link ReadCheck}). Elsewhere it does nothing.
      */
     default void reads(RelationDef<?> relation, Attr<?, ?> by, Object value) {
@@ -53,8 +53,8 @@ public interface FactAccess {
     /**
      * The assumptions an attribute or function is read under: for a function, and for an attribute a statement reads,
      * the running statement's ({@code assuming}, and every {@code with} configuration in force), so an attribute can
-     * read them as a function does (a step's {@code pattern} that depends on an assumed flag); none for a strategy,
-     * whose rows never rest on a statement's assumptions. An attribute that reads them must key any memo of the scan's
+     * read them as {@code enabled(b)} does (an {@code Ignore} step's {@code request}); none for a strategy, whose rows
+     * never rest on a statement's assumptions. An attribute that reads them must key any memo of the scan's
      * ({@link #memo}) by them.
      */
     default List<Assumption> assumptions() {

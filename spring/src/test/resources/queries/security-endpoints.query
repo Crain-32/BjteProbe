@@ -177,39 +177,18 @@ where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "ser
 select h.method, h.request, b.name, m.request, r.effect, covers(m.request, h.request) and not earlierRuleMeets(m, h.request)
 orderedBy h.method, priorityOrdered(b), order(b), registered(b), m.index
 
-// ---- Endpoints open to anonymous requests ----
+// ---- Endpoints only permitAll reaches ----
 
-// An endpoint some chain handles, where every rule deciding its requests is permitAll, and where the requests of it no
-// rule of the chain matches are let through too: a chain with no authorization lets every request through, and what one
-// with authorization does with a request none of its rules matches is the version's (unmatchedRequest): Security 5's
-// authorizeHttpRequests and every authorizeRequests let it through, Security 6 on authorizeHttpRequests denies it, and
-// WebFlux's authorizeExchange always does. ignoring()'s endpoints (above) are open too, with no chain at all. A rule
-// whose matcher covers the endpoint matches all of its requests; several that only together cover them don't (no union
-// of denotations), so such an endpoint reads as having requests no rule matches.
+// An endpoint some chain handles, every rule deciding its requests permitAll: an anonymous request is let through.
+// ignoring()'s endpoints (above) are open too, with no chain at all.
 def decidedBy(h: Handler, permit: Bool) = exists chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m) r
     where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
         and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity")
         and (r.kind == "Access" and r.rule == "permitAll") == permit
         and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request)
         and handlesSome(c, b, h.request)
-// Whether a rule matcher of the chain whose root step is c covers every request of r.
-def ruleCovers(c: TraceStep, r: RequestPattern) = exists matchersOf(c) m
-    where (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and covers(m.request, r)
-// Whether the chain authorizes requests at all (authorizeRequests, authorizeHttpRequests, authorizeExchange).
-def authorizes(c: TraceStep) = exists trace a
-    where a.root == c.root and (a.grammar == "httpSecurity" or a.grammar == "serverHttpSecurity")
-        and (a.kind == "Authorize" or a.kind == "AuthorizeExchange")
-// Whether the chain's authorization lets a request none of its rules matches through, by version.
-def letsUnmatchedThrough(c: TraceStep) = exists trace a, unmatchedRequest u
-    where a.root == c.root and a.grammar == "httpSecurity" and a.kind == "Authorize" and a.*httpSecurity.api == u.api and u.granted
-// Whether a chain that handles some of an endpoint's requests has some no rule matches, and lets them through (open) or
-// not.
-def unmatchedOpen(h: Handler, open: Bool) = exists chainRoots() c, chainOf(c.method) b
-    where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE")
-        and handlesSome(c, b, h.request) and not ruleCovers(c, h.request)
-        and (not authorizes(c) or letsUnmatchedThrough(c)) == open
 from handler h
-where (decidedBy(h, true) or unmatchedOpen(h, true)) and not decidedBy(h, false) and not unmatchedOpen(h, false)
+where decidedBy(h, true) and not decidedBy(h, false)
 select h.method, h.request
 orderedBy h.method
 

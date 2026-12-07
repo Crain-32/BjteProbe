@@ -268,23 +268,13 @@ public final class Bindings {
     private static final List<ByAnnotation> WEBFLUX_ANNOTATIONS = List.of(REQUEST_PARAM, PATH_VARIABLE, MATRIX_VARIABLE, REQUEST_BODY, REQUEST_PART,
             MODEL_ATTRIBUTE, REQUEST_HEADER, COOKIE_VALUE, VALUE, SESSION_ATTRIBUTE, REQUEST_ATTRIBUTE);
 
-    /**
-     * A type-based resolver: the types it takes, with their subtypes, and the JDK types it takes only as they are
-     * ({@code Locale.class == paramType}: a {@code ZoneOffset} isn't a {@code ZoneId} here).
-     */
-    private record ByType(List<TypeSym> types, List<String> jdkTypes, List<String> exactJdkTypes, Binding binding, String resolver) {
-        ByType(List<TypeSym> types, List<String> jdkTypes, Binding binding, String resolver) {
-            this(types, jdkTypes, List.of(), binding, resolver);
-        }
+    private record ByType(List<TypeSym> types, List<String> jdkTypes, Binding binding, String resolver) {
     }
-
-    /** The JDK types the request resolvers compare by identity, on both stacks. */
-    private static final List<String> EXACT_REQUEST_TYPES = List.of("java.util.Locale", "java.util.TimeZone", "java.time.ZoneId");
 
     /** MVC's type-based resolvers, in order, between the annotations and the catch-alls. */
     private static final List<ByType> MVC_TYPES = List.of(
             new ByType(List.of(SpringWeb.WEB_REQUEST, JakartaEe.SERVLET_REQUEST, SpringWeb.MULTIPART_REQUEST, SpringFramework.HTTP_METHOD),
-                    List.of(), EXACT_REQUEST_TYPES, Binding.REQUEST, "ServletRequestMethodArgumentResolver"),
+                    List.of("java.util.Locale", "java.util.TimeZone", "java.time.ZoneId"), Binding.REQUEST, "ServletRequestMethodArgumentResolver"),
             new ByType(List.of(JakartaEe.HTTP_SESSION), List.of(), Binding.SESSION, "ServletRequestMethodArgumentResolver"),
             new ByType(List.of(), List.of("java.io.InputStream", "java.io.Reader"), Binding.REQUEST_BODY, "ServletRequestMethodArgumentResolver"),
             new ByType(List.of(JakartaEe.SERVLET_RESPONSE), List.of("java.io.OutputStream", "java.io.Writer"), Binding.RESPONSE,
@@ -303,8 +293,8 @@ public final class Bindings {
             new ByType(List.of(SpringWeb.MODEL), List.of(), Binding.MODEL, "ModelMethodArgumentResolver"),
             new ByType(List.of(SpringWeb.ERRORS), List.of(), Binding.ERRORS, "ErrorsMethodArgumentResolver"),
             new ByType(List.of(SpringWeb.SERVER_WEB_EXCHANGE), List.of(), Binding.EXCHANGE, "ServerWebExchangeMethodArgumentResolver"),
-            new ByType(List.of(SpringWeb.SERVER_HTTP_REQUEST, SpringFramework.HTTP_METHOD), List.of(), EXACT_REQUEST_TYPES, Binding.REQUEST,
-                    "ServerWebExchangeMethodArgumentResolver"),
+            new ByType(List.of(SpringWeb.SERVER_HTTP_REQUEST, SpringFramework.HTTP_METHOD), List.of("java.util.Locale", "java.util.TimeZone",
+                    "java.time.ZoneId"), Binding.REQUEST, "ServerWebExchangeMethodArgumentResolver"),
             new ByType(List.of(SpringWeb.SERVER_HTTP_RESPONSE), List.of(), Binding.RESPONSE, "ServerWebExchangeMethodArgumentResolver"),
             new ByType(List.of(SpringWeb.URI_COMPONENTS_BUILDER, SpringWeb.URI_BUILDER), List.of(), Binding.FRAMEWORK,
                     "ServerWebExchangeMethodArgumentResolver"),
@@ -330,7 +320,7 @@ public final class Bindings {
             return Fact.of((Binding) null, new Evidence("no stack serves handlers: Boot deduces no web application", Location.NOWHERE))
                     .withTruth(Tri.FALSE);
         }
-        Set<Kind> handles = handlerUses(context).getOrDefault(parameter.method(), Uses.NONE).kinds();
+        Set<Kind> handles = handlerKinds(context).getOrDefault(parameter.method(), Set.of());
         if (handles.contains(Kind.FUNCTIONAL)) {
             return functional(parameter, stacks, handles.contains(Kind.ANNOTATED), context);
         }
@@ -354,32 +344,17 @@ public final class Bindings {
                 .because(new Evidence("it is an annotated handler too, where argument resolvers bind it as this says", at));
     }
 
-    /**
-     * How a method handles requests: the kinds of handler it is, and the bridges Spring maps it through
-     * ({@link Handlers#methods}), whose overridden methods' parameter annotations it inherits.
-     */
-    private record Uses(Set<Kind> kinds, Set<MethodRef> through) {
-        static final Uses NONE = new Uses(Set.of(), Set.of());
-    }
-
-    /** How each method handles requests: the handler relation's rows, read once per scan and settings. */
-    private static Map<MethodRef, Uses> handlerUses(FactAccess facts) {
+    /** Which kinds of handler each method is: the handler relation's rows, read once per scan and settings. */
+    private static Map<MethodRef, Set<Kind>> handlerKinds(FactAccess facts) {
         List<Fact<Handler>> rows = facts.rows(Handlers.HANDLER);
-        CodeIndex index = facts.scan().facet(CodeIndex.class).orElse(null);
         return facts.memo(new HandlerRows(rows), () -> {
-            Map<MethodRef, Uses> uses = new HashMap<>();
+            Map<MethodRef, Set<Kind>> kinds = new HashMap<>();
             for (Fact<Handler> row : rows) {
-                if (row.truth() == Tri.FALSE) {
-                    continue;
-                }
-                Handler handler = row.value();
-                Uses use = uses.computeIfAbsent(handler.method(), method -> new Uses(EnumSet.noneOf(Kind.class), new LinkedHashSet<>()));
-                use.kinds().add(handler.kind());
-                if (index != null && handler.kind() == Kind.ANNOTATED && !handler.type().equals(handler.method().owner())) {
-                    Handlers.bridgeFor(handler.type(), handler.method(), index).ifPresent(use.through()::add);
+                if (row.truth() != Tri.FALSE) {
+                    kinds.computeIfAbsent(row.value().method(), method -> EnumSet.noneOf(Kind.class)).add(row.value().kind());
                 }
             }
-            return uses;
+            return kinds;
         });
     }
 
@@ -536,19 +511,8 @@ public final class Bindings {
     private static List<Merged> annotations(Parameter parameter, CodeIndex index, FactAccess facts) {
         Set<InheritedFrom> from = new LinkedHashSet<>();
         facts.rows(PARAMETER_ANNOTATION_INHERITANCE).stream().filter(row -> row.truth() != Tri.FALSE).forEach(row -> from.add(row.value().from()));
-        MergedAnnotations search = SpringAnnotations.of(facts);
-        List<Merged> all = new ArrayList<>(search.all(new Annotated.OnParameter(parameter.method(), parameter.index()),
-                MergedAnnotations.Search.TYPE_HIERARCHY));
-        // Mapped through a bridge, the parameter also inherits from the methods the bridge overrides.
-        Set<MethodRef> through = handlerUses(facts).getOrDefault(parameter.method(), Uses.NONE).through();
-        for (MethodRef bridge : through) {
-            for (Merged each : search.all(new Annotated.OnParameter(bridge, parameter.index()), MergedAnnotations.Search.TYPE_HIERARCHY)) {
-                if (each.declaredOn() instanceof Annotated.OnParameter on && !on.method().equals(bridge) && all.stream()
-                        .noneMatch(seen -> seen.declaredOn().equals(each.declaredOn()) && seen.type().equals(each.type()))) {
-                    all.add(each);
-                }
-            }
-        }
+        List<Merged> all = SpringAnnotations.of(facts).all(new Annotated.OnParameter(parameter.method(), parameter.index()),
+                MergedAnnotations.Search.TYPE_HIERARCHY);
         List<Merged> kept = new ArrayList<>();
         for (Merged merged : all) {
             if (merged.distance() != 0 || !(merged.declaredOn() instanceof Annotated.OnParameter on)) {
@@ -620,9 +584,6 @@ public final class Bindings {
         }
         for (String name : candidate.jdkTypes()) {
             answer = answer.or(assignable(type, TypeName.of(name), index));
-        }
-        if (candidate.exactJdkTypes().contains(type.binaryName())) {
-            answer = Tri.TRUE;
         }
         return answer;
     }

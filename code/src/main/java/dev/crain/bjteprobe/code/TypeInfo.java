@@ -8,12 +8,11 @@ import java.util.Set;
 
 /**
  * A class, interface, enum, record or annotation type, read from its class file. Members are in class file order,
- * which is source order for javac; that matters to a framework that handles annotated methods in declaration order.
+ * which is source order for javac; that matters to Spring for {@code @Bean} methods and some advice ordering.
  *
- * @param source            the class source it came from ({@code acme-lib-1.4.2.jar}, {@code BOOT-INF/classes})
+ * @param source            the class source it came from ({@code spring-core-5.3.31.jar}, {@code BOOT-INF/classes})
  * @param classFileMajor    the class file major version: 52 is Java 8, 65 is Java 21
- * @param superclass        absent only for {@code java.lang.Object}; an interface's is {@code java.lang.Object}, as its
- *                          class file says
+ * @param superclass        absent for {@code java.lang.Object} and interfaces' implicit Object
  */
 public record TypeInfo(TypeName name, Origin origin, String source, Kind kind, Language language, Set<AccessFlag> flags,
         Optional<TypeName> superclass, List<TypeName> interfaces, List<GenericType.Parameter> typeParameters,
@@ -21,7 +20,6 @@ public record TypeInfo(TypeName name, Origin origin, String source, Kind kind, L
         List<FieldInfo> fields, List<MethodInfo> methods, List<RecordComponent> recordComponents, List<TypeName> permittedSubclasses,
         Nesting nesting, Optional<String> sourceFile, int classFileMajor) {
 
-    /** What kind of type it is. */
     public enum Kind { CLASS, INTERFACE, ENUM, RECORD, ANNOTATION }
 
     /** The language that compiled it, as far as the class file tells: Kotlin and Groovy leave marks. */

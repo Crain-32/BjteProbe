@@ -66,9 +66,8 @@ public final class CodeTypes {
             (type, facts) -> isPrimitive(type) ? Origin.JDK.name()
                     : index(facts).map(index -> index.origin(element(type))).orElse(Origin.MISSING).name());
     /**
-     * The source it is read from: a jar's file name where the jar was given on its own ({@code acme-web-6.2.1.jar}),
-     * its path inside the archive where it is nested in one ({@code BOOT-INF/lib/acme-web-6.2.1.jar}), or the
-     * application's classes; empty for the JDK and a primitive. An array's is its element class's.
+     * The source it is read from: a jar's file name ({@code spring-web-6.2.1.jar}), or the application's classes; empty
+     * for the JDK and a primitive. An array's is its element class's.
      */
     public static final Attr<TypeName, String> MODULE = TYPE.lookup("module", Prim.STRING,
             (type, facts) -> isPrimitive(type) ? ""
@@ -120,7 +119,7 @@ public final class CodeTypes {
      */
     public static final MultiAttr<TypeName, TypeName> SUPERTYPE = TYPE.many("supertype", TYPE, CodeTypes::supertypes);
 
-    /** A method or constructor, rendered as a query writes it: {@code com.acme.Orders#find(java.lang.String)}. */
+    /** A method or constructor, rendered as a query writes it: {@code fixture.lineage.Chain#hop1(fixture.lineage.PayEntry)}. */
     public static final EntityType<MethodRef> METHOD = EntityType.of("Method", MethodRef.class, CodeTypes::render);
     public static final Attr<MethodRef, TypeName> METHOD_OWNER = METHOD.attr("owner", TYPE, MethodRef::owner);
     /** As a query writes it after {@code #}: {@code new} for constructors. */
@@ -182,8 +181,8 @@ public final class CodeTypes {
     /**
      * Written by the compiler, not declared in source: a bridge, a lambda's body, an accessor. javac copies a method's
      * annotations onto its bridges, so a query that reads annotations skips these. The {@code method} relation
-     * doesn't list them; they are reached by navigation ({@code c.target}, {@code m.enclosing}, a domain's
-     * attribute that names a method).
+     * doesn't list them; they are reached by navigation ({@code c.target}, {@code m.enclosing}, a trace step's
+     * {@code method}).
      */
     public static final Attr<MethodRef, Tri> METHOD_SYNTHETIC = modifier("synthetic", MethodInfo::isSynthetic);
     /** A bridge javac writes for a generic override, a synthetic method. */
@@ -200,13 +199,13 @@ public final class CodeTypes {
      */
     public static final MultiAttr<MethodRef, MethodRef> OVERRIDDEN = METHOD.many("overridden", METHOD, CodeTypes::overridden);
 
-    /** A field, rendered as a query writes it: {@code com.acme.Order#total}. */
+    /** A field, rendered as a query writes it: {@code fixture.lineage.Leaf#salary}. */
     public static final EntityType<FieldRef> FIELD = EntityType.of("Field", FieldRef.class, FieldRef::render);
     public static final Attr<FieldRef, TypeName> FIELD_OWNER = FIELD.attr("owner", TYPE, FieldRef::owner);
     public static final Attr<FieldRef, String> FIELD_NAME = FIELD.attr("name", Prim.STRING, FieldRef::name);
     /**
      * {@code f.type}: its declared type, erased, as a type, as {@code p.type} and {@code m.returnType} are, so
-     * {@code f.type == List} is "declared as a List or a subtype". A primitive or an array is a type that
+     * {@code f.type == Repository} is "declared as a Repository or a subtype". A primitive or an array is a type that
      * is no class ({@link #TYPE}).
      */
     public static final Attr<FieldRef, TypeName> FIELD_TYPE = FIELD.attr("type", TYPE, field -> declared(field.type()));
@@ -244,10 +243,7 @@ public final class CodeTypes {
     public static final Attr<FieldRef, Location> FIELD_SOURCE = FIELD.attr("source", Builtins.LOCATION,
             field -> Location.member(field.owner().binaryName(), field.name()));
 
-    /**
-     * A method's or constructor's parameter ({@link Parameter}), rendered as a domain's relation over parameters
-     * names it.
-     */
+    /** A method's or constructor's parameter ({@link Parameter}), rendered as the {@code annotation} relation names it. */
     public static final EntityType<Parameter> PARAMETER = EntityType.of("Parameter", Parameter.class, Parameter::render);
     public static final Attr<Parameter, MethodRef> PARAMETER_METHOD = PARAMETER.attr("method", METHOD, Parameter::method);
     /** Its position in the method's descriptor, from 0; an inner class constructor's outer instance is 0. */
@@ -305,11 +301,10 @@ public final class CodeTypes {
                     .mapToObj(index -> Fact.of(new Parameter(method, index))).toList()));
     /**
      * {@code m.calls c}: the calls the method's code makes, in bytecode order, each to the method its instruction names
-     * (resolving them through the class hierarchy and the objects at run time is a domain's). A lambda or method
-     * reference is a site of its own ({@code LAMBDA}, {@code REFERENCE}), whose target is the method it makes a
-     * function of: a lambda's calls are its body's ({@code c.target.calls}). A method its class inherits is read where
-     * the JVM resolves it ({@link #methodInfo}). None for a method without code; partial when its class or code can't
-     * be read.
+     * (resolving them through the class hierarchy and the beans is the spring domain's). A lambda or method reference
+     * is a site of its own ({@code LAMBDA}, {@code REFERENCE}), whose target is the method it makes a function of: a
+     * lambda's calls are its body's ({@code c.target.calls}). A method its class inherits is read where the JVM
+     * resolves it ({@link #methodInfo}). None for a method without code; partial when its class or code can't be read.
      */
     public static final MultiAttr<MethodRef, CallSite> CALLS = METHOD.many("calls", CALL_SITE, CodeUses::calls);
     /**
@@ -318,7 +313,7 @@ public final class CodeTypes {
      * through a subtype that inherits it, as the JVM resolves a call's reference: a call naming an override isn't one
      * (only dispatch reaches the method then). Constructors only by their own class. Each lambda or method reference
      * that names it is one too. Partial when a method's code, or a supertype a site's reference is resolved through,
-     * can't be read. Under a domain that contributes a dispatch ({@code with domain acme}), the call sites whose call
+     * can't be read. Under a domain that contributes a dispatch ({@code with domain spring}), the call sites whose call
      * may run the method instead: the call graph's steps reversed ({@link CallGraphs#callers}), as {@code reaches}
      * walks them.
      */
@@ -326,8 +321,8 @@ public final class CodeTypes {
     /**
      * {@code m.enclosing e}: for a lambda's body (the synthetic method javac writes for it), the method whose code makes
      * the lambda, one row; none for any other method. For a lambda inside a lambda, the outer lambda's body. Rows
-     * rather than a value, as a domain's optional link to a method may be, so a method that isn't a lambda's body is
-     * no row rather than an undetermined value.
+     * rather than a value, as {@code b.beanMethod} is, so a method that isn't a lambda's body is no row rather than an
+     * undetermined value.
      */
     public static final MultiAttr<MethodRef, MethodRef> ENCLOSING = METHOD.many("enclosing", METHOD, CodeUses::enclosing);
 

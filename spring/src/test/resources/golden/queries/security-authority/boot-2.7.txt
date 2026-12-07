@@ -42,9 +42,9 @@ where c.kind == "Authentication"
 select c.effect, c.applies
 -- 2 rows, complete: c.effect | c.applies
 "Authentication(FORM_LOGIN)" | FALSE
-    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 "Authentication(HTTP_BASIC)" | FALSE
-    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+    because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, matcherChain, openChain, reportsChain, webChain, adapterSecurityConfig, adminAdapterConfig replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 
 from adapterChainConflict c
 select c.configurer, c.chain, c.failure, c.source

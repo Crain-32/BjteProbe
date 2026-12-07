@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * are skipped. Types the application defines itself are left out.
  */
 public final class ClassFileTypeReferences implements TypeReferences {
-    /** An object type inside a descriptor or signature: {@code Ljava/net/URI;} or {@code Ljava/util/List<}. */
+    /** An object type inside a descriptor or signature: {@code Ljakarta/servlet/Filter;} or {@code Ljava/util/List<}. */
     private static final Pattern OBJECT_TYPE = Pattern.compile("L([\\w$]+(?:/[\\w$]+)+)[;<]");
 
     private final SortedMap<String, SortedSet<String>> referencing;

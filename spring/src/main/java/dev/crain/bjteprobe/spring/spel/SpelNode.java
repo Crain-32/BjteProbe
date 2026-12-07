@@ -20,7 +20,6 @@ public sealed interface SpelNode {
     record StringLiteral(String value, String text, Span span) implements SpelNode {
     }
 
-    /** {@code true} or {@code false}, in any case; {@code text} is as written. */
     record BooleanLiteral(boolean value, String text, Span span) implements SpelNode {
     }
 
@@ -32,7 +31,6 @@ public sealed interface SpelNode {
     record Property(String name, boolean nullSafe, Span span) implements SpelNode {
     }
 
-    /** A method called on the current object: {@code name(args)}, or {@code ?.name(args)} when null-safe. */
     record MethodCall(String name, List<SpelNode> args, boolean nullSafe, Span span) implements SpelNode {
         public MethodCall {
             args = List.copyOf(args);
@@ -72,21 +70,18 @@ public sealed interface SpelNode {
         }
     }
 
-    /** {@code {a, b}}; {@code {}} is an empty list. */
     record InlineList(List<SpelNode> elements, Span span) implements SpelNode {
         public InlineList {
             elements = List.copyOf(elements);
         }
     }
 
-    /** {@code {k: v, ...}}; {@code {:}} is an empty map. */
     record InlineMap(List<Entry> entries, Span span) implements SpelNode {
         public InlineMap {
             entries = List.copyOf(entries);
         }
     }
 
-    /** One {@code key: value} pair of an {@link InlineMap}. */
     record Entry(SpelNode key, SpelNode value) {
     }
 
@@ -94,7 +89,6 @@ public sealed interface SpelNode {
     record Indexer(SpelNode index, boolean nullSafe, Span span) implements SpelNode {
     }
 
-    /** Which matching elements a {@link Selection} keeps. */
     enum Select { ALL, FIRST, LAST }
 
     /** {@code .?[criteria]} (all), {@code .^[criteria]} (first) or {@code .$[criteria]} (last). */
@@ -112,10 +106,8 @@ public sealed interface SpelNode {
         }
     }
 
-    /** {@code !} (or {@code not}), {@code +} and {@code -} before an operand. */
     enum UnaryOp { NOT, PLUS, MINUS }
 
-    /** {@code op operand}. */
     record Unary(UnaryOp op, SpelNode operand, Span span) implements SpelNode {
     }
 
@@ -123,16 +115,13 @@ public sealed interface SpelNode {
     record IncDec(boolean increment, boolean prefix, SpelNode operand, Span span) implements SpelNode {
     }
 
-    /** The binary operators; one written as a word ({@code gt}, {@code and}) is the same as its symbol. */
     enum BinaryOp {
         OR, AND, EQ, NE, LT, LE, GT, GE, INSTANCEOF, MATCHES, BETWEEN, ADD, SUBTRACT, MULTIPLY, DIVIDE, MODULUS, POWER
     }
 
-    /** {@code left op right}. */
     record Binary(BinaryOp op, SpelNode left, SpelNode right, Span span) implements SpelNode {
     }
 
-    /** {@code condition ? ifTrue : ifFalse}. */
     record Ternary(SpelNode condition, SpelNode ifTrue, SpelNode ifFalse, Span span) implements SpelNode {
     }
 
@@ -140,7 +129,6 @@ public sealed interface SpelNode {
     record Elvis(SpelNode value, SpelNode ifEmpty, Span span) implements SpelNode {
     }
 
-    /** {@code target = value}. */
     record Assign(SpelNode target, SpelNode value, Span span) implements SpelNode {
     }
 }

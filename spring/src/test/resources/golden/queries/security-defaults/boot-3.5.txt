@@ -84,14 +84,6 @@ org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityCon
 org.springframework.boot.autoconfigure.security.servlet.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration | 4 | "Authentication" | "Authentication(HTTP_BASIC)" | FALSE
     because Boot's default chain; the application's accounts, adminChain, api, apiChain, channelChain, closedChain, dispatch, dslChain, fallbackChain, legacy, matcherChain, openChain, reportsChain, webChain replace it @ o.s.b.a.s.s.SpringBootWebSecurityConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
 
-from unmatchedRequest u
-select u.api, u.granted, u.reason
--- 2 rows, complete: u.api | u.granted | u.reason
-EXPRESSIONS | TRUE | "FilterSecurityInterceptor finds no attributes for it, a public invocation, which it lets through (rejectPublicInvocations is false)"
-    because FilterSecurityInterceptor finds no attributes for it, a public invocation, which it lets through (rejectPublicInvocations is false) @ o.s.s.w.a.i.FilterSecurityInterceptor
-MANAGER | FALSE | "RequestMatcherDelegatingAuthorizationManager denies a request no mapping matches"
-    because RequestMatcherDelegatingAuthorizationManager denies a request no mapping matches @ o.s.s.w.a.i.RequestMatcherDelegatingAuthorizationManager
-
 from requestMatcherDefault d, trace s
 where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind == "REQUEST"
 select s.method, s.kind, s.patterns, d.kind

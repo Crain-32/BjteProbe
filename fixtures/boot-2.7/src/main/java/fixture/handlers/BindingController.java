@@ -3,11 +3,8 @@ package fixture.handlers;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.security.Principal;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.SimpleTimeZone;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -56,16 +53,6 @@ public class BindingController {
     @PostMapping("/parts")
     public String parts(@RequestPart("file") MultipartFile file, MultipartFile other) {
         return file.getName();
-    }
-
-    /**
-     * Zone types the request resolvers don't take: they compare Locale, TimeZone and ZoneId by identity, so a ZoneOffset
-     * and a SimpleTimeZone fall to the catch-alls, a model attribute on Framework 5.3 and a request parameter from 6.1,
-     * which made both simple value types. An exact ZoneId is the request's.
-     */
-    @GetMapping("/zones")
-    public String zones(ZoneOffset offset, SimpleTimeZone timeZone, ZoneId zone) {
-        return String.valueOf(offset);
     }
 
     @GetMapping("/attributes")

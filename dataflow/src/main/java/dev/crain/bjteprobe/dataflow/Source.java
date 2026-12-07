@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 /**
  * Where part of a value came from: a parameter, a field path, a call's result, an allocation. A value's sources
  * survive every approximation (widening, too many alternatives, depth limits), so even an {@link Val.Opaque} value
- * still says which inputs fed it. That is what telling which inputs feed a field is built on.
+ * still says which inputs fed it. That is what field lineage is built on.
  */
 public sealed interface Source extends Comparable<Source> {
     /** Field paths longer than this are cut, so the set of sources a method can produce stays finite. */
@@ -24,7 +24,6 @@ public sealed interface Source extends Comparable<Source> {
         return byText != 0 ? byText : toString().compareTo(other.toString());
     }
 
-    /** The method's parameter {@code index} (from 0, not counting {@code this}), named where the class file says. */
     record Param(int index, Optional<String> name) implements Source {
         @Override
         public String render() {
@@ -32,7 +31,6 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
-    /** The method's receiver, {@code this}. */
     record This() implements Source {
         @Override
         public String render() {
@@ -40,7 +38,6 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
-    /** A static field's value. */
     record Static(FieldRef field) implements Source {
         @Override
         public String render() {
@@ -64,7 +61,6 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
-    /** An object or array allocated at {@code site} ({@code type} is {@code Object} for an array). */
     record Alloc(TypeName type, Site site) implements Source {
         @Override
         public String render() {
@@ -72,7 +68,6 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
-    /** An exception caught by the handler at {@code site}. */
     record Caught(Site site) implements Source {
         @Override
         public String render() {

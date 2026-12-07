@@ -10,8 +10,8 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
- * An annotation as a framework that merges annotations sees it on an element: written directly ({@code distance} 0)
- * or reached through meta-annotations, with every attribute's effective value after aliases, overrides and defaults.
+ * An annotation as Spring sees it on an element: written directly ({@code distance} 0) or reached through
+ * meta-annotations, with every attribute's effective value after aliases, overrides and defaults.
  *
  * @param metaPath   from the annotation written on the element down to this one
  * @param declaredOn where the annotation at the start of {@code metaPath} is written; with a hierarchy search, maybe

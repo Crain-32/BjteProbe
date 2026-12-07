@@ -26,16 +26,16 @@ import java.util.function.Predicate;
  * A type as a library that binds objects by their JavaBeans properties sees it, for a {@link LiveCodeContributor}: a
  * deserializer, a converter or a data binder makes an object of it and calls its setters, getters and record accessors,
  * and whatever else then runs on the object (its {@code toString} as a map key, a static
- * {@code of}/{@code from}/{@code valueOf} a converter calls, a method a domain's expression language calls on an
- * argument, a custom collection's {@code add}); so the type is made whole, as {@code new X} makes it, and so is each
- * application subtype, which a polymorphic reader may make instead. It does the same for the types its properties
- * hold, including the type arguments of a generic signature ({@code List<LDto>}), of a library supertype
+ * {@code of}/{@code from}/{@code valueOf} a converter calls, a method a SpEL expression calls on an argument, a custom
+ * collection's {@code add}); so the type is made whole, as {@code new X} makes it, and so is each application subtype,
+ * which a polymorphic reader may make instead. It does the same for the types its properties hold, including the type
+ * arguments of a generic signature ({@code List<LDto>}), of a library supertype
  * ({@code CoList extends ArrayList<CoItem>}) and the types of its fields. Plain Java conventions ({@code java.beans}),
- * not a library's rule: which types a library binds, and which other methods it calls (factories an annotation
- * names), is its domain's, which passes them here.
+ * not a library's rule: which types a library binds, and which other methods it calls ({@code @JsonCreator} factories),
+ * is its domain's, which passes them here.
  *
  * <p>A helper beside {@link LiveCode} in code-query, which the core's walk doesn't apply on its own; the domains that
- * bind objects (data binders, configuration binders, deserializers) call it.
+ * bind objects (spring's data and Boot binders, jackson) call it.
  */
 public final class JavaBeans {
     private JavaBeans() {
@@ -133,7 +133,7 @@ public final class JavaBeans {
                 return;
             }
             // Made whole, as new X makes it: a library that makes the object may call any of its methods (toString on a
-            // map key, a converter's static of/from/valueOf, an expression language's call on an argument, a custom
+            // map key, a converter's static of/from/valueOf, a SpEL expression's call on an argument, a custom
             // collection's add); and so is each application subtype, which a polymorphic reader may make instead.
             bound.add(name);
             round.made(name);

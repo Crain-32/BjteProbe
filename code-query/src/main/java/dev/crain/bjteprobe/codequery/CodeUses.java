@@ -135,7 +135,7 @@ public final class CodeUses {
     /**
      * Every call site in the application's code, class by class and method by method in bytecode order (the sites
      * {@code m.callers} looks among), partial where some code can't be read: for a domain that reads {@code m.callers}
-     * its own way (one that follows its own dispatch). Built once per scan, with {@code m.callers}'
+     * its own way (the spring domain's, which follows {@code targets(c)}). Built once per scan, with {@code m.callers}'
      * index.
      */
     public static Rows<CallSite> applicationCalls(FactAccess facts) {
@@ -199,8 +199,8 @@ public final class CodeUses {
     }
 
     /**
-     * {@code f.writes} for a domain that reads how a field is set (one that resolves calls through what an object's
-     * fields hold): every {@code putfield} or {@code putstatic} in the application's code that names {@code field}, as
+     * {@code f.writes} for a domain that reads how a field is set (the spring domain's call resolution through a bean's
+     * fields): every {@code putfield} or {@code putstatic} in the application's code that names {@code field}, as
      * {@link #accesses} finds them, partial where some code can't be read.
      */
     public static Rows<FieldAccess> writes(FieldRef field, FactAccess facts) {
@@ -272,7 +272,7 @@ public final class CodeUses {
 
     /**
      * Every method's sites in the application's classes, compiler-made methods (lambda bodies, bridges) included. It
-     * reads the application's classes only: {@code applicationTypes()} (cached, and already read by a domain's
+     * reads the application's classes only: {@code applicationTypes()} (cached, and already read by a Spring scan's
      * extraction) by {@code applicationNames()}, in the order {@code classes()} gives, so building the index never
      * lists the libraries.
      */

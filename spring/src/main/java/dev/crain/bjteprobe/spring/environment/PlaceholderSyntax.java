@@ -12,10 +12,10 @@ import java.util.Optional;
  * spring-framework):
  *
  * <ul>
- *   <li><b>An unclosed <code>${</code>.</b> Up to 6.1, {@code PropertyPlaceholderHelper.parseStringValue} stops at the
- *       first <code>${</code> whose {@code findPlaceholderEndIndex} is -1, so the rest of the text is kept as written,
+ *   <li><b>An unclosed {@code ${}.</b> Up to 6.1, {@code PropertyPlaceholderHelper.parseStringValue} stops at the
+ *       first {@code ${} whose {@code findPlaceholderEndIndex} is -1, so the rest of the text is kept as written,
  *       later placeholders included (v5.3.39, v6.0.23 and v6.1.21 have the same file). From 6.2,
- *       {@code PlaceholderParser.parse} keeps only the <code>${</code> as text and reads on ("Not a valid placeholder,
+ *       {@code PlaceholderParser.parse} keeps only the {@code ${} as text and reads on ("Not a valid placeholder,
  *       consume the prefix and continue", v6.2.0 to v7.0.9).</li>
  *   <li><b>Escaping.</b> 6.2 added an escape character, {@code \} by default
  *       ({@code SystemPropertyUtils.ESCAPE_CHARACTER}, which v6.1.21 doesn't have): {@code \${a}} is the text
@@ -28,26 +28,25 @@ import java.util.Optional;
  * </ul>
  *
  * <p>Every supported version agrees on the rest, which {@link Placeholders} follows with no strategy: a bare
- * <code>{</code> counts towards the closing brace ({@code simplePrefix} in both classes), the first {@code :} outside
+ * {@code {} counts towards the closing brace ({@code simplePrefix} in both classes), the first {@code :} outside
  * nested placeholders separates the default, and a circular reference is refused (v5.3.39's
  * {@code "Circular placeholder reference"} in {@code PropertyPlaceholderHelper}, v6.2.0 onwards in
  * {@code PlaceholderParser}).
  *
- * <p>Differences this does not model, all edge cases: up to 6.1 the whole text between <code>${</code> and
- * <code>}</code> is resolved before it is split, so a default is resolved even when the key is set, and a
- * {@code :} produced by resolving a nested key can become the separator; 6.2.0 alone didn't resolve a nested
- * placeholder's value recursively (fixed in 6.2.1, e618f922c2) or look up a key that contains the separator
- * (restored in 6.2.2, 5ce5647d09).
+ * <p>Differences this does not model, all edge cases: up to 6.1 the whole text between {@code ${} and {@code }} is
+ * resolved before it is split, so a default is resolved even when the key is set, and a {@code :} produced by
+ * resolving a nested key can become the separator; 6.2.0 alone didn't resolve a nested placeholder's value
+ * recursively (fixed in 6.2.1, e618f922c2) or look up a key that contains the separator (restored in 6.2.2,
+ * 5ce5647d09).
  *
- * @param unclosed what an unclosed <code>${</code> leaves as text
- * @param escape   the character that escapes <code>${</code> and the separator, if any
+ * @param unclosed what an unclosed {@code ${} leaves as text
+ * @param escape   the character that escapes {@code ${} and the separator, if any
  */
 public record PlaceholderSyntax(Unclosed unclosed, Optional<Character> escape) {
-    /** What an unclosed <code>${</code> leaves as text. */
     public enum Unclosed {
         /** The rest of the text, as written: {@code PropertyPlaceholderHelper}, Framework 5.3 to 6.1. */
         REST_AS_TEXT,
-        /** Only the <code>${</code>, then reading on: {@code PlaceholderParser}, Framework 6.2 and later. */
+        /** Only the {@code ${}, then reading on: {@code PlaceholderParser}, Framework 6.2 and later. */
         PREFIX_AS_TEXT
     }
 

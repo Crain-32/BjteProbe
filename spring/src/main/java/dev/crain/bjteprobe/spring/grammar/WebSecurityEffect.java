@@ -21,16 +21,16 @@ import java.util.Optional;
  * {@link SecurityEffect} ({@code httpSecurity}) and the reactive {@link ReactiveSecurityEffect}
  * ({@code serverHttpSecurity}).
  *
- * <p>The parent is how the spring domain implements a union of the two stacks; it doesn't replace the union. A query
- * over both is still a union of grammars: text writes
+ * <p>The parent is how the engine implements a union of the two stacks; it doesn't replace the union. A query over
+ * both is still a union of grammars: text writes
  * {@code where s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity"}, and Java
  * {@code TRACE.of(WebSecurityEffect.union(HttpSecurityGrammar.GRAMMAR, ServerHttpSecurityGrammar.GRAMMAR))}, a
  * {@code Var<TraceStep<? extends WebSecurityEffect>>}, so javac lets it read only {@link TraceStep}'s attributes and the
  * ones declared here, and rejects a grammar whose effects aren't web security's. What the parent adds is the attributes
  * both stacks share, declared once here: they read on every row of the union without a qualifier, and on a variable of
- * either grammar. An attribute only one stack has is its grammar's ({@code api}, {@code anchorType}, {@code dslType}
- * and {@code servletPath} the servlet's, {@code anchorOrder} the reactive's): on the union it needs narrowing, or the
- * grammar qualifier ({@code s.*serverHttpSecurity.anchorOrder}).
+ * either grammar. An attribute only one stack has is its grammar's ({@code api}, {@code anchorType} and {@code dslType}
+ * the servlet's, {@code anchorOrder} the reactive's): on the union it needs narrowing, or the grammar qualifier
+ * ({@code s.*serverHttpSecurity.anchorOrder}).
  *
  * <p>Each shared attribute reads one of the views below ({@link MatcherEffect}, {@link RuleEffect}, ...), which an
  * effect of either stack implements: the servlet {@code Match} and the reactive one are different records, and both are

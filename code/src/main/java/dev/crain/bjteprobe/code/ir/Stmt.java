@@ -12,7 +12,6 @@ public sealed interface Stmt {
 
     List<Var> operands();
 
-    /** Defines {@code target} as the value of {@code expr}. */
     record Assign(Var target, Expr expr, int bci, int line) implements Stmt {
         @Override
         public String render() {
@@ -38,7 +37,6 @@ public sealed interface Stmt {
         }
     }
 
-    /** An instance field write ({@code putfield}) on {@code base}. */
     record PutField(Var base, FieldRef field, Var value, int bci, int line) implements Stmt {
         @Override
         public String render() {
@@ -51,7 +49,6 @@ public sealed interface Stmt {
         }
     }
 
-    /** A static field write ({@code putstatic}). */
     record PutStatic(FieldRef field, Var value, int bci, int line) implements Stmt {
         @Override
         public String render() {
@@ -64,7 +61,6 @@ public sealed interface Stmt {
         }
     }
 
-    /** An array element write. */
     record ArrayPut(Var array, Var index, Var value, int bci, int line) implements Stmt {
         @Override
         public String render() {

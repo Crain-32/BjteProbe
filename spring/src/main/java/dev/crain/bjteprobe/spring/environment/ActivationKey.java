@@ -13,10 +13,7 @@ import dev.crain.bjteprobe.query.schema.Prim;
 public record ActivationKey(String key, Status status) {
     public static final String ON_PROFILE = "spring.config.activate.on-profile";
     public static final String LEGACY = "spring.profiles";
-    /** The key that activates a document on one cloud platform only, read by every supported Boot. */
-    public static final String ON_CLOUD_PLATFORM = "spring.config.activate.on-cloud-platform";
 
-    /** Whether the Boot version reads the key, or refuses to start on a document that uses it. */
     public enum Status { HONOURED, REJECTED }
 
     public static final EntityType<ActivationKey> TYPE = EntityType.of("ActivationKey", ActivationKey.class,

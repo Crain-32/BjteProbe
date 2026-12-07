@@ -1,9 +1,0 @@
-with domain spring { // the profiles applications (fixture.profiles, fixture.profiles.fallback): which profiles their config files activate
-def boot() = from component c where c.name == "spring-boot" select c
-// Each profile's bean, with the runtime free to set profiles, and with the files as the whole configuration.
-from bean b where startsWith(b.declaredBy.name, "fixture.profiles.") select b.name, enabled(b)
-from bean b where startsWith(b.declaredBy.name, "fixture.profiles.") select b.name, enabled(b) assuming config closed
-// A value the profile-specific documents set, and the profile keys and fixture.k entries that win.
-from boot() c select propertyValue("fixture.k"), propertyValue("fixture.inc"), propertyValue("fixture.grouped")
-from property p where effective(p) and (startsWith(p.key, "spring.profiles") or startsWith(p.key, "fixture.k")) select p.key, p.value, p.source assuming config closed
-}

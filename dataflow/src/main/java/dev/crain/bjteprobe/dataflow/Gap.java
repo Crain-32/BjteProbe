@@ -6,7 +6,6 @@ package dev.crain.bjteprobe.dataflow;
  * recursion cycle that didn't settle). Its result, if used, is a {@link Val.Call}; what it stored, and where, is lost.
  */
 public record Gap(Kind kind, Invocation invocation) {
-    /** Why the call wasn't followed: {@code UNANSWERED}, no model or summary answers it. */
     public enum Kind { UNANSWERED }
 
     public String render() {

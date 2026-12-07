@@ -7,18 +7,18 @@ import java.util.List;
 
 /**
  * The same-named typed attribute of several annotations, read on a row that may be any of them: the Java DSL's form of
- * text's {@code a.value} after {@code where a == @Audited or a == @Logged}.
+ * text's {@code a.value} after {@code where a == @PreFilter or a == @PostFilter}.
  *
  * <pre>
- * AttrUnion&lt;String&gt; tags = AttrSym.union(Audited.VALUE, Logged.VALUE);
- * Var&lt;Ann&gt; a = m.get(ANNOTATIONS).of(tags).as("a");
- * from(m, a).select(m, a.get(Ann.ANNOTATION), a.get(tags), a.get(Audited.LEVEL));
+ * AttrUnion&lt;Spel&gt; filters = AttrSym.union(PreFilter.VALUE, PostFilter.VALUE);
+ * Var&lt;MergedAnnotation&gt; a = m.get(METHOD_ANNOTATIONS).of(filters).as("a");
+ * from(m, a).select(m, a.get(MergedAnnotation.ANNOTATION), a.get(filters), a.get(PreFilter.FILTER_TARGET));
  * </pre>
  *
- * prints {@code from method m, m.annotation a where a == @Audited or a == @Logged select m, a.annotation,
- * a.value, a.@Audited.level}. The variable is narrowed where it binds ({@code of(union)}), as
- * {@code STEP.of(variant)} narrows to a variant, and the shared read is the bare attribute ({@code a.get(union)}); an
- * attribute only one member has stays qualified ({@code a.get(Audited.LEVEL)}). Built eagerly, so a mistake
+ * prints {@code from method m, m.annotation a where a == @PreFilter or a == @PostFilter select m, a.annotation,
+ * a.value, a.@PreFilter.filterTarget}. The variable is narrowed where it binds ({@code of(union)}), as
+ * {@code TRACE.of(grammar)} narrows to a grammar, and the shared read is the bare attribute ({@code a.get(union)}); an
+ * attribute only one member has stays qualified ({@code a.get(PreFilter.FILTER_TARGET)}). Built eagerly, so a mistake
  * is found where the union is made: {@link AttrSym} is invariant in {@code V}, so javac rejects members of different
  * value types (text's {@code MIXED_TYPES}), and {@link AttrSym#union} rejects fewer than two members, an annotation
  * named twice, and members whose attributes have different names, since a shared read prints as one {@code a.name}.
@@ -71,7 +71,7 @@ public final class AttrUnion<V> {
 
     /**
      * The where conjunct that narrows {@code variable} to the members' annotations, as text writes it:
-     * {@code a == @Audited or a == @Logged}, each a branch ({@code ==}), each annotation by its shortest name.
+     * {@code a == @PreFilter or a == @PostFilter}, each a branch ({@code ==}), each annotation by its shortest name.
      */
     public Expr condition(Expr variable) {
         Expr condition = null;

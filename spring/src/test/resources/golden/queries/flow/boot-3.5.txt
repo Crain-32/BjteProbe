@@ -143,7 +143,7 @@ fixture.proxies.OrderController#search(java.lang.String) | org.springframework.j
 flow String
 source (from handler h, h.method.parameters p where h.kind == "ANNOTATED" and (binding(p) == "REQUEST_PARAM" or binding(p) == "PATH_VARIABLE" or binding(p) == "REQUEST_HEADER") select p)
 sink (from handler h where writesBody(h) select h.method) return
--- 12 rows, complete, under flowDepth 16: flow
+-- 11 rows, complete, under flowDepth 16: flow
 fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) -> fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) at return DIRECT
     because the value read from p0(id) in BindingController#read @ f.h.BindingController#read
     because BindingController has @ResponseBody (through @RestController): the return value is the body @ f.h.BindingController#read
@@ -152,10 +152,6 @@ fixture.handlers.CatalogController#item(java.lang.String) -> fixture.handlers.Ca
     because the value read from p0(id) in CatalogController#item @ f.h.CatalogController#item
     because CatalogController has @ResponseBody (through @RestController): the return value is the body @ f.h.CatalogController#item
     because fixture.handlers.CatalogController#item(java.lang.String) param 0 has @PathVariable (inherited from fixture.handlers.CatalogApi#item(java.lang.String)): PATH_VARIABLE @ f.h.CatalogController#item
-fixture.handlers.HiddenBase#hiddenItem(java.lang.String) -> fixture.handlers.HiddenBase#hiddenItem(java.lang.String) at return DIRECT
-    because the value read from p0(id) in HiddenBase#hiddenItem @ f.h.HiddenBase#hiddenItem
-    because HiddenBaseController has @ResponseBody (through @RestController): the return value is the body @ f.h.HiddenBase#hiddenItem
-    because fixture.handlers.HiddenBase#hiddenItem(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ f.h.HiddenBase#hiddenItem
 fixture.handlers.VariableRoutesController#byId(java.lang.String) -> fixture.handlers.VariableRoutesController#byId(java.lang.String) at return DIRECT
     because the value read from p0(id) in VariableRoutesController#byId @ f.h.VariableRoutesController#byId
     because VariableRoutesController has @ResponseBody (through @RestController): the return value is the body @ f.h.VariableRoutesController#byId

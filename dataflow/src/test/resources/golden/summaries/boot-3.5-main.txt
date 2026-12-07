@@ -804,26 +804,22 @@ fixture.handlers.AnyMethodController#root()Ljava/lang/String;
   returns "root"
 
 fixture.handlers.BindingController#<init>()V
-  call L37 this.Object#<init>()
+  call L34 this.Object#<init>()
 
 fixture.handlers.BindingController#read(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/Optional;Ljava/util/UUID;Lfixture/handlers/Filter;Ljava/util/Locale;Ljava/security/Principal;Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)Ljava/lang/String;
   returns p0(id)
 
 fixture.handlers.BindingController#body(Lfixture/handlers/Item;Lfixture/handlers/Filter;)Ljava/lang/String;
-  call L48 p0(item).Item#getName()
+  call L45 p0(item).Item#getName()
   returns p0(item).name
 
 fixture.handlers.BindingController#entity(Lorg/springframework/http/HttpEntity;)Ljava/lang/String;
-  call L53 p0(entity).HttpEntity#getBody()
+  call L50 p0(entity).HttpEntity#getBody()
   returns p0(entity).HttpEntity#getBody()
 
 fixture.handlers.BindingController#parts(Lorg/springframework/web/multipart/MultipartFile;Lorg/springframework/web/multipart/MultipartFile;)Ljava/lang/String;
-  call L58 p0(file).MultipartFile#getName()
+  call L55 p0(file).MultipartFile#getName()
   returns p0(file).MultipartFile#getName()
-
-fixture.handlers.BindingController#zones(Ljava/time/ZoneOffset;Ljava/util/SimpleTimeZone;Ljava/time/ZoneId;)Ljava/lang/String;
-  call L68 String#valueOf(p0(offset))
-  returns concat(p0(offset))
 
 fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
   returns p0(a)
@@ -890,26 +886,6 @@ fixture.handlers.HeadController#page()Ljava/lang/String;
 fixture.handlers.HeadController#head()Ljava/lang/String;
   returns ""
 
-fixture.handlers.HiddenBase#<init>()V
-  call L10 this.Object#<init>()
-
-fixture.handlers.HiddenBase#hidden()Ljava/lang/String;
-  returns "hidden"
-
-fixture.handlers.HiddenBase#hiddenItem(Ljava/lang/String;)Ljava/lang/String;
-  returns p0(id)
-
-fixture.handlers.HiddenBaseController#<init>()V
-  call L7 this.HiddenBase#<init>()
-
-fixture.handlers.HiddenBaseController#hiddenItem(Ljava/lang/String;)Ljava/lang/String;
-  call L6 this.HiddenBase#hiddenItem(p0)
-  returns p0
-
-fixture.handlers.HiddenBaseController#hidden()Ljava/lang/String;
-  call L6 this.HiddenBase#hidden()
-  returns "hidden"
-
 fixture.handlers.Item#<init>()V
   call L4 this.Object#<init>()
 
@@ -960,13 +936,6 @@ fixture.handlers.MappingFormsController#itemStream()Lreactor/core/publisher/Flux
 fixture.handlers.MappingFormsController#view()Ljava/lang/String;
   returns "forms"
 
-fixture.handlers.ObjectResponsesController#<init>()V
-  call L14 this.Object#<init>()
-
-fixture.handlers.ObjectResponsesController#entity()Ljava/lang/Object;
-  call L17 ResponseEntity#ok("entity-body")
-  returns ResponseEntity#ok("entity-body")
-
 fixture.handlers.PlaceholderController#<init>()V
   call L13 this.Object#<init>()
 
@@ -977,25 +946,25 @@ fixture.handlers.PlaceholderController#feature()Ljava/lang/String;
   returns "feature"
 
 fixture.handlers.ResponsesController#<init>()V
-  call L23 this.Object#<init>()
+  call L19 this.Object#<init>()
 
 fixture.handlers.ResponsesController#plain()Lfixture/handlers/Item;
   returns new Item()
 
 fixture.handlers.ResponsesController#entity()Lorg/springframework/http/ResponseEntity;
-  call L31 ResponseEntity#ok(new Item())
+  call L27 ResponseEntity#ok(new Item())
   returns ResponseEntity#ok(new Item())
 
 fixture.handlers.ResponsesController#httpEntity()Lorg/springframework/http/HttpEntity;
   returns new HttpEntity("body")
 
 fixture.handlers.ResponsesController#wildcard()Lorg/springframework/http/ResponseEntity;
-  call L41 ResponseEntity#noContent()
-  call L41 ResponseEntity#noContent().HeadersBuilder#build()
+  call L37 ResponseEntity#noContent()
+  call L37 ResponseEntity#noContent().HeadersBuilder#build()
   returns ResponseEntity#noContent().HeadersBuilder#build()
 
 fixture.handlers.ResponsesController#optional()Ljava/util/Optional;
-  call L46 Optional#empty()
+  call L42 Optional#empty()
   returns Optional{}
 
 fixture.handlers.ResponsesController#callable()Ljava/util/concurrent/Callable;
@@ -1005,29 +974,20 @@ fixture.handlers.ResponsesController#deferred()Lorg/springframework/web/context/
   returns new DeferredResult()
 
 fixture.handlers.ResponsesController#future()Ljava/util/concurrent/CompletableFuture;
-  call L61 CompletableFuture#completedFuture(new Item())
+  call L57 CompletableFuture#completedFuture(new Item())
   returns CompletableFuture#completedFuture(new Item())
 
 fixture.handlers.ResponsesController#mono()Lreactor/core/publisher/Mono;
-  call L66 Mono#just(new Item())
+  call L62 Mono#just(new Item())
   returns Mono#just(new Item())
 
 fixture.handlers.ResponsesController#flux()Lreactor/core/publisher/Flux;
-  call L71 Flux#just(new Item())
+  call L67 Flux#just(new Item())
   returns Flux#just(new Item())
 
 fixture.handlers.ResponsesController#list()Ljava/util/List;
-  call L76 List#of()
+  call L72 List#of()
   returns List{}
-
-fixture.handlers.ResponsesController#reason()Lfixture/handlers/Item;
-  returns new Item()
-
-fixture.handlers.ResponsesController#created()Lfixture/handlers/Item;
-  returns new Item()
-
-fixture.handlers.ResponsesController#objectView()Ljava/lang/Object;
-  returns new ModelAndView("redirect:/responses/plain")
 
 fixture.handlers.ResponsesController#nothing()V
 
@@ -1042,19 +1002,6 @@ fixture.handlers.SecuredPathsController#reset()Ljava/lang/String;
 
 fixture.handlers.SecuredPathsController#status()Ljava/lang/String;
   returns "ok"
-
-fixture.handlers.SubmitBase#<init>()V
-  call L4 this.Object#<init>()
-
-fixture.handlers.SubmitBase#submit(Ljava/lang/String;)Ljava/lang/String;
-  returns p0(body)
-
-fixture.handlers.SubmitController#<init>()V
-  call L11 this.SubmitBase#<init>()
-
-fixture.handlers.SubmitController#submit(Ljava/lang/Object;)Ljava/lang/String;
-  call L10 this.SubmitBase#submit(p0)
-  returns p0
 
 fixture.handlers.TrailingSlashController#<init>()V
   call L13 this.Object#<init>()
@@ -1183,145 +1130,6 @@ fixture.handmade.VanCarrier#<init>()V
 
 fixture.handmade.VanCarrier#carry(Ljava/lang/String;)V
   call L7 System.out.PrintStream#println(concat("van ", p0(parcel)))
-
-fixture.injection.Absent#<init>()V
-  call L4 this.Object#<init>()
-
-fixture.injection.FastStage#<init>()V
-  call L4 this.Object#<init>()
-
-fixture.injection.Gadget#<init>()V
-  call L4 this.Object#<init>()
-
-fixture.injection.GadgetConfig#<init>()V
-  call L9 this.Object#<init>()
-
-fixture.injection.GadgetConfig#loanGadget()Lorg/springframework/beans/factory/FactoryBean;
-  returns new LoanGadgetFactory()
-
-fixture.injection.GadgetFactory#<init>()V
-  call L8 this.Object#<init>()
-
-fixture.injection.GadgetFactory#getObject()Lfixture/injection/Gadget;
-  returns new Gadget()
-
-fixture.injection.GadgetFactory#getObjectType()Ljava/lang/Class;
-  returns Gadget.class
-
-fixture.injection.GadgetFactory#getObject()Ljava/lang/Object;
-  call L7 this.GadgetFactory#getObject()
-  returns new Gadget()
-
-fixture.injection.GadgetUser#<init>()V
-  call L14 this.Object#<init>()
-
-fixture.injection.Holder#<init>()V
-  call L6 this.Object#<init>()
-
-fixture.injection.LazyUser#<init>()V
-  call L12 this.Object#<init>()
-
-fixture.injection.LoanGadgetFactory#<init>()V
-  call L6 this.Object#<init>()
-
-fixture.injection.LoanGadgetFactory#getObject()Lfixture/injection/Gadget;
-  returns new Gadget()
-
-fixture.injection.LoanGadgetFactory#getObjectType()Ljava/lang/Class;
-  returns Gadget.class
-
-fixture.injection.LoanGadgetFactory#getObject()Ljava/lang/Object;
-  call L6 this.LoanGadgetFactory#getObject()
-  returns new Gadget()
-
-fixture.injection.Meter#<init>()V
-  call L4 this.Object#<init>()
-
-fixture.injection.MeterBase#<init>()V
-  call L6 this.Object#<init>()
-
-fixture.injection.MeterBase#meter()Lfixture/injection/Meter;
-  returns new Meter()
-
-fixture.injection.MeterConfig#<init>()V
-  call L10 this.MeterBase#<init>()
-
-fixture.injection.MeterConfig#meter()Lfixture/injection/Meter;
-  returns new PreciseMeter()
-
-fixture.injection.OptionalConstructorsUser#<init>(Lfixture/injection/Absent;Lfixture/injection/Tally;)V
-  call L16 this.Object#<init>()
-  write L17 this.absent = p0(absent)
-  write L18 this.tally = p1(tally)
-
-fixture.injection.OptionalConstructorsUser#<init>(Lfixture/injection/Tally;)V
-  call L22 this.Object#<init>()
-  write L23 this.absent = null
-  write L24 this.tally = p0(tally)
-
-fixture.injection.PreciseMeter#<init>()V
-  call L4 this.Meter#<init>()
-
-fixture.injection.QuietTallyAwareUser#<init>()V
-  call L7 this.Object#<init>()
-
-fixture.injection.QuietTallyAwareUser#useTally(Lfixture/injection/Tally;)V
-
-fixture.injection.QuietTallyAwareUser#record(Lfixture/injection/Tally;)V
-
-fixture.injection.QuietTallyUser#<init>()V
-  call L11 this.TallySetterBase#<init>()
-
-fixture.injection.QuietTallyUser#setTally(Lfixture/injection/Tally;)V
-
-fixture.injection.RealGadget#<init>()V
-  call L7 this.Gadget#<init>()
-
-fixture.injection.ReportConfig#<init>()V
-  call L8 this.Object#<init>()
-
-fixture.injection.ReportConfig#tallyReport()Lfixture/injection/TallyReport;
-  returns new TallyReport()
-
-fixture.injection.StageConfig#<init>()V
-  call L11 this.Object#<init>()
-
-fixture.injection.StageConfig#declaredStage()Lfixture/injection/Stage;
-  returns new FastStage()
-
-fixture.injection.StageConfig#fastStage()Lfixture/injection/FastStage;
-  returns new FastStage()
-
-fixture.injection.StageUser#<init>()V
-  call L9 this.Object#<init>()
-
-fixture.injection.Tally#<init>()V
-  call L7 this.Object#<init>()
-
-fixture.injection.TallyAware#useTally(Lfixture/injection/Tally;)V
-  call L9 this.TallyAware#record(p0(tally))
-  write L9 this.tally = p0(tally)
-
-fixture.injection.TallyAwareUser#<init>()V
-  call L7 this.Object#<init>()
-
-fixture.injection.TallyAwareUser#record(Lfixture/injection/Tally;)V
-  write L12 this.tally = p0(tally)
-
-fixture.injection.TallyHolder#<init>()V
-  call L7 this.Holder#<init>()
-
-fixture.injection.TallyReport#<init>()V
-  call L6 this.Object#<init>()
-
-fixture.injection.TallySetterBase#<init>()V
-  call L6 this.Object#<init>()
-
-fixture.injection.TallySetterBase#setTally(Lfixture/injection/Tally;)V
-  write L11 this.tally = p0(tally)
-
-fixture.injection.TallyUser#<init>()V
-  call L7 this.TallySetterBase#<init>()
 
 fixture.methodsecurity.AdminService#<init>()V
   call L7 this.Object#<init>()
@@ -2180,29 +1988,6 @@ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/sp
   call L49 RouterFunctions#route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders)))
   call L48 RouterFunctions#route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))).RouterFunction#andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))).RouterFunction#andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0).RouterFunction#andNest(RequestPredicates#path("/v2"), RouterFunctions#route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))))
   returns RouterFunctions#route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))).RouterFunction#andRoute(RequestPredicates#POST("/admin/routes").RequestPredicate#or(RequestPredicates#PUT("/admin/routes")), fn OrderHandler#create(p0(orders))).RouterFunction#andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0).RouterFunction#andNest(RequestPredicates#path("/v2"), RouterFunctions#route(RequestPredicates#GET("/orders"), fn OrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#param("q", "all")), fn OrderHandler#list(p0(orders))))
-
-fixture.routers.RouterConfig#chainedRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
-  call L58 RouterFunctions#route()
-  call L59 Objects#requireNonNull(p0(orders))
-  call L59 RouterFunctions#route().Builder#GET("/chained/built", fn OrderHandler#list(p0(orders)))
-  call L60 RouterFunctions#route().Builder#GET("/chained/built", fn OrderHandler#list(p0(orders))).Builder#build()
-  call L61 RequestPredicates#GET("/chained/and-route")
-  call L61 Objects#requireNonNull(p0(orders))
-  call L61 RouterFunctions#route().Builder#GET("/chained/built", fn OrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders)))
-  call L62 RequestPredicates#GET("/chained/and")
-  call L62 Objects#requireNonNull(p0(orders))
-  call L62 RouterFunctions#route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders)))
-  call L62 RouterFunctions#route().Builder#GET("/chained/built", fn OrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))).RouterFunction#and(RouterFunctions#route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))))
-  call L63 RequestPredicates#path("/chained/nest")
-  call L63 RequestPredicates#GET("/inner")
-  call L63 Objects#requireNonNull(p0(orders))
-  call L63 RouterFunctions#route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders)))
-  call L63 RouterFunctions#route().Builder#GET("/chained/built", fn OrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))).RouterFunction#and(RouterFunctions#route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders)))).RouterFunction#andNest(RequestPredicates#path("/chained/nest"), RouterFunctions#route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))))
-  call L64 RequestPredicates#GET("/chained/and-other")
-  call L64 Objects#requireNonNull(p0(orders))
-  call L64 RouterFunctions#route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders)))
-  call L64 RouterFunctions#route().Builder#GET("/chained/built", fn OrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))).RouterFunction#and(RouterFunctions#route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders)))).RouterFunction#andNest(RequestPredicates#path("/chained/nest"), RouterFunctions#route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders)))).RouterFunction#andOther(RouterFunctions#route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))))
-  returns RouterFunctions#route().Builder#GET("/chained/built", fn OrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))).RouterFunction#and(RouterFunctions#route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders)))).RouterFunction#andNest(RequestPredicates#path("/chained/nest"), RouterFunctions#route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders)))).RouterFunction#andOther(RouterFunctions#route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))))
 
 fixture.routers.RouterConfig#lambda$staticRoutes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
   call L47 ServerResponse#noContent()

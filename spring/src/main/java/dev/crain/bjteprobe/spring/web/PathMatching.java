@@ -17,7 +17,6 @@ import dev.crain.bjteprobe.query.schema.FactAccess;
 import dev.crain.bjteprobe.query.schema.FactStrategy;
 import dev.crain.bjteprobe.query.schema.Prim;
 import dev.crain.bjteprobe.query.schema.RelationDef;
-import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.environment.ConfigFacts;
 import dev.crain.bjteprobe.spring.environment.Property;
 import dev.crain.bjteprobe.spring.environment.PropertyKey;
@@ -192,34 +191,13 @@ public final class PathMatching {
      * {@code configurePathMatch}, {@code MatchingStrategy} has only PATH_PATTERN_PARSER, and the property is deprecated:
      * "Path matching is no longer configurable"), so MVC keeps Framework 7's PathPatternParser.
      */
-    static final FactStrategy MVC_BOOT_FOUR_TWO = mvc("boot-4.2", BOOT, VersionRange.atLeast("4.2"), BOOT_MVC, extraction -> {
-        extraction.add(MVC_PATH_MATCHING, row(extraction, PathDialect.PATH_PATTERN, "Boot 4.2 doesn't configure path "
-                + "matching (spring.mvc.pathmatch.matching-strategy is deprecated and can only be path-pattern-parser): Spring MVC's "
-                + "PathPatternParser, with no trailing-slash or suffix option",
-                evidence(extraction, SpringWeb.WEB_MVC_PATHMATCH, "matchingStrategy", "WebMvcProperties.MatchingStrategy has only "
-                        + "PATH_PATTERN_PARSER, and nothing reads it (4.2.0)"),
-                parserSince(extraction), trailingGone(extraction), parserCase(extraction)));
-        refusedMatchingStrategy(extraction);
-    });
-
-    /**
-     * Boot 4.2 still binds {@code spring.mvc.pathmatch.matching-strategy}, to an enum with only PATH_PATTERN_PARSER: any
-     * other value fails to bind and the application doesn't start ({@code STARTUP_REFUSED}; "No enum constant"). For
-     * sure where the value is one Boot can't bind and its document every profile reads; maybe for a placeholder or a
-     * profile-specific document.
-     */
-    private static void refusedMatchingStrategy(Extraction extraction) {
-        for (Property declared : values(extraction, SpringWeb.MVC_MATCHING_STRATEGY)) {
-            String canonical = declared.value().replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT);
-            if (canonical.equals("pathpatternparser")) {
-                continue;
-            }
-            Tri sure = declared.value().contains("${") || declared.document().profileSpecific() ? Tri.UNKNOWN : Tri.TRUE;
-            StartupRefused.of(sure, declared.key() + "=" + declared.value() + " in " + declared.document().render(), "Boot 4.2 binds it to "
-                    + "WebMvcProperties.MatchingStrategy, which has only PATH_PATTERN_PARSER (IllegalArgumentException: No enum constant)",
-                    "if that document applies and the value isn't path-pattern-parser", declared.source()).ifPresent(extraction::diagnose);
-        }
-    }
+    static final FactStrategy MVC_BOOT_FOUR_TWO = mvc("boot-4.2", BOOT, VersionRange.atLeast("4.2"), BOOT_MVC,
+            extraction -> extraction.add(MVC_PATH_MATCHING, row(extraction, PathDialect.PATH_PATTERN, "Boot 4.2 doesn't configure path "
+                    + "matching (spring.mvc.pathmatch.matching-strategy is deprecated and can only be path-pattern-parser): Spring MVC's "
+                    + "PathPatternParser, with no trailing-slash or suffix option",
+                    evidence(extraction, SpringWeb.WEB_MVC_PATHMATCH, "matchingStrategy", "WebMvcProperties.MatchingStrategy has only "
+                            + "PATH_PATTERN_PARSER, and nothing reads it (4.2.0)"),
+                    parserSince(extraction), trailingGone(extraction), parserCase(extraction))));
 
     // AntPathMatcher itself.
     /** spring-core 5.3 (5.3.31): the end of a pattern after {@code **} is matched without comparing trailing slashes. */

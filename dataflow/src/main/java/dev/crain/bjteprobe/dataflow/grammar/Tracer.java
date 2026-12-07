@@ -47,43 +47,42 @@ import java.util.TreeMap;
  * the transition's state, so a chain ({@code a().b().c()}), a local ({@code x = a(); x.b()}) and a lambda's parameter
  * all trace the same way. A traced value passed to an application method is followed into it, so a helper's steps are
  * its caller's chain, and a traced value it returns goes on there; a value of a root type passed to one before anything
- * was called on it enters the grammar at that call ({@code configure(b).build()}). A function passed where a
+ * was called on it enters the grammar at that call ({@code configure(http).build()}). A function passed where a
  * transition customizes is followed into its body. A call the grammar doesn't recognise is handled by the
  * receiver's state's {@link Unrecognised} policy, and recorded on the trace either way. When a later call resolves an
  * opaque value, its step lists the unrecognised calls it read past ({@link Trace.Step#skipped}). An opaque value from a
  * {@link Unrecognised#nestedOpaque nested} policy sits in a scope inside its receiver's, so the {@code and()} that
  * resolves it returns to the receiver's state. A call on an opaque value that is declared to return the type of a value
  * it is nested in returns to that value ({@link Outcome#RETURNED RETURNED}): a sub-configuration's method that returns
- * its configurer. Each step records the step whose result it was called on ({@link Trace.Step#receiver}), so a rule
- * pairs with what it applies to by value, not by position.
+ * its configurer. Each step records the step whose result it was called on ({@link Trace.Step#receiver}), so an access
+ * rule pairs with its matcher by value, not by position.
  *
  * <p>An effect reads a call's arguments as the code fixes them ({@link Arguments}): a static field holding text, set
- * once to constants by its class initialiser and never written ({@code b.include(NAMES)}), is what it holds
+ * once to constants by its class initialiser and never written ({@code requestMatchers(ADMIN_PATHS)}), is what it holds
  * ({@link StaticFields}); a parameter holding text of a helper or lambda the trace followed into
- * ({@code b.include(names)} in {@code configure(Builder b, String[] names)}) is what the caller passed at
- * that call ({@code configure(b, new String[]{"admin"})}), read the same way in the caller's terms, so two callers
+ * ({@code requestMatchers(paths)} in {@code configure(HttpSecurity http, String[] paths)}) is what the caller passed at
+ * that call ({@code configure(http, new String[]{"/admin/**"})}), read the same way in the caller's terms, so two callers
  * of one helper each have their own values. One the code doesn't fix (a parameter of the method the trace starts at, a
  * value the caller computes, an array something may write into) stays as written, and the step says why
  * ({@link Trace.Step#unfixed}), which makes its chain partial.
  *
  * <p>The types it reads are bound from the generic signatures ({@link StaticType}): {@code B tweak()} on a builder
- * returns that builder, {@code O build()} on a {@code Builder extends AbstractBuilder<Product, Builder>} a Product, a
- * configurer's {@code B and()} the builder it configures, and {@code <X> X get(Class<X>)} called with {@code X.class}
- * an X. A type nothing binds is erased, and a step whose outcome
+ * returns that builder, {@code O build()} on HttpSecurity a DefaultSecurityFilterChain, a configurer's {@code H and()}
+ * HttpSecurity, and {@code getSharedObject(X.class)} an X. A type nothing binds is erased, and a step whose outcome
  * rests on one says so ({@link Trace.Step#erased}).
  *
  * <p>A traced value given to code the tracer doesn't follow is {@link Outcome#HANDED HANDED}, which makes its chain
  * partial in every kind:
  * <ul>
- *   <li>Every grammar hands, not only some: the argument is the tracer's, and any traced value given to a library
- *       method may be configured there too.</li>
+ *   <li>Every grammar hands, not only the security ones: the argument is the tracer's, and a client or router value
+ *       given to a library method may be configured there too.</li>
  *   <li>A value of a root type nothing was called on yet enters the grammar where it is handed
- *       ({@code Defaults.apply(b); b.extra(..)} is one partial chain).</li>
+ *       ({@code applyDefaultSecurity(http); http.formLogin(..)} is one partial chain).</li>
  *   <li>A held value counts: a lambda capturing it, an object made with it, an array of it, given to any call that
  *       doesn't follow it.</li>
  *   <li>A function given to a call the grammar doesn't recognise is followed where the grammar
- *       {@link Grammar#searchesFunctions searches} them, its parameter opaque and only searched
- *       ({@link Frame#searched}): what is set on the chain through {@code s.and()} is read as the chain's.</li>
+ *       {@link Grammar#searchesFunctions searches} them (the security grammars), its parameter opaque and only searched
+ *       ({@link Frame#searched}): a matcher set through {@code c.and()} is read as the chain's {@code SecurityMatcher}.</li>
  *   <li>What a followed function captured that is traced is that value inside it, in a customizer the grammar
  *       recognises too.</li>
  * </ul>
@@ -93,17 +92,17 @@ import java.util.TreeMap;
  * <ul>
  *   <li>The heap is the method's ({@link Flow#objects}), not the moment's: what is stored into an object anywhere in
  *       the method is held by it at every call, so the calls that fill it are given the chain too
- *       ({@code holders.add(b)}, {@code holder.set(b)}: {@code HANDED}), and a chain nothing was called on yet
+ *       ({@code chains.add(http)}, {@code holder.setHttp(http)}: {@code HANDED}), and a chain nothing was called on yet
  *       enters the grammar at the first call given the object.</li>
  *   <li>A write of a traced value into an object the method did not allocate is {@code HANDED} at the write
- *       ({@link #writes}), so a holder it was given ({@code holder.set(b)} for a parameter {@code holder}), one
- *       a lambda filled, {@code this.b = b} and a static's each leave the chain partial, not complete.</li>
+ *       ({@link #writes}), so a holder it was given ({@code holder.setHttp(http)} for a parameter {@code holder}), one
+ *       a lambda filled, {@code this.http = http} and a static's each leave the chain partial, not complete.</li>
  * </ul>
  *
  * <p>Besides {@link #writes}, a slot of an object or array that escapes into a lambda, or into a call that may write
  * it, is not fixed (the dataflow's heap, {@link dev.crain.bjteprobe.dataflow.Escapes}), so a step given
- * {@code names[0]} after {@code () -> names[0] = "b"} reads no name, and says why ({@link Arguments}).
- */
+ * {@code paths[0]} after {@code () -> paths[0] = "/b/**"} reads no pattern, and says why ({@link Arguments}).
+  */
 public final class Tracer<S extends Enum<S>, E extends Effect> {
     /** Helpers and lambdas nested deeper than this aren't followed; the trace records a {@link Outcome#CUT CUT} step. */
     public static final int MAX_NESTING = 6;
@@ -123,7 +122,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
      *
      * <p>The type is the one the call that made the value returns, bound from the generic signatures; the receiver's
      * type for a value entering the grammar; or a lambda's parameter type, bound from what the customizing method takes
-     * (a {@code Consumer<T>}'s {@code T}). A value that a call returns to an existing frame ({@code and()}, a kept
+     * (a {@code Customizer<T>}'s {@code T}). A value that a call returns to an existing frame ({@code and()}, a kept
      * builder method) keeps that frame's type. {@code Object} when it says nothing.
      */
     private record Frame<S extends Enum<S>>(Set<S> states, Frame<S> parent, int root, int producer, StaticType type, List<Integer> skipped,
@@ -208,16 +207,11 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
      */
     private final Map<Map<Val, Frame<S>>, SortedMap<Site, SortedMap<String, Val>>> heaps = new IdentityHashMap<>();
 
-    /** A tracer for {@code grammar}, following helpers and customizers up to {@link #MAX_NESTING} deep. */
     public Tracer(Grammar<S, E> grammar, Vocabulary vocabulary, CodeIndex index, Summaries summaries) {
         this(grammar, vocabulary, index, summaries, MAX_NESTING);
     }
 
-    /**
-     * A tracer for {@code grammar}, following helpers and customizers up to {@code maxNesting} deep.
-     *
-     * @param maxNesting how deep into helpers and customizers to follow; {@link #MAX_NESTING} unless testing the bound
-     */
+    /** @param maxNesting how deep into helpers and customizers to follow; {@link #MAX_NESTING} unless testing the bound */
     public Tracer(Grammar<S, E> grammar, Vocabulary vocabulary, CodeIndex index, Summaries summaries, int maxNesting) {
         this.grammar = grammar;
         this.vocabulary = vocabulary;
@@ -231,7 +225,6 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
         return grammar;
     }
 
-    /** The grammar's trace of {@code method}'s calls, from its own code; empty where it has no code. */
     public Trace<S, E> trace(MethodRef method) {
         List<Trace.Step<S, E>> steps = new ArrayList<>();
         Path path = new Path(method);
@@ -318,9 +311,9 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
                 };
             }
             // Its other arguments that hold a traced value inside another (an object made with it, a lambda capturing
-            // it; not the customizer it followed) are handed to the library method (b.rules(new MyRules(b))). A
-            // traced value given as itself is what the grammar reads the call for (one builder nested in another,
-            // outer.add(inner)).
+            // it; not the customizer it followed) are handed to the library method (authorizeHttpRequests(new
+            // MyRules(http))). A traced value given as itself is what the grammar reads the call for (a nested route, a
+            // converter set on another).
             for (int i = 0; i < invocation.args().size(); i++) {
                 Val arg = invocation.args().get(i);
                 if (transition.customize().orElse(-1) != i && !states.containsKey(arg)) {
@@ -407,7 +400,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
 
     /**
      * Whether a customizer is library code given only constants: a static library method's result
-     * ({@code Options.defaults()}), with no traced value in it. The library calls it with the configurer; library
+     * ({@code Customizer.withDefaults()}), with no traced value in it. The library calls it with the configurer; library
      * code doesn't keep application values.
      */
     private boolean libraryConstant(Val value) {
@@ -440,7 +433,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
     /**
      * Whether the tracer can follow {@code fn}, given to a call the grammar doesn't recognise, at {@code depth}: an
      * application method with code, not one the trace is already in, within the nesting bound; or a method reference
-     * to an instance method that captures nothing ({@code Registry::all}), applied to the parameter.
+     * to an instance method that captures nothing ({@code Registry::anyRequest}), applied to the parameter.
      */
     private boolean searchable(Val.Fn fn, int depth, Path visiting) {
         if (depth > maxNesting) {
@@ -456,12 +449,12 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
 
     /**
      * A function given to a call the grammar doesn't recognise (step {@code at}, made on {@code receiver}'s value), for
-     * a grammar that searches them: {@code b.section(s -> ..)}, kept. Its parameter is what the call would have
+     * a grammar that searches them: {@code requiresChannel(c -> ..)}, kept. Its parameter is what the call would have
      * returned had it taken no function ({@link #parameterFrame}): the receiver's state for a parameter of the
-     * receiver's type, else opaque in a scope nested in the receiver's, so {@code s.and()} returns to the builder,
-     * and what is set on it after is read. An opaque parameter is only searched: no candidate recognises its calls,
-     * so {@code inner(i -> i.off())} reads no {@code Off} by a guess, and leaves its chain as it was;
-     * its calls are steps, so one that may configure the chain is seen. A traced value it captured is that value
+     * receiver's type, else opaque in a scope nested in the receiver's, so {@code c.and()} returns to the HttpSecurity,
+     * and a matcher set on it after is read. An opaque parameter is only searched: no candidate recognises its calls,
+     * so {@code frameOptions(f -> f.disable())} reads no {@code Disable} by a guess, and leaves its chain as it was;
+     * its calls are steps, so one that may set the chain's matcher is seen. A traced value it captured is that value
      * here. A method reference that captures nothing is applied to the parameter, as a customizer's is. One the tracer
      * can't follow (past the nesting bound: {@link Outcome#CUT CUT}; else {@link Outcome#HANDED HANDED}) may be given
      * the chain, which is then partial.
@@ -498,7 +491,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
             return;
         }
         if (!application) {
-            // A method reference such as Registry::all, applied to the parameter: a call on it.
+            // A method reference such as Registry::anyRequest, applied to the parameter: a call on it.
             Invocation applied = new Invocation(call.site(), Expr.InvokeKind.VIRTUAL, fn.impl(), Optional.of(new Val.Param(0, Optional.empty())),
                     List.of());
             Optional<Match<S, E>> match = frame.opaque() ? Optional.empty() : match(frame.states(), applied);
@@ -525,15 +518,15 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
     /**
      * What a followed function captured that is traced ({@code outer}: the states where it was made) is that value
      * inside it too, as the parameter javac passes it in:
-     * {@code b.rules(r -> { b.scope(..); .. })} sets this chain's scope, rather than
-     * {@code b} in the lambda starting a chain of its own. A captured value that only holds one (an object made with
+     * {@code authorizeHttpRequests(a -> { http.securityMatcher(..); .. })} sets this chain's matcher, rather than
+     * {@code http} in the lambda starting a chain of its own. A captured value that only holds one (an object made with
      * it) is handed to the function ({@link Outcome#HANDED HANDED}).
      */
     private void captured(Val.Fn fn, Flow flow, Map<Val, Frame<S>> outer, Map<Val, Frame<S>> states, Invocation call, int depth,
             List<Trace.Step<S, E>> out) {
         int first = fn.kind() != Expr.RefKind.STATIC ? 1 : 0;
         // The receiver of a bound method reference (or a lambda's this) is the target's this, which isn't traced there: a
-        // value of a chain it is or holds is handed to it (b.section(rules::configure)).
+        // value of a chain it is or holds is handed to it (requiresChannel(rules::configure)).
         for (int k = 0; k < first && k < fn.captured().size(); k++) {
             held(fn.captured().get(k), outer).forEach(held -> handedStep(held, call, depth, out));
         }
@@ -575,8 +568,8 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
 
     /**
      * Why the parts of {@code read}'s arguments the code doesn't fix aren't, for those the grammar shows of the effect:
-     * a part its readings read ({@link Grammar#reads}: one reading reads {@code include(name)}'s name, another the
-     * {@code id} in {@code "/users/" + id}), or one fixing which would change them
+     * a part its readings read ({@link Grammar#reads}: {@code patterns} reads {@code requestMatchers(path)}'s path,
+     * {@code url} the {@code id} in {@code "/users/" + id}), or one fixing which would change them
      * ({@link Grammar#readings}, comparing the effect made with every unfixed part read as a placeholder constant to
      * the one made with all but this one so, which also finds a reading of a value the effect works out when it is
      * made). A part nothing shows (a URI variable the template keeps as {@code {id}}) isn't reported, so its chain
@@ -613,9 +606,8 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
      * Whether a call returns the type of the value it was called on: {@code returned}, bound from the generic
      * signatures, is the call's owner (javac's qualifying type) or the receiver's type, or a supertype of the owner,
      * which a method declared to return an interface its builder implements is. A builder's {@code B} is bound to the
-     * builder itself, a configurer's {@code B} to the builder it configures, and {@code <X> X get(Class<X>)} called
-     * with {@code X.class} to X. {@code Object} doesn't count: it is what a type variable nothing binds erases to.
-     * UNKNOWN (a missing class) doesn't either.
+     * builder itself, a configurer's {@code H} to HttpSecurity, and {@code getSharedObject(X.class)} to X. {@code Object}
+     * doesn't count: it is what a type variable nothing binds erases to. UNKNOWN (a missing class) doesn't either.
      */
     private boolean returnsSelf(Invocation invocation, Frame<S> receiver, StaticType returned) {
         if (returned.name().equals(TypeName.OBJECT)) {
@@ -628,7 +620,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
 
     /**
      * The frame an opaque value's call returns to: one it is nested in, whose value's type the call returns
-     * ({@code inner().x()} returns {@code outer()}'s configurer). The innermost frame of exactly that
+     * ({@code frameOptions().sameOrigin()} returns {@code headers()}' configurer). The innermost frame of exactly that
      * type, else the innermost whose type is a subtype of it: a raw type's, or a type variable's bound where nothing bound
      * it. None when the call returns {@code Object}, which says nothing, or may return the opaque value itself
      * ({@link #returnsSelf}).
@@ -659,9 +651,9 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
     private void customize(int argument, S state, Invocation call, Frame<S> receiver, int customizer, int depth, Map<Val, Frame<S>> outer,
             List<Trace.Step<S, E>> out, Path visiting, Arguments arguments) {
         if (!(call.args().get(argument) instanceof Val.Fn fn)) {
-            // A customizer the trace can't follow (a field, as in b.rules(this.rules), a parameter, an
+            // A customizer the trace can't follow (a field, as in authorizeHttpRequests(this.rules), a parameter, an
             // application object): the library calls it with the configurer, so the chain is handed to it.
-            // Options.defaults() and the like, library code given nothing, are not.
+            // Customizer.withDefaults() and the like, library code given nothing, are not.
             if (!libraryConstant(call.args().get(argument))) {
                 handedStep(receiver, call, depth - 1, out);
             }
@@ -701,7 +693,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
             return;
         }
         if (instance && fn.captured().isEmpty() && index.origin(fn.impl().owner()) != Origin.APPLICATION) {
-            // A method reference such as Spec::off, applied to the customized object. Its result
+            // A method reference such as AbstractHttpConfigurer::disable, applied to the customized object. Its result
             // goes back to the library, so an unrecognised one loses nothing here.
             Invocation applied = new Invocation(call.site(), Expr.InvokeKind.VIRTUAL, fn.impl(), Optional.of(new Val.Param(0, Optional.empty())),
                     List.of());
@@ -714,8 +706,8 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
 
     /**
      * The type of a customizer lambda's parameter: the customizing method's parameter, bound on the receiver's type, is a
-     * function type such as {@code Consumer<T>} with {@code T} bound ({@code Rules<Builder>.Registry}), where the
-     * lambda's own method has only the erasure. The erasure when that can't be read, or isn't the lambda's.
+     * {@code Customizer<T>} with {@code T} bound ({@code AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry}),
+     * where the lambda's own method has only the erasure. The erasure when that can't be read, or isn't the lambda's.
      */
     private StaticType parameterType(Invocation call, Frame<S> receiver, int argument, Val.Fn fn, TypeName erasure) {
         Optional<GenericType.Declared> bound = StaticType.parameterOf(index, call.method(), Optional.of(receiver.type()), call.args(), argument)
@@ -732,24 +724,24 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
     /**
      * A traced value passed to an application method (a helper): follow it in, as the parameter it becomes, in the same
      * scope, so the helper's steps are this chain's, in call order. A value of a root type that nothing was called on
-     * yet enters the grammar here, as the first call on it would make it: {@code configure(b).build()}, where the
-     * helper is the first thing done with {@code b}. What the helper returns, when it is a traced value
-     * ({@code return b.scope(..)}), goes on in the chain where the call returned it. Past the nesting
+     * yet enters the grammar here, as the first call on it would make it: {@code configure(http).build()}, where the
+     * helper is the first thing done with {@code http}. What the helper returns, when it is a traced value
+     * ({@code return http.securityMatcher(..)}), goes on in the chain where the call returned it. Past the nesting
      * bound the trace records a {@link Outcome#CUT CUT} step for each traced argument instead, which makes the chain
-     * partial. A helper is followed again from each caller: two methods calling one helper each have its steps, and
-     * each has its own values for the helper's parameters ({@link Arguments#call}: what this call passes).
+     * partial. A helper is followed again from each caller: two beans calling one helper each have its steps, and each
+     * has its own values for the helper's parameters ({@link Arguments#call}: what this call passes).
      *
      * <p>A traced value the call is given but isn't followed with is {@link Outcome#HANDED HANDED}: passed
      * to a library method, to an interface method, to a method the scan has no code for, or held in another value (a
      * lambda capturing it, an object made with it, an array of it) given to any call. A value of a root type nothing was
-     * called on yet enters the grammar first, so {@code Defaults.apply(b); b.extra(..)} is one partial
+     * called on yet enters the grammar first, so {@code applyDefaultSecurity(http); http.formLogin(..)} is one partial
      * chain. Like a {@link Outcome#DROPPED DROPPED} step, it makes the chain partial in every kind.
      */
     private void followIntoHelper(CallFact call, Flow caller, Map<Val, Frame<S>> states, int depth, List<Trace.Step<S, E>> out,
             Path visiting, Arguments arguments) {
         Invocation invocation = call.invocation();
         // A parameter of a root type that a lambda or object given here holds, before anything was called on it, enters the
-        // grammar here, so it is handed below (Runnable later = () -> b..; lib.run(later)).
+        // grammar here, so it is handed below (Runnable later = () -> http..; lib.run(later)).
         enterHeld(invocation, caller, states, depth, out);
         // The arguments already traced, those of a root type that may enter the grammar here, and the values that hold a
         // traced value without being one (the receiver included).
@@ -832,30 +824,30 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
 
     /**
      * A traced value this method writes into an object or array it didn't allocate is {@link Outcome#HANDED HANDED} at
-     * the write: a field of a parameter's object ({@code holder.b = b}), of {@code this}
-     * ({@code this.b = b}), of an object read from a field or returned by a call, a static field, or an element
+     * the write: a field of a parameter's object ({@code holder.http = http}), of {@code this}
+     * ({@code this.http = http}), of an object read from a field or returned by a call, a static field, or an element
      * of such an array. Code the tracer doesn't follow may read it there (the caller that gave the holder, a library,
      * the next method called on {@code this}, a lambda that captured the holder), so the chain is partial in every
-     * kind, as for a call given it, and a domain's diagnostic can name the write. What a write into an object the
-     * method allocated stores is read through the heap instead ({@link #held}).
+     * kind, as for a call given it, and {@code TRACE_HANDED} names the write. What a write into an object the method
+     * allocated stores is read through the heap instead ({@link #held}).
      *
      * <p>The write is the method's own {@code putfield}, {@code putstatic} or {@code aastore}, on a path that can run. A
      * write a call makes is that call's: a followed helper's walk finds it there, and a call the tracer doesn't follow
      * hands what it is given already. A parameter of a root type nothing was called on yet enters the grammar at the
-     * write, so {@code this.b = b} alone is a partial chain.
+     * write, so {@code this.http = http} alone is a partial chain.
      *
      * <ul>
-     *   <li>The step names the field written as its {@code call} ({@code "Holder.b"}; {@code "[]"} for an
+     *   <li>The step names the field written as its {@code call} ({@code "EscapesConfig.http"}; {@code "[]"} for an
      *       array element), with the object and the value as its {@code args}, and no {@code called} method: a
      *       {@code HANDED} step like any other, so a consumer of {@code HANDED} needs no new outcome to read it.</li>
-     *   <li>A field javac makes for an anonymous or local class's capture ({@code val$b}) isn't a write that hands:
+     *   <li>A field javac makes for an anonymous or local class's capture ({@code val$http}) isn't a write that hands:
      *       the object's maker hands the chain wherever the object goes. Handing there too would add a second chain of
-     *       the class's constructor, {@code HANDED} at once (one more handed chain per such class).</li>
-     *   <li>A constructor's write into {@code this} hands, like any method's: a constructor's
-     *       {@code this.client = builder.base(..).build()} is a {@code HANDED} step. Reading a
+     *       the class's constructor, {@code HANDED} at once (a {@code TRACE_HANDED} more per such class).</li>
+     *   <li>A constructor's write into {@code this} hands, like any method's: {@code Clients}' constructor's
+     *       {@code this.restTemplate = builder.rootUri(..).build()} is a {@code HANDED} client step. Reading a
      *       constructor's writes into {@code this} as the object's making (its maker holds it) would hide a chain the
-     *       constructor of an object a framework makes stores, where the scan sees no maker. Where a domain reports
-     *       the handed step is the domain's choice.</li>
+     *       constructor of a bean Spring makes stores. A statement shows the {@code TRACE_HANDED} only where it reads
+     *       the chain's grammar ({@code GrammarFacts}).</li>
      * </ul>
      */
     private void writes(Flow flow, Map<Val, Frame<S>> states, int depth, List<Trace.Step<S, E>> out) {
@@ -897,9 +889,9 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
     /**
      * The {@code call} of the {@link Outcome#HANDED HANDED} step at a {@code throw} of a value that is or holds a
      * traced value: a throw is an escape and a hand-off, so a chain it holds is handed at the throw:
-     * {@code HEx e = new HEx(); e.b = b; throw e;}, {@code throw new HoldEx(b)}. The code that catches it,
+     * {@code HEx e = new HEx(); e.http = http; throw e;}, {@code throw new HoldEx(http)}. The code that catches it,
      * here or in a caller, reads it as a caught value the tracer doesn't name, so what it does with the chain
-     * ({@code caught.b.scope("b")}) isn't this chain's, and the chain is partial in every kind. Its
+     * ({@code caught.http.securityMatcher("/b/**")}) isn't this chain's, and the chain is partial in every kind. Its
      * {@code args} are the thrown value. Every throw hands, a local catch included: following the thrown value into a
      * handler in the same method would need the caught value to be the thrown one, which isn't sound where a call in
      * the {@code try} may throw the same type, and the dataflow reads a caught value as opaque.
@@ -907,7 +899,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
     public static final String THROW = "throw";
 
     /**
-     * Whether {@code field} is one javac makes for what an anonymous or local class captured ({@code val$b},
+     * Whether {@code field} is one javac makes for what an anonymous or local class captured ({@code val$http},
      * {@code this$0}): its constructor's write is the object's making, which its maker already accounts for, as an
      * object made with the value (handed wherever it goes).
      */
@@ -918,7 +910,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
 
     /**
      * Whether every object or array {@code value} may be was allocated by {@code method} itself: not one a callee or a
-     * constructor made, which it may have registered elsewhere ({@code Holder h = make(); h.b = b}, where
+     * constructor made, which it may have registered elsewhere ({@code Holder h = make(); h.http = http}, where
      * {@code make()} also stores {@code h} in a static).
      */
     private static boolean allocated(Val value, MethodRef method) {
@@ -1066,13 +1058,13 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
      * The traced values {@code value} is or holds: itself, where it is traced; else what an object was made with, what
      * was stored into an object the method allocated after it was made, what a lambda captured, an array's elements, a
      * value's options, a container's key and element, as deep as they go. Not a call's receiver or arguments: its result
-     * is another value ({@code b.build()} is what it builds), traced or not on its own.
+     * is another value ({@code http.build()} is the filter chain), traced or not on its own.
      *
      * <p>What was stored is the heap's, since a mutable object that holds the chain hands it: a collection's
      * {@code add}/{@code put} (its {@code []} and {@code [key]} pseudo-fields,
      * {@link dev.crain.bjteprobe.dataflow.Containers}), a setter, a field write, made by this method or reported by a
-     * callee's summary, so {@code list = new ArrayList<>(); list.add(b); library.configureAll(list)} hands
-     * {@code b}, wherever the list goes: to a call the tracer doesn't follow, as a lambda's capture, or inside
+     * callee's summary, so {@code chains = new ArrayList<>(); chains.add(http); library.configureAll(chains)} hands
+     * {@code http}, wherever the list goes: to a call the tracer doesn't follow, as a lambda's capture, or inside
      * another holder. The heap is the walked method's ({@link Flow#objects}), read where {@code value} is an object it
      * allocated; each object is opened once per question, so a holder that holds itself is read once.
      */

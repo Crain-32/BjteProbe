@@ -212,7 +212,7 @@ final class BeanFields {
         this.providerTypes = Set.copyOf(provided);
         this.injections = facts.rows(BeanFacts.INJECTION).stream().filter(fact -> fact.truth() != Tri.FALSE).map(Fact::value).toList();
         Set<Location> made = new HashSet<>();
-        beans.forEach(bean -> bean.factoryCode(index.hierarchy()).ifPresent(method -> made.add(location(method))));
+        beans.forEach(bean -> bean.factoryMethod().ifPresent(method -> made.add(location(method))));
         this.factories = Set.copyOf(made);
         this.autowiring = Autowiring.of(facts);
     }
@@ -750,14 +750,14 @@ final class BeanFields {
         Set<Bean> gate = new LinkedHashSet<>();
         injections().stream().filter(injection -> injection.kind() != Injection.Kind.FIELD && injection.source().equals(at))
                 .forEach(injection -> gate.add(injection.bean()));
-        beans.stream().filter(bean -> bean.factoryCode(index.hierarchy()).filter(where::equals).isPresent()).forEach(gate::add);
+        beans.stream().filter(bean -> bean.factoryMethod().filter(where::equals).isPresent()).forEach(gate::add);
         return gate.isEmpty() || !springOnly(where) ? List.of() : List.copyOf(gate);
     }
 
     /** The bean whose {@code @Bean} method returns {@code object}, if one does. */
     private Optional<Bean> beanOf(Val.Obj object) {
         for (Bean bean : beans) {
-            if (bean.factoryCode(index.hierarchy()).filter(object.site().method()::equals).isEmpty()) {
+            if (bean.factoryMethod().filter(object.site().method()::equals).isEmpty()) {
                 continue;
             }
             Optional<Val> returned = summaries.summary(object.site().method()).flatMap(Summary::returned);
@@ -942,7 +942,7 @@ final class BeanFields {
 
     /** A {@code @Bean} method's bean: the constructor of the new object it returns, given the method's arguments. */
     private Setting fromBeanMethod(Bean bean, FieldRef field, String name) {
-        MethodRef factory = bean.factoryCode(index.hierarchy()).orElseThrow();
+        MethodRef factory = bean.factoryMethod().orElseThrow();
         Optional<Val> returned = summaries.summary(factory).flatMap(Summary::returned);
         List<Val.Obj> objects = new ArrayList<>();
         if (returned.isEmpty() || !objects(returned.get(), objects)) {
@@ -984,7 +984,7 @@ final class BeanFields {
             return Optional.empty();
         }
         Set<MethodRef> factories = new HashSet<>();
-        beans.forEach(other -> other.factoryCode(index.hierarchy()).ifPresent(factories::add));
+        beans.forEach(other -> other.factoryMethod().ifPresent(factories::add));
         return summaries.analyze(factory).stream().flatMap(flow -> flow.calls().stream()).map(call -> call.invocation().method())
                 .filter(method -> factories.stream().anyMatch(known -> known.key().equals(method.key()) && (known.owner().equals(method.owner())
                         || index.hierarchy().isSubtype(method.owner(), known.owner()) == Tri.TRUE)))

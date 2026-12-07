@@ -109,8 +109,8 @@ class GrammarTest {
             int authority = Traces.authority(scan.facts()).stream().mapToInt(trace -> trace.steps().size()).sum();
             int routers = Traces.all(scan.facts(), RouterGrammar.WEBMVC).stream().mapToInt(trace -> trace.steps().size()).sum()
                     + Traces.all(scan.facts(), RouterGrammar.WEBFLUX).stream().mapToInt(trace -> trace.steps().size()).sum();
-            // RouterConfig's three beans, 28 steps (chainedRoutes 10); RoutedOrderRoutes' one route (fixture.routedcalls), 1.
-            assertThat(routers).as("RouterConfig's three beans and RoutedOrderRoutes'").isEqualTo(29);
+            // RouterConfig's two beans, 18 steps; RoutedOrderRoutes' one route (fixture.routedcalls), 1.
+            assertThat(routers).as("RouterConfig's two beans and RoutedOrderRoutes'").isEqualTo(19);
             assertThat(rows).hasSize(security + clients + reactive + authority + routers);
             TraceStep<?> permit = rows.stream().filter(row -> row.call().equals("dispatcherTypeMatchers") && row.outcome().equals("RESOLVED"))
                     .findFirst().orElseThrow();

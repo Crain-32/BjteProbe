@@ -25,17 +25,13 @@ import java.util.Properties;
 
 /**
  * {@code bprobe}: runs a query file on each source and prints the results (docs/cli.md). {@link #main} calls
- * {@link #run} and exits with its status: 0 it ran, 1 the query has errors, 2 a usage or I/O error, 3 an internal
- * error.
+ * {@link #run} and exits with its status: 0 it ran, 1 the query has errors, 2 a usage or I/O error.
  */
 public final class Main {
-    /** The exit status of a run that ran. */
     public static final int OK = 0;
-    /** The exit status of a query with errors, syntax or check, reported on standard error. */
     public static final int QUERY_ERRORS = 1;
-    /** The exit status of a usage or I/O error ({@link UsageException}). */
     public static final int USAGE = 2;
-    /** The exit status of an internal failure: a bug, reported with its stack trace. */
+    /** The engine failed: a bug, reported with its stack trace. */
     public static final int INTERNAL = 3;
 
     private Main() {
@@ -50,7 +46,6 @@ public final class Main {
             this(workingDirectory, stdinIsTerminal, false);
         }
 
-        /** The process's environment, with {@code in} a terminal only when it is {@code System.in} and one. */
         public static Environment of(InputStream in) {
             return new Environment(Path.of("").toAbsolutePath(), in == System.in && isTerminal(0), isTerminal(1));
         }
@@ -127,10 +122,6 @@ public final class Main {
         System.exit(status[0]);
     }
 
-    /**
-     * Runs {@code bprobe} with {@code args}, reading the query from {@code in} when no {@code --query-file} is given,
-     * and returns the exit status; the environment is the process's.
-     */
     public static int run(String[] args, InputStream in, PrintStream out, PrintStream err) {
         return run(args, in, out, err, Environment.of(in));
     }
