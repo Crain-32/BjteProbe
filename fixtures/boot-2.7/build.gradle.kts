@@ -35,6 +35,20 @@ fixture {
     // A call chain of 1000 methods, longer than summaries nest on one Java stack, beside one of 3 (fixture.deep): its own
     // scan, read by DeepChainFlowTest and the executable's test only. Chain.java is generated (ChainSourcesTask).
     sourceSet("deep", release = 11, standalone = true)
+    // Method security under @EnableGlobalMethodSecurity's three sources (fixture.globalsecurity): its own scan, read by
+    // ProxiesTest only, so the main application's interceptors don't change.
+    sourceSet("globalsecurity", release = 11, standalone = true)
+    // Method security under @EnableMethodSecurity (fixture.methodadvice): its own scan, read by ProxiesTest only, so the
+    // main application's answers don't move.
+    sourceSet("methodadvice", release = 11, standalone = true)
+    // Security 5 adapters, one inheriting the adapter's own configure(HttpSecurity) (fixture.adapters): its own scan, read by
+    // EndpointQueriesTest, since adapters can't stand beside the main application's chain beans.
+    sourceSet("adapters", release = 11, standalone = true)
+    // Security chains built without HttpSecurity, and what chains do with requests no rule matches (fixture.chains): its own
+    // scan, read by EndpointQueriesTest, so the main application's answers don't move.
+    sourceSet("chains", release = 11, standalone = true)
+    // Security beans whose conditions are off (fixture.conditionaldefaults): its own scan, read by SecurityDefaultsTest.
+    sourceSet("conditionaldefaults", release = 11, standalone = true)
 }
 
 dependencies {
@@ -86,6 +100,19 @@ dependencies {
     // The deep application (fixture.deep): MVC, Spring Data Commons for Repository.
     "deepImplementation"("org.springframework.boot:spring-boot-starter-web")
     "deepImplementation"("org.springframework.data:spring-data-commons")
+    // The global method security application (fixture.globalsecurity): Security only.
+    "globalsecurityImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The method security application (fixture.methodadvice): Security only.
+    "methodadviceImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The adapters application (fixture.adapters): MVC and Security only.
+    "adaptersImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "adaptersImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The chains application (fixture.chains): MVC and Security only.
+    "chainsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "chainsImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The conditional defaults application (fixture.conditionaldefaults): MVC and Security only.
+    "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-security")
 }
 
 // fixture.deep's Chain: 1000 calls one inside another, generated rather than written out.

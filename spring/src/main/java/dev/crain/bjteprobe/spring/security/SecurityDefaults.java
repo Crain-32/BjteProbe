@@ -18,6 +18,7 @@ import dev.crain.bjteprobe.query.schema.FactStrategy;
 import dev.crain.bjteprobe.query.schema.RelationDef;
 import dev.crain.bjteprobe.spring.beans.Bean;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
+import dev.crain.bjteprobe.spring.beans.Enabled;
 import dev.crain.bjteprobe.spring.environment.ConfigFacts;
 import dev.crain.bjteprobe.spring.environment.Property;
 import dev.crain.bjteprobe.spring.flow.SpringFlow;
@@ -228,28 +229,38 @@ public final class SecurityDefaults {
     private static void resolved(Extraction extraction, boolean pathPatternBuilder) {
         Tri mvc = extraction.scan().vocabulary().present(SpringFramework.DISPATCHER_SERVLET);
         List<Bean> builders = pathPatternBuilder ? beansOf(extraction, SpringSecurity.PATH_PATTERN_REQUEST_MATCHER_BUILDER) : List.of();
+        List<Bean> sure = builders.stream().filter(bean -> enabledOf(extraction, bean) == Tri.TRUE).toList();
         List<Bean> servlets = beansOf(extraction, SpringBoot.SERVLET_REGISTRATION_BEAN);
         List<String> paths = servletPaths(extraction).stream().filter(path -> !path.equals("/") && !path.isEmpty()).toList();
-        if (mvc == Tri.FALSE) {
-            matcherRow(extraction, DefaultMatcher.ANT, Basis.CLASSPATH, "Spring MVC is not on the classpath", REQUEST_MATCHERS);
-        } else if (!builders.isEmpty()) {
+        if (mvc != Tri.FALSE && !sure.isEmpty()) {
             matcherRow(extraction, DefaultMatcher.PATH_PATTERN, Basis.DECLARED, "a PathPatternRequestMatcher.Builder bean is declared: "
-                    + names(builders), builders.getFirst().source());
+                    + names(sure), sure.getFirst().source());
+            return;
+        }
+        // A Builder bean whose conditions the config files don't decide: its reading, and the one without it, each UNKNOWN.
+        Tri truth = builders.isEmpty() || mvc == Tri.FALSE ? Tri.TRUE : Tri.UNKNOWN;
+        if (mvc != Tri.FALSE && !builders.isEmpty()) {
+            matcherRow(extraction, DefaultMatcher.PATH_PATTERN, Basis.DECLARED, "a PathPatternRequestMatcher.Builder bean is declared, built only "
+                    + "where its conditions hold, which the config files don't decide: " + names(builders), builders.getFirst().source(), truth);
+        }
+        if (mvc == Tri.FALSE) {
+            matcherRow(extraction, DefaultMatcher.ANT, Basis.CLASSPATH, "Spring MVC is not on the classpath", REQUEST_MATCHERS, truth);
         } else if (!servlets.isEmpty()) {
             matcherRow(extraction, DefaultMatcher.MVC_OR_ANT, Basis.DECLARED, "servlets are registered beside the DispatcherServlet ("
-                    + names(servlets) + "): Mvc for requests to the DispatcherServlet, Ant for others", servlets.getFirst().source());
+                    + names(servlets) + "): Mvc for requests to the DispatcherServlet, Ant for others", servlets.getFirst().source(), truth);
         } else if (!paths.isEmpty()) {
             matcherRow(extraction, DefaultMatcher.UNDETERMINED, Basis.DECLARED, "the DispatcherServlet is not at / (" + String.join(", ", paths)
-                    + "): Security decides from the servlet registrations at startup, which isn't modelled", REQUEST_MATCHERS);
+                    + "): Security decides from the servlet registrations at startup, which isn't modelled", REQUEST_MATCHERS, truth);
         } else {
             matcherRow(extraction, DefaultMatcher.MVC, Basis.ASSUMED, "assumed: Boot's single DispatcherServlet at / (no servlet path, servlet "
                     + "registration" + (pathPatternBuilder ? " or PathPatternRequestMatcher.Builder bean" : "") + " is declared)"
-                    + (mvc == Tri.UNKNOWN ? "; Spring MVC assumed present" : ""), REQUEST_MATCHERS);
+                    + (mvc == Tri.UNKNOWN ? "; Spring MVC assumed present" : ""), REQUEST_MATCHERS, truth);
         }
     }
 
     private static void pathPattern(Extraction extraction) {
-        List<Bean> builders = beansOf(extraction, SpringSecurity.PATH_PATTERN_REQUEST_MATCHER_BUILDER);
+        List<Bean> builders = beansOf(extraction, SpringSecurity.PATH_PATTERN_REQUEST_MATCHER_BUILDER).stream()
+                .filter(bean -> enabledOf(extraction, bean) == Tri.TRUE).toList();
         if (builders.isEmpty()) {
             matcherRow(extraction, DefaultMatcher.PATH_PATTERN, Basis.VERSION, "Security 7 builds a PathPatternRequestMatcher for every pattern",
                     "getRequestMatcherBuilder()");
@@ -260,13 +271,21 @@ public final class SecurityDefaults {
     }
 
     private static void matcherRow(Extraction extraction, DefaultMatcher kind, Basis basis, String reason, String member) {
-        matcherRow(extraction, kind, basis, reason, at(extraction, SpringSecurity.REQUEST_MATCHER_REGISTRY, member));
+        matcherRow(extraction, kind, basis, reason, member, Tri.TRUE);
+    }
+
+    private static void matcherRow(Extraction extraction, DefaultMatcher kind, Basis basis, String reason, String member, Tri truth) {
+        matcherRow(extraction, kind, basis, reason, at(extraction, SpringSecurity.REQUEST_MATCHER_REGISTRY, member), truth);
     }
 
     private static void matcherRow(Extraction extraction, DefaultMatcher kind, Basis basis, String reason, Location location) {
+        matcherRow(extraction, kind, basis, reason, location, Tri.TRUE);
+    }
+
+    private static void matcherRow(Extraction extraction, DefaultMatcher kind, Basis basis, String reason, Location location, Tri truth) {
         String key = String.join(", ", extraction.scan().vocabulary().resolve(SpringBoot.MVC_SERVLET_PATH).names());
         extraction.add(REQUEST_MATCHER_DEFAULT, Fact.of(new RequestMatcherDefault(kind, basis, reason, key,
-                String.join(", ", servletPaths(extraction))), new Evidence(reason, location)));
+                String.join(", ", servletPaths(extraction))), new Evidence(reason, location)).withTruth(truth));
     }
 
     /** The values the application's config files give {@code spring.mvc.servlet.path}, in any profile. */
@@ -317,6 +336,13 @@ public final class SecurityDefaults {
         extraction.add(ROLE_PREFIX, Fact.of(new RolePrefix("ROLE_", Basis.DEFAULT, "", constant),
                 new Evidence("Security's role prefix, unless a GrantedAuthorityDefaults bean replaces it", constant)));
         for (Bean bean : beansOf(extraction, SpringSecurity.GRANTED_AUTHORITY_DEFAULTS)) {
+            if (enabledOf(extraction, bean) == Tri.UNKNOWN) {
+                // Spring may or may not build it: its prefix may or may not apply, so the prefix isn't known.
+                extraction.add(ROLE_PREFIX, Fact.of(new RolePrefix("", Basis.DECLARED, bean.name(), bean.source())).withTruth(Tri.UNKNOWN)
+                        .because(new Evidence("the GrantedAuthorityDefaults bean " + bean.name() + " is built only where its conditions hold, which "
+                                + "the config files don't decide", bean.source())));
+                continue;
+            }
             Optional<Val> returned = bean.factoryMethod().flatMap(method -> SpringFlow.summaries(extraction).summary(method))
                     .flatMap(Summary::returned);
             if (returned.orElse(null) instanceof Val.Obj obj && obj.args().size() == 1 && obj.args().getFirst() instanceof Val.Const text
@@ -361,12 +387,15 @@ public final class SecurityDefaults {
         if (adapters) {
             chains.addAll(beansOf(extraction, SpringSecurity.WEB_SECURITY_CONFIGURER_ADAPTER));
         }
-        Tri applies = Tri.of(chains.isEmpty());
+        // A chain whose conditions may be off leaves Boot's in doubt; one surely built replaces it.
+        Tri applies = chains.isEmpty() ? Tri.TRUE : chains.stream().anyMatch(chain -> enabledOf(extraction, chain) == Tri.TRUE) ? Tri.FALSE
+                : Tri.UNKNOWN;
         List<SecurityEffect> effects = List.of(new SecurityEffect.Authorize(api), new SecurityEffect.AnyRequest(),
                 new SecurityEffect.Access("authenticated", List.of()), new SecurityEffect.Authentication(Mechanism.FORM_LOGIN),
                 new SecurityEffect.Authentication(Mechanism.HTTP_BASIC));
         String why = chains.isEmpty() ? "the application declares no SecurityFilterChain bean" + (adapters ? " nor WebSecurityConfigurerAdapter" : "")
-                : "the application's " + names(chains) + " replace it";
+                + " that Spring may build" : applies == Tri.FALSE ? "the application's " + names(chains) + " replace it"
+                : "the application's " + names(chains) + " replace it where their conditions hold, which the config files don't decide";
         for (String configuration : vocabulary.resolve(SpringBoot.DEFAULT_SECURITY_FILTER_CHAIN_CONFIGURATION).names()) {
             Location location = Location.member(configuration, "defaultSecurityFilterChain");
             for (int i = 0; i < effects.size(); i++) {
@@ -383,8 +412,21 @@ public final class SecurityDefaults {
         return member == null ? Location.type(name) : Location.member(name, member);
     }
 
-    /** The application's beans whose class is {@code type} or a subtype; a bean whose class can't be told counts when it may be. */
+    /**
+     * The application's beans whose class is {@code type} or a subtype, and that Spring may build: a bean whose class can't
+     * be told counts when it may be, and one whose conditions are off ({@code enabled(b)} FALSE as the config files decide
+     * them, with no assumption) doesn't count.
+     */
     static List<Bean> beansOf(Extraction extraction, Symbol.TypeSym type) {
+        return candidatesOf(extraction, type).stream().filter(bean -> enabledOf(extraction, bean) != Tri.FALSE).toList();
+    }
+
+    /** Whether Spring builds a bean, as its conditions decide with no assumption: UNKNOWN where they don't. */
+    static Tri enabledOf(Extraction extraction, Bean bean) {
+        return Enabled.of(bean, extraction, List.of()).value();
+    }
+
+    private static List<Bean> candidatesOf(Extraction extraction, Symbol.TypeSym type) {
         List<String> names = List.copyOf(extraction.scan().vocabulary().resolve(type).names());
         if (names.isEmpty()) {
             return List.of();

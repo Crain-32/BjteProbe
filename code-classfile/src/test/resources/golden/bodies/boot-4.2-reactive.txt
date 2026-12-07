@@ -323,6 +323,32 @@ fixture.webflux.security.ReactiveChainsConfig#applicationChain(Lorg/springframew
     v4 = virtual org.springframework.security.config.web.server.ServerHttpSecurity#build()Lorg/springframework/security/web/server/SecurityWebFilterChain; on v1()
     return v4
 
+fixture.webflux.security.ReactiveChainsConfig#pingDenied()Lorg/springframework/security/config/Customizer;
+  params v0(this)
+  b0:
+    v1 = fn org.springframework.security.config.Customizer.customize -> static fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)V
+    return v1
+
+fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)V
+  params v0(http)
+  b0:
+    v1 = fn org.springframework.security.config.Customizer.customize -> static fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
+    v2 = virtual org.springframework.security.config.web.server.ServerHttpSecurity#authorizeExchange(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/web/server/ServerHttpSecurity; on v0(v1)
+    return
+
+fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
+  params v0(exchanges)
+  b0:
+    v1 = 1
+    v2 = newarray java.lang.String(v1)
+    v3 = 0
+    v4 = "/rx-ping"
+    v2[v3] = v4
+    v5 = virtual org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec#pathMatchers([Ljava/lang/String;)Ljava/lang/Object; on v0(v2)
+    v6 = (org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec$Access) v5
+    v7 = virtual org.springframework.security.config.web.server.ServerHttpSecurity$AuthorizeExchangeSpec$Access#denyAll()Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec; on v6()
+    return
+
 fixture.webflux.security.ReactiveChainsConfig#lambda$applicationChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
   params v0(exchanges)
   b0:

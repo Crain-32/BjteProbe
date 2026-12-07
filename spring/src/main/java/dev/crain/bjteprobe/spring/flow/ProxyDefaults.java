@@ -38,7 +38,8 @@ import java.util.TreeSet;
  *       {@code @Enable...} annotation, ordered by its {@code order} attribute; whether it reads public methods only;
  *       whether {@code @Async} goes before existing advisors and follows the global class proxying.</li>
  *   <li>{@code methodSecurityAdvice} (Security): {@code @EnableMethodSecurity}'s interceptors, each at its default order
- *       (plus {@code offset} from 6.3), and {@code @EnableGlobalMethodSecurity}'s one interceptor at its {@code order}.</li>
+ *       (plus {@code offset} from 6.3), and {@code @EnableGlobalMethodSecurity}'s one interceptor at its {@code order},
+ *       which asks its sources in turn ({@code rank}) and applies the first that finds an annotation.</li>
  * </ul>
  *
  * <p>The evidence is javap of the jars from Maven Central (Boot autoconfigure 2.7.18, 3.4.0, 3.5.0, 3.5.16, 4.2.0;
@@ -46,6 +47,32 @@ import java.util.TreeSet;
  * 6.0.x, 6.1.x, 6.2.0, 6.2.8, 6.3.0, 6.5.11, 7.0.0, 7.2.0).
  */
 public final class ProxyDefaults {
+    /**
+     * What an advisor does where a method (or, failing it, its class) has several of its annotations: the method's
+     * overridden methods and meta-annotations count, as Spring's merged annotations reach them.
+     */
+    public enum Duplicates {
+        /** The first one found applies (Spring's {@code AnnotationUtils.findAnnotation}). */
+        FIRST_WINS,
+        /** Any two in the method's type hierarchy, or else its class's, fail every call (Security 5.6 to 6.2). */
+        FAIL_ANY,
+        /** Two that differ, in the method's type hierarchy or else its class's, fail every call (Security 6.3). */
+        FAIL_DISTINCT,
+        /**
+         * Two found at the closest level, the method itself, else what it overrides in each supertype that declares one,
+         * else its class, else its supertypes, fail every call, even equal ones (Security 6.4 on).
+         */
+        FAIL_CLOSEST
+    }
+
+    /** Which class's annotation an advisor reads for a method that carries none. */
+    public enum ClassLevel {
+        /** The class that declares the method Spring calls (the most specific method): an inherited method reads its superclass's. */
+        DECLARING_CLASS,
+        /** The class of the object the proxy wraps. */
+        OBJECT_CLASS
+    }
+
     /**
      * A row of {@code proxyingDefault}: what Boot's AOP auto-configuration does when the properties don't say.
      *
@@ -74,13 +101,24 @@ public final class ProxyDefaults {
      *                        {@code order} attribute orders (its default)
      * @param orderAttribute  the enabler's attribute that sets the order ({@code order}), or that is added to it
      *                        ({@code offset}, 6.3+), or empty
+     * @param rank            where one interceptor asks several attribute sources in turn and uses the first that
+     *                        finds an annotation ({@code @EnableGlobalMethodSecurity}'s
+     *                        {@code DelegatingMethodSecurityMetadataSource}: pre/post 1, {@code @Secured} 2, JSR-250 3),
+     *                        this row's source's place in that order; 1 for an advisor that reads its annotations as one
+     *                        source
+     * @param duplicates      what it does where it finds several of its annotations
+     * @param classLevel      which class's annotation it reads for a method that carries none
+     * @param classPointcut   whether an annotation on the object's class (or a supertype) alone puts the advisor on the
+     *                        bean's proxy, whatever the methods' attributes ({@code AnnotationMatchingPointcut} on the
+     *                        class): FALSE where the advisor applies only to methods its attribute source finds something for
      * @param publicOnly      whether it reads public methods only
      * @param first           whether it goes before the advisors already on a proxy, whatever its order
      * @param classProxying   whether its own proxy (made when no other advisor applies) follows the global class
      *                        proxying Boot asks for; FALSE: only its enabler's {@code proxyTargetClass}
      */
     public record AdviceDefault(Family family, TypeName annotation, TypeName enabler, String switchAttribute, long order, String orderAttribute,
-            Tri publicOnly, Tri first, Tri classProxying, String reason, Location source) {
+            long rank, Duplicates duplicates, ClassLevel classLevel, Tri classPointcut, Tri publicOnly, Tri first, Tri classProxying, String reason,
+            Location source) {
         public static final EntityType<AdviceDefault> TYPE = EntityType.of("AdviceDefault", AdviceDefault.class,
                 row -> row.family() + " @" + row.annotation().simpleName());
         public static final Attr<AdviceDefault, Family> FAMILY = TYPE.attr("family", EnumType.of(Family.class), AdviceDefault::family);
@@ -89,6 +127,12 @@ public final class ProxyDefaults {
         public static final Attr<AdviceDefault, String> SWITCH = TYPE.attr("switch", Prim.STRING, AdviceDefault::switchAttribute);
         public static final Attr<AdviceDefault, Long> ORDER = TYPE.attr("order", Prim.INT, AdviceDefault::order);
         public static final Attr<AdviceDefault, String> ORDER_ATTRIBUTE = TYPE.attr("orderAttribute", Prim.STRING, AdviceDefault::orderAttribute);
+        public static final Attr<AdviceDefault, Long> RANK = TYPE.attr("rank", Prim.INT, AdviceDefault::rank);
+        public static final Attr<AdviceDefault, Duplicates> DUPLICATES = TYPE.attr("duplicates", EnumType.of(Duplicates.class),
+                AdviceDefault::duplicates);
+        public static final Attr<AdviceDefault, ClassLevel> CLASS_LEVEL = TYPE.attr("classLevel", EnumType.of(ClassLevel.class),
+                AdviceDefault::classLevel);
+        public static final Attr<AdviceDefault, Tri> CLASS_POINTCUT = TYPE.attr("classPointcut", Prim.BOOL, AdviceDefault::classPointcut);
         public static final Attr<AdviceDefault, Tri> PUBLIC_ONLY = TYPE.attr("publicOnly", Prim.BOOL, AdviceDefault::publicOnly);
         public static final Attr<AdviceDefault, Tri> FIRST = TYPE.attr("first", Prim.BOOL, AdviceDefault::first);
         public static final Attr<AdviceDefault, Tri> CLASS_PROXYING = TYPE.attr("classProxying", Prim.BOOL, AdviceDefault::classProxying);
@@ -124,8 +168,14 @@ public final class ProxyDefaults {
     static final FactStrategy FRAMEWORK_5 = framework("5.3", VersionRange.between("5.3", "6.0"), true, false);
     static final FactStrategy FRAMEWORK_6 = framework("6.0", VersionRange.between("6.0", "7.0.2"), false, false);
     static final FactStrategy FRAMEWORK_7 = framework("7.0.2", VersionRange.atLeast("7.0.2"), false, true);
-    static final FactStrategy SECURITY_5 = security("5.6", VersionRange.between("5.6", "6.3"), false);
-    static final FactStrategy SECURITY_6 = security("6.3", VersionRange.atLeast("6.3"), true);
+    static final FactStrategy SECURITY_5 = security("5.6", VersionRange.between("5.6", "6.3"), "5.6", false, Duplicates.FAIL_ANY,
+            ClassLevel.DECLARING_CLASS);
+    static final FactStrategy SECURITY_6 = security("6.3", VersionRange.between("6.3", "6.3.2"), "6.3", true, Duplicates.FAIL_DISTINCT,
+            ClassLevel.OBJECT_CLASS);
+    static final FactStrategy SECURITY_6_3_2 = security("6.3.2", VersionRange.between("6.3.2", "6.4"), "6.3", true, Duplicates.FAIL_DISTINCT,
+            ClassLevel.DECLARING_CLASS);
+    static final FactStrategy SECURITY_6_4 = security("6.4", VersionRange.atLeast("6.4"), "6.3", true, Duplicates.FAIL_CLOSEST,
+            ClassLevel.DECLARING_CLASS);
 
     private ProxyDefaults() {
     }
@@ -135,7 +185,7 @@ public final class ProxyDefaults {
     }
 
     public static List<FactStrategy> strategies() {
-        return List.of(BOOT, FRAMEWORK_5, FRAMEWORK_6, FRAMEWORK_7, SECURITY_5, SECURITY_6);
+        return List.of(BOOT, FRAMEWORK_5, FRAMEWORK_6, FRAMEWORK_7, SECURITY_5, SECURITY_6, SECURITY_6_3_2, SECURITY_6_4);
     }
 
     private static Applicability.InRange in(Component component, VersionRange range) {
@@ -170,39 +220,50 @@ public final class ProxyDefaults {
         });
     }
 
-    /** @param offset whether {@code @EnableMethodSecurity(offset)} is added to each interceptor's order (6.3.0 on) */
-    private static FactStrategy security(String id, VersionRange range, boolean offset) {
+    /**
+     * @param orders     the release whose {@code AuthorizationInterceptorsOrder} the orders are
+     * @param offset     whether {@code @EnableMethodSecurity(offset)} is added to each interceptor's order (6.3.0 on)
+     * @param duplicates what {@code @EnableMethodSecurity}'s interceptors do with several of their annotations on one
+     *                   method: {@code AuthorizationAnnotationUtils.findUniqueAnnotation} counts every one in the type
+     *                   hierarchy (5.6 to 6.2), only distinct ones (6.3); {@code UniqueSecurityAnnotationScanner} the
+     *                   closest ones (6.4 on). {@code @EnableGlobalMethodSecurity} takes the first.
+     * @param classLevel which class {@code @EnableMethodSecurity}'s interceptors read for a method with no annotation: the
+     *                   most specific method's declaring class, but 6.3.0 and 6.3.1, which read the target class (the object's);
+     *                   their pointcut matches the object's class's annotation in every version. {@code @EnableGlobalMethodSecurity}'s
+     *                   sources read the declaring class, and its pointcut is their attributes.
+     */
+    private static FactStrategy security(String id, VersionRange range, String orders, boolean offset, Duplicates duplicates, ClassLevel classLevel) {
         Applicability.InRange versions = in(SpringComponents.SPRING_SECURITY, range);
         return FactStrategy.body("proxy.method-security." + id, versions, List.of(METHOD_SECURITY_ADVICE), extraction -> {
                     String orderAttribute = offset ? "offset" : "";
-                    String why = "AuthorizationInterceptorsOrder (" + id + (offset ? ", plus @EnableMethodSecurity's offset" : "") + ")";
+                    String why = "AuthorizationInterceptorsOrder (" + orders + (offset ? ", plus @EnableMethodSecurity's offset" : "") + ")";
                     TypeSym enable = SpringSecurity.ENABLE_METHOD_SECURITY;
                     add(versions, extraction, METHOD_SECURITY_ADVICE, Family.PRE_FILTER, SpringSecurity.PRE_FILTER, enable, "prePostEnabled", 100, orderAttribute,
-                            false, false, false, why, SECURITY_ORDER);
+                            1, duplicates, classLevel, true, false, false, false, why, SECURITY_ORDER);
                     add(versions, extraction, METHOD_SECURITY_ADVICE, Family.PRE_AUTHORIZE, SpringSecurity.PRE_AUTHORIZE, enable, "prePostEnabled", 200,
-                            orderAttribute, false, false, false, why, SECURITY_ORDER);
+                            orderAttribute, 1, duplicates, classLevel, true, false, false, false, why, SECURITY_ORDER);
                     add(versions, extraction, METHOD_SECURITY_ADVICE, Family.SECURED, SpringSecurity.SECURED, enable, "securedEnabled", 300, orderAttribute,
-                            false, false, false, why, SECURITY_ORDER);
+                            1, duplicates, classLevel, true, false, false, false, why, SECURITY_ORDER);
                     for (TypeSym jsr250 : List.of(JakartaEe.ROLES_ALLOWED, JakartaEe.PERMIT_ALL, JakartaEe.DENY_ALL)) {
-                        add(versions, extraction, METHOD_SECURITY_ADVICE, Family.JSR250, jsr250, enable, "jsr250Enabled", 400, orderAttribute, false, false, false,
-                                why, SECURITY_ORDER);
+                        add(versions, extraction, METHOD_SECURITY_ADVICE, Family.JSR250, jsr250, enable, "jsr250Enabled", 400, orderAttribute, 1, duplicates,
+                                classLevel, true, false, false, false, why, SECURITY_ORDER);
                     }
                     add(versions, extraction, METHOD_SECURITY_ADVICE, Family.POST_AUTHORIZE, SpringSecurity.POST_AUTHORIZE, enable, "prePostEnabled", 500,
-                            orderAttribute, false, false, false, why, SECURITY_ORDER);
+                            orderAttribute, 1, duplicates, classLevel, true, false, false, false, why, SECURITY_ORDER);
                     add(versions, extraction, METHOD_SECURITY_ADVICE, Family.POST_FILTER, SpringSecurity.POST_FILTER, enable, "prePostEnabled", 600,
-                            orderAttribute, false, false, false, why, SECURITY_ORDER);
+                            orderAttribute, 1, duplicates, classLevel, true, false, false, false, why, SECURITY_ORDER);
                     TypeSym global = SpringSecurity.ENABLE_GLOBAL_METHOD_SECURITY;
                     String legacy = "MethodSecurityMetadataSourceAdvisor, one interceptor ordered by @EnableGlobalMethodSecurity's order";
                     for (TypeSym prePost : List.of(SpringSecurity.PRE_FILTER, SpringSecurity.PRE_AUTHORIZE, SpringSecurity.POST_AUTHORIZE,
                             SpringSecurity.POST_FILTER)) {
-                        add(versions, extraction, METHOD_SECURITY_ADVICE, Family.GLOBAL_METHOD_SECURITY, prePost, global, "prePostEnabled", LOWEST, "order", false,
-                                false, false, legacy, GLOBAL_ORDER);
+                        add(versions, extraction, METHOD_SECURITY_ADVICE, Family.GLOBAL_METHOD_SECURITY, prePost, global, "prePostEnabled", LOWEST, "order", 1,
+                                Duplicates.FIRST_WINS, ClassLevel.DECLARING_CLASS, false, false, false, false, legacy, GLOBAL_ORDER);
                     }
                     add(versions, extraction, METHOD_SECURITY_ADVICE, Family.GLOBAL_METHOD_SECURITY, SpringSecurity.SECURED, global, "securedEnabled", LOWEST,
-                            "order", false, false, false, legacy, GLOBAL_ORDER);
+                            "order", 2, Duplicates.FIRST_WINS, ClassLevel.DECLARING_CLASS, false, false, false, false, legacy, GLOBAL_ORDER);
                     for (TypeSym jsr250 : List.of(JakartaEe.ROLES_ALLOWED, JakartaEe.PERMIT_ALL, JakartaEe.DENY_ALL)) {
-                        add(versions, extraction, METHOD_SECURITY_ADVICE, Family.GLOBAL_METHOD_SECURITY, jsr250, global, "jsr250Enabled", LOWEST, "order", false,
-                                false, false, legacy, GLOBAL_ORDER);
+                        add(versions, extraction, METHOD_SECURITY_ADVICE, Family.GLOBAL_METHOD_SECURITY, jsr250, global, "jsr250Enabled", LOWEST, "order", 3,
+                                Duplicates.FIRST_WINS, ClassLevel.DECLARING_CLASS, false, false, false, false, legacy, GLOBAL_ORDER);
                     }
                 });
     }
@@ -210,6 +271,14 @@ public final class ProxyDefaults {
     private static void add(Applicability.InRange versions, Extraction extraction, RelationDef<AdviceDefault> relation, Family family, TypeSym annotation, TypeSym enabler,
             String switchAttribute, long order, String orderAttribute, boolean publicOnly, boolean first, boolean classProxying, String reason,
             Location source) {
+        boolean async = family == Family.ASYNC;
+        add(versions, extraction, relation, family, annotation, enabler, switchAttribute, order, orderAttribute, 1, Duplicates.FIRST_WINS,
+                async ? ClassLevel.OBJECT_CLASS : ClassLevel.DECLARING_CLASS, async, publicOnly, first, classProxying, reason, source);
+    }
+
+    private static void add(Applicability.InRange versions, Extraction extraction, RelationDef<AdviceDefault> relation, Family family, TypeSym annotation, TypeSym enabler,
+            String switchAttribute, long order, String orderAttribute, long rank, Duplicates duplicates, ClassLevel classLevel, boolean classPointcut,
+            boolean publicOnly, boolean first, boolean classProxying, String reason, Location source) {
         List<String> enablers = List.copyOf(AnnotationFacts.names(enabler, extraction.scan()));
         if (enablers.isEmpty()) {
             return;
@@ -222,7 +291,8 @@ public final class ProxyDefaults {
         }
         for (String name : names) {
             extraction.add(relation, Fact.of(new AdviceDefault(family, TypeName.of(name), TypeName.of(enablers.getFirst()), switchAttribute, order,
-                    orderAttribute, Tri.of(publicOnly), Tri.of(first), Tri.of(classProxying), reason, source)));
+                    orderAttribute, rank, duplicates, classLevel, Tri.of(classPointcut), Tri.of(publicOnly), Tri.of(first), Tri.of(classProxying), reason,
+                    source)));
         }
     }
 }

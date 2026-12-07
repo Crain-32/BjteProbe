@@ -31,6 +31,8 @@ import dev.crain.bjteprobe.spring.flow.Flows;
 import dev.crain.bjteprobe.spring.flow.Proxies;
 import dev.crain.bjteprobe.spring.flow.ProxyDefaults;
 import dev.crain.bjteprobe.spring.grammar.AuthorityGrammar;
+import dev.crain.bjteprobe.spring.grammar.ChainBeans;
+import dev.crain.bjteprobe.spring.grammar.CustomizerBeans;
 import dev.crain.bjteprobe.spring.grammar.GrammarFacts;
 import dev.crain.bjteprobe.spring.grammar.RouterGrammar;
 import dev.crain.bjteprobe.spring.grammar.MatcherWriters;
@@ -44,6 +46,7 @@ import dev.crain.bjteprobe.spring.security.ReactiveSecurityDefaults;
 import dev.crain.bjteprobe.spring.security.Roles;
 import dev.crain.bjteprobe.spring.security.SecurityConflicts;
 import dev.crain.bjteprobe.spring.security.SecurityDefaults;
+import dev.crain.bjteprobe.spring.security.UnmatchedRequests;
 import dev.crain.bjteprobe.spring.spel.SpelFacts;
 import dev.crain.bjteprobe.spring.spel.SpelSyntaxStrategies;
 import dev.crain.bjteprobe.spring.vocabulary.SpringVocabulary;
@@ -199,6 +202,10 @@ public final class SpringSchema implements SchemaProvider {
         // family registers it with the rest.
         MatcherRequests.attributes();
         Schema.Area grammar = schema.domain("spring.grammar").relation(GrammarFacts.TRACE).strategy(GrammarFacts.TRACES);
+        // Chains no application method builds through HttpSecurity: Security 5's adapter default, chain beans built directly.
+        ChainBeans.strategies().forEach(grammar::strategy);
+        // Security 7's Customizer<HttpSecurity> beans, as the first steps of the chains they customize.
+        grammar.strategy(CustomizerBeans.HTTP_SECURITY_CUSTOMIZERS);
         GrammarFacts.GRAMMARS.forEach(each -> grammar.variant(each.variant()));
         GrammarFacts.FAMILIES.forEach(grammar::family);
         // Which library methods can set a security chain's request matcher, by version: what a read-past may reach.
@@ -230,6 +237,9 @@ public final class SpringSchema implements SchemaProvider {
         // How MvcRequestMatcher matches a request no handler maps, by version.
         MvcMatcherFallbacks.relations().forEach(security::relation);
         MvcMatcherFallbacks.strategies().forEach(security::strategy);
+        // What a chain's authorization does with a request none of its rules matches, by version.
+        UnmatchedRequests.relations().forEach(security::relation);
+        UnmatchedRequests.strategies().forEach(security::strategy);
 
         // Web: request denotations, the functions relating them, and how MVC and WebFlux match paths, by version.
         Schema.Area web = schema.domain("spring.web").type(RequestPattern.TYPE).type(PathDialect.TYPE)

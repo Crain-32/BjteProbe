@@ -150,39 +150,49 @@ fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixtu
   call L29 p1(builder).Builder#GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))).Builder#POST(fn ReactiveOrderHandler#create(p0(orders)))
 
 fixture.webflux.security.ReactiveChainsConfig#<init>()V
-  call L21 this.Object#<init>()
+  call L22 this.Object#<init>()
 
 fixture.webflux.security.ReactiveChainsConfig#greetingsChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-  call L25 ServerWebExchangeMatchers#pathMatchers(String[]{0: "/rx/greetings/**"})
-  call L25 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/rx/greetings/**"}))
-  call L26 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/rx/greetings/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveChainsConfig#lambda$greetingsChain$0)
-  call L31 p0(http).ServerHttpSecurity#build()
+  call L26 ServerWebExchangeMatchers#pathMatchers(String[]{0: "/rx/greetings/**"})
+  call L26 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/rx/greetings/**"}))
+  call L27 p0(http).ServerHttpSecurity#securityMatcher(ServerWebExchangeMatchers#pathMatchers(String[]{0: "/rx/greetings/**"})).ServerHttpSecurity#authorizeExchange(fn ReactiveChainsConfig#lambda$greetingsChain$0)
+  call L32 p0(http).ServerHttpSecurity#build()
   returns p0(http).ServerHttpSecurity#build()
 
 fixture.webflux.security.ReactiveChainsConfig#applicationChain(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)Lorg/springframework/security/web/server/SecurityWebFilterChain;
-  call L37 p0(http).ServerHttpSecurity#authorizeExchange(fn ReactiveChainsConfig#lambda$applicationChain$0)
-  call L43 p0(http).ServerHttpSecurity#build()
+  call L38 p0(http).ServerHttpSecurity#authorizeExchange(fn ReactiveChainsConfig#lambda$applicationChain$0)
+  call L44 p0(http).ServerHttpSecurity#build()
   returns p0(http).ServerHttpSecurity#build()
 
+fixture.webflux.security.ReactiveChainsConfig#pingDenied()Lorg/springframework/security/config/Customizer;
+  returns fn ReactiveChainsConfig#lambda$pingDenied$0
+
+fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity;)V
+  call L53 p0(http).ServerHttpSecurity#authorizeExchange(fn ReactiveChainsConfig#lambda$pingDenied$1)
+
+fixture.webflux.security.ReactiveChainsConfig#lambda$pingDenied$1(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
+  call L53 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-ping"})
+  call L53 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-ping"}).Access#denyAll()
+
 fixture.webflux.security.ReactiveChainsConfig#lambda$applicationChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
-  call L38 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"})
-  call L38 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API")
-  call L39 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"})
-  call L39 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll()
-  call L40 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"})
-  call L40 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll()
-  call L41 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"})
-  call L41 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"}).Access#hasRole("ANALYST")
-  call L42 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"}).Access#hasRole("ANALYST").AuthorizeExchangeSpec#anyExchange()
-  call L42 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"}).Access#hasRole("ANALYST").AuthorizeExchangeSpec#anyExchange().Access#authenticated()
+  call L39 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"})
+  call L39 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API")
+  call L40 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"})
+  call L40 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll()
+  call L41 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"})
+  call L41 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll()
+  call L42 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"})
+  call L42 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"}).Access#hasRole("ANALYST")
+  call L43 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"}).Access#hasRole("ANALYST").AuthorizeExchangeSpec#anyExchange()
+  call L43 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-api/**"}).Access#hasRole("API").AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx-api/stock"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-static/**", 1: "/rx-ping"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx-reports/**"}).Access#hasRole("ANALYST").AuthorizeExchangeSpec#anyExchange().Access#authenticated()
 
 fixture.webflux.security.ReactiveChainsConfig#lambda$greetingsChain$0(Lorg/springframework/security/config/web/server/ServerHttpSecurity$AuthorizeExchangeSpec;)V
-  call L27 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"})
-  call L27 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll()
-  call L28 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"})
-  call L28 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN")
-  call L29 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"})
-  call L29 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"}).Access#hasRole("ADMIN")
-  call L30 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#anyExchange()
-  call L30 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#anyExchange().Access#authenticated()
+  call L28 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"})
+  call L28 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll()
+  call L29 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"})
+  call L29 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN")
+  call L30 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"})
+  call L30 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"}).Access#hasRole("ADMIN")
+  call L31 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#anyExchange()
+  call L31 p0(exchanges).AuthorizeExchangeSpec#pathMatchers(HttpMethod.GET, String[]{0: "/rx/greetings/{name}"}).Access#permitAll().AuthorizeExchangeSpec#pathMatchers(String[]{0: "/rx/greetings/trace"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#pathMatchers(HttpMethod.DELETE, String[]{0: "/rx/greetings/**"}).Access#hasRole("ADMIN").AuthorizeExchangeSpec#anyExchange().Access#authenticated()
 

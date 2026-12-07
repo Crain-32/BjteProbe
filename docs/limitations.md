@@ -354,27 +354,13 @@ Each is a bug.
 - A read of `trace` narrowed to a kind of step that isn't known to be complete stays partial, even when no step of that kind exists.
 - Kotlin `$default` methods aren't excluded from traces (unchecked: there is no Kotlin fixture).
 - Two security chains of equal order declared in different classes have an `UNKNOWN` place in the chain order.
-- **A Security 5.7 `WebSecurityConfigurerAdapter` that doesn't override `configure(HttpSecurity)` has no chain.**
-  The chain its inherited `configure(HttpSecurity)` builds (any request authenticated, form login, basic) isn't read, so its requests are reported as decided by a later chain, or by none, and `bootDefaultChain`'s `applies` is `FALSE`, complete.
-- **A `SecurityFilterChain` bean built without `HttpSecurity` (`new DefaultSecurityFilterChain(matcher)`) has no trace and no chain root, and nothing says it is missing.**
-  Requests it matches are reported as decided by a later chain, complete, although Spring sends them through this chain first.
-- **`bootDefaultChain`, `role(..)` and `requestMatcherDefault` count beans whose conditions are off.**
-  A `SecurityFilterChain` bean whose condition is `FALSE` still makes `bootDefaultChain`'s `applies` `FALSE`, a `GrantedAuthorityDefaults("MY_")` bean whose condition is `FALSE` still makes `role("ADMIN")` `MY_ADMIN`, and on Security 6.5 a disabled `PathPatternRequestMatcher.Builder` bean still makes `requestMatcherDefault` `PATH_PATTERN`, complete.
-- **On Security 7, a `Customizer<HttpSecurity>` or `Customizer<ServerHttpSecurity>` bean isn't applied to the chains.**
-  Spring applies it to every chain before the chain's own code, but its steps are a root no chain owns, so a rule it adds (`requestMatchers("/a/**").denyAll()`) is missing, and a later `anyRequest().permitAll()` is reported as deciding `/a/x`, complete.
-- **What Security does with a request no `authorizeHttpRequests` rule matches isn't modelled, though it differs by version.**
-  With `requestMatchers(HttpMethod.GET, "/a").permitAll()` and no `anyRequest()`, Security 5.7 lets every other request through and Security 6 and later deny it.
-  The shipped `security-endpoints.query`'s "Endpoints only permitAll reaches" gives the same rows on every version: on 5.7 it leaves out `/b`, which is open, and on 6 and later it lists `/a`, although `POST /a` is denied there.
+- **On Security 7, top-level DSL customizer beans aren't applied, and neither customizer kind is applied to Boot's default chain.**
+  Spring applies a `Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry>` bean (one per DSL method's parameter type) to every chain after the `Customizer<HttpSecurity>` beans, and both kinds to Boot's default chain, but the rules they add there are missing.
 
 ### Proxies and advice
 
-- **Under `@EnableGlobalMethodSecurity`, `advice(c)` lists every method-security annotation it finds, though Spring applies only the first source that has one (pre/post, then `@Secured`, then JSR-250).**
-  A method with `@PreAuthorize` and `@Secured`, or with `@Secured` and `@RolesAllowed`, lists both, complete.
-  A class-level `@PreAuthorize` with a method-level `@Secured` lists only `@Secured`, although only the `@PreAuthorize` applies.
-- **Two different `@PreAuthorize` reaching one method under `@EnableMethodSecurity` give one entry, where Security 6 and 7 throw on every call.**
-  Two meta-annotations on the method carrying different `@PreAuthorize`, or one on an interface method and another on the abstract superclass method the class inherits, make `advice(c)` list one `@PreAuthorize`, complete, although each call fails with `AnnotationConfigurationException`.
-- **A class-level `@PreAuthorize` or `@Secured` on a subclass is listed by `advice(c)` for a method the subclass inherits from an unannotated superclass, complete.**
-  Spring runs that inherited method unchecked.
+- **Under `@EnableGlobalMethodSecurity`, a pre/post annotation on the method hides the class's other pre/post annotations.**
+  Spring's pre/post source looks each of its four annotations up on its own, so a class-level `@PreAuthorize` still applies to a method with only `@PostAuthorize`, but `advice(c)` lists only the `@PostAuthorize`, complete.
 
 ### Web
 
@@ -444,8 +430,6 @@ The answer is right; the `because` line is not.
 - `TRACE_HANDED` names the chain as the receiver when a chain is handed on as an argument.
 - Some `UNKNOWN` rows have no reason, and an anonymous class can be rendered as `2#add`.
 - A query file that imports itself is reported as `IMPORTED_ERRORS` around `IMPORT_CYCLE`, one level late.
-- **A customizer lambda held in a `static final` field and passed to `authorizeHttpRequests(..)` is blamed on the call.**
-  The chain is partial, with `TRACE_HANDED` saying the tracer doesn't follow `authorizeHttpRequests`; what it can't read is the field.
 - **An `@Lazy` injection point no application bean fills says Spring fails to start unless a library's bean fits.**
   It is `UNKNOWN`, as a `@Lazy` point is, but Spring injects a lazy-resolution proxy and starts.
 
@@ -579,6 +563,7 @@ Details and figures are in [performance](performance.md).
 - Matcher objects of other classes (Boot's `PathRequest`, application-defined `RequestMatcher`s) aren't read and give an unknown request.
 - A kept or opaque `matcherWriter` call on a value the grammar holds in another state (an opaque value, a searched function's parameter) makes the security chain partial in every kind, with `TRACE_UNREAD_MATCHER`.
 - A chain held by a thrown value is handed on at every throw, even when the exception is caught in the same method, so a builder chain configured through a caught exception is reported partial rather than followed into the handler.
+- A customizer lambda held in a `static final` field and passed to a DSL call (`authorizeHttpRequests(Sec.RULES)`) isn't read from the class's static initialiser, so the chain is partial, with `TRACE_HANDED` naming the field as the customizer it can't follow.
 - A role hierarchy handed to code the tracer doesn't follow can't be read, so `role("ADMIN") > role("USER")` answers `UNKNOWN` (reason `TRACE_HANDED`).
 - The `trace` relation has rows but is incomplete (a `NO_BODY` warning) for Spring Security below 5.7 or Spring Framework below 5.3.
 
