@@ -26,11 +26,11 @@ public interface Extraction extends FactAccess {
 
     /**
      * A diagnostic about one partition of {@code relation}, which this strategy produces and which is {@link
-     * RelationDef#partitioned partitioned}: why rows whose partition key is {@code key} may be missing (a trace chain's
-     * {@code TRACE_HANDED}). A statement shows it only where a read of {@code relation} may keep that partition's rows
-     * by the attributes the partitions {@link RelationDef#sharing share}: a read narrowed to other grammars
-     * ({@code s.grammar == "httpSecurity"}) doesn't show an {@code httpClient} chain's problems, since a statement
-     * shows only the problems of the grammars it reads. Elsewhere, and in every other relation the strategy produces,
+     * RelationDef#partitioned partitioned}: why rows whose partition key is {@code key} may be missing (a chain's
+     * {@code VALUE_LOST}). A statement shows it only where a read of {@code relation} may keep that partition's rows
+     * by the attributes the partitions {@link RelationDef#sharing share}: a read narrowed to other formats
+     * ({@code s.format == "a"}) doesn't show a {@code b} chain's problems, since a statement
+     * shows only the problems of the formats it reads. Elsewhere, and in every other relation the strategy produces,
      * it is a diagnostic as {@link #diagnose(Diagnostic)} gives.
      */
     default <T> void diagnose(RelationDef<T> relation, Object key, Diagnostic diagnostic) {
@@ -43,7 +43,7 @@ public interface Extraction extends FactAccess {
     /**
      * Marks one partition of {@code relation}, which this strategy produces and which is
      * {@link RelationDef#partitioned partitioned}, as possibly incomplete: rows whose partition key is {@code key} may be
-     * missing (a trace chain where a value was dropped). A read restricted to another partition stays complete; a
+     * missing (a chain where a value was dropped). A read restricted to another partition stays complete; a
      * diagnostic should say why.
      */
     <T> void partial(RelationDef<T> relation, Object key);
@@ -51,8 +51,8 @@ public interface Extraction extends FactAccess {
     /**
      * Marks one partition of {@code relation} as possibly incomplete, as {@link #partial(RelationDef, Object)} does, but
      * only in rows whose {@link RelationDef#scopedBy scope} attribute has none of {@code complete}'s values: the rows
-     * with those values are all there (a trace chain that read past a call that can't set its request matcher has every
-     * {@code SecurityMatcher} step). A partition marked both ways is partial in the rows neither excludes; marked by
+     * with those values are all there (a chain whose extraction read past a call that can't add a guard has every
+     * {@code Guard} step). A partition marked both ways is partial in the rows neither excludes; marked by
      * {@link #partial(RelationDef, Object)}, in every row. A diagnostic should say why.
      */
     <T> void partial(RelationDef<T> relation, Object key, Set<?> complete);

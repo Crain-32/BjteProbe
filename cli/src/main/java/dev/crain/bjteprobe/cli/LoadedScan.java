@@ -12,12 +12,12 @@ import dev.crain.bjteprobe.core.Vocabulary;
 import java.util.Map;
 
 /**
- * A scan built from an opened input, as the engine's tests ({@code FixtureScan.of}) and the performance harness
+ * A scan built from an opened input, as the spring domain's tests ({@code FixtureScan.of}) and the performance harness
  * ({@code Scans.build}) build theirs: the platform detected from the type references, the class index, the classpath
  * vocabulary, and the scan. Close it to release the input (its open jars and extracted temp files).
  *
  * <p>The loader lives here, in {@code cli}. The platform comes from the engine's
- * {@link dev.crain.bjteprobe.code.input.PlatformDetector} SPI, which the Spring domain fills
+ * {@link dev.crain.bjteprobe.code.input.PlatformDetector} SPI, which the spring domain fills
  * ({@code SpringPlatformDetector}, wrapping {@code SpringPlatform.detect}), so the cli names no domain. How several
  * detectors combine, and what happens with none, is {@link PlatformDetectors}'s.
  */

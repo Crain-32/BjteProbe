@@ -1,0 +1,71 @@
+fixture.adapters.AdaptersApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.adapters.AdaptersApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.adapters.AdaptersApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.adapters.AdaptersController#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.adapters.AdaptersController#a()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "a"
+    return v1
+
+fixture.adapters.AdaptersController#b()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "b"
+    return v1
+
+fixture.adapters.DefaultsAdapter#<init>()V
+  params v0(this)
+  b0:
+    special org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter#<init>()V on v0()
+    return
+
+fixture.adapters.DefaultsAdapter#configure(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V
+  params v0(this) v1(web)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity#ignoring()Lorg/springframework/security/config/annotation/web/builders/WebSecurity$IgnoredRequestConfigurer; on v1()
+    v3 = 1
+    v4 = newarray java.lang.String(v3)
+    v5 = 0
+    v6 = "/static/**"
+    v4[v5] = v6
+    v7 = virtual org.springframework.security.config.annotation.web.builders.WebSecurity$IgnoredRequestConfigurer#antMatchers([Ljava/lang/String;)Ljava/lang/Object; on v2(v4)
+    return
+
+fixture.adapters.DefaultsAdapter#configure(Lorg/springframework/security/config/annotation/SecurityBuilder;)V
+  params v0(this) v1
+  b0:
+    v2 = (org.springframework.security.config.annotation.web.builders.WebSecurity) v1
+    virtual fixture.adapters.DefaultsAdapter#configure(Lorg/springframework/security/config/annotation/web/builders/WebSecurity;)V on v0(v2)
+    return
+
+fixture.adapters.OpenAdapter#<init>()V
+  params v0(this)
+  b0:
+    special org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter#<init>()V on v0()
+    return
+
+fixture.adapters.OpenAdapter#configure(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  params v0(this) v1(http)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeRequests()Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry; on v1()
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry#anyRequest()Ljava/lang/Object; on v2()
+    v4 = (org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer$AuthorizedUrl) v3
+    v5 = virtual org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry; on v4()
+    return
+

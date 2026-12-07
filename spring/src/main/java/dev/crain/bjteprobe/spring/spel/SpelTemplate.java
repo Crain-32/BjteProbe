@@ -17,11 +17,12 @@ import java.util.Optional;
  * the result, so this layer sees no placeholders.
  *
  * <ul>
- *   <li>{@code #{} opens an expression, which runs to the {@code }} that balances it: {@code ( [ {} must pair up
- *       inside, and a quoted string ({@code '...'} or {@code "..."}) may hold any of them.</li>
- *   <li>An unbalanced bracket, a string with no closing quote, a {@code #{} with no end, and an empty or blank
+ *   <li><code>#{</code> opens an expression, which runs to the <code>}</code> that balances it:
+ *       <code>( [ {</code> must pair up inside, and a quoted string ({@code '...'} or {@code "..."}) may hold any
+ *       of them.</li>
+ *   <li>An unbalanced bracket, a string with no closing quote, a <code>#{</code> with no end, and an empty or blank
  *       {@code #{}} make the whole template malformed, as they make Spring's parse fail.</li>
- *   <li>Everything outside is literal text, including a lone {@code }} or {@code #}.</li>
+ *   <li>Everything outside is literal text, including a lone <code>}</code> or {@code #}.</li>
  * </ul>
  *
  * A template that is a single {@code #{...}} evaluates to that expression's value; any other is the concatenation
@@ -33,14 +34,16 @@ public final class SpelTemplate {
     private SpelTemplate() {
     }
 
+    /** A piece of a template: literal text or a {@code #{...}} expression. */
     public sealed interface Part permits Literal, Expression {
         Span span();
     }
 
+    /** Literal text, outside any {@code #{...}}. */
     public record Literal(String text, Span span) implements Part {
     }
 
-    /** {@code #{root}}; {@code span} runs from {@code #{} to the closing brace. */
+    /** {@code #{root}}; {@code span} runs from <code>#{</code> to the closing brace. */
     public record Expression(SpelNode root, Span span) implements Part {
     }
 
@@ -115,8 +118,8 @@ public final class SpelTemplate {
     }
 
     /**
-     * The brace that closes the {@code #{} at {@code open}: the first {@code }} reached with every bracket since
-     * {@code start} paired off, quoted strings skipped whole. -1 after reporting why there is none.
+     * The brace that closes the <code>#{</code> at {@code open}: the first <code>}</code> reached with every bracket
+     * since {@code start} paired off, quoted strings skipped whole. -1 after reporting why there is none.
      */
     private static int close(String text, int open, int start, Problems problems) {
         Deque<Integer> brackets = new ArrayDeque<>();

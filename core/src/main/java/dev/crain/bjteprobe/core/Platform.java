@@ -50,7 +50,7 @@ public final class Platform {
 
     /**
      * This platform with {@code component} assumed to be at a version in {@code range}, which is what a query's
-     * {@code version("spring-boot", "3.2.0")} means. Only version tests change: the classpath still holds the
+     * {@code version("acme-lib", "3.2.0")} means. Only version tests change: the classpath still holds the
      * detected version's classes. A range that excludes the detected version replaces it (see {@link #contradicts}).
      */
     public Platform assuming(Component component, VersionRange range) {
@@ -75,7 +75,7 @@ public final class Platform {
         return detected != null && detected.in(range) == Tri.FALSE;
     }
 
-    /** Whether the class with this binary name ({@code jakarta.servlet.Filter}) is on the classpath. */
+    /** Whether the class with this binary name ({@code java.net.http.HttpClient}) is on the classpath. */
     public Tri classPresent(String binaryName) {
         return classPresence.apply(binaryName);
     }
@@ -88,6 +88,11 @@ public final class Platform {
         return librariesComplete;
     }
 
+    /**
+     * What was met while the scan was opened and its platform detected ({@code UNREADABLE_ARCHIVE},
+     * {@code NO_PLATFORM}, ...). They are recorded here only: no statement's result includes them, they make no answer
+     * partial, and {@code bprobe} doesn't print them.
+     */
     public List<Diagnostic> diagnostics() {
         return diagnostics;
     }

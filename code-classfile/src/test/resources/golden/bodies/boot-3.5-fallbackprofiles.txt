@@ -1,0 +1,31 @@
+fixture.profiles.fallback.FallbackApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.profiles.fallback.FallbackApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.profiles.fallback.FallbackApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.profiles.fallback.FallbackBeans#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.profiles.fallback.FallbackBeans#defaultBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "default"
+    return v1
+
+fixture.profiles.fallback.FallbackBeans#devBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "dev"
+    return v1
+

@@ -6,12 +6,12 @@ import java.util.List;
 
 /**
  * An assumption configuration, declared once and named, which {@link Settings#assumptions} switches on for the
- * statements built in a block: the Java side of text's {@code assumptions noTx = notAutoconfigured("X")} and
- * {@code with assumptions noTx { ... }}.
+ * statements built in a block: the Java side of text's {@code assumptions strict = absent("X")} and
+ * {@code with assumptions strict { ... }}.
  *
  * <pre>
- * static final Assumptions NO_TX = Assumptions.named("noTx", ConfigAssumptions.notAutoconfigured("TransactionAutoConfiguration"));
- * Query&lt;...&gt; q = Settings.inheritAndOverride().assumptions(NO_TX).call(() -&gt; from(m, c).select(Proxies.ADVICE.call(c)));
+ * static final Assumptions STRICT = Assumptions.named("strict", Acme.absent("CacheConfig"));
+ * Query&lt;...&gt; q = Settings.inheritAndOverride().assumptions(STRICT).call(() -&gt; from(i).select(i.get(NAME)));
  * </pre>
  */
 public record Assumptions(String name, List<Assumed> assumed) {

@@ -11,6 +11,7 @@ import java.util.TreeSet;
  * @param names candidate names; binary type names for types, the candidate text for methods, properties, resources
  */
 public record Resolved(Symbol symbol, SortedSet<String> names, How how, List<Diagnostic> diagnostics) {
+    /** How the vocabulary arrived at {@code names}. */
     public enum How {
         /** Found on the classpath (or referenced by application code that compiled against it). */
         PRESENT,

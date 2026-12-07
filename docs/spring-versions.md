@@ -26,8 +26,8 @@ Each generation is a small Spring Boot application under `fixtures/`, holding th
 | `fixtures/boot-4.2` | 4.2.0 | 21 | `jakarta.*`, Jackson 3, Boot 4's module split |
 
 The versions are in `gradle/libs.versions.toml` (`boot27`, `boot35`, `boot42`); the Framework, Security, Jackson and Reactor versions are the ones each Boot manages.
-Besides `main`, each fixture has source sets that are scanned on their own (`reactive`, `findings`, `handoff`, `ignores`, `grammarreads`, `beanparity`), and 2.7 and 4.2 have a `noparams` set compiled without `-parameters`.
-`./gradlew :fixtures:boot-3.5:fixtureManifest` writes `fixtures/boot-3.5/build/fixture/manifest.txt`, which lists each source set's classes, resources and libraries; see [cli](cli.md) for turning it into a `.classpath` file.
+Besides `main`, each fixture has source sets that are scanned on their own (`reactive`, `findings`, `handoff`, `ignores`, `grammarreads`, `beanparity`, `reach`, `route`, `deep`), and 2.7 and 4.2 have a `noparams` set compiled without `-parameters`.
+`./gradlew :fixtures:boot-3.5:fixtureManifest` writes `fixtures/boot-3.5/build/fixture/manifest.txt`, which lists each source set's classes, resources and libraries; the [README](../README.md#quick-start) turns it into a `.classpath` file, whose format is in [cli](cli.md#the-classpath-file).
 
 Every golden test is parameterised over the three fixtures, with one golden per generation.
 Most Spring goldens are the results of the query files in `spring/src/test/resources/queries/`.
@@ -41,8 +41,8 @@ There are three kinds of version dependence, each with one place in the code.
 ### Platform detection: which versions the scan has
 
 `SpringPlatform` (in `spring/src/main/java/dev/crain/bjteprobe/spring/platform/`) works out each component's version, for the components in `SpringComponents`: `spring-framework`, `spring-boot`, `spring-security`, `jackson2`, `jackson3`, `servlet-api` and `reactor-core`.
-Library domains add their own (`validation-api`, `persistence-api`, `spring-data-commons`).
-It is registered as a `PlatformDetector` through `META-INF/services`.
+Library domains name components of their own in their vocabularies (`validation-api`, `persistence-api`, `spring-data-commons`), but no detector works out their versions.
+The spring domain registers it as a `PlatformDetector` (`SpringPlatformDetector`) through `META-INF/services`.
 
 1. **Artifacts.** Each library jar names and versions itself through `pom.properties`, its manifest or its file name.
    A component's primary artifact (`spring-core` for the Framework, `spring-security-core` for Security) gives the exact version, and the rest of its family must agree; a disagreement is a `MIXED_VERSIONS` warning.
@@ -120,7 +120,7 @@ public static final TypeSym NAMED = type("jakarta.inject.Named",
 
 `moved(..)` writes a type that changed package at a release.
 A spelling dropped and brought back gets one candidate per range (`between`).
-Each range bound names the release that made the change, checked with `javap` against the jars or with `git grep` across Spring's tags; a comment marks a bound whose exact release is unverified (see `SpringSecurity.PATH_PATTERN_REQUEST_MATCHER`).
+Each range bound names the release that made the change, checked with `javap` against the jars or with `git grep` across Spring's tags, often with a comment recording the check (see `SpringSecurity.PATH_PATTERN_REQUEST_MATCHER`); a comment marks a bound whose exact release is unverified.
 A symbol is keyed to the component that reads it: `@RolesAllowed` to Security, which reads it, not to the Framework.
 
 A `Vocabulary` resolves a symbol for one scan.
@@ -223,7 +223,7 @@ A call the grammar doesn't recognise after `not()` returns the same `AuthorizedU
 
 A new Boot, Framework or Security release can't break the build, since the engine doesn't link Spring.
 It can only change what the scanned jars contain, and the goldens catch every such change.
-Supporting it takes three steps.
+Supporting it takes four steps.
 
 ### 1. Add the fixture
 

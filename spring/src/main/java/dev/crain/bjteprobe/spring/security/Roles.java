@@ -35,8 +35,9 @@ import java.util.stream.Collectors;
  * {@code hasAuthority}, {@code @Secured} and hierarchy texts write it), and {@code role("ADMIN")} adds the prefix
  * {@code rolePrefix} says applies: a {@code GrantedAuthorityDefaults} bean's when the application declares one, else
  * Security's {@code ROLE_}; undetermined when the declared one can't be read or several disagree. An argument that
- * already starts with the prefix is kept, as SecurityExpressionRoot keeps it (AuthorityAuthorizationManager refuses
- * it). Which consumers honour a declared prefix, by version, isn't modelled (javap: authorizeRequests reads
+ * already starts with the prefix is kept, as SpEL's {@code hasRole} (SecurityExpressionRoot) keeps it; the DSL's
+ * {@code hasRole} and {@code hasAnyRole} refuse such an argument at startup, in {@code authorizeRequests} and
+ * {@code authorizeHttpRequests} alike ({@code STARTUP_REFUSED} on the chain). Which consumers honour a declared prefix, by version, isn't modelled (javap: authorizeRequests reads
  * GrantedAuthorityDefaults in 5.7.11 to 6.5.11, authorizeHttpRequests from 6.2.0); {@code rolePrefix} doesn't tell them
  * apart either.
  */

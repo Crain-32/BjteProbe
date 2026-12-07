@@ -2,7 +2,7 @@ package dev.crain.bjteprobe.core;
 
 /**
  * Where a fact was found. Locations render without absolute paths, so output that contains them is the same on
- * every machine: a container is a display name such as {@code spring-core-5.3.31.jar} or {@code classes:main}.
+ * every machine: a container is a display name such as {@code acme-lib-1.4.2.jar} or {@code classes:main}.
  */
 public sealed interface Location extends Comparable<Location> permits Location.Nowhere, Location.InResource, Location.InCode {
     Location NOWHERE = new Nowhere();
@@ -39,7 +39,7 @@ public sealed interface Location extends Comparable<Location> permits Location.N
         return new InCode(className, member, line, offset);
     }
 
-    /** For facts with no single place, such as "no Spring Boot jar was found". */
+    /** For facts with no single place, such as "no version of a library was found". */
     record Nowhere() implements Location {
         @Override
         public String render() {

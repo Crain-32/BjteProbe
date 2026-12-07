@@ -13,7 +13,7 @@ public final class Builtins {
     public static final Attr<TypeSym, String> ANNOTATION_ID = ANNOTATION.attr("id", Prim.STRING, TypeSym::id);
 
     /**
-     * What a bare type name ({@code Repository}, {@code com.acme.Orders}) evaluates to: a type symbol, resolved like
+     * What a bare type name ({@code Runnable}, {@code com.acme.Orders}) evaluates to: a type symbol, resolved like
      * {@code @Name}. Against an entity a schema matcher accepts, {@code ==} matches the type and its subtypes and
      * {@code ===} the type itself.
      */
@@ -41,7 +41,7 @@ public final class Builtins {
      * {@code type(x)}).
      */
     public enum Function {
-        /** {@code type(x)}: the name of the type of x's value, as queries write it ({@code "Int"}, {@code "Spel"}). */
+        /** {@code type(x)}: the name of the type of x's value, as queries write it ({@code "Int"}, {@code "Bool"}). */
         TYPE("type", "value"),
         /**
          * {@code str(x)}: x's value as text: a string as it is, and anything else as a result prints it ({@code 3},

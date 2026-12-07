@@ -27,7 +27,8 @@ import java.util.Optional;
  * {@code where s.grammar == "httpSecurity"} to read {@code s.matcherKind}, and Java binds it narrowed,
  * {@code TRACE.of(HttpSecurityGrammar.GRAMMAR).as("s")}, a {@code Var<TraceStep<SecurityEffect>>}.
  *
- * @param grammar  the grammar's name: {@code httpSecurity} or {@code httpClient}
+ * @param grammar  the grammar's name: {@code httpSecurity}, {@code serverHttpSecurity}, {@code httpClient},
+ *                 {@code authority}, {@code webMvcFn} or {@code webFluxFn}
  * @param method   the method traced: steps followed into helpers and lambdas keep it, so it joins a chain's steps with
  *                 its {@code @Bean} method ({@code b.beanMethod})
  * @param root     where the step's value entered the grammar: its {@code ROOT} step's location. Steps with the same

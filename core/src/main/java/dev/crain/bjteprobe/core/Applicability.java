@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
  * When a strategy applies: every requirement must hold. Unknown versions make the test UNKNOWN, not false.
  *
  * <p>A requirement is also an {@link Assumption}: when the platform can't decide one, the strategy runs anyway and
- * its facts carry the requirement as what they assume ({@code version("spring-boot", "[2.4,3.0)")}).
+ * its facts carry the requirement as what they assume ({@code version("acme-lib", "[2.4,3.0)")}).
  */
 public record Applicability(List<Requirement> requirements) {
     public static final Applicability ALWAYS = new Applicability(List.of());
@@ -17,14 +17,17 @@ public record Applicability(List<Requirement> requirements) {
         requirements = List.copyOf(requirements);
     }
 
+    /**
+     * One condition a strategy needs: a component's version in a range, or a symbol present or absent on the classpath.
+     * {@link #test} is UNKNOWN when the platform can't decide it.
+     */
     public sealed interface Requirement extends Assumption permits InRange, Present, Absent {
         Tri test(Platform platform, Vocabulary vocabulary);
     }
 
     /**
      * {@code component} is present at a version in {@code range}. As an assumption a query states, it is written
-     * {@code version("spring-boot", "3.2.0")} for one version and {@code version("spring-boot", "[3.0,4.0)")} for a
-     * range.
+     * {@code version("acme-lib", "3.2.0")} for one version and {@code version("acme-lib", "[3.0,4.0)")} for a range.
      */
     public record InRange(Component component, VersionRange range) implements Requirement {
         @Override
@@ -39,6 +42,10 @@ public record Applicability(List<Requirement> requirements) {
         }
     }
 
+    /**
+     * Some spelling of {@code symbol} is on the classpath ({@link Vocabulary#present}); it renders {@code
+     * present("id")}.
+     */
     public record Present(Symbol symbol) implements Requirement {
         @Override
         public Tri test(Platform platform, Vocabulary vocabulary) {
@@ -51,6 +58,7 @@ public record Applicability(List<Requirement> requirements) {
         }
     }
 
+    /** No spelling of {@code symbol} is on the classpath; it renders {@code absent("id")}. */
     public record Absent(Symbol symbol) implements Requirement {
         @Override
         public Tri test(Platform platform, Vocabulary vocabulary) {

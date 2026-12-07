@@ -14,5 +14,6 @@ import org.junit.jupiter.params.provider.ArgumentsSource;
 @Retention(RetentionPolicy.RUNTIME)
 @ArgumentsSource(FixtureArgumentsProvider.class)
 public @interface FixtureSource {
+    /** The fixtures to run on, by name; empty for every fixture. */
     String[] value() default {};
 }

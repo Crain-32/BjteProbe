@@ -1,0 +1,4 @@
+# Beside application.yml, which wins over this file.
+fixture:
+  ext: yaml
+  order: yaml

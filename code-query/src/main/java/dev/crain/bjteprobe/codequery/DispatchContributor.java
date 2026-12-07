@@ -13,7 +13,7 @@ import java.util.ServiceLoader;
 /**
  * A domain's answer to which methods a call site may run, for the code built-in's {@code reaches(a, b)}, found with a
  * {@link ServiceLoader}. Outside every domain the engine's own answer is the class hierarchy's; a domain that knows
- * better (the spring domain knows which bean is injected into a field) contributes its answer here, and the engine's
+ * better (a domain that knows which object a field holds) contributes its answer here, and the engine's
  * one call graph ({@link CallGraph}: {@code reaches}, {@code m.callers}, and the calls {@code flow} may follow) takes
  * it wherever that domain is in scope. A statement binds the contributors in scope to its settings and assumptions
  * as the graph's {@link Dispatch} ({@link CallGraphs#dispatch}).
@@ -27,8 +27,8 @@ import java.util.ServiceLoader;
  * A domain only narrows what a call runs: under it, {@code reaches} is never less sure than outside it.
  *
  * <p><b>When it runs.</b> For a statement that has its {@link #domain()} in scope, as a {@link LiveCodeContributor}'s
- * domain decides whether it runs ({@link LiveCode#active}): {@code with domain spring} brings in a dispatch of
- * {@code spring.dataflow}. It is asked about the calls a method's code makes ({@code invokevirtual},
+ * domain decides whether it runs ({@link LiveCode#active}): {@code with domain acme} brings in a dispatch of
+ * {@code acme.dataflow}. It is asked about the calls a method's code makes ({@code invokevirtual},
  * {@code invokeinterface}, {@code invokespecial}, {@code invokestatic}); what a {@code new}, a lambda and a method
  * reference reach is the engine's.
  *
@@ -40,7 +40,7 @@ import java.util.ServiceLoader;
  * per scan it keeps in the context's memos.
  */
 public interface DispatchContributor {
-    /** The domain whose scope switches this on, by its path ({@code spring.dataflow}). */
+    /** The domain whose scope switches this on, by its path ({@code acme.dataflow}). */
     String domain();
 
     /**

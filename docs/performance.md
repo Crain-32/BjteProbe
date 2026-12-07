@@ -14,15 +14,15 @@ Each run is a fresh JVM, so the time includes JVM start-up, reading the jars, an
 $ cat targets.query
 with domain spring { from method m, m.calls c select targets(c) }
 $ time cli/build/bprobe --sources boot-4.2.classpath --query-file targets.query > targets.out
-real    0m2.257s
+real    0m1.517s
 $ head -3 targets.out
 from method m, m.calls c
 select targets(c)
--- 798 rows, complete, under scope App: targets(c)
+-- 883 rows, complete, under scope App: targets(c)
 ```
 
-That run was one fixture generation's main source set.
-Times vary from run to run, so repeat each run several times and take the median before you trust a number.
+That run was one fixture generation's main source set, with `bprobe.aot` beside the executable, on the machine described under [Current figures](#current-figures); seven runs there took 1.44 s to 1.52 s.
+The time depends on the machine and on what else it is running, and varies from run to run, so repeat each run several times and take the median before you trust a number.
 
 `bprobe` uses the JDK AOT cache `cli/build/bprobe.aot` when it is there.
 `./gradlew :cli:bprobeAot` builds it, and so does `assemble`.
@@ -49,7 +49,7 @@ You run it through one task:
   - `small`, a few pure-Java files compiled when the harness starts;
   - `synthetic:N`, N generated classes, to show how cost grows with size.
 
-  The fixtures' other source sets are projects too (`fixture:boot-4.2-handoff`, `fixture:boot-4.2-reactive`, …).
+  The fixtures' other source sets are projects too (`fixture:boot-4.2-handoff`, `fixture:boot-4.2-reactive`, …) for the other entry points below; the main benchmark's `--projects=` only narrows the projects above.
 
   `-PperfAudit.corpus=<dir>` adds an external corpus: a directory of `.classpath` files in `bprobe`'s format (`classes=`, `resources=` and `lib=` lines).
   A relative path is resolved from the repository root.
@@ -160,7 +160,7 @@ What keeps this cheap:
 
 - **Cheap rows.** Binding a row adds one `Env` frame (a name, a value, and a link to the frames before it) instead of copying a map.
   `Fact.and` returns the fact unchanged when the other side is plain (TRUE, complete, no evidence, no assumptions), which most rows are.
-  It shares one side's evidence or assumptions when only that side has any, and copies only when both do.
+  It shares one side's evidence or assumptions when only that side has any (the other side's evidence only when it is one item), and copies otherwise.
 - **Hash joins and coarse keys at the last binding** (`Levels`).
   Two kinds of top-level conjunct bucket the last binding's rows once per statement:
   - an equality `x == y` between two values, bucketed by `hashCode()`;
@@ -176,7 +176,7 @@ What keeps this cheap:
   - a keyed function that covers library versions, since its call may be undetermined rather than FALSE.
 - **Partitions.** A partitioned relation such as `trace` is read one partition at a time when a conjunct equates the partition key with a value already bound (`s.root == r.root`).
   Its read is also narrowed by equalities, or an `or` of them, on an attribute the partitions share (`s.grammar == "httpSecurity"`), and by the head's attribute (`c.outcome == "ROOT"`).
-  A per-chain query then reads one chain, and it is as complete as that chain.
+  Each such read is of one chain, and as complete as that chain; the partition is read once for each row bound before it, including rows the where clause drops, and each of those reads counts towards the statement's completeness ([Partitions and completeness](query-language.md#partitions-and-completeness)).
 - **Memoised definitions and subqueries.** Within one statement, a `def` call runs once for each list of argument values.
   A subquery runs once for each list of values of the outer variables it reads, so an uncorrelated subquery runs once.
   The key also holds the statement's completeness so far.
@@ -187,7 +187,7 @@ What keeps this cheap:
 ### Warming, priming and the call-site index
 
 - **`Queries.warmUp()`** loads the installed schema and runs the lexer, parser and checker once on a statement that reads no scan.
-  This takes the schema's load (about 100 ms in a fresh JVM) off the first query.
+  This takes the schema's load (74 ms, the median in a fresh JVM, under [Current figures](#current-figures)) off the first query.
   Run beside the scan's loading, on a thread of its own, it overlaps with reading the jars.
   The engine never starts a thread itself; the caller decides when to warm up.
   The TUI calls it on its loader thread after each scan loads, before priming.
@@ -223,7 +223,12 @@ It occurs while listing every class and while assembling rows, and it grows with
 `bprobe.aot` is a JDK AOT cache, trained on the `boot-4.2` fixture with a `bean`, a `handler` and a `targets(c)` statement.
 When it sits beside the executable, the header passes `-XX:AOTCache` and `-Xlog:aot=off`.
 The engine's classes then come from the cache, and a stale cache is ignored without a message.
-The cache isn't used when `BPROBE_OPTS` or the JVM's own option variables already choose an AOT or CDS archive.
+The cache isn't used when `BPROBE_OPTS` or the JVM's own option variables (`JDK_JAVA_OPTIONS`, `JAVA_TOOL_OPTIONS`, `_JAVA_OPTIONS`) hold an option that could clash with it, or could hold one unseen:
+
+- an AOT or CDS option (`-XX:AOT…`, `-XX:SharedArchiveFile`, `-XX:ArchiveClassesAtExit`, `-XX:DumpLoadedClassList`, `-XX:SharedClassListFile`);
+- an option that switches class sharing (`-Xshare…`, `-XX:-UseSharedSpaces`);
+- an options file (`-XX:VMOptionsFile`, `-XX:Flags=`);
+- anything containing `@`, such as an `@argfiles` file.
 
 ## Current figures
 

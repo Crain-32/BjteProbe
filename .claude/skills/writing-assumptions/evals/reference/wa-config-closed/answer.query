@@ -1,0 +1,5 @@
+import def boot from "environment.query"
+with domain spring {
+    from boot() c select propertyValue("fixture.users-endpoint"), propertyValue("fixture.feature") assuming config closed
+    from boot() c select propertyValue("fixture.audit.enabled") assuming config closed
+}

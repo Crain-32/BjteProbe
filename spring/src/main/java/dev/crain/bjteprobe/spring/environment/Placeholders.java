@@ -14,17 +14,18 @@ import java.util.Optional;
  * {@code ${key:default}}, nested in keys and defaults ({@code ${a:${b:c}}}). {@link Environment} resolves them.
  *
  * <ul>
- *   <li>{@code ${} opens a placeholder. Its closing brace is found by counting braces, a bare {@code {} included,
- *       as every supported Framework does: in {@code ${a:{b}}} the default is {@code {b}}.</li>
+ *   <li><code>${</code> opens a placeholder. Its closing brace is found by counting braces, a bare
+ *       <code>{</code> included, as every supported Framework does: in {@code ${a:{b}}} the default is
+ *       {@code {b}}.</li>
  *   <li>The first {@code :} outside nested placeholders ends the key; the default runs to the closing brace, and
  *       its own colons are text.</li>
- *   <li>A {@code ${} with no closing brace is reported as {@code UNCLOSED_PLACEHOLDER}, a warning at the {@code ${}
- *       (the text may not be meant as a placeholder at all), and is text. How much of the text that makes depends
- *       on the Framework version ({@link PlaceholderSyntax.Unclosed}).</li>
+ *   <li>A <code>${</code> with no closing brace is reported as {@code UNCLOSED_PLACEHOLDER}, a warning at the
+ *       <code>${</code> (the text may not be meant as a placeholder at all), and is text. How much of the text
+ *       that makes depends on the Framework version ({@link PlaceholderSyntax.Unclosed}).</li>
  *   <li>With an escape character (Framework 6.2 and later), {@code \${...}} is the text {@code ${...}}, whose
  *       contents are still read for placeholders, and {@code \:} in a key is a colon. A {@code \} before an
- *       unclosed {@code ${} stays, as Spring leaves it.</li>
- *   <li>Everything else, a lone {@code }} or {@code :} included, is text.</li>
+ *       unclosed <code>${</code> stays, as Spring leaves it.</li>
+ *   <li>Everything else, a lone <code>}</code> or {@code :} included, is text.</li>
  * </ul>
  *
  * <p>Spring resolves these before it evaluates a SpEL template ({@code #{...}}), and the template is read from the
@@ -44,6 +45,7 @@ public final class Placeholders {
         }
     }
 
+    /** A piece of a {@link Template}: text or a placeholder. */
     public sealed interface Part permits Text, Placeholder {
         Span span();
     }
@@ -52,7 +54,7 @@ public final class Placeholders {
     public record Text(String text, Span span) implements Part {
     }
 
-    /** {@code ${key}} or {@code ${key:fallback}}; {@code span} runs from {@code ${} to the closing brace. */
+    /** {@code ${key}} or {@code ${key:fallback}}; {@code span} runs from <code>${</code> to the closing brace. */
     public record Placeholder(Template key, Optional<Template> fallback, Span span) implements Part {
     }
 
@@ -81,7 +83,7 @@ public final class Placeholders {
     }
 
     /**
-     * Reads by index rather than with a cursor, as Spring does: whether a {@code ${} is a placeholder depends on
+     * Reads by index rather than with a cursor, as Spring does: whether a <code>${</code> is a placeholder depends on
      * finding its closing brace further on, and an escaped one is read again as text.
      */
     private static final class Parser {
@@ -103,10 +105,10 @@ public final class Placeholders {
 
         /**
          * The text and placeholders of {@code text[from, to)}, a key, a default or the whole text, whose enclosing
-         * placeholder ends at {@code limit}. Only at the top level can a {@code ${} be unclosed: inside a placeholder
-         * the braces balance. An escaped {@code ${} is closed or not within the whole enclosing placeholder, as
-         * Spring escapes before it splits the key from the default. In a key, {@code unescapeColons} turns
-         * {@code \:} into {@code :}.
+         * placeholder ends at {@code limit}. Only at the top level can a <code>${</code> be unclosed: inside a
+         * placeholder the braces balance. An escaped <code>${</code> is closed or not within the whole enclosing
+         * placeholder, as Spring escapes before it splits the key from the default. In a key, {@code unescapeColons}
+         * turns {@code \:} into {@code :}.
          */
         private List<Part> parts(int from, int to, int limit, int depth, boolean unescapeColons) {
             List<Part> parts = new ArrayList<>();
@@ -157,7 +159,7 @@ public final class Placeholders {
             return parts;
         }
 
-        /** The placeholder from the {@code ${} at {@code open} to the brace at {@code close}. */
+        /** The placeholder from the <code>${</code> at {@code open} to the brace at {@code close}. */
         private Placeholder placeholder(int open, int close, int depth) {
             int start = open + OPEN.length();
             Span span = new Span(open, close + 1);
@@ -196,7 +198,9 @@ public final class Placeholders {
             return -1;
         }
 
-        /** The brace closing the {@code ${} at {@code open}, counting bare {@code {} as Spring does, or -1. */
+        /**
+         * The brace closing the <code>${</code> at {@code open}, counting bare <code>{</code> as Spring does, or -1.
+         */
         private int close(int open) {
             int depth = 0;
             for (int i = open + OPEN.length(); i < text.length(); i++) {

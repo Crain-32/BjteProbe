@@ -39,4 +39,14 @@ public class ReactiveRouterConfig {
                         .andRoute(GET("/search").and(queryParam("q", "all")), orders::list))
                 .andRoute(DELETE("/rx-items/{id}").and(accept(MediaType.TEXT_PLAIN).negate()), orders::create);
     }
+
+    /** Routes chained onto a built router: each call after build() adds one route, as Spring maps it. */
+    @Bean
+    public RouterFunction<ServerResponse> reactiveChainedRoutes(ReactiveOrderHandler orders) {
+        return route()
+                .GET("/rx-chained/built", orders::list)
+                .build()
+                .andRoute(GET("/rx-chained/and-route"), orders::list)
+                .andNest(path("/rx-chained/nest"), route(GET("/{*rest}"), orders::list));
+    }
 }

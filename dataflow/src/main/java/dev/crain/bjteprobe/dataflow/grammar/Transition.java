@@ -12,15 +12,16 @@ import java.util.function.Function;
  *   <li>{@link Scope#OPEN}: {@code to}, nested in the current scope (so a later {@link Scope#CLOSE} returns here);</li>
  *   <li>{@link Scope#STAY}: {@code to}, in the current scope;</li>
  *   <li>{@link Scope#CLOSE}: the state the current scope was opened from ({@code .and()}, {@code .disable()});</li>
- *   <li>{@link Scope#END}: none; the result has left the DSL ({@code getForObject} returns the body).</li>
+ *   <li>{@link Scope#END}: none; the result has left the DSL ({@code toString()} returns the text).</li>
  * </ul>
  * When {@code customize} names an argument and the call has it, the argument is a function that receives an object in
  * state {@code to} (the lambda DSL): its calls are traced as a nested scope, and the result stays in {@code from}.
- * A transition with no {@code from} is a static factory ({@code WebClient.create(..)}): its result starts a trace in
+ * A transition with no {@code from} is a static factory ({@code HttpClient.newBuilder()}): its result starts a trace in
  * {@code to}.
  */
 public record Transition<S extends Enum<S>, E extends Effect>(Optional<S> from, Symbol.MethodSym method, S to, Scope scope,
         Optional<Function<Call, ? extends E>> effect, OptionalInt customize) {
+    /** Where a transition puts the call's result, as the list above says. */
     public enum Scope { OPEN, STAY, CLOSE, END }
 
     public Transition {

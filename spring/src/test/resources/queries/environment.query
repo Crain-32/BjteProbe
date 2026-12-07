@@ -3,6 +3,8 @@ with domain spring { // every relation and function below is the spring domain's
 from activationKey k select k.key, k.status
 // How this Framework reads ${...} placeholders, where versions differ.
 from placeholderSyntax s select s.unclosed, s.escape
+// How this Framework reads profile expressions (@Profile, on-profile), where versions differ.
+from profileExpressionSyntax s select s.reading
 // How this Framework parses SpEL (in @Value and @ConditionalOnExpression), where versions differ.
 from spelSyntax s select s.names, s.dottedIndex, s.unsupportedCharacter, s.maxLength
 from configDocument d select d.file, d.index, d.onProfile, d.rejected, d.entries

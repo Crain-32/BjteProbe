@@ -1,0 +1,63 @@
+fixture.configfiles.ConfigFileBeans#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.configfiles.ConfigFileBeans#wordBean()Ljava/lang/String;
+  returns "word"
+
+fixture.configfiles.ConfigFileBeans#escapedBean()Ljava/lang/String;
+  returns "escaped"
+
+fixture.configfiles.ConfigFileBeans#asWrittenBean()Ljava/lang/String;
+  returns "3.10"
+
+fixture.configfiles.ConfigFileBeans#asLoadedBean()Ljava/lang/String;
+  returns "3.1"
+
+fixture.configfiles.ConfigFileBeans#emptyListBean()Ljava/lang/String;
+  returns "empty"
+
+fixture.configfiles.ConfigFileBeans#notWebBean()Ljava/lang/String;
+  returns "not web"
+
+fixture.configfiles.ConfigFilesApplication#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.configfiles.ConfigFilesApplication#main([Ljava/lang/String;)V
+  call L10 SpringApplication#run(ConfigFilesApplication.class, p0(args))
+
+fixture.configfiles.ExtraSourceConfig#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.configfiles.ExtraSourceConfig#extraBean()Ljava/lang/String;
+  returns "extra"
+
+fixture.configfiles.PropertyConditionBeans#<init>()V
+  call L10 this.Object#<init>()
+
+fixture.configfiles.PropertyConditionBeans#bothFlagsBean()Ljava/lang/String;
+  returns "both"
+
+fixture.configfiles.PropertyConditionBeans#enabledAndWordBean()Ljava/lang/String;
+  returns "enabled and word"
+
+fixture.configfiles.PropertyConditionBeans#booleanBean()Ljava/lang/String;
+  returns "true"
+
+fixture.configfiles.PropertyConditionBeans#booleanWordBean()Ljava/lang/String;
+  returns "no"
+
+fixture.configfiles.PropertyConditionBeans#booleanFalseBean()Ljava/lang/String;
+  returns "false"
+
+fixture.configfiles.RelaxedNames#<init>()V
+  call L13 this.Object#<init>()
+
+fixture.configfiles.RelaxedNames#relaxedBean()Ljava/lang/String;
+  returns "relaxed"
+
+fixture.configfiles.RelaxedNames#camelNameBean()Ljava/lang/String;
+  returns "camel"
+
+fixture.configfiles.RelaxedNames#trailingSpaceBean()Ljava/lang/String;
+  returns "space"
+

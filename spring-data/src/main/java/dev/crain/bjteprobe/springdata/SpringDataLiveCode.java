@@ -24,9 +24,9 @@ import java.util.TreeSet;
  *   <li>for it and each of its application superinterfaces (a fragment interface), each application class whose simple
  *       name is that interface's simple name followed by an implementation postfix is made: Spring Data finds a
  *       fragment's implementation by that name ({@code RepositoryCustom} → {@code RepositoryCustomImpl}) and makes it.
- *       The postfixes are {@code Impl} and every {@code repositoryImplementationPostfix} an application annotation
- *       sets ({@code @EnableJpaRepositories(repositoryImplementationPostfix = "Fragment")}). The repositories' base
- *       packages aren't read: a class of that name in any package is kept (generous, as for
+ *       The postfixes are {@code Impl} and every non-empty {@code repositoryImplementationPostfix} an annotation on
+ *       an application class sets ({@code @EnableJpaRepositories(repositoryImplementationPostfix = "Fragment")}).
+ *       The repositories' base packages aren't read: a class of that name in any package is kept (generous, as for
  *       {@code @ServletComponentScan}).</li>
  * </ul>
  */

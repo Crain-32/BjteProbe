@@ -3,7 +3,7 @@ package fixture.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/** @Value mixing placeholders and SpEL: Spring resolves ${...} first, then evaluates #{...}. */
+/** {@code @Value} mixing placeholders and SpEL: Spring resolves ${...} first, then evaluates #{...}. */
 @Component
 public class LimitsSettings {
     @Value("#{${fixture.retry.max-attempts:1} * 2}")

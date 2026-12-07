@@ -4,7 +4,7 @@ import dev.crain.bjteprobe.query.tree.Expr;
 import dev.crain.bjteprobe.query.tree.QueryNode;
 import java.util.Arrays;
 
-/** An assumption as a Java DSL query writes it; areas offer typed shortcuts such as {@code profiles("prod")}. */
+/** An assumption as a Java DSL query writes it; areas offer typed shortcuts such as {@code flags("prod")}. */
 public record Assumed(QueryNode.Assume node) {
     /** {@code name(literal, ...)}. */
     public static Assumed call(String name, Object... literals) {
@@ -12,7 +12,7 @@ public record Assumed(QueryNode.Assume node) {
     }
 
     /**
-     * {@code version("spring-boot", "3.2.0")} or {@code version("spring-boot", "[3.0,4.0)")}: narrows the platform
+     * {@code version("acme-lib", "3.2.0")} or {@code version("acme-lib", "[3.0,4.0)")}: narrows the platform
      * before strategies are chosen.
      */
     public static Assumed version(dev.crain.bjteprobe.core.Component component, String versionOrRange) {

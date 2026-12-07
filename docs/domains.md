@@ -12,7 +12,7 @@ The grammar of the language is in [query-language.md](query-language.md); how to
 These are in scope in every query, with no `with domain`:
 
 - **The language:** `from`, `where`, `select`, `def`, `exists`, `flow`, `with`, `assuming`, the operators, `groupedBy`, `orderedBy` and `count()`.
-- **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`, and the setting `timeout`.
+- **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`, the settings `timeout` and `verbosity`, and the assumption `version(..)`.
 - **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, the function `reaches(a, b)`, and the settings `scope`, `flowDepth` and `ignoreDeadCode`.
   It reads class files only and knows no library.
 
@@ -128,9 +128,10 @@ with domain spring {
 ```console
 $ bprobe --sources boot-4.2.classpath --query-file main.query
 …
--- 36 rows, complete, under scope App: b.name | m.name
+-- 38 rows, complete, under scope App: b.name | m.name
 "anyMethodController" | "root"
 "bindingController" | "read"
+"bindingController" | "zones"
 "bindingController" | "attributes"
 …
 "greetingController" | "greet"
@@ -155,6 +156,7 @@ Under a domain it can register:
 Each is visible only where its domain is in scope.
 A setting's, assumption's or type's name is unique across domains; a relation's, function's or definition's may be shared.
 Vocabulary symbols, and what `==` means between two types, belong to no domain.
+The symbols a query can name are those the spring domain registers; the library domains' own vocabularies (`JacksonVocabulary`, `ServletVocabulary`, …) aren't registered, so their ids can't be named in a query ([type names and symbols](query-language.md#type-names-and-symbols)).
 
 ### Versions bind late
 
@@ -178,14 +180,14 @@ The table lists the relations and functions; it is the full set the installed sc
 |---|---|---|---|
 | `spring.platform` | `component`, `webApplicationType` | | |
 | `spring.annotations` | `annotation`, `annotationSemantics` | `has` (behind `t has @X`) | the `annotation` navigation of `Type`, `Method`, `Field` and `Parameter`: merged annotations, meta-annotations and `@AliasFor` |
-| `spring.environment` | `property`, `configDocument`, `activationKey`, `placeholderSyntax` | `propertyValue`, `resolve`, `effective` | assumptions `profiles(..)`, `config closed`, `autoconfigured(..)`, `notAutoconfigured(..)`; type `PropertyName`; navigation `i.placeholders` |
+| `spring.environment` | `property`, `configDocument`, `activationKey`, `placeholderSyntax`, `profileExpressionSyntax` | `propertyValue`, `resolve`, `effective` | assumptions `profiles(..)`, `config closed`, `autoconfigured(..)`, `notAutoconfigured(..)`; type `PropertyName`; navigation `i.placeholders` |
 | `spring.spel` | `spelSyntax` | `evaluate` | |
 | `spring.autoconfig` | `registration` | | |
-| `spring.beans` | `bean`, `injection`, `condition`, `componentScan`, `libraryImport`, `defaultOrder`, `builtObject`, `autowireRule` | `enabled`, `holds`, `getOrder`, `priorityOrdered`, `order`, `objectClass`, `registered`, `candidates` | the `Beans` word for `scope` |
+| `spring.beans` | `bean`, `injection`, `condition`, `componentScan`, `libraryImport`, `defaultOrder`, `builtObject`, `autowireRule`, `beanNameCheck` | `enabled`, `holds`, `getOrder`, `priorityOrdered`, `order`, `objectClass`, `registered`, `candidates` | the `Beans` word for `scope` |
 | `spring.grammar` | `trace`, `matcherWriter`, `chainlessCallback` | | the grammars of `trace`'s rows (`httpSecurity`, `serverHttpSecurity`, `authority`, `webMvcFn`, `webFluxFn`, `httpClient`) and the families `WebSecurityEffect` and `RouterEffect` |
-| `spring.security` | `requestMatcherDefault`, `authorizationDispatcherTypes`, `methodSecurityDefault`, `methodSecurityTemplates`, `reactiveMethodSecurityDefault`, `rolePrefix`, `bootDefaultChain`, `jwtAuthorityDefault`, `resourceServerProperty`, `adapterChainConflict`, `chainValidation`, `mvcMatcherFallback` | `role`, `authority` | navigations `s.edge` (role hierarchy steps) and `m.customizerBean` |
+| `spring.security` | `requestMatcherDefault`, `authorizationDispatcherTypes`, `methodSecurityDefault`, `methodSecurityTemplates`, `reactiveMethodSecurityDefault`, `rolePrefix`, `bootDefaultChain`, `jwtAuthorityDefault`, `resourceServerProperty`, `adapterChainConflict`, `chainValidation`, `mvcMatcherFallback`, `unmatchedRequest` | `role`, `authority` | navigations `s.edge` (role hierarchy steps) and `m.customizerBean` |
 | `spring.web` | `handler`, `handlerDetection`, `pathPrefix`, `mvcPathMatching`, `antPathMatching`, `webfluxPathMatching`, `routerFunctionsMatchable`, `parameterAnnotationInheritance`, `parameterNameDiscovery`, `simpleValueType`, `responseWrapper` | `covers`, `overlaps`, `moreSpecific`, `isHandler`, `resolvePlaceholders`, `binding`, `writesBody`, `responseType` | types `RequestPattern`, `PathDialect`, `Handler` |
-| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | what `flow` means; under this area the engine's call graph (`reaches`, `m.callers`) follows `targets(c)` |
+| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | type `Advice`; what `flow` means; under this area the engine's call graph (`reaches`, `m.callers`) follows `targets(c)` |
 
 Many relations in `spring.security`, `spring.web` and `spring.dataflow` are **version facts**: what Spring decides by default at the scan's versions, with the Spring class and member that decide it as evidence.
 The query files under `spring/src/test/resources/queries/` use every area; [writing-queries.md](writing-queries.md) walks through them.
@@ -260,7 +262,15 @@ A reading has no value on a step whose effect it doesn't read (`matcherKind` on 
 **Helpers and hand-off.** A method of the scanned code that a traced builder is passed to is followed, its steps one level deeper in the caller's chain, so "the rules of the chain the `api` bean builds" is one join on the bean method.
 Past 6 nested helpers and customizers the trace stops (`TRACE_CUT`).
 A traced value given to code the tracer doesn't follow (a library method, an interface method such as `customizer.customize(http)`, a lambda or object that captured it, a field or object the method didn't allocate, a `throw`) is a `HANDED` step, and its chain is partial in every kind (`TRACE_HANDED`).
+A customizer the grammar follows, given as a field's value, a parameter or another object rather than a lambda or method reference written in the call (`authorizeHttpRequests(RULES)` with `RULES` a static field), is such code: its `TRACE_HANDED` names the customizer, not the call.
 A chain read back from such a holder later starts a root of its own.
+
+**Chains the application's code doesn't build.** On Security 5, a `WebSecurityConfigurerAdapter` whose classes don't override `configure(HttpSecurity)` gets the adapter's own, which builds an any-request chain: every request authenticated, form login and HTTP basic.
+Its steps are `trace` rows of that method as the adapter's class inherits it (`c.method` is `<adapter>#configure(HttpSecurity)`), so the chain statements see it as they see an overriding `configure`.
+A `SecurityFilterChain` `@Bean` method that returns `new DefaultSecurityFilterChain(matcher, filters…)` is a chain of the `httpSecurity` grammar whose one step is a `SecurityMatcher`, its matcher read as `securityMatcher(..)`'s `RequestMatcher` argument is: with no filters no rule decides its requests, and with filters, what they do isn't read and the chain is partial (`CHAIN_FILTERS_UNREAD`).
+Any other chain bean whose method gets no `HttpSecurity` is a root of its own, partial (`CHAIN_UNREAD`), so which requests later chains get is UNKNOWN rather than theirs.
+On Security 7, each `Customizer<HttpSecurity>` (or `Customizer<ServerHttpSecurity>`) bean's steps are also the first steps of every chain whose builder is a `@Bean` method's parameter, as Spring applies the beans, in bean order, to that prototype before the method's code: their `index` counts down from the chain's root, so their rules come before the chain's own.
+Where such a bean can't be read, its conditions aren't decided, or the beans' order isn't known, those chains are partial instead (`CUSTOMIZER_UNREAD`); Security 7's top-level DSL customizer beans (`Customizer<X>` for a DSL method's parameter type) aren't read.
 
 **Unfixed and escaping values.** An argument the code fixes (a literal, a constant, an array of constants that every use only reads, a helper parameter whose caller passes such a value) is read as its value.
 One it doesn't fix (a parameter of the method the trace starts at, a computed value, a non-final static field, an array or object some code may write into: captured by a writing lambda, passed to `Arrays.asList`, `list.toArray(arr)`, a library call that may store into it, or thrown) has no value.
@@ -274,8 +284,10 @@ The bodies cover Security 5.7 and Framework 5.3 on; older, `NO_BODY`.
 
 `role(name)` and `authority(name)` (`spring.security`, Security 5.7 on) give a `Role`.
 `authority(name)` takes the name as written.
-`role(name)` adds the role prefix as `hasRole` does: a `GrantedAuthorityDefaults` bean's prefix (`rolePrefix` with basis `DECLARED`), else `ROLE_` (`DEFAULT`); a name that already starts with the prefix is kept.
+`role(name)` adds the role prefix as `hasRole` does: a `GrantedAuthorityDefaults` bean's prefix (`rolePrefix` with basis `DECLARED`), else `ROLE_` (`DEFAULT`); a name that already starts with the prefix is kept, as SpEL's `hasRole` keeps it.
+The DSL's `hasRole` and `hasAnyRole` refuse such a name at startup instead (`STARTUP_REFUSED`).
 It is undetermined where that bean's prefix isn't a constant, or two such beans set different prefixes.
+Beans whose conditions are off (`enabled(b)` FALSE as the config files decide them) count for none of these defaults, and one whose conditions the files don't decide leaves the prefix undetermined.
 `<`, `>` and `orderedBy` order `Role`s by the application's role hierarchies: with several, an order holds only where all of them agree.
 It is UNKNOWN where no hierarchy is declared, one can't be read (`HIERARCHY_UNREAD`), no path joins the two roles, or they form a cycle (which Spring refuses).
 
@@ -285,12 +297,13 @@ The security version facts, each with the Spring class that decides it as eviden
 |---|---|---|
 | `chainValidation` | `check`, `stack`, `compares`, `exception`, `failure`, `source` | A check Security runs on the servlet chains at startup. `ANY_REQUEST_LAST` (6.4 on): no chain after one that matches any request (`compares` `LATER`: any later chain); `DUPLICATE_MATCHERS` (6.5 on): no chain whose matcher equals the one right before it (`NEXT`). Before 6.4 there are no rows. |
 | `adapterChainConflict` | `configurer`, `chain`, `failure`, `source` | Security 5.x's refusal of a `WebSecurityConfigurerAdapter` beside a `SecurityFilterChain` bean; no rows from 6.0. |
-| `requestMatcherDefault` | `kind`, `basis`, `reason`, `servletPathKey`, `servletPath` | What `requestMatchers(String)` builds. 5.8.0 to 5.8.4, 6.0.0 to 6.0.4, 6.1.0 and 6.1.1: `MVC` where Spring MVC is present, else `ANT`. 5.8.5 to 5.8.8, 6.0.5 to 6.0.8, 6.1.2 to 6.1.5: `ANT`, `STARTUP_ERROR` (other servlets registered) or `MVC`. 5.8.9 to 5.8.16, 6.1.6 to 6.4.x: `ANT` without Spring MVC, `MVC_OR_ANT` beside other servlets, `UNDETERMINED` where `spring.mvc.servlet.path` puts the `DispatcherServlet` elsewhere than `/`, else `MVC` (`ASSUMED`); 6.5 adds `PATH_PATTERN` where a `PathPatternRequestMatcher.Builder` bean is declared. From 7.0 always `PATH_PATTERN`. No rows in 5.7. |
-| `bootDefaultChain` | `configuration`, `index`, `kind`, `effect`, `applies` | One of the five steps of Boot's default chain (authorize, any request, authenticated, form login, HTTP basic); `applies` is TRUE where the application declares no `SecurityFilterChain` bean (and, on Boot 2.7, no adapter). |
+| `requestMatcherDefault` | `kind`, `basis`, `reason`, `servletPathKey`, `servletPath` | What `requestMatchers(String)` builds. 5.8.0 to 5.8.4, 6.0.0 to 6.0.4, 6.1.0 and 6.1.1: `MVC` where Spring MVC is present, else `ANT`. 5.8.5 to 5.8.8, 6.0.5 to 6.0.8, 6.1.2 to 6.1.5: `ANT`, `STARTUP_ERROR` (other servlets registered) or `MVC`. 5.8.9 to 5.8.16, 6.1.6 to 6.4.x: `ANT` without Spring MVC, `MVC_OR_ANT` beside other servlets, `UNDETERMINED` where `spring.mvc.servlet.path` puts the `DispatcherServlet` elsewhere than `/`, else `MVC` (`ASSUMED`); 6.5 adds `PATH_PATTERN` where a `PathPatternRequestMatcher.Builder` bean Spring builds is declared (each reading UNKNOWN where its conditions aren't decided). From 7.0 always `PATH_PATTERN`. No rows in 5.7. |
+| `bootDefaultChain` | `configuration`, `index`, `kind`, `effect`, `applies` | One of the five steps of Boot's default chain (authorize, any request, authenticated, form login, HTTP basic); `applies` is TRUE where the application declares no `SecurityFilterChain` bean Spring may build (and, on Boot 2.7, no adapter), FALSE where one is surely built, UNKNOWN where only beans whose conditions the config files don't decide are. |
+| `unmatchedRequest` | `api`, `granted`, `reason`, `source` | What a servlet chain's authorization does with a request none of its rules matches: `authorizeRequests` (`EXPRESSIONS`, until 7.0) lets it through; `authorizeHttpRequests` (`MANAGER`) lets it through in 5.7 and 5.8 and denies it from 6.0. A chain with no authorization lets every request through, and WebFlux's `authorizeExchange` denies one, in every version (no rows). |
 | `jwtAuthorityDefault` | `type`, `setter`, `value`, `settable` | A default of `JwtGrantedAuthoritiesConverter` or `JwtAuthenticationConverter` (claim names `scope, scp`, prefix `SCOPE_`, delimiter, principal claim `sub`); `settable` is FALSE where this version has no setter for it. |
 | `resourceServerProperty` | `key`, `target`, `setter`, `type`, `triggers`, `applies`, `source` | A `spring.security.oauth2.resourceserver.jwt.*` key Boot binds onto the `JwtDecoder` or `JwtAuthenticationConverter` it makes; `triggers` where setting it makes Boot create the converter; `applies` is FALSE where the application declares that bean itself. |
 
-`basis` (on `requestMatcherDefault`, `rolePrefix` and `methodSecurityTemplates`) says what a row rests on: `DEFAULT` (the version's default, nothing declared could change it), `ASSUMED` (the default, assumed because what decides it, the servlet registrations at startup, isn't modelled), `DECLARED` (the application's code or config), `CLASSPATH` (what is on the classpath) or `VERSION` (the only behaviour this version has).
+`basis` (on `requestMatcherDefault`, `rolePrefix`, `methodSecurityTemplates` and `reactiveMethodSecurityDefault`) says what a row rests on: `DEFAULT` (the version's default, nothing declared could change it), `ASSUMED` (the default, assumed because what decides it, the servlet registrations at startup, isn't modelled), `DECLARED` (the application's code or config), `CLASSPATH` (what is on the classpath) or `VERSION` (the only behaviour this version has).
 
 ### Request patterns
 
@@ -316,10 +329,12 @@ The application's own `configurePathMatch` and `@EnableWebMvc` aren't read.
 `handler` (`spring.web`) has one row per method Spring's annotated handler mappings map, for every bean whose type passes `isHandler` (`handlerDetection`: `@Controller` or `@RequestMapping` on Framework 5.3, `@Controller` only from 6.0), plus a `FUNCTIONAL` row per route of each `RouterFunction` bean.
 A row has `kind`, `bean`, `method`, `type`, `stack` (`SERVLET` or `REACTIVE`), `patterns` (class and method patterns combined by this version's rules, after any `addPathPrefix` prefix), `httpMethods`, `request`, `consumes`, `produces`, `params`, `headers`, `version`, `mappingMethod`, `source` and `definedIn`.
 A GET mapping also answers HEAD; a functional `GET` doesn't.
+A mapped method a controller inherits through a javac bridge is a row of the method the bridge calls, as `MethodIntrospector` maps the bridge and invokes its bridged method: a public method of a package-private superclass (a visibility bridge), or a superclass method implementing a generic interface's mapping (`class Ctl extends Base implements Api<String>`), whose parameters then take the interface method's binding annotations.
 Where the stack, dialect, servlet path or a conditional prefix isn't known, there is a row per reading, each UNKNOWN.
 
 Routes are read from the router grammars' traces of the value the `@Bean` method returns.
 A nest's predicate prefixes its routes; `accept(..)` is `produces`, `contentType(..)` `consumes`, `or` a row's alternatives.
+A call chained onto a built router (`route()…build().andRoute(..)`, `.and(..)`, `.andNest(..)`, `.andOther(..)`) adds its routes once, as the router it returns, not as the builder's.
 What a predicate can't say exactly (a negated path, `pathExtension(..)`, an unread predicate) is read as what it may match at most, so `covers` answers UNKNOWN rather than a wrong FALSE.
 A router value the trace can't read makes the relation partial (`ROUTER_UNREAD`); so does a configurer that hands its `PathMatchConfigurer` on (`PATH_PREFIX_UNREAD`).
 
@@ -329,13 +344,19 @@ A request path excludes the context path and the query string, and `spring.webfl
 
 - `resolvePlaceholders(r)` fills each placeholder hole the configuration decides under the statement's assumptions.
 - `binding(p)` says what Spring binds a handler parameter from (`PATH_VARIABLE`, `REQUEST_PARAM`, `REQUEST_BODY`, `MODEL_ATTRIBUTE`, …), in the argument resolvers' order for this version, using the version facts `simpleValueType`, `parameterNameDiscovery` and `parameterAnnotationInheritance`.
+  The request's own resolvers take `Locale`, `TimeZone` and `ZoneId` only as they are, as Spring compares them by identity: a `ZoneOffset` or `SimpleTimeZone` parameter falls to the catch-alls (a model attribute on Framework 5.3, a request parameter from 6.1, where they are simple value types).
   A functional handler's parameter is UNKNOWN.
 - `writesBody(h)` and `responseType(h)` say whether the return value is the response body and its type, unwrapped (`responseWrapper` lists `HttpEntity`, async and reactive wrappers by version).
+  On the servlet stack a `@ResponseStatus` with a `reason` (on the method, else on the class) writes none: MVC sends the status and reason as an error before any return value handler; WebFlux reads the status alone.
+  A handler declared to return a type some wrapper extends (`Object`, or on MVC also a type such as `Serializable`) is UNKNOWN for both: Spring picks the return value handler from the returned value's class, so an `Object` that is a `ModelAndView` is a view and one that is a `ResponseEntity` a body, whatever the annotations.
   UNKNOWN for functional rows.
 
 ### Beans, injection and bean order
 
 `bean`, `injection`, `condition`, `componentScan` and `libraryImport` are the application's bean model; `enabled(b)` decides a bean's conditions (profiles, properties, classes, web application type) under the statement's assumptions, and `holds(c)` one condition.
+On a scan whose libraries are incomplete (a class directory, a plain jar), an annotation whose class isn't in the scan can't be read through, so what it is meta-annotated with is unknown: `@SpringBootApplication` may declare a component scan, `@Service` may make a component, and either may be a condition.
+A class carrying one is a bean `[UNKNOWN]`; a component outside every package a readable component scan covers is `[UNKNOWN]` while such an annotation may declare another scan; `enabled(b)` is UNKNOWN where one may be a condition; and the five relations are partial, with an `UNREADABLE_ANNOTATIONS` warning naming the annotations.
+Where the libraries are complete, an annotation class the scan lacks is one the running application can't load either, and Spring ignores it.
 
 **Injection.** `candidates(i)` is Spring's choice at an injection point, as `DefaultListableBeanFactory`, `QualifierAnnotationAutowireCandidateResolver` and `CommonAnnotationBeanPostProcessor` make it at the scan's Framework version: the beans of the point's type (generic type arguments in Spring's strict pass first, then its fallback pass), less `autowireCandidate = false` ones and those its qualifiers don't match; then, among several, the version's steps (`autowireRule`: `@Primary`, `@Fallback`, the parameter or field name, the qualifier value as a name, `@Priority`, including the version's `@Priority` tie rule).
 `@Resource` looks the name up first.
@@ -346,23 +367,34 @@ Only the application's beans are candidates: a library's bean is invisible.
 
 Edge rules of `candidates(i)`:
 
+- A point a superclass or interface declares is typed as the bean's class sees it: `@Autowired T dep` in `Base<T>` is a `Foo` point in `Child extends Base<Foo>`.
+- A `@Bean` method declared as a type the point's isn't, whose object is of the point's type (`@Bean Step declared() { return new Impl(); }` for an `Impl` point), may be a candidate: Spring matches it by its object's class only once it has created it, so the choice is UNKNOWN, as it depends on the order Spring creates the beans in.
+- A `FactoryBean` bean is a candidate as its product too, under its own name: a point of the type its `FactoryBean<T>` (the class's, or a `@Bean` method's declared one) makes takes it, as `getBeanNamesForType` does; where the product's type isn't in the generics (Spring reads `getObjectType()` at runtime), whether it is a candidate is UNKNOWN.
 - `@Resource` is looked up by its name first; only a default name no bean has falls back to the type.
   Which spelling counts depends on the Framework version: `javax.annotation.Resource` before 6.0 and again from 6.0.11 until 7.0, `jakarta.annotation.Resource` from 6.0; `@Inject` is javax before 7.0, jakarta from 6.0.
   An annotation of a family the version doesn't process makes no injection point.
 - A required collection, map or array with nothing to collect is `[]`, UNKNOWN (Spring fails to start unless a library's bean fits), except a parameter of the only constructor or of a `@Bean` method, where Spring injects an empty one.
 - A `SortedSet` or `NavigableSet` of beans that aren't `Comparable` fails to start (Spring makes a `TreeSet`); a `Deque`, `Queue` or another interface Spring's `CollectionFactory` doesn't make is UNKNOWN.
+- A `@Lazy` point no application bean fits is `[]`, UNKNOWN, saying Spring starts with a lazy-resolution proxy whose first use fails, not that Spring fails to start.
 - A `@Value` point is `[]`, UNKNOWN: Spring injects the expression's value (read it with `resolve(i.value)` or `evaluate(i.value)`).
   A static field is UNKNOWN: Spring doesn't inject it (a static `@Resource` fails to start).
+- A `@Bean` method's bean has the injection points of the object it returns, its fields and methods (not its constructor, which the method calls), where the code says its class: the class of the new object every `return` of its code returns, as written there, else its declared type when that is a concrete application class.
+- Of several `@Autowired(required = false)` constructors, each one's parameters are points, not required, and only those of the constructor Spring uses get beans: the first it can satisfy, public ones first, then those with more parameters (`ConstructorResolver.autowireConstructor`); UNKNOWN where whether it can satisfy one isn't known, or two it may satisfy take as many parameters.
+- An `@Autowired` default method of an interface the bean's class implements is an injection point, as Spring offers interface default methods with the class's own (`ReflectionUtils.doWithLocalMethods`).
+- An `@Autowired` or `@Resource` method a subclass overrides is no injection point, with the annotation on the override or without: Spring injects a method only where it is the one the bean's class runs (`ClassUtils.getMostSpecificMethod`), and an override without the annotation isn't injected at all.
 - An `@Autowired(required = false)` method is called only when every parameter gets a value, so where one gets no bean the others get nothing either (from Framework 6.1 a `@Nullable` parameter's `null` doesn't stop the call).
 
 **Bean order.** `priorityOrdered(b)` is the order of a bean whose object is `PriorityOrdered`, `order(b)` that of any other, each with no value where the other applies; Spring's order for an injected collection is `orderedBy priorityOrdered(b) then order(b)`.
 They read the `@Bean` method's `@Order`/`@Priority`, then the object's `getOrder()` (through dataflow; `getOrder(t)`), then its class's annotations, then `defaultOrder`.
 The object's class is `objectClass(b)` (from the `@Bean` method's code, or `builtObject` for a library builder).
+The code is the method Spring invokes on the configuration class's instance: where that class overrides an inherited `@Bean` method without repeating `@Bean`, the override's, which `order(b)`, a bean's fields and proxies read too.
 `registered(b)` breaks ties in Spring's registration order; across classes that order isn't known, so such a tie is `[UNKNOWN]`.
 `defaultOrder` (`Ordered.LOWEST_PRECEDENCE`) applies only where nothing declares an order; an order that can't be read (a `getOrder()` that isn't a constant, a class or annotation that can't be read, a `getOrder()` that disagrees with the class's annotation) is undetermined, never defaulted.
 
 **Web application type.** `webApplicationType` (`spring.platform`) has `type` (`NONE`, `SERVLET` or `REACTIVE`), `reason`, `overrideKey` and `source`: Boot's deduction from the classpath, one UNKNOWN row per possible type where the classpath doesn't decide.
 `@ConditionalOnWebApplication` reads `spring.main.web-application-type` where the config files set it, else the deduction; `type = ANY` matches `SERVLET` or `REACTIVE`.
+`@ConditionalOnNotWebApplication` reads the same type and holds for `NONE`.
+`@ConditionalOnProperty` written several times (Boot 3.5 made it repeatable) is a condition each time, and `@ConditionalOnBooleanProperty` (Boot 3.5) compares the property with its boolean `havingValue` (`true` unless written), ignoring case.
 
 ### Calls through Spring and `flow`
 
@@ -378,7 +410,11 @@ Under `with domain spring`, three functions of a call site say what a call runs:
 - `proxied(c)`: whether a proxy stands between caller and target (FALSE for self-calls, statics, objects made with `new`, methods the proxy can't advise such as final methods under CGLIB).
 - `advice(c)`: what the proxy runs around the call, outermost first (`@Transactional`, caching, `@Async`, method security), from the version facts `proxyingDefault`, `adviceDefault` and `methodSecurityAdvice`.
   `@Async` runs first; the rest by their advisors' order, and two families at the same order make the list UNKNOWN (Spring keeps their registration order, which isn't read).
-  Transactions and caching read the annotation on the method's declaring class, `@Async` and method security on the object's class; an annotation on the method comes first.
+  An annotation on the method comes first; else transactions, caching and method security read the class that declares the method Spring calls, so a method inherited from an unannotated superclass is unchecked whatever the subclass carries, and `@Async` reads the object's class (`adviceDefault`'s and `methodSecurityAdvice`'s `classLevel`; Security 6.3.0 and 6.3.1 read the object's class for `@EnableMethodSecurity`).
+  Whether Spring proxies the bean reads the object's class where the advisor's pointcut matches a class annotation alone (`classPointcut`: `@Async` and `@EnableMethodSecurity`'s interceptors), so such a bean is proxied even where no method gets a check.
+  `@EnableGlobalMethodSecurity`'s one interceptor asks its sources in turn, pre/post, then `@Secured`, then JSR-250 (`methodSecurityAdvice`'s `rank`), and applies only the first that finds an annotation, on the method or else its class: a class's `@PreAuthorize` hides the method's `@Secured`.
+  `@EnableMethodSecurity`'s interceptors each require one annotation of their family where they look (`methodSecurityAdvice`'s `duplicates`): Security 5.6 to 6.2 count every one in the method's type hierarchy, 6.3 only those that differ, and 6.4 on the closest ones, the method's own, else those of the methods it overrides in each supertype.
+  Where a call finds more, Security throws `AnnotationConfigurationException` on every call, and `advice(c)` lists each one found, UNKNOWN, with the element's `fails` TRUE; `@EnableGlobalMethodSecurity` takes the first.
 - With several candidate beans, `proxied(c)` and `advice(c)` have an answer only where every candidate agrees, else UNKNOWN with the `AMBIGUOUS` note.
   The proxy is CGLIB where the object has no proxiable interface, else where class proxying is on: Boot turns it on unless `spring.aop.auto` or `spring.aop.proxy-target-class` is `false`, and an enabled `@EnableTransactionManagement`, `@EnableCaching`, `@EnableMethodSecurity`, `@EnableGlobalMethodSecurity` or `@EnableAspectJAutoProxy` with `proxyTargetClass = true` does too; `@Async`'s own proxy follows `@EnableAsync(proxyTargetClass)` (and from Framework 7.0.2 the global setting).
   Under CGLIB a final method isn't advised; under a JDK proxy, a method no proxied interface declares isn't.
@@ -392,7 +428,7 @@ Outside the domain a call on an injected interface runs every implementation the
 Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), or where `targets(c)` names an application method with no code (an interface's, for an object whose class isn't known), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
 `flow` resolves calls from the same answers, narrowed per calling context, so every call it follows is a step of this graph.
 A start's reach is kept per scan and per what `targets(c)` is kept under (the assumptions, the live code under `ignoreDeadCode`), and a result read through it names no setting beyond what those say.
-On the Boot 4.2 fixture's reach application:
+On the Boot 4.2 fixture's reach application (its `reach` source set: make its `.classpath` file with the recipe in [writing-queries.md](writing-queries.md#running-the-examples) with `s=reach`):
 
 ```
 with domain spring {
@@ -421,6 +457,35 @@ Not read: `@Aspect` pointcuts, `@Validated` and `@Repository` proxies, AspectJ m
 It is partial (`CUSTOMIZER_UNREAD`, info) where `m` matched no bean and some customizer bean's object can't be read, so an `exists` over it is UNKNOWN, never FALSE.
 An `Ignore` step's `request` reads it under the statement's assumptions: a customizer that surely runs is in both readings, one that may run in the upper reading only.
 
+### Active profiles
+
+`@Profile` (`enabled(b)`, `holds(c)`) and the profile-specific documents that `propertyValue`, `resolve` and `effective` read follow the active profiles: those `profiles(..)` names, else those the config files activate, else, under `config closed`, the default profiles.
+The files activate profiles as Boot binds them, from the documents that apply whatever the profiles (`spring.profiles.active`, `spring.profiles.include`).
+A placeholder there is resolved against those documents: `spring.profiles.active=${app.profile:dev}` activates `dev`, and the evidence says the default was used.
+Each name is trimmed and blank ones are dropped, so `spring.profiles.active=` activates none and the default profiles apply.
+Boot puts the included profiles before the active ones, so with `spring.profiles.active=act` and `spring.profiles.include=inc` the profiles are `[inc, act]`, and `act`'s documents win over `inc`'s.
+A profile group (`spring.profiles.group.prod=db`) adds its members right after the profile, depth first, as Boot expands it: `[prod, db]`, so `@Profile("db")` matches and `@Profile("!db")` doesn't.
+While none is active, the default profiles apply, as Spring falls back to them: those `spring.profiles.default` names, else `default`.
+One that only the runtime could fill (`${app.profile}` with no default and no file setting it) leaves the profiles UNKNOWN, even under `config closed`.
+Spring doesn't resolve placeholders in `@Profile` itself, so `@Profile("${app.profile:dev}")` names that text as a profile.
+A profile expression (`@Profile`, `spring.config.activate.on-profile`) is read as the scanned Framework's `ProfilesParser` reads it, from the `profileExpressionSyntax` fact.
+Before 7.1 (`LENIENT`) Spring guesses at what 7.1 (`STRICT`) refuses: adjacent operands are or-ed (`(a)(b)` is `a | b`), a name may hold a space, a dangling operator is dropped, and `!!a & b` means `!b`, where 7.1 reads `a & b`.
+An expression the scanned Framework refuses is UNKNOWN with `MALFORMED_PROFILE_EXPRESSION`; where the version is open and the readings differ, UNKNOWN with each reading.
+
+### Config files
+
+The spring domain reads the application's config files as Boot does: `application` and `application-<profile>` files in `classpath:/` and `classpath:/config/`.
+A `.properties` file is read as ISO-8859-1, as Boot reads it, so UTF-8 bytes in one become other characters (`café` written in UTF-8 is `cafÃ©`); a `\u00e9` escape is the same character either way.
+YAML files are read as UTF-8.
+In each location the formats go, lowest precedence first, `.yaml`, `.yml`, XML properties (`.xml`, read as `Properties.loadFromXML` reads it), then `.properties`, as Boot's loaders order them: `application.yml` wins over `application.yaml`.
+YAML scalars are what Boot loads, YAML 1.1 numbers included: `0x1F` is `31`, `0123` is `83`, `0b101` is `5`, `1:30` is `90`, `1_000` is `1000`, `3.10` is `3.1`, `1.5e+3` is `1500.0` and `.inf` is `Infinity`, so `@ConditionalOnProperty(havingValue = "3.10")` doesn't match `3.10` written in YAML; a date stays as written.
+An empty YAML sequence (`key: []`) sets the key to an empty value, as Framework's `YamlProcessor` does on every supported version.
+A `.properties` file splits into documents at a line `#---` or `!---` (nothing before it, only whitespace after), unless the line before is a comment with the same prefix; a comment right after the separator joins the two documents again, as Boot's loader does.
+A document activated on a cloud platform (`spring.config.activate.on-cloud-platform`) applies only where the application runs there: what it sets is UNKNOWN, with the platform as the reason, unless the files name the platform (`spring.main.cloud-platform`) or, under `config closed`, none is active (Boot detects one from environment variables, which `config closed` rules out).
+A file an application class names with `@PropertySource` (a `classpath:` location, read as Spring's default factory reads it: one document, ISO-8859-1 unless `encoding` says otherwise) comes below every config file.
+What only such a file sets is UNKNOWN, with its value and the class as the reason: Spring adds the file once it processes that class, which the config files don't decide.
+A location this doesn't read (a placeholder, `file:`, a factory of its own) is the warning `PROPERTY_SOURCE_UNREAD`.
+
 ### Property names
 
 A `property`'s `name` (and a placeholder's, `k.name` from `i.placeholders`) is a `PropertyName`: the key as Boot's relaxed binding compares it, each element in lower case without dashes or underscores, indices as written.
@@ -443,6 +508,7 @@ with domain spring {
 ```
 
 The environment-variable form (`FIXTURE_RETRY_MAXATTEMPTS`) isn't a name here, since no file writes it.
+A name the code looks up (`@Value`, `@ConditionalOnProperty`, `propertyValue`, `resolve`) is relaxed only in Boot's canonical form, lower case with dashes (`fixture.retry.max-attempts`); any other (`maxAttempts`, `max_attempts`, upper case) matches only a key written exactly so, as Spring looks it up.
 A key that a library's configuration metadata marks deprecated is the info `PROPERTY_DEPRECATED`, or the warning `PROPERTY_REMOVED` where Boot no longer reads it, each naming the replacement.
 
 ### `autoconfigured` and the other assumptions
@@ -474,12 +540,17 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `HIERARCHY_UNREAD` | warning | A role hierarchy's text isn't a constant |
 | `CUSTOMIZER_UNREAD` | info | `m.customizerBean` may be missing a bean whose object can't be read |
 | `ROUTER_UNREAD`, `PATH_PREFIX_UNREAD` | warning | A router function or path-prefix configurer can't be read; `handler`/`pathPrefix` are partial |
-| `UNREADABLE_ANNOTATIONS` | warning | An annotation's class is missing |
+| `UNREADABLE_ANNOTATIONS` | warning | An annotation's class is missing: the `annotation` relation is partial, and so is the bean model where the libraries are incomplete |
 | `MALFORMED_SPEL`, `IGNORED_SPEL` | warning | SpEL Spring rejects, or a part of it Spring ignores |
 | `REJECTED_ACTIVATION_KEY` | error, or warning where it depends on what is assumed | A configuration document uses an activation key that stops this Boot from starting |
+| `PROPERTY_SOURCE_UNREAD` | warning | A `@PropertySource` location that isn't read (a placeholder, `file:`, an encoding or factory of its own), so what it sets isn't known |
+| `STARTUP_REFUSED` | error, or warning where it depends on what the scan can't decide (a condition, a version) | The code or configuration has a shape that stops the application from starting; the answers still read it as written. See below |
 | `PROPERTY_DEPRECATED`, `PROPERTY_REMOVED` | info, warning | A config file sets a key that configuration metadata marks deprecated, or one Boot no longer reads |
 | `MALFORMED_PROFILE_EXPRESSION` | error, in a row's evidence | A `@Profile` expression Spring can't parse ("Missing )"); the condition is UNKNOWN with this as its reason |
 | `UNCLOSED_PLACEHOLDER` | warning, not shown | A `${` with no `}`, kept as written; resolution records it, but no answer cites it ([limitations](limitations.md)) |
+| `CIRCULAR_PLACEHOLDER` | error, not shown | A placeholder whose keys lead back to it, which Spring refuses; resolution stops and records it, and the value is UNKNOWN with evidence naming the cycle, but no answer cites the code |
+| `PLACEHOLDER_TOO_DEEP` | error, or warning for nesting inside one text, not shown | Keys followed through each other's values more than 32 deep (resolution stops there, and the value depends on the key it stopped at), or placeholders nested more than 64 deep in one text (the deepest is read as a plain key); resolution records it, but no answer cites it ([limitations](limitations.md)) |
+| `PLACEHOLDER_TOO_LONG` | error, not shown | A resolved value longer than 65,536 characters; resolution stops, the value depends on the key it stopped at, and resolution records the code, but no answer cites it ([limitations](limitations.md)) |
 | `IGNORED_REGISTRATION` | warning | An auto-configuration registered in `spring.factories`, which Boot 3.0 and later don't read |
 | `MISSING_AUTO_CONFIGURATION`, `BEAN_NAME_CONFLICT` | warning | A registered auto-configuration isn't on the classpath; two definitions share a bean name |
 | `MIXED_VERSIONS`, `DUPLICATE_ARTIFACT`, `CONFLICTING_REFERENCES`, `COMPILED_AGAINST_OTHER_VERSION` | warning | Platform detection found an inconsistent classpath |
@@ -489,6 +560,26 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `TIMEOUT` | warning | `flow` reached the statement's `timeout` while following values: the routes found before it, shortest first, are the result, partial; longer ones weren't followed |
 | `SUMMARY_CYCLE` | info | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered; a `flow` that reads what one returned is partial |
 | `SUMMARY_DEPTH` | info | A recursion cycle longer than 256 methods: summaries nest 256 deep inside it, so its calls past that are unanswered; a `flow` that reads what one returned is partial |
+
+`STARTUP_REFUSED` names the shape and what Spring throws.
+The answers don't change because of it: a bean, handler or rule of an application that doesn't start is still read as the code writes it, complete, and the diagnostic is what says the application never runs.
+It is an error where Spring reaches the shape for sure, a warning (saying what it depends on) where that depends on a condition or version the scan can't decide, and absent where Spring never reaches it.
+The shapes:
+
+- `@Profile({})` on a bean: Spring requires at least one profile expression; `enabled(b)` is FALSE, saying so.
+- Method security (or any advice) on a `final` class Spring proxies with CGLIB: CGLIB can't subclass it ("Cannot subclass final class").
+  `proxied(c)` and `advice(c)` are functions, which carry no diagnostics, so they say it as `STARTUP_REFUSED:` evidence and are partial; where whether Spring proxies classes isn't known, the evidence says so.
+- Overloaded `@Bean` methods of one name declared by one `@Configuration` class whose `enforceUniqueMethods` is true (Framework 6.0 on, its default): Spring refuses them ("contains overloaded @Bean methods with name"), and they get no `BEAN_NAME_CONFLICT`.
+  Framework 5.3's `@Configuration` has no such attribute, and its answer is unchanged.
+- A security chain the `HttpSecurity` configurers refuse while its bean method builds it, on the chain's `trace` partition: a rule after `anyRequest()` ("Can't configure requestMatchers after anyRequest"), `authorizeRequests` and `authorizeHttpRequests` in one chain, and a role given to the DSL's `hasRole` or `hasAnyRole` that starts with `ROLE_` ("should not start with ROLE_").
+  It is a warning where Spring may not build the chain, or (for the role) a `GrantedAuthorityDefaults` bean may set another prefix.
+- A mapping PathPatternParser rejects: `**` or `{*rest}` before the end of a pattern, as Spring combines it (Framework 5.3 makes `/cls/**/m` of a class's `/cls/**` and a method's `/m`).
+- A `spring.mvc.servlet.path` with a wildcard (`/sv/*`) or without a leading `/` (`sv`, whose error page location is then relative), on `handler`; and, on Boot 4 with Security 7, one ending in `/` (`/sv/`, refused as the base path of the `PathPatternRequestMatcher.Builder` Boot makes), on `requestMatcherDefault`.
+  Each is a warning where it is set in a profile-specific document.
+- On Boot 4.2, `spring.mvc.pathmatch.matching-strategy` set to anything but `path-pattern-parser`, which fails to bind (on `mvcPathMatching`).
+- `@Bean("")` where the scan's Framework refuses an empty bean name ("Bean name must not be empty"): the `beanNameCheck` version fact, `EMPTY_NAME` on Framework 5.3 and 6.2; 7.0 on names the bean after its method.
+- A component whose class name has `$$` (a member class `$Inner` of `Outer`) where Framework 5.3 cuts its default name there, to another bean's name (`beanNameCheck` `CGLIB_SEPARATOR_NAME`): the scanner refuses the two.
+  `beanNameCheck` has no body for Framework 6.0 and 6.1, which weren't checked.
 
 ## The library domains
 
@@ -524,6 +615,8 @@ and a spring name inside it is out of scope:
 $ echo 'with domain jackson { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }' \
     | bprobe --sources boot-4.2-ignores.classpath
 <stdin>:1:103: error UNKNOWN_FUNCTION: There is no function or definition named targets here: targets is in domain spring (spring.dataflow): add 'with domain spring'
+  with domain jackson { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }
+                                                                                                        ^^^^^^^^^^
 ```
 
 ## Live code and `ignoreDeadCode`
@@ -575,6 +668,7 @@ with domain spring { from method m, m.calls c where m == fixture.ignores.domains
 ```
 -- 1 row, complete, under scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.DeadChainPort#go(), fixture.ignores.domains.DeadPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
+    …
 ```
 
 ```
@@ -583,6 +677,7 @@ with domain spring, ignoreDeadCode { from method m, m.calls c where m == fixture
 ```
 -- 1 row, complete, under ignoreDeadCode, scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
+    …
     because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ f.i.d.Target#run:15
     …
 ```

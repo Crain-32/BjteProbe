@@ -22,6 +22,7 @@ public final class ValidationVocabulary {
     private ValidationVocabulary() {
     }
 
+    /** Every symbol this class declares. */
     public static List<Symbol> symbols() {
         return List.of(CONSTRAINT);
     }

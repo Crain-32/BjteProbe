@@ -5,11 +5,15 @@ import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.async.DeferredResult;
+import org.springframework.web.servlet.ModelAndView;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -70,6 +74,28 @@ public class ResponsesController {
     @GetMapping("/list")
     public List<Item> list() {
         return List.of();
+    }
+
+    /**
+     * A status with a reason: MVC sends it as an error before any return value handler, so the Item isn't written.
+     */
+    @PostMapping("/reason")
+    @ResponseStatus(code = HttpStatus.CREATED, reason = "made")
+    public Item reason() {
+        return new Item();
+    }
+
+    /** A status alone: the Item is the body. */
+    @PostMapping("/created")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Item created() {
+        return new Item();
+    }
+
+    /** Declared Object: the ModelAndView it returns is a view (a redirect), not a body, although the class is a @RestController. */
+    @GetMapping("/object-view")
+    public Object objectView() {
+        return new ModelAndView("redirect:/responses/plain");
     }
 
     @GetMapping("/nothing")

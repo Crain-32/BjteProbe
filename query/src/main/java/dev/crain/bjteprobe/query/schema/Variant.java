@@ -9,15 +9,15 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * The rows of an entity type that one value of its discriminator picks out: a grammar's steps among the
- * {@code trace} relation's rows, picked by {@code s.grammar == "httpSecurity"}. A variant declares attributes of its
- * own, readings of what only its rows hold ({@code matcherKind}); a {@link Family} declares attributes for every
+ * The rows of an entity type that one value of its discriminator picks out: the {@code a} steps among a
+ * {@code step} relation's rows, picked by {@code s.format == "a"}. A variant declares attributes of its
+ * own, readings of what only its rows hold ({@code mode}); a {@link Family} declares attributes for every
  * variant whose {@link #kind()} extends the family's. Declared with {@link EntityType#variant}.
  *
  * <p>Text reads a variant's attribute on a variable the where clause narrows to the variant
- * ({@code where s.grammar == "httpSecurity" ... select s.matcherKind}), or names the variant at the point of use
- * ({@code s.*httpSecurity.matcherKind}), which gives no value on other variants' rows. The Java DSL narrows at the
- * source, {@code TRACE.of(variant)}, so javac sees the attributes' row type.
+ * ({@code where s.format == "a" ... select s.mode}), or names the variant at the point of use
+ * ({@code s.*a.mode}), which gives no value on other variants' rows. The Java DSL narrows at the
+ * source, {@code STEP.of(variant)}, so javac sees the attributes' row type.
  *
  * @param <U> the rows, as Java sees them
  */
@@ -43,7 +43,7 @@ public final class Variant<U> implements Variants<U> {
         return List.of(this);
     }
 
-    /** The discriminator's value for this variant's rows: {@code httpSecurity}. */
+    /** The discriminator's value for this variant's rows: {@code a}. */
     public String name() {
         return name;
     }

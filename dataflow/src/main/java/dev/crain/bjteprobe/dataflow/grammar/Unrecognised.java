@@ -27,14 +27,14 @@ public sealed interface Unrecognised<S extends Enum<S>> {
     /**
      * The result stays in the receiver's state when the called method returns the type it was called on, or one of that
      * type's supertypes; otherwise {@code otherwise} decides. For builders whose unknown methods mostly return the
-     * builder, but some return something else: HttpSecurity's {@code requiresChannel()} returns a registry, which must
-     * not be read as HttpSecurity.
+     * builder, but some return something else: a builder's {@code section()} returns a registry, which must not be
+     * read as the builder.
      *
      * <p>The type is bound from the generic signatures ({@link dev.crain.bjteprobe.dataflow.StaticType}): a builder's
-     * {@code B} is the builder, HttpSecurity's {@code O build()} a DefaultSecurityFilterChain, and
-     * {@code getSharedObject(X.class)} an X. Only a type variable nothing binds is read as its erasure, and the step
-     * says so ({@link Trace.Step#erased}). {@code java.lang.Object} doesn't count as a supertype: it is what an
-     * unbounded type variable erases to, so it says nothing about what the call returns.
+     * {@code B} is the builder, the {@code O build()} of a {@code Builder extends AbstractBuilder<Product, Builder>}
+     * a Product, and {@code <X> X get(Class<X>)} called with {@code X.class} an X. Only a type variable nothing binds
+     * is read as its erasure, and the step says so ({@link Trace.Step#erased}). {@code java.lang.Object} doesn't count
+     * as a supertype: it is what an unbounded type variable erases to, so it says nothing about what the call returns.
      */
     record KeepSelf<S extends Enum<S>>(Unrecognised<S> otherwise) implements Unrecognised<S> {
         public KeepSelf {
@@ -69,7 +69,7 @@ public sealed interface Unrecognised<S extends Enum<S>> {
      *       transition. A {@link Transition.Scope#CLOSE CLOSE} that resolves it ({@code and()}) returns to the
      *       receiver's state. For a builder's unknown method that returns another object (a configurer);</li>
      *   <li>otherwise: in the receiver's scope, as after a {@link Transition.Scope#STAY STAY}. For a state whose unknown
-     *       methods return the receiver or a sibling state (a registry's unknown matcher returns a rule).</li>
+     *       methods return the receiver or a sibling state (a registry's unknown selector returns a rule).</li>
      * </ul>
      */
     record Opaque<S extends Enum<S>>(Set<S> candidates, boolean nested) implements Unrecognised<S> {

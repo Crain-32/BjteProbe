@@ -1,0 +1,5 @@
+with domain spring, assumptions staging {
+    from bean b where b.name == "stagingBanner" select b.name, enabled(b)
+}
+
+assumptions staging = profiles("staging")

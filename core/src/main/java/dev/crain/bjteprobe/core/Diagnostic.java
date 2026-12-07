@@ -11,6 +11,7 @@ public record Diagnostic(String code, Severity severity, String message, Locatio
             .thenComparing(Diagnostic::at)
             .thenComparing(Diagnostic::message);
 
+    /** How serious a diagnostic is; {@link #render()} writes it first ({@code WARNING LIFT_FAILED: ...}). */
     public enum Severity { INFO, WARNING, ERROR }
 
     public static Diagnostic info(String code, String message, Location at) {

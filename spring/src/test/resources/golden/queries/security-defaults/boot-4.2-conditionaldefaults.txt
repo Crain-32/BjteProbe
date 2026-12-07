@@ -1,0 +1,99 @@
+from requestMatcherDefault d
+select d.kind, d.basis, d.servletPathKey, d.servletPath, d.reason
+-- 1 row, complete: d.kind | d.basis | d.servletPathKey | d.servletPath | d.reason
+PATH_PATTERN | VERSION | "spring.mvc.servlet.path" | "" | "Security 7 builds a PathPatternRequestMatcher for every pattern"
+    because Security 7 builds a PathPatternRequestMatcher for every pattern @ o.s.s.c.a.w.AbstractRequestMatcherRegistry#getRequestMatcherBuilder
+
+from authorizationDispatcherTypes d
+select d.dispatcherType, d.filtered
+-- 5 rows, complete: d.dispatcherType | d.filtered
+"REQUEST" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ o.s.s.w.a.i.AuthorizationFilter
+"FORWARD" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ o.s.s.w.a.i.AuthorizationFilter
+"INCLUDE" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ o.s.s.w.a.i.AuthorizationFilter
+"ERROR" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ o.s.s.w.a.i.AuthorizationFilter
+"ASYNC" | TRUE
+    because AuthorizationFilter authorizes every dispatch type by default (6.0.0 to 7.2.0) @ o.s.s.w.a.i.AuthorizationFilter
+
+from methodSecurityDefault d
+select d.enabler, d.attribute, d.enabledByDefault, d.governs
+-- 16 rows, complete: d.enabler | d.attribute | d.enabledByDefault | d.governs
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PreAuthorize
+    because prePostEnabled() defaults to true @ o.s.s.c.a.m.c.EnableMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PostAuthorize
+    because prePostEnabled() defaults to true @ o.s.s.c.a.m.c.EnableMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PreFilter
+    because prePostEnabled() defaults to true @ o.s.s.c.a.m.c.EnableMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | TRUE | org.springframework.security.access.prepost.PostFilter
+    because prePostEnabled() defaults to true @ o.s.s.c.a.m.c.EnableMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "securedEnabled" | FALSE | org.springframework.security.access.annotation.Secured
+    because securedEnabled() defaults to false @ o.s.s.c.a.m.c.EnableMethodSecurity#securedEnabled
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.RolesAllowed
+    because jsr250Enabled() defaults to false @ o.s.s.c.a.m.c.EnableMethodSecurity#jsr250Enabled
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.PermitAll
+    because jsr250Enabled() defaults to false @ o.s.s.c.a.m.c.EnableMethodSecurity#jsr250Enabled
+org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.DenyAll
+    because jsr250Enabled() defaults to false @ o.s.s.c.a.m.c.EnableMethodSecurity#jsr250Enabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PreAuthorize
+    because prePostEnabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PostAuthorize
+    because prePostEnabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PreFilter
+    because prePostEnabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | FALSE | org.springframework.security.access.prepost.PostFilter
+    because prePostEnabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#prePostEnabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "securedEnabled" | FALSE | org.springframework.security.access.annotation.Secured
+    because securedEnabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#securedEnabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.RolesAllowed
+    because jsr250Enabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#jsr250Enabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.PermitAll
+    because jsr250Enabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#jsr250Enabled
+org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | FALSE | jakarta.annotation.security.DenyAll
+    because jsr250Enabled() defaults to false @ o.s.s.c.a.m.c.EnableGlobalMethodSecurity#jsr250Enabled
+
+from rolePrefix r
+select r.prefix, r.basis, r.bean, r.source
+-- 1 row, complete: r.prefix | r.basis | r.bean | r.source
+"ROLE_" | DEFAULT | "" | org.springframework.security.authorization.AuthorityAuthorizationManager#ROLE_PREFIX
+    because Security's role prefix, unless a GrantedAuthorityDefaults bean replaces it @ o.s.s.a.AuthorityAuthorizationManager#ROLE_PREFIX
+
+from methodSecurityTemplates t
+select t.expanded, t.basis, t.bean, t.type, t.source
+-- 1 row, complete: t.expanded | t.basis | t.bean | t.type | t.source
+FALSE | DEFAULT | "" | UNKNOWN | org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration
+    because without a template defaults bean, placeholders in meta-annotations are left as written @ o.s.s.c.a.m.c.PrePostMethodSecurityConfiguration
+
+from bootDefaultChain c
+select c.configuration, c.index, c.kind, c.effect, c.applies
+-- 5 rows, complete: c.configuration | c.index | c.kind | c.effect | c.applies
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 0 | "Authorize" | "Authorize(MANAGER)" | TRUE
+    because Boot's default chain; the application declares no SecurityFilterChain bean that Spring may build @ o.s.b.s.a.w.s.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 1 | "AnyRequest" | "AnyRequest" | TRUE
+    because Boot's default chain; the application declares no SecurityFilterChain bean that Spring may build @ o.s.b.s.a.w.s.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 2 | "Access" | "Access(authenticated)" | TRUE
+    because Boot's default chain; the application declares no SecurityFilterChain bean that Spring may build @ o.s.b.s.a.w.s.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 3 | "Authentication" | "Authentication(FORM_LOGIN)" | TRUE
+    because Boot's default chain; the application declares no SecurityFilterChain bean that Spring may build @ o.s.b.s.a.w.s.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration | 4 | "Authentication" | "Authentication(HTTP_BASIC)" | TRUE
+    because Boot's default chain; the application declares no SecurityFilterChain bean that Spring may build @ o.s.b.s.a.w.s.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration#defaultSecurityFilterChain
+
+from unmatchedRequest u
+select u.api, u.granted, u.reason
+-- 1 row, complete: u.api | u.granted | u.reason
+MANAGER | FALSE | "RequestMatcherDelegatingAuthorizationManager denies a request no mapping matches"
+    because RequestMatcherDelegatingAuthorizationManager denies a request no mapping matches @ o.s.s.w.a.i.RequestMatcherDelegatingAuthorizationManager
+
+from requestMatcherDefault d, trace s
+where s.grammar == "httpSecurity" and (s.kind == "Match" or s.kind == "SecurityMatcher") and s.matcherKind == "REQUEST"
+select s.method, s.kind, s.patterns, d.kind
+-- 0 rows, complete: s.method | s.kind | s.patterns | d.kind
+
+from rolePrefix r
+where r.basis == "DECLARED" or not declaresPrefix()
+select r.prefix, r.basis
+-- 1 row, complete: r.prefix | r.basis
+"ROLE_" | DEFAULT
+    because Security's role prefix, unless a GrantedAuthorityDefaults bean replaces it @ o.s.s.a.AuthorityAuthorizationManager#ROLE_PREFIX

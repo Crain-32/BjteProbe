@@ -31,6 +31,7 @@ public sealed interface Expr {
         }
     }
 
+    /** A class literal loaded with {@code ldc}: {@code String.class}. */
     record ClassConst(JvmType type) implements Expr {
         @Override
         public String render() {
@@ -56,6 +57,10 @@ public sealed interface Expr {
         }
     }
 
+    /**
+     * The instruction a call is: {@code invokevirtual}, {@code invokeinterface}, {@code invokespecial} or
+     * {@code invokestatic}.
+     */
     enum InvokeKind { VIRTUAL, INTERFACE, SPECIAL, STATIC }
 
     /** A call. {@code method} is the class and method the call site names, not the one that runs. */
@@ -96,6 +101,7 @@ public sealed interface Expr {
         }
     }
 
+    /** A new array of {@code component}, one length per dimension it creates. */
     record NewArray(JvmType component, List<Var> lengths) implements Expr {
         @Override
         public String render() {
@@ -108,6 +114,7 @@ public sealed interface Expr {
         }
     }
 
+    /** An instance field read ({@code getfield}) from {@code base}. */
     record GetField(Var base, FieldRef field) implements Expr {
         @Override
         public String render() {
@@ -120,6 +127,7 @@ public sealed interface Expr {
         }
     }
 
+    /** A static field read ({@code getstatic}). */
     record GetStatic(FieldRef field) implements Expr {
         @Override
         public String render() {
@@ -132,6 +140,7 @@ public sealed interface Expr {
         }
     }
 
+    /** An array element read. */
     record ArrayGet(Var array, Var index) implements Expr {
         @Override
         public String render() {
@@ -157,6 +166,7 @@ public sealed interface Expr {
         }
     }
 
+    /** A {@code checkcast} of {@code value} to {@code type}. */
     record Cast(JvmType type, Var value) implements Expr {
         @Override
         public String render() {
@@ -169,6 +179,7 @@ public sealed interface Expr {
         }
     }
 
+    /** An {@code instanceof} test of {@code value} against {@code type}. */
     record InstanceOf(JvmType type, Var value) implements Expr {
         @Override
         public String render() {
@@ -181,6 +192,7 @@ public sealed interface Expr {
         }
     }
 
+    /** How a lambda's or method reference's implementation method is invoked, from its method handle's kind. */
     enum RefKind { STATIC, VIRTUAL, INTERFACE, SPECIAL, CONSTRUCTOR, OTHER }
 
     /**
@@ -214,12 +226,15 @@ public sealed interface Expr {
             parts = List.copyOf(parts);
         }
 
+        /** A piece of a concatenation. */
         public sealed interface Part permits Literal, Value {
         }
 
+        /** Constant text. */
         public record Literal(String text) implements Part {
         }
 
+        /** A value, converted to a string. */
         public record Value(Var value) implements Part {
         }
 

@@ -1,0 +1,58 @@
+from bean b
+where b.name == "noProfile"
+select b.name, b.declaredBy, enabled(b)
+-- 0 rows, complete: b.name | b.declaredBy | enabled(b)
+
+from method m, m.calls c
+where m.owner.name == "fixture.startup.ReportReader" and m.name == "read"
+select c.target, proxied(c), advice(c)
+-- 0 rows, complete, under scope App: c.target | proxied(c) | advice(c)
+
+from bean b
+where b.declaredBy.name == "fixture.startup.OverloadedBeanConfig"
+select b.name, b.factoryMethod
+-- 0 rows, complete: b.name | b.factoryMethod
+
+from trace s
+where s.grammar == "httpSecurity" and s.method.owner.name == "fixture.startup.RefusedChainsConfig" and (s.kind == "Authorize" or s.kind == "AnyRequest" or s.kind == "Match" or s.kind == "Access")
+select s.method.name, s.index, s.effect
+orderedBy s.method.name, s.index
+-- 0 rows, partial: s.method.name | s.index | s.effect
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
+
+from handler h
+where h.type.name == "fixture.startup.PatternController" or h.type.name == "fixture.startup.ClassWildcardController"
+select h.method, h.patterns, h.request
+orderedBy h.method
+-- 0 rows, complete: h.method | h.patterns | h.request
+
+from requestMatcherDefault d
+select d.kind, d.basis, d.servletPath
+-- 1 row, complete: d.kind | d.basis | d.servletPath
+MVC | ASSUMED | ""
+    because assumed: Boot's single DispatcherServlet at / (no servlet path, servlet registration or PathPatternRequestMatcher.Builder bean is declared) @ o.s.s.c.a.w.AbstractRequestMatcherRegistry#requestMatchers
+
+from mvcPathMatching p
+select p.basis, p.value
+-- 1 row, complete: p.basis | p.value
+DEFAULT | ""
+    because WebMvcProperties.Pathmatch.matchingStrategy defaults to PATH_PATTERN_PARSER, which WebMvcAutoConfiguration applies (2.7.18, 3.0.0, 3.5.16, 4.0.0, 4.1.0, 4.1.2) @ o.s.b.a.w.s.WebMvcProperties$Pathmatch#matchingStrategy
+    because PathPatternParser.matchOptionalTrailingSeparator and RequestMappingHandlerMapping.useTrailingSlashMatch default to false, and useSuffixPatternMatch to false (6.0.0 to 6.2.19); Framework 7 has none of them (7.0.0, 7.1.0) @ o.s.w.u.p.PathPatternParser#matchOptionalTrailingSeparator
+    because PathPatternParser.caseSensitive defaults to true (5.3.31 to 7.1.0) @ o.s.w.u.p.PathPatternParser#caseSensitive
+
+from beanNameCheck k
+select k.check, k.exception, k.failure
+-- 1 row, complete: k.check | k.exception | k.failure
+"EMPTY_NAME" | java.lang.IllegalArgumentException | "Bean name must not be empty"
+    because DefaultListableBeanFactory.registerBeanDefinition asserts that the name has text (5.3.31, 6.2.19): an empty @Bean name stops the application @ o.s.b.f.s.DefaultListableBeanFactory#registerBeanDefinition
+
+from bean b
+where b.declaredBy.name == "fixture.startup.EmptyNameConfig"
+select b.name, b.factoryMethod
+-- 0 rows, complete: b.name | b.factoryMethod
+
+from bean b
+where b.declaredBy.name == "fixture.startup.DollarOuter" or b.declaredBy.name == "fixture.startup.DollarOuter$$Inner"
+select b.name, b.declaredBy
+-- 0 rows, complete: b.name | b.declaredBy

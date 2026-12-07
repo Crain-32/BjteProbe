@@ -59,7 +59,7 @@ public final class FromClause {
     }
 
     /**
-     * The from clause's tree. A variable narrowed where it is bound ({@code TRACE.of(grammar)}) puts its condition first
+     * The from clause's tree. A variable narrowed where it is bound ({@code STEP.of(variant)}) puts its condition first
      * in the where clause, before the query's own conjuncts, all joined by {@code and} as text writes them left to
      * right, so the printed text parses back to this tree.
      */

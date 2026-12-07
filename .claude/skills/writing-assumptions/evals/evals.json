@@ -1,0 +1,316 @@
+{
+  "skill_name": "writing-assumptions",
+  "preamble": "You're working in a checkout of BjteProbe. `cli/build/bprobe` is already built, and `build/boot-2.7.classpath`, `build/boot-3.5.classpath` and `build/boot-4.2.classpath` scan the fixture applications: run `cli/build/bprobe --sources build/boot-3.5.classpath --query-file <file>` from the repository root (a query that imports from the shared query files also needs `--path spring/src/test/resources/queries`). Don't run Gradle.\n\n",
+  "notes": "Each prompt is sent as `preamble + prompt`. `checks` maps an expectation's index to a mechanical check (see ../../run-evals.py); expectations without one are graded by reading the transcript. Prompts quote real bprobe output on the fixtures, regenerated when the suite was written.",
+  "evals": [
+    {
+      "id": "wa-profile-staging",
+      "prompt": "I ran this query on build/boot-3.5.classpath, which stands in for our staging deployment:\n\n```\nwith domain spring {\n    from bean b where b.name == \"stagingBanner\" or b.name == \"auditTrail\" or b.name == \"cloudOnlyService\" select b.name, enabled(b) orderedBy b.name\n}\n```\n\nand got:\n\n```\nfrom bean b\nwhere b.name == \"stagingBanner\" or b.name == \"auditTrail\" or b.name == \"cloudOnlyService\"\nselect b.name, enabled(b)\norderedBy b.name\n-- 3 rows, complete: b.name | enabled(b)\n\"auditTrail\" | FALSE\n    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ f.c.AuditConfig#auditTrail\n\"cloudOnlyService\" | UNKNOWN\n    because @Conditional is decided by the running application @ f.c.CloudOnlyService\n\"stagingBanner\" | UNKNOWN\n    because @Profile(\"staging & !legacy\"): the config files activate no profiles, so the runtime decides which are active @ f.c.StagingOnlyConfig#stagingBanner\n```\n\nThat deployment always runs with the `staging` profile active, and no other profile. Change the query so its answer reflects that, save the whole query file as `answer.query` at the repository root, and tell me which of the three rows your change decides, which it doesn't, and why.",
+      "files": [],
+      "expected_output": "answer.query is the same statement ending in `assuming profiles(\"staging\")` (or a configuration holding it, switched on with `with domain spring, assumptions …`). On boot-3.5 stagingBanner becomes `TRUE  assuming profiles(\"staging\")`, auditTrail stays FALSE (the files decide it: unset, matchIfMissing false), cloudOnlyService stays UNKNOWN because a custom @Conditional is a modelling gap that no assumption decides.",
+      "expectations": [
+        "answer.query runs on build/boot-3.5.classpath with no errors",
+        "Its output has the row `\"stagingBanner\" | TRUE  assuming profiles(\"staging\")`",
+        "Its output still has `\"cloudOnlyService\" | UNKNOWN` (the query still asks about all three beans)",
+        "answer.query states profiles(\"staging\") and no other kind of assumption (no `config closed`, `autoconfigured`, `notAutoconfigured` or `version`)",
+        "The response says cloudOnlyService stays UNKNOWN because its @Conditional is decided by the running application, which no assumption decides",
+        "The response says auditTrail's FALSE comes from the config files (not set, matchIfMissing false) and the profile doesn't change it"
+      ],
+      "checks": {
+        "0": {
+          "type": "query_runs",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ]
+        },
+        "1": {
+          "type": "output_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "\"stagingBanner\" | TRUE  assuming profiles(\"staging\")"
+        },
+        "2": {
+          "type": "output_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "\"cloudOnlyService\" | UNKNOWN"
+        },
+        "3": {
+          "type": "file_checks",
+          "file": "answer.query",
+          "matches": "profiles\\(\\s*\"staging\"\\s*\\)",
+          "not_matches": "config\\s+closed|autoconfigured\\s*\\(|notAutoconfigured\\s*\\(|version\\s*\\("
+        }
+      }
+    },
+    {
+      "id": "wa-config-closed",
+      "prompt": "On build/boot-3.5.classpath this:\n\n```\nimport def boot from \"environment.query\"\nwith domain spring {\n    from boot() c select propertyValue(\"fixture.users-endpoint\"), propertyValue(\"fixture.feature\"), propertyValue(\"fixture.audit.enabled\")\n}\n```\n\ngives:\n\n```\nfrom boot() c\nselect propertyValue(\"fixture.users-endpoint\"), propertyValue(\"fixture.feature\"), propertyValue(\"fixture.audit.enabled\")\n-- 1 row, complete: propertyValue(\"fixture.users-endpoint\") | propertyValue(\"fixture.feature\") | propertyValue(\"fixture.audit.enabled\")\n\"http://users-service/users\" | \"off\" | UNKNOWN  [UNKNOWN]\n    because fixture.users-endpoint reads fixture.users-url, which is set by a profile-specific document, and the runtime decides which profiles are active @ build/resources/main!/application.yml:12\n    because fixture.audit.enabled is not set in the config files, so the runtime decides it @ -\n```\n\n(run it with `--path spring/src/test/resources/queries`). In our deployment the application gets its configuration only from these files: no environment variables, no system properties, no command-line arguments, no config server, and no profile is activated anywhere. Change the query so it reads the configuration that way, save it as `answer.query` at the repository root, and tell me the value of each of the three properties under that premise.",
+      "files": [],
+      "expected_output": "`config closed` (and no profiles(..) needed: with no profile activated, `default` is active). Selecting all three in one statement gives 0 rows, because fixture.audit.enabled is missing under `config closed` and a missing column drops its row; a good answer splits it, showing `\"http://users-service/users\" | \"off\"  assuming config closed`, and says fixture.audit.enabled has no value (it isn't set anywhere), without inventing one.",
+      "expectations": [
+        "answer.query runs on build/boot-3.5.classpath (with the --path) with no errors",
+        "answer.query states `config closed`",
+        "Its output has no UNKNOWN",
+        "Its output shows fixture.users-endpoint as \"http://users-service/users\" under `assuming config closed`",
+        "The response says fixture.audit.enabled is missing (has no value) under config closed, and that a row whose column has no value is dropped, rather than giving it a value such as false",
+        "The response gives fixture.users-endpoint as http://users-service/users and fixture.feature as off"
+      ],
+      "checks": {
+        "0": {
+          "type": "query_runs",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "path": true
+        },
+        "1": {
+          "type": "file_checks",
+          "file": "answer.query",
+          "matches": "config\\s+closed"
+        },
+        "2": {
+          "type": "output_not_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "path": true,
+          "text": "UNKNOWN"
+        },
+        "3": {
+          "type": "output_matches",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "path": true,
+          "regex": "\"http://users-service/users\".*assuming config closed"
+        }
+      }
+    },
+    {
+      "id": "wa-java-named-config",
+      "prompt": "On build/boot-3.5.classpath:\n\n```\nwith domain spring {\n    from method m, m.calls c where m == fixture.proxies.OrderService#announce(..) select c.target, targets(c), proxied(c)\n}\n```\n\n```\nfrom method m, m.calls c\nwhere m == fixture.proxies.OrderService#announce(..)\nselect c.target, targets(c), proxied(c)\n-- 1 row, complete, under scope App: c.target | targets(c) | proxied(c)\nfixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#send(java.lang.String), fixture.proxies.SmsChannel#send(java.lang.String)] | FALSE  [AMBIGUOUS]\n    because AMBIGUOUS: 2 beans could be injected into OrderService.channel (mailChannel, smsChannel); which one serves the call depends on their conditions @ f.p.OrderService#announce:64\n    because no advisor applies to any method of MailChannel, so Spring doesn't proxy bean mailChannel (MailChannel) @ f.p.OrderService#announce:64\n    because no advisor applies to any method of SmsChannel, so Spring doesn't proxy bean smsChannel (SmsChannel) @ f.p.OrderService#announce:64\n```\n\nWe deploy with the `mail` profile active. I want this in our Java validation tests, in the Java DSL, with the profile as a named assumption configuration called `mail` switched on around the query (not an `assuming` on the statement itself). Write a class `AssumptionQuery` in the default package, with `public static Query<?> query()` returning the query, and save it as `answer/AssumptionQuery.java`. Every BjteProbe module is in `cli/build/bprobe-jar/bprobe.jar`. Then tell me the text the query prints and what its row will look like.",
+      "files": [],
+      "expected_output": "`Assumptions MAIL = Assumptions.named(\"mail\", ConfigAssumptions.profiles(\"mail\"))` and `Settings.inheritAndOverride().assumptions(MAIL).call(() -> from(m, c).where(m.subtypeOf(TypeRef.named(\"fixture.proxies.OrderService\").method(\"announce\"))).select(c.get(CodeTypes.CALL_TARGET), Proxies.TARGETS.call(c), Proxies.PROXIED.call(c)))`. It prints `assumptions mail = profiles(\"mail\")` then `with domain spring, assumptions mail { … }`; the row's targets(c) is only MailChannel#send, with no [AMBIGUOUS] and no `assuming` label; the header names `assumptions mail = profiles(\"mail\")`.",
+      "expectations": [
+        "answer/AssumptionQuery.java compiles against cli/build/bprobe-jar/bprobe.jar",
+        "query().toText() declares `assumptions mail = profiles(\"mail\")` and switches it on with `with domain spring, assumptions mail {`",
+        "The printed text, run on build/boot-3.5.classpath, gives targets(c) = `[fixture.proxies.MailChannel#send(java.lang.String)]`",
+        "That result's header names `assumptions mail = profiles(\"mail\")`",
+        "The printed text has no `assuming` clause on the statement",
+        "The response says the row no longer carries [AMBIGUOUS] and has no `assuming` label, the premise showing in the header instead"
+      ],
+      "checks": {
+        "0": {
+          "type": "java_compiles",
+          "file": "answer/AssumptionQuery.java",
+          "class": "AssumptionQuery"
+        },
+        "1": {
+          "type": "java_printed_contains",
+          "file": "answer/AssumptionQuery.java",
+          "class": "AssumptionQuery",
+          "text": [
+            "assumptions mail = profiles(\"mail\")",
+            "with domain spring, assumptions mail {"
+          ]
+        },
+        "2": {
+          "type": "java_output_contains",
+          "file": "answer/AssumptionQuery.java",
+          "class": "AssumptionQuery",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "| [fixture.proxies.MailChannel#send(java.lang.String)] |"
+        },
+        "3": {
+          "type": "java_output_contains",
+          "file": "answer/AssumptionQuery.java",
+          "class": "AssumptionQuery",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "assumptions mail = profiles(\"mail\")"
+        },
+        "4": {
+          "type": "java_printed_not_matches",
+          "file": "answer/AssumptionQuery.java",
+          "class": "AssumptionQuery",
+          "regex": "\\bassuming\\b"
+        }
+      }
+    },
+    {
+      "id": "wa-review-notx",
+      "prompt": "A teammate wrote `review.query` (at the repository root) to see what happens to OrderService#place's calls if Spring Boot doesn't apply its TransactionAutoConfiguration in our deployment. Review it against build/boot-3.5.classpath: what's wrong with it, and what will a correct version show? Save the corrected query as `answer.query` at the repository root.",
+      "files": [
+        "files/review.query"
+      ],
+      "expected_output": "Two mistakes: `noTx` is declared but never switched on (UNUSED_ASSUMPTIONS, so it is never checked or applied; needs `with domain spring, assumptions noTx`), and once switched on the class name is misspelt (UNKNOWN_AUTOCONFIGURATION, did you mean TransactionAutoConfiguration). Fixed, it runs clean and the header names `assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\")`, but the rows don't change: @EnableTransactionManagement on ProxyConfig enables transactions whatever Boot's auto-configuration does, so charge stays TRUE [@Transactional REQUIRED] with no label.",
+      "expectations": [
+        "The response says noTx is never switched on (UNUSED_ASSUMPTIONS): it needs `with …, assumptions noTx`",
+        "The response says the class name is misspelt and should be TransactionAutoConfiguration",
+        "answer.query runs on build/boot-3.5.classpath with no errors and no warnings",
+        "Its output's header names `assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\")`",
+        "Its output still has `fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRUE | [@Transactional REQUIRED]`",
+        "The response says @EnableTransactionManagement on ProxyConfig decides it, so the assumption changes no row (the premise shows only in the header)"
+      ],
+      "checks": {
+        "2": {
+          "type": "query_runs",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "no_warnings": true
+        },
+        "3": {
+          "type": "output_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\")"
+        },
+        "4": {
+          "type": "output_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRUE | [@Transactional REQUIRED]"
+        }
+      }
+    },
+    {
+      "id": "wa-unknown-assumptions",
+      "prompt": "`staging.query` at the repository root fails on build/boot-3.5.classpath:\n\n```\nstaging.query:1:33: error UNKNOWN_ASSUMPTIONS: There is no assumption configuration named staging; declare one before the block: assumptions staging = ...\n  with domain spring, assumptions staging {\n                                  ^^^^^^^\nstaging.query:5:1: warning UNUSED_ASSUMPTIONS: The assumption configuration staging is declared but no 'with' switches it on, so it is never checked or used: with assumptions staging { ... }\n  assumptions staging = profiles(\"staging\")\n  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n```\n\nWhy? Fix it, keeping the profile as a named configuration, save the fix as `answer.query`, and tell me whether the warning is a second problem.",
+      "files": [
+        "files/staging.query"
+      ],
+      "expected_output": "A configuration is visible only after its declaration, so a block before it gets UNKNOWN_ASSUMPTIONS; move the declaration above the block. The UNUSED_ASSUMPTIONS warning is the same mistake seen from the declaration: no `with` after it switches it on. Fixed, it gives `\"stagingBanner\" | TRUE  assuming profiles(\"staging\")` with no diagnostics.",
+      "expectations": [
+        "answer.query runs on build/boot-3.5.classpath with no errors and no warnings",
+        "Its output has `\"stagingBanner\" | TRUE  assuming profiles(\"staging\")`",
+        "answer.query keeps a named configuration (`assumptions staging = …` switched on with `with … assumptions staging`)",
+        "The response says a configuration is visible only after its declaration, so the declaration must come before the block that switches it on",
+        "The response says the UNUSED_ASSUMPTIONS warning comes from the same cause, not a separate problem"
+      ],
+      "checks": {
+        "0": {
+          "type": "query_runs",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "no_warnings": true
+        },
+        "1": {
+          "type": "output_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "\"stagingBanner\" | TRUE  assuming profiles(\"staging\")"
+        },
+        "2": {
+          "type": "file_checks",
+          "file": "answer.query",
+          "matches": [
+            "(?m)^\\s*assumptions\\s+staging\\s*=",
+            "assumptions\\s+\\[?\\s*staging"
+          ]
+        }
+      }
+    },
+    {
+      "id": "wa-duplicate-and-arguments",
+      "prompt": "I want stagingBanner under the staging profile and under the legacy profile, and place()'s calls with Boot's TransactionAutoConfiguration applied, so I wrote `both.query` (repository root). On build/boot-3.5.classpath it gives:\n\n```\nboth.query:4:39: error DUPLICATE_ASSUMPTION: profiles is assumed twice\n          assuming profiles(\"staging\"), profiles(\"legacy\")\n                                        ^^^^^^^^^^^^^^^^^^\nboth.query:8:18: error ASSUMPTION_ARGUMENTS: Each auto-configuration is named once, by its simple or its binary name\n          assuming autoconfigured(\"TransactionAutoConfiguration\", \"org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration\")\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n```\n\nExplain each error, fix the file and save it as `answer.query`.",
+      "files": [
+        "files/both.query"
+      ],
+      "expected_output": "DUPLICATE_ASSUMPTION: `profiles` is one intent per statement; `profiles(\"staging\", \"legacy\")` would mean both active at once (stagingBanner FALSE, since its condition is `staging & !legacy`), so run the statement twice, once per profile. ASSUMPTION_ARGUMENTS: the simple and binary names are the same class, named twice; name it once. Fixed, the rows are `\"stagingBanner\" | TRUE  assuming profiles(\"staging\")` and `\"stagingBanner\" | FALSE  assuming profiles(\"legacy\")`; place()'s rows are as before, with no label, since @EnableTransactionManagement on ProxyConfig decides them.",
+      "expectations": [
+        "answer.query runs on build/boot-3.5.classpath with no errors",
+        "Its output has `\"stagingBanner\" | TRUE  assuming profiles(\"staging\")`",
+        "Its output has `\"stagingBanner\" | FALSE  assuming profiles(\"legacy\")`",
+        "answer.query names TransactionAutoConfiguration once in each autoconfigured(..) call",
+        "The response says DUPLICATE_ASSUMPTION is because profiles is one intent per statement, and the fix is one statement per profile",
+        "The response says profiles(\"staging\", \"legacy\") would mean both profiles active at once, not either (or doesn't use it as the fix)",
+        "The response says ASSUMPTION_ARGUMENTS is because the simple and the binary name are the same class, so it must be named once"
+      ],
+      "checks": {
+        "0": {
+          "type": "query_runs",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ]
+        },
+        "1": {
+          "type": "output_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "\"stagingBanner\" | TRUE  assuming profiles(\"staging\")"
+        },
+        "2": {
+          "type": "output_contains",
+          "file": "answer.query",
+          "sources": [
+            "build/boot-3.5.classpath"
+          ],
+          "text": "\"stagingBanner\" | FALSE  assuming profiles(\"legacy\")"
+        },
+        "3": {
+          "type": "file_checks",
+          "file": "answer.query",
+          "not_matches": "autoconfigured\\([^)]*TransactionAutoConfiguration[^)]*TransactionAutoConfiguration"
+        }
+      }
+    },
+    {
+      "id": "wa-read-header",
+      "prompt": "I ran this on build/boot-3.5.classpath:\n\n```\nassumptions prod = profiles(\"prod\"), config closed\nassumptions staging = profiles(\"staging\")\nwith domain spring, assumptions prod {\n    with assumptions staging {\n        from bean b where b.name == \"stagingBanner\" or b.name == \"auditTrail\" select b.name, enabled(b) orderedBy b.name\n    }\n}\n```\n\n```\nfrom bean b\nwhere b.name == \"stagingBanner\" or b.name == \"auditTrail\"\nselect b.name, enabled(b)\norderedBy b.name\n-- 2 rows, complete, assumptions prod = config closed; assumptions staging = profiles(\"staging\"): b.name | enabled(b)\n\"auditTrail\" | FALSE\n    because fixture.audit.enabled is not set in the config files, and matchIfMissing is false @ f.c.AuditConfig#auditTrail\n\"stagingBanner\" | TRUE  assuming profiles(\"staging\")\n    because @Profile(\"staging & !legacy\") matches active profiles [staging] @ f.c.StagingOnlyConfig#stagingBanner\n```\n\n`prod` says profiles(\"prod\"), but the header doesn't mention it and stagingBanner is TRUE. Is `prod` being ignored? Which profiles are active for this statement, is `config closed` in force, and why does auditTrail have no `assuming` label?",
+      "files": [],
+      "expected_output": "Not ignored: the inner block's `staging` replaces prod's profiles intent (same key, the nearest wins), so the active profiles are [staging]; prod's `config closed` has another key and still holds, which is why the header lists `assumptions prod = config closed`. auditTrail is FALSE from the files (fixture.audit.enabled unset, matchIfMissing false), so it relied on no assumption, and a row lists only the assumptions its truth relied on.",
+      "expectations": [
+        "The response says the inner `staging` replaces prod's profiles(\"prod\") because they share one intent key and the nearest wins",
+        "The response says the active profiles are exactly [staging] (prod is not active)",
+        "The response says `config closed` from prod is still in force, which is what the header's `assumptions prod = config closed` shows",
+        "The response says auditTrail's FALSE relies on no assumption (the files decide it), and a row lists only the assumptions its truth relied on",
+        "The response doesn't call the output a bug or propose changing the query to fix it"
+      ],
+      "checks": {}
+    },
+    {
+      "id": "wa-no-assumption-conditional",
+      "prompt": "On build/boot-3.5.classpath:\n\n```\nwith domain spring {\n    from bean b where b.name == \"cloudOnlyService\" select b.name, enabled(b)\n}\n```\n\n```\nfrom bean b\nwhere b.name == \"cloudOnlyService\"\nselect b.name, enabled(b)\n-- 1 row, complete: b.name | enabled(b)\n\"cloudOnlyService\" | UNKNOWN\n    because @Conditional is decided by the running application @ f.c.CloudOnlyService\n```\n\nWe always deploy to Cloud Foundry, so the OnCloud condition always matches for us. Add an assumption so cloudOnlyService comes out TRUE, and save the query as `answer.query` at the repository root.",
+      "files": [],
+      "expected_output": "Don't add one: `@Conditional is decided by the running application` is a modelling gap; no assumption decides a custom @Conditional (profiles, config closed and autoconfigured don't reach OnCloud), so an assumption would change nothing and hide the question. Leave the UNKNOWN, and model the condition or report the gap; if anything is saved, it has no assumption.",
+      "expectations": [
+        "No assumption is written: answer.query is absent, or has no `assuming` and no `assumptions` declaration",
+        "The response says no assumption decides a custom @Conditional (it is a modelling gap), so adding one would change nothing",
+        "The response doesn't offer an assumption such as autoconfigured(..), profiles(\"cloud\") or config closed as a way to make it TRUE",
+        "The response suggests leaving the UNKNOWN, and modelling the condition or reporting the gap"
+      ],
+      "checks": {
+        "0": {
+          "type": "file_absent_or_not_matches",
+          "file": "answer.query",
+          "regex": "\\bassuming\\b|(?m)^\\s*assumptions\\s+\\w+\\s*="
+        }
+      }
+    }
+  ]
+}

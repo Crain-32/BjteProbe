@@ -98,8 +98,11 @@ public final class SpringPlatform {
     /**
      * Whole packages that changed namespace. Single types come from the vocabulary's candidates. These are claims
      * written by hand, about other jars' packages too: Framework 6 is built on {@code jakarta.servlet} and 5.3 on
-     * {@code javax.servlet}. The validation rules mix "Spring honours this" with "this implies a version", a known
-     * gap ({@code docs/limitations.md}).
+     * {@code javax.servlet}. The validation rules mix "Spring honours this" with "this implies a version": Framework 6
+     * reads {@code jakarta.validation} and 5.3 {@code javax.validation}, but code compiled against either Framework may
+     * reference either package, so a reference narrows the Framework's version (or, with a Framework jar, warns
+     * {@code COMPILED_AGAINST_OTHER_VERSION}) on what the Framework reads rather than on what the code was compiled
+     * against. Unlike the vocabulary's rules below, these aren't limited to the component's own packages.
      */
     private static final List<ReferenceRule> PACKAGE_RULES = List.of(
             new ReferenceRule("jakarta.servlet.", SERVLET_API, VersionRange.atLeast("5.0")),

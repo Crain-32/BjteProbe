@@ -6,10 +6,10 @@ import java.util.Optional;
 /**
  * Detects the platform a scanned input runs on: the components and versions a domain recognises, the classes on its
  * classpath, and whether its libraries are complete. A domain registers one in
- * {@code META-INF/services/dev.crain.bjteprobe.code.input.PlatformDetector} (spring's wraps
- * {@code SpringPlatform.detect}), and a front end that builds scans finds them with {@link PlatformDetectors#detect},
- * knowing nothing of the domain: platform detection is an engine SPI that the Spring domain registers and the cli loads
- * with {@link java.util.ServiceLoader}.
+ * {@code META-INF/services/dev.crain.bjteprobe.code.input.PlatformDetector} (typically wrapping the domain's own
+ * detection), and a front end that builds scans finds them with {@link PlatformDetectors#detect}, knowing nothing of
+ * the domain: platform detection is an engine SPI that a domain registers and the cli loads with
+ * {@link java.util.ServiceLoader}.
  *
  * <p>It lives in {@code code}, beside {@link Input} and {@link TypeReferences}, not in {@code core} beside
  * {@link Platform}: {@code core} can't name an {@code Input}, and {@code code} is the nearest module to {@code Platform}
