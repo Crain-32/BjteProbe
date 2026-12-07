@@ -53,6 +53,10 @@ public final class SpringFramework {
         }
     }
     public static final TypeSym ALIAS_FOR = stable("core.annotation.AliasFor");
+    /** Where a bean definition's name is checked as it is registered ({@code beanNameCheck}). */
+    public static final TypeSym DEFAULT_LISTABLE_BEAN_FACTORY = stable("beans.factory.support.DefaultListableBeanFactory");
+    /** What the scanner throws for two components of one name ({@code beanNameCheck}). */
+    public static final TypeSym CONFLICTING_BEAN_DEFINITION = stable("context.annotation.ConflictingBeanDefinitionException");
 
     // Spring's choice of injected bean: what DefaultListableBeanFactory.determineAutowireCandidate and
     // QualifierAnnotationAutowireCandidateResolver read (spring-beans and spring-context 5.3.31, 6.1.0, 6.2.0, 6.2.19,
@@ -554,7 +558,8 @@ public final class SpringFramework {
                 SELECT_IMPORTS, BEAN_DEFINITION, SET_BEAN_CLASS_NAME, BEAN_DEFINITION_BUILDER, BUILDER_BY_NAME, ROOT_BEAN_DEFINITION, IMPORT_GROUP,
                 IMPORT_GROUP_ENTRY, WEB_APPLICATION_INITIALIZER, JAVA_LOOKUP, FIND_CLASS, SCANNING_PROVIDER, CONFIG_REGISTRY,
                 BEAN_DEFINITION_SCANNER, PACKAGE_SCAN, FIND_CANDIDATES, BEAN_DEFINITION_READER_UTILS, CREATE_BEAN_DEFINITION, SPRING_HANDLERS,
-                IMPORT_RESOURCE, CONTROLLER_ADVICE, PARAMETERIZED_TYPE_REFERENCE));
+                IMPORT_RESOURCE, CONTROLLER_ADVICE, PARAMETERIZED_TYPE_REFERENCE, DEFAULT_LISTABLE_BEAN_FACTORY,
+                CONFLICTING_BEAN_DEFINITION));
         handlerAttributes().forEach(attribute -> symbols.add(attribute.spellings()));
         return List.copyOf(symbols);
     }

@@ -15,6 +15,9 @@ fixture {
     // A servlet application of its own holding the chain configurations Security refuses or that leave chains dead
     // (fixture.findings), so the main application is one Spring starts. Its own scan and goldens.
     sourceSet("findings", release = 11, standalone = true)
+    // An application Spring refuses to start, one shape per class (fixture.startup): its own scan, read by
+    // StartupRefusedTest, so the other applications stay ones Spring starts.
+    sourceSet("startup", release = 11, standalone = true)
     // Chains handed to code the tracer doesn't follow, and kept lambdas (fixture.handoff). Its own scan, read by
     // HandoffTest only, so the authorization server it uses stays off the main application's classpath.
     sourceSet("handoff", release = 11, standalone = true)
@@ -75,6 +78,10 @@ dependencies {
     // The findings application (fixture.findings): MVC and Security only.
     "findingsImplementation"("org.springframework.boot:spring-boot-starter-web")
     "findingsImplementation"("org.springframework.boot:spring-boot-starter-security")
+
+    // The startup application (fixture.startup): MVC and Security only.
+    "startupImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "startupImplementation"("org.springframework.boot:spring-boot-starter-security")
 
     // The handoff application (fixture.handoff), with the authorization server whose defaults set a chain's matcher.
     "handoffImplementation"("org.springframework.boot:spring-boot-starter-web")

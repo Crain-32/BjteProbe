@@ -46,6 +46,7 @@ import dev.crain.bjteprobe.spring.beans.Bean;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
 import dev.crain.bjteprobe.spring.beans.BeanOrder;
 import dev.crain.bjteprobe.spring.beans.Enabled;
+import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.environment.ConfigAssumptions;
 import dev.crain.bjteprobe.spring.environment.ConfigView;
 import dev.crain.bjteprobe.spring.flow.Advice.Family;
@@ -885,10 +886,11 @@ public final class Proxies {
             Optional<String> unadvisable = unadvisable(method, cglib, interfaces);
             Evidence proxy = new Evidence(what + " is proxied (" + onClass.stream().filter(fact -> fact.truth() != Tri.FALSE).map(fact -> fact.value()
                     .render()).distinct().collect(Collectors.joining(", ")) + " on its methods), " + kind, at);
+            Optional<Evidence> refused = refusedFinal(type, cglib);
             if (unadvisable.isPresent()) {
                 Evidence why = new Evidence(CodeTypes.render(method.ref()) + " " + unadvisable.get() + ": the call doesn't go through the proxy's "
                         + "advice", at);
-                return new Resolution(targets, Fact.of(Tri.FALSE, why).because(proxy), Fact.of(List.<Advice>of(), why));
+                return refused(new Resolution(targets, Fact.of(Tri.FALSE, why).because(proxy), Fact.of(List.<Advice>of(), why)), refused);
             }
             Tri sure = anyAdvisor;
             if (cglib == Tri.UNKNOWN && (method.is(AccessFlag.FINAL) || !declaredByInterface(method, interfaces))) {
@@ -905,7 +907,31 @@ public final class Proxies {
                             + " isn't read: it isn't public, and " + family.reason(), family.source()));
                 }
             }
-            return new Resolution(targets, proxied.withTruth(sure), advice);
+            return refused(new Resolution(targets, proxied.withTruth(sure), advice), refused);
+        }
+
+        /**
+         * Where Spring makes a CGLIB proxy of a final class (or may, where it isn't known whether it proxies classes):
+         * CGLIB can't subclass it, so creating the bean fails and the application doesn't start
+         * ({@code IllegalArgumentException: Cannot subclass final class}). A function has no diagnostic of its own, so
+         * the answers say so as evidence ({@code STARTUP_REFUSED}) and are partial.
+         */
+        private Optional<Evidence> refusedFinal(TypeName type, Tri cglib) {
+            boolean finalClass = model.index.type(type).map(info -> info.is(AccessFlag.FINAL)).orElse(false);
+            if (!finalClass || cglib == Tri.FALSE) {
+                return Optional.empty();
+            }
+            return Optional.of(new Evidence(StartupRefused.CODE + ": " + type.simpleName() + " is final, so Spring can't make "
+                    + (cglib == Tri.TRUE ? "its CGLIB proxy" : "a CGLIB proxy of it, if it proxies classes") + ", and the application doesn't "
+                    + "start (IllegalArgumentException: Cannot subclass final class " + type.binaryName() + ")", Location.type(type.binaryName())));
+        }
+
+        private static Resolution refused(Resolution resolution, Optional<Evidence> refused) {
+            if (refused.isEmpty()) {
+                return resolution;
+            }
+            return new Resolution(resolution.targets(), resolution.proxied().because(refused.get()).partial(),
+                    resolution.advice().because(refused.get()).partial());
         }
 
         private Fact<Tri> asyncClasses() {

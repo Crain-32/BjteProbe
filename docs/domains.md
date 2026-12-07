@@ -181,7 +181,7 @@ The table lists the relations and functions; it is the full set the installed sc
 | `spring.environment` | `property`, `configDocument`, `activationKey`, `placeholderSyntax`, `profileExpressionSyntax` | `propertyValue`, `resolve`, `effective` | assumptions `profiles(..)`, `config closed`, `autoconfigured(..)`, `notAutoconfigured(..)`; type `PropertyName`; navigation `i.placeholders` |
 | `spring.spel` | `spelSyntax` | `evaluate` | |
 | `spring.autoconfig` | `registration` | | |
-| `spring.beans` | `bean`, `injection`, `condition`, `componentScan`, `libraryImport`, `defaultOrder`, `builtObject`, `autowireRule` | `enabled`, `holds`, `getOrder`, `priorityOrdered`, `order`, `objectClass`, `registered`, `candidates` | the `Beans` word for `scope` |
+| `spring.beans` | `bean`, `injection`, `condition`, `componentScan`, `libraryImport`, `defaultOrder`, `builtObject`, `autowireRule`, `beanNameCheck` | `enabled`, `holds`, `getOrder`, `priorityOrdered`, `order`, `objectClass`, `registered`, `candidates` | the `Beans` word for `scope` |
 | `spring.grammar` | `trace`, `matcherWriter`, `chainlessCallback` | | the grammars of `trace`'s rows (`httpSecurity`, `serverHttpSecurity`, `authority`, `webMvcFn`, `webFluxFn`, `httpClient`) and the families `WebSecurityEffect` and `RouterEffect` |
 | `spring.security` | `requestMatcherDefault`, `authorizationDispatcherTypes`, `methodSecurityDefault`, `methodSecurityTemplates`, `reactiveMethodSecurityDefault`, `rolePrefix`, `bootDefaultChain`, `jwtAuthorityDefault`, `resourceServerProperty`, `adapterChainConflict`, `chainValidation`, `mvcMatcherFallback`, `unmatchedRequest` | `role`, `authority` | navigations `s.edge` (role hierarchy steps) and `m.customizerBean` |
 | `spring.web` | `handler`, `handlerDetection`, `pathPrefix`, `mvcPathMatching`, `antPathMatching`, `webfluxPathMatching`, `routerFunctionsMatchable`, `parameterAnnotationInheritance`, `parameterNameDiscovery`, `simpleValueType`, `responseWrapper` | `covers`, `overlaps`, `moreSpecific`, `isHandler`, `resolvePlaceholders`, `binding`, `writesBody`, `responseType` | types `RequestPattern`, `PathDialect`, `Handler` |
@@ -282,7 +282,8 @@ The bodies cover Security 5.7 and Framework 5.3 on; older, `NO_BODY`.
 
 `role(name)` and `authority(name)` (`spring.security`, Security 5.7 on) give a `Role`.
 `authority(name)` takes the name as written.
-`role(name)` adds the role prefix as `hasRole` does: a `GrantedAuthorityDefaults` bean's prefix (`rolePrefix` with basis `DECLARED`), else `ROLE_` (`DEFAULT`); a name that already starts with the prefix is kept.
+`role(name)` adds the role prefix as `hasRole` does: a `GrantedAuthorityDefaults` bean's prefix (`rolePrefix` with basis `DECLARED`), else `ROLE_` (`DEFAULT`); a name that already starts with the prefix is kept, as SpEL's `hasRole` keeps it.
+The DSL's `hasRole` and `hasAnyRole` refuse such a name at startup instead (`STARTUP_REFUSED`).
 It is undetermined where that bean's prefix isn't a constant, or two such beans set different prefixes.
 Beans whose conditions are off (`enabled(b)` FALSE as the config files decide them) count for none of these defaults, and one whose conditions the files don't decide leaves the prefix undetermined.
 `<`, `>` and `orderedBy` order `Role`s by the application's role hierarchies: with several, an order holds only where all of them agree.
@@ -351,6 +352,9 @@ A request path excludes the context path and the query string, and `spring.webfl
 ### Beans, injection and bean order
 
 `bean`, `injection`, `condition`, `componentScan` and `libraryImport` are the application's bean model; `enabled(b)` decides a bean's conditions (profiles, properties, classes, web application type) under the statement's assumptions, and `holds(c)` one condition.
+On a scan whose libraries are incomplete (a class directory, a plain jar), an annotation whose class isn't in the scan can't be read through, so what it is meta-annotated with is unknown: `@SpringBootApplication` may declare a component scan, `@Service` may make a component, and either may be a condition.
+A class carrying one is a bean `[UNKNOWN]`; a component outside every package a readable component scan covers is `[UNKNOWN]` while such an annotation may declare another scan; `enabled(b)` is UNKNOWN where one may be a condition; and the five relations are partial, with an `UNREADABLE_ANNOTATIONS` warning naming the annotations.
+Where the libraries are complete, an annotation class the scan lacks is one the running application can't load either, and Spring ignores it.
 
 **Injection.** `candidates(i)` is Spring's choice at an injection point, as `DefaultListableBeanFactory`, `QualifierAnnotationAutowireCandidateResolver` and `CommonAnnotationBeanPostProcessor` make it at the scan's Framework version: the beans of the point's type (generic type arguments in Spring's strict pass first, then its fallback pass), less `autowireCandidate = false` ones and those its qualifiers don't match; then, among several, the version's steps (`autowireRule`: `@Primary`, `@Fallback`, the parameter or field name, the qualifier value as a name, `@Priority`, including the version's `@Priority` tie rule).
 `@Resource` looks the name up first.
@@ -534,10 +538,11 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `HIERARCHY_UNREAD` | warning | A role hierarchy's text isn't a constant |
 | `CUSTOMIZER_UNREAD` | info | `m.customizerBean` may be missing a bean whose object can't be read |
 | `ROUTER_UNREAD`, `PATH_PREFIX_UNREAD` | warning | A router function or path-prefix configurer can't be read; `handler`/`pathPrefix` are partial |
-| `UNREADABLE_ANNOTATIONS` | warning | An annotation's class is missing |
+| `UNREADABLE_ANNOTATIONS` | warning | An annotation's class is missing: the `annotation` relation is partial, and so is the bean model where the libraries are incomplete |
 | `MALFORMED_SPEL`, `IGNORED_SPEL` | warning | SpEL Spring rejects, or a part of it Spring ignores |
 | `REJECTED_ACTIVATION_KEY` | error, or warning where it depends on what is assumed | A configuration document uses an activation key that stops this Boot from starting |
 | `PROPERTY_SOURCE_UNREAD` | warning | A `@PropertySource` location that isn't read (a placeholder, `file:`, an encoding or factory of its own), so what it sets isn't known |
+| `STARTUP_REFUSED` | error, or warning where it depends on what the scan can't decide (a condition, a version) | The code or configuration has a shape that stops the application from starting; the answers still read it as written. See below |
 | `PROPERTY_DEPRECATED`, `PROPERTY_REMOVED` | info, warning | A config file sets a key that configuration metadata marks deprecated, or one Boot no longer reads |
 | `MALFORMED_PROFILE_EXPRESSION` | error, in a row's evidence | A `@Profile` expression Spring can't parse ("Missing )"); the condition is UNKNOWN with this as its reason |
 | `UNCLOSED_PLACEHOLDER` | warning, not shown | A `${` with no `}`, kept as written; resolution records it, but no answer cites it ([limitations](limitations.md)) |
@@ -550,6 +555,26 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `TIMEOUT` | warning | `flow` reached the statement's `timeout` while following values: the routes found before it, shortest first, are the result, partial; longer ones weren't followed |
 | `SUMMARY_CYCLE` | info | A recursion cycle of methods didn't settle in 12 rounds of summaries, so the calls inside it are unanswered; a `flow` that reads what one returned is partial |
 | `SUMMARY_DEPTH` | info | A recursion cycle longer than 256 methods: summaries nest 256 deep inside it, so its calls past that are unanswered; a `flow` that reads what one returned is partial |
+
+`STARTUP_REFUSED` names the shape and what Spring throws.
+The answers don't change because of it: a bean, handler or rule of an application that doesn't start is still read as the code writes it, complete, and the diagnostic is what says the application never runs.
+It is an error where Spring reaches the shape for sure, a warning (saying what it depends on) where that depends on a condition or version the scan can't decide, and absent where Spring never reaches it.
+The shapes:
+
+- `@Profile({})` on a bean: Spring requires at least one profile expression; `enabled(b)` is FALSE, saying so.
+- Method security (or any advice) on a `final` class Spring proxies with CGLIB: CGLIB can't subclass it ("Cannot subclass final class").
+  `proxied(c)` and `advice(c)` are functions, which carry no diagnostics, so they say it as `STARTUP_REFUSED:` evidence and are partial; where whether Spring proxies classes isn't known, the evidence says so.
+- Overloaded `@Bean` methods of one name declared by one `@Configuration` class whose `enforceUniqueMethods` is true (Framework 6.0 on, its default): Spring refuses them ("contains overloaded @Bean methods with name"), and they get no `BEAN_NAME_CONFLICT`.
+  Framework 5.3's `@Configuration` has no such attribute, and its answer is unchanged.
+- A security chain the `HttpSecurity` configurers refuse while its bean method builds it, on the chain's `trace` partition: a rule after `anyRequest()` ("Can't configure requestMatchers after anyRequest"), `authorizeRequests` and `authorizeHttpRequests` in one chain, and a role given to the DSL's `hasRole` or `hasAnyRole` that starts with `ROLE_` ("should not start with ROLE_").
+  It is a warning where Spring may not build the chain, or (for the role) a `GrantedAuthorityDefaults` bean may set another prefix.
+- A mapping PathPatternParser rejects: `**` or `{*rest}` before the end of a pattern, as Spring combines it (Framework 5.3 makes `/cls/**/m` of a class's `/cls/**` and a method's `/m`).
+- A `spring.mvc.servlet.path` with a wildcard (`/sv/*`) or without a leading `/` (`sv`, whose error page location is then relative), on `handler`; and, on Boot 4 with Security 7, one ending in `/` (`/sv/`, refused as the base path of the `PathPatternRequestMatcher.Builder` Boot makes), on `requestMatcherDefault`.
+  Each is a warning where it is set in a profile-specific document.
+- On Boot 4.2, `spring.mvc.pathmatch.matching-strategy` set to anything but `path-pattern-parser`, which fails to bind (on `mvcPathMatching`).
+- `@Bean("")` where the scan's Framework refuses an empty bean name ("Bean name must not be empty"): the `beanNameCheck` version fact, `EMPTY_NAME` on Framework 5.3 and 6.2; 7.0 on names the bean after its method.
+- A component whose class name has `$$` (a member class `$Inner` of `Outer`) where Framework 5.3 cuts its default name there, to another bean's name (`beanNameCheck` `CGLIB_SEPARATOR_NAME`): the scanner refuses the two.
+  `beanNameCheck` has no body for Framework 6.0 and 6.1, which weren't checked.
 
 ## The library domains
 

@@ -19,6 +19,7 @@ import dev.crain.bjteprobe.query.schema.RelationDef;
 import dev.crain.bjteprobe.spring.beans.Bean;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
 import dev.crain.bjteprobe.spring.beans.Enabled;
+import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.environment.ConfigFacts;
 import dev.crain.bjteprobe.spring.environment.Property;
 import dev.crain.bjteprobe.spring.flow.SpringFlow;
@@ -259,14 +260,36 @@ public final class SecurityDefaults {
     }
 
     private static void pathPattern(Extraction extraction) {
-        List<Bean> builders = beansOf(extraction, SpringSecurity.PATH_PATTERN_REQUEST_MATCHER_BUILDER).stream()
-                .filter(bean -> enabledOf(extraction, bean) == Tri.TRUE).toList();
+        List<Bean> declared = beansOf(extraction, SpringSecurity.PATH_PATTERN_REQUEST_MATCHER_BUILDER);
+        List<Bean> builders = declared.stream().filter(bean -> enabledOf(extraction, bean) == Tri.TRUE).toList();
         if (builders.isEmpty()) {
+            if (declared.isEmpty()) {
+                refusedBasePaths(extraction);
+            }
             matcherRow(extraction, DefaultMatcher.PATH_PATTERN, Basis.VERSION, "Security 7 builds a PathPatternRequestMatcher for every pattern",
                     "getRequestMatcherBuilder()");
         } else {
             matcherRow(extraction, DefaultMatcher.PATH_PATTERN, Basis.DECLARED, "Security 7 builds a PathPatternRequestMatcher for every pattern, "
                     + "with the PathPatternRequestMatcher.Builder bean declared: " + names(builders), builders.getFirst().source());
+        }
+    }
+
+    /**
+     * Where the application declares no PathPatternRequestMatcher.Builder, Boot 4 makes one with the servlet path as
+     * its {@code basePath}, which Security 7 refuses when it ends with a slash ({@code spring.mvc.servlet.path=/sv/}:
+     * "basePath must not end with a slash"), and the application doesn't start ({@code STARTUP_REFUSED}). For sure in
+     * a document every profile reads, maybe in a profile-specific one.
+     */
+    private static void refusedBasePaths(Extraction extraction) {
+        List<String> keys = List.copyOf(extraction.scan().vocabulary().resolve(SpringBoot.MVC_SERVLET_PATH).names());
+        for (Property property : extraction.rows(ConfigFacts.PROPERTY).stream().map(Fact::value).filter(property -> keys.contains(property.key())).toList()) {
+            String value = property.value().trim();
+            if (value.length() > 1 && value.endsWith("/") && !value.contains("*")) {
+                StartupRefused.of(property.document().profileSpecific() ? Tri.UNKNOWN : Tri.TRUE, property.key() + "=" + property.value() + " in "
+                        + property.document().render(), "Boot gives it to the PathPatternRequestMatcher.Builder it makes as its basePath, which "
+                        + "Security 7 refuses with a trailing slash (IllegalArgumentException: basePath must not end with a slash)",
+                        "if that document applies", property.source()).ifPresent(extraction::diagnose);
+            }
         }
     }
 
