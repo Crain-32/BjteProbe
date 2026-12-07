@@ -9,13 +9,13 @@ import java.util.Set;
  * What a relation, function or attribute reads of a partitioned relation besides through a statement's own reads of it:
  * the partitions whose rows have one of {@code values} of the attribute {@code by} they share
  * ({@link RelationDef#sharing}). It is declared at registration ({@link Schema.Area#reads}), and a statement that uses the
- * relation, function or attribute shows the problems about those partitions, as if it read them itself: {@code f(..)}
- * reads the {@code b} chains ({@code step}'s partitions whose {@code format} is {@code "b"}), so a
- * statement calling {@code f} shows the {@code b} chains' problems, whatever formats its own {@code step} reads
+ * relation, function or attribute shows the problems about those partitions, as if it read them itself: {@code role(..)}
+ * reads the {@code authority} chains ({@code trace}'s partitions whose {@code grammar} is {@code "authority"}), so a
+ * statement comparing roles shows the {@code authority} chains' problems, whatever grammars its own {@code trace} reads
  * name.
  * <p>
  * {@code receivers} says the reader reads only the partitions its receiver's own values pick: an attribute of the
- * relation's own rows ({@code s.pattern} reads the other steps of {@code s}'s format). It adds no problem, since the
+ * relation's own rows ({@code s.request} reads the other steps of {@code s}'s grammar). It adds no problem, since the
  * read that bound the receiver already shows its partition's; it is declared so the guard ({@link ReadCheck}) knows the
  * read is meant.
  */

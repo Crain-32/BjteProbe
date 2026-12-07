@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * One way of extracting facts, for the versions where it applies: the "how" that changes when a library does. Every
+ * One way of extracting facts, for the versions where it applies: the "how" that changes when Spring does. Every
  * strategy registered for a relation whose applicability isn't FALSE runs, and their rows are combined:
  *
  * <ul>
@@ -16,10 +16,9 @@ import java.util.function.Consumer;
  *   <li>FALSE: it doesn't run.</li>
  * </ul>
  *
- * A strategy may produce several relations from one pass (one model of a program's objects may give the objects,
- * their dependencies and their conditions); it runs once per scan and version context, however many of them are
- * read. When the "how" changes in a release, add a strategy whose applicability starts there and end the old one's;
- * don't edit the old one.
+ * A strategy may produce several relations from one pass (the bean model gives beans, injection points and
+ * conditions); it runs once per scan and version context, however many of them are read. When the "how" changes in
+ * a release, add a strategy whose applicability starts there and end the old one's; don't edit the old one.
  *
  * <p>A strategy that is its relations' <b>body</b> for some versions of a library says so ({@link #covers}; built with
  * {@link #body}). A relation whose strategies cover a library has no body on a scan that has the library at a version
@@ -50,7 +49,7 @@ public interface FactStrategy {
 
     /**
      * The versions of a library this strategy is the body for, which together with its relation's other strategies'
-     * say which versions the relation has rows for at all: {@code acme-lib [5.3,)}. Its applicability should
+     * say which versions the relation has rows for at all: {@code spring-framework [5.3,)}. Its applicability should
      * hold only there; {@link #body} declares both from one range. Empty (the default) for a strategy that adds rows
      * wherever it applies, and is no version's body.
      */

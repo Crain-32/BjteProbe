@@ -46,12 +46,10 @@ import dev.crain.bjteprobe.spring.beans.Bean;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
 import dev.crain.bjteprobe.spring.beans.BeanOrder;
 import dev.crain.bjteprobe.spring.beans.Enabled;
-import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.environment.ConfigAssumptions;
 import dev.crain.bjteprobe.spring.environment.ConfigView;
 import dev.crain.bjteprobe.spring.flow.Advice.Family;
 import dev.crain.bjteprobe.spring.flow.ProxyDefaults.AdviceDefault;
-import dev.crain.bjteprobe.spring.flow.ProxyDefaults.ClassLevel;
 import dev.crain.bjteprobe.spring.flow.ProxyDefaults.ProxyingDefault;
 import dev.crain.bjteprobe.spring.vocabulary.SpringAop;
 import dev.crain.bjteprobe.spring.vocabulary.SpringSecurity;
@@ -293,7 +291,7 @@ public final class Proxies {
             if (bean.factoryMethod().isEmpty()) {
                 return Optional.empty();
             }
-            Optional<Val> returned = search.summaries().summary(bean.factoryCode(index.hierarchy()).orElseThrow()).flatMap(Summary::returned);
+            Optional<Val> returned = search.summaries().summary(bean.factoryMethod().get()).flatMap(Summary::returned);
             return returned.filter(this::isProxyCreation).map(Val.Call.class::cast);
         }
 
@@ -886,11 +884,10 @@ public final class Proxies {
             Optional<String> unadvisable = unadvisable(method, cglib, interfaces);
             Evidence proxy = new Evidence(what + " is proxied (" + onClass.stream().filter(fact -> fact.truth() != Tri.FALSE).map(fact -> fact.value()
                     .render()).distinct().collect(Collectors.joining(", ")) + " on its methods), " + kind, at);
-            Optional<Evidence> refused = refusedFinal(type, cglib);
             if (unadvisable.isPresent()) {
                 Evidence why = new Evidence(CodeTypes.render(method.ref()) + " " + unadvisable.get() + ": the call doesn't go through the proxy's "
                         + "advice", at);
-                return refused(new Resolution(targets, Fact.of(Tri.FALSE, why).because(proxy), Fact.of(List.<Advice>of(), why)), refused);
+                return new Resolution(targets, Fact.of(Tri.FALSE, why).because(proxy), Fact.of(List.<Advice>of(), why));
             }
             Tri sure = anyAdvisor;
             if (cglib == Tri.UNKNOWN && (method.is(AccessFlag.FINAL) || !declaredByInterface(method, interfaces))) {
@@ -907,31 +904,7 @@ public final class Proxies {
                             + " isn't read: it isn't public, and " + family.reason(), family.source()));
                 }
             }
-            return refused(new Resolution(targets, proxied.withTruth(sure), advice), refused);
-        }
-
-        /**
-         * Where Spring makes a CGLIB proxy of a final class (or may, where it isn't known whether it proxies classes):
-         * CGLIB can't subclass it, so creating the bean fails and the application doesn't start
-         * ({@code IllegalArgumentException: Cannot subclass final class}). A function has no diagnostic of its own, so
-         * the answers say so as evidence ({@code STARTUP_REFUSED}) and are partial.
-         */
-        private Optional<Evidence> refusedFinal(TypeName type, Tri cglib) {
-            boolean finalClass = model.index.type(type).map(info -> info.is(AccessFlag.FINAL)).orElse(false);
-            if (!finalClass || cglib == Tri.FALSE) {
-                return Optional.empty();
-            }
-            return Optional.of(new Evidence(StartupRefused.CODE + ": " + type.simpleName() + " is final, so Spring can't make "
-                    + (cglib == Tri.TRUE ? "its CGLIB proxy" : "a CGLIB proxy of it, if it proxies classes") + ", and the application doesn't "
-                    + "start (IllegalArgumentException: Cannot subclass final class " + type.binaryName() + ")", Location.type(type.binaryName())));
-        }
-
-        private static Resolution refused(Resolution resolution, Optional<Evidence> refused) {
-            if (refused.isEmpty()) {
-                return resolution;
-            }
-            return new Resolution(resolution.targets(), resolution.proxied().because(refused.get()).partial(),
-                    resolution.advice().because(refused.get()).partial());
+            return new Resolution(targets, proxied.withTruth(sure), advice);
         }
 
         private Fact<Tri> asyncClasses() {
@@ -1049,7 +1022,7 @@ public final class Proxies {
                         if (method.isStatic() || method.ref().name().equals("<init>") || method.ref().name().equals("<clinit>") || !seen.add(method.ref().key())) {
                             continue;
                         }
-                        all.addAll(pointcutAdvice(type, method));
+                        all.addAll(methodAdvice(type, method, true));
                     }
                     current = info.get().superclass();
                 }
@@ -1064,236 +1037,52 @@ public final class Proxies {
          * first.
          */
         private List<Fact<Advice>> methodAdvice(TypeName type, MethodInfo method, boolean apc) {
-            return advice(type, method, false);
-        }
-
-        /**
-         * What advises {@code method} as far as whether Spring proxies an object of {@code type} goes: the advice, and an
-         * annotation on the object's class where the advisor's pointcut matches that alone ({@code classPointcut}), as
-         * {@code @EnableMethodSecurity}'s and {@code @Async}'s do, though their interceptor may find nothing to check.
-         */
-        private List<Fact<Advice>> pointcutAdvice(TypeName type, MethodInfo method) {
-            return advice(type, method, true);
-        }
-
-        private List<Fact<Advice>> advice(TypeName type, MethodInfo method, boolean pointcut) {
-            List<Object> memo = List.of(type, method.ref(), pointcut);
+            List<Object> memo = List.of(type, method.ref());
             List<Fact<Advice>> known = advised.get(memo);
             if (known != null) {
                 return known;
             }
-            List<Fact<Advice>> computed = computeMethodAdvice(type, method, pointcut);
+            List<Fact<Advice>> computed = computeMethodAdvice(type, method);
             advised.put(memo, computed);
             return computed;
         }
 
-        private List<Fact<Advice>> computeMethodAdvice(TypeName type, MethodInfo method, boolean pointcut) {
-            // What each source (a family's rows of one rank) finds, the method's annotation first.
-            Map<Source, List<Fact<Advice>>> found = new LinkedHashMap<>();
-            Set<Source> onMethod = new java.util.HashSet<>();
-            List<AdviceDefault> classLevel = new ArrayList<>();
-            for (Map.Entry<AdviceDefault, Fact<Long>> entry : enabled.entrySet()) {
-                AdviceDefault family = entry.getKey();
-                if (entry.getValue().truth() == Tri.FALSE || family.publicOnly() == Tri.TRUE && !method.is(AccessFlag.PUBLIC)) {
-                    continue;
-                }
-                List<Merged> merged = onMethod(family, method);
-                if (!merged.isEmpty()) {
-                    onMethod.add(source(family));
-                    found.computeIfAbsent(source(family), key -> new ArrayList<>()).addAll(entries(family, entry.getValue(), merged, method,
-                            CodeTypes.render(method.ref())));
-                } else {
-                    classLevel.add(family);
-                }
-            }
-            // A source that found its annotation on the method isn't read again on the class: the method's annotation
-            // decides (the attribute sources' fallback order), on the class the family reads (classLevel): the method's
-            // declaring class, so an inherited method reads its superclass's, or the object's. Whether the bean is proxied
-            // at all reads the object's class where the advisor's pointcut matches its annotation (classPointcut).
-            for (AdviceDefault family : classLevel) {
-                if (onMethod.contains(source(family))) {
-                    continue;
-                }
-                TypeName on = family.classLevel() == ClassLevel.OBJECT_CLASS || pointcut && family.classPointcut() == Tri.TRUE ? type
-                        : method.ref().owner();
-                List<Merged> merged = onClass(family, on);
-                if (!merged.isEmpty()) {
-                    found.computeIfAbsent(source(family), key -> new ArrayList<>()).addAll(entries(family, enabled.get(family), merged, method,
-                            on.simpleName()));
-                }
-            }
-            return firstSources(found, method);
-        }
-
-        /**
-         * The family's annotations on the method, as its lookup reads them: the first found where the first wins, else
-         * every one that counts towards its duplicates rule (none, one, or the several that fail the call).
-         */
-        private List<Merged> onMethod(AdviceDefault family, MethodInfo method) {
-            Set<String> names = Set.of(family.annotation().binaryName());
-            return switch (family.duplicates()) {
-                case FIRST_WINS -> model.annotations.findAny(new Annotated.OnMethod(method.ref()), names, MergedAnnotations.Search.TYPE_HIERARCHY)
-                        .map(List::of).orElse(List.of());
-                case FAIL_ANY, FAIL_DISTINCT -> model.annotations.all(new Annotated.OnMethod(method.ref()), MergedAnnotations.Search.TYPE_HIERARCHY).stream()
-                        .filter(merged -> names.contains(merged.type().binaryName())).toList();
-                case FAIL_CLOSEST -> closestOnMethod(method.ref().key(), method.ref().owner(), names, new java.util.HashSet<>());
-            };
-        }
-
-        /** The family's annotations on the class {@code on}, as its lookup reads them ({@link #onMethod}). */
-        private List<Merged> onClass(AdviceDefault family, TypeName on) {
-            Set<String> names = Set.of(family.annotation().binaryName());
-            return switch (family.duplicates()) {
-                case FIRST_WINS -> model.annotations.findAny(new Annotated.OnType(on), names, MergedAnnotations.Search.TYPE_HIERARCHY)
-                        .map(List::of).orElse(List.of());
-                case FAIL_ANY, FAIL_DISTINCT -> model.annotations.all(new Annotated.OnType(on), MergedAnnotations.Search.TYPE_HIERARCHY).stream()
-                        .filter(merged -> names.contains(merged.type().binaryName())).toList();
-                case FAIL_CLOSEST -> closestOnClass(on, names, new java.util.HashSet<>());
-            };
-        }
-
-        /**
-         * Security 6.4's closest method annotations: those on the method as {@code type} declares it, else, summed, those
-         * of its superclass and of each interface, each read the same way ({@code UniqueSecurityAnnotationScanner}).
-         */
-        private List<Merged> closestOnMethod(MethodKey key, TypeName type, Set<String> names, Set<TypeName> visited) {
-            if (type.equals(TypeName.OBJECT) || !visited.add(type)) {
-                return List.of();
-            }
-            Optional<TypeInfo> info = model.index.type(type);
-            if (info.isEmpty()) {
-                return List.of();
-            }
-            Optional<MethodInfo> declared = info.get().method(key);
-            if (declared.isPresent()) {
-                List<Merged> direct = model.annotations.all(new Annotated.OnMethod(declared.get().ref()), MergedAnnotations.Search.DIRECT).stream()
-                        .filter(merged -> names.contains(merged.type().binaryName())).toList();
-                if (!direct.isEmpty()) {
-                    return direct;
-                }
-            }
-            List<Merged> all = new ArrayList<>();
-            info.get().superclass().ifPresent(superclass -> all.addAll(closestOnMethod(key, superclass, names, visited)));
-            for (TypeName iface : info.get().interfaces()) {
-                all.addAll(closestOnMethod(key, iface, names, visited));
-            }
-            return all;
-        }
-
-        /** Security 6.4's closest class annotations: those on the class, else, summed, its superclass's and interfaces'. */
-        private List<Merged> closestOnClass(TypeName type, Set<String> names, Set<TypeName> visited) {
-            if (type.equals(TypeName.OBJECT) || !visited.add(type)) {
-                return List.of();
-            }
-            Optional<TypeInfo> info = model.index.type(type);
-            if (info.isEmpty()) {
-                return List.of();
-            }
-            List<Merged> direct = model.annotations.all(new Annotated.OnType(type), MergedAnnotations.Search.DIRECT).stream()
-                    .filter(merged -> names.contains(merged.type().binaryName())).toList();
-            if (!direct.isEmpty()) {
-                return direct;
-            }
-            List<Merged> all = new ArrayList<>();
-            info.get().superclass().ifPresent(superclass -> all.addAll(closestOnClass(superclass, names, visited)));
-            for (TypeName iface : info.get().interfaces()) {
-                all.addAll(closestOnClass(iface, names, visited));
-            }
-            return all;
-        }
-
-        /**
-         * The advice entries for what a lookup found {@code where}: one entry; or, where the family's duplicates rule fails
-         * the call, one entry per annotation found, UNKNOWN, saying that Security throws on every call.
-         */
-        private static List<Fact<Advice>> entries(AdviceDefault family, Fact<Long> on, List<Merged> merged, MethodInfo method, String where) {
-            List<Merged> distinct = new ArrayList<>();
-            merged.forEach(one -> {
-                if (distinct.stream().noneMatch(other -> other.type().equals(one.type()) && other.values().equals(one.values()))) {
-                    distinct.add(one);
-                }
-            });
-            boolean fails = switch (family.duplicates()) {
-                case FIRST_WINS -> false;
-                case FAIL_ANY, FAIL_CLOSEST -> merged.size() > 1;
-                case FAIL_DISTINCT -> distinct.size() > 1;
-            };
-            if (!fails) {
-                return List.of(entry(family, on, merged.getFirst(), method));
-            }
-            Evidence why = new Evidence("Security throws AnnotationConfigurationException on every call of " + CodeTypes.render(method.ref()) + ": "
-                    + "it finds " + merged.size() + " @" + family.annotation().simpleName() + " on " + where + " ("
-                    + merged.stream().map(one -> attributes(family.family(), one) + " on " + declaredOn(one)).collect(Collectors.joining(", "))
-                    + ") where it allows one (" + family.duplicates() + ")", at(method));
-            return distinct.stream().map(one -> {
-                Fact<Advice> entry = entry(family, on, one, method);
-                Advice advice = entry.value();
-                return entry.withValue(new Advice(advice.family(), advice.annotation(), advice.attributes(), advice.order(), advice.method(), true))
-                        .because(why);
-            }).toList();
-        }
-
-        /** Where a merged annotation is written: a method or a type, by its simple name. */
-        private static String declaredOn(Merged merged) {
-            String on = switch (merged.declaredOn()) {
-                case Annotated.OnMethod method -> method.method().owner().simpleName() + "#" + method.method().name();
-                case Annotated.OnType type -> type.type().simpleName();
-                default -> merged.declaredOn().toString();
-            };
-            return merged.metaPath().size() > 1 ? on + " through @" + merged.metaPath().getFirst().simpleName() : on;
-        }
-
-        private static Location at(MethodInfo method) {
-            return Location.member(method.ref().owner().binaryName(), method.ref().key().render());
-        }
-
-        /** The attribute source a row is read by: its family's rows of one rank. */
-        private record Source(Family family, long rank, TypeName enabler) {
-        }
-
-        private static Source source(AdviceDefault family) {
-            return new Source(family.family(), family.rank(), family.enabler());
-        }
-
-        /**
-         * Per family, the sources in rank order: an interceptor that asks several in turn applies the first that found an
-         * annotation ({@code @EnableGlobalMethodSecurity}: pre/post, then {@code @Secured}, then JSR-250), so a later
-         * source's annotations apply only where every earlier one's may be off, and then only maybe.
-         */
-        private static List<Fact<Advice>> firstSources(Map<Source, List<Fact<Advice>>> found, MethodInfo method) {
-            List<Fact<Advice>> all = new ArrayList<>();
-            Map<Family, List<Source>> byFamily = new LinkedHashMap<>();
-            found.keySet().stream().sorted(Comparator.comparingLong(Source::rank))
-                    .forEach(key -> byFamily.computeIfAbsent(key.family(), family -> new ArrayList<>()).add(key));
-            for (List<Source> sources : byFamily.values()) {
-                Tri earlier = Tri.FALSE;
-                List<Fact<Advice>> taken = List.of();
-                for (Source key : sources) {
-                    List<Fact<Advice>> entries = found.get(key);
-                    if (earlier == Tri.TRUE) {
-                        Evidence why = new Evidence("@" + key.enabler().simpleName() + "'s interceptor asks its sources in turn and applies the first that finds "
-                                + "an annotation: " + entries.stream().map(fact -> fact.value().render()).collect(Collectors.joining(", "))
-                                + " on " + CodeTypes.render(method.ref()) + " isn't read, as " + taken.stream().map(fact -> fact.value().render())
-                                .collect(Collectors.joining(", ")) + " is", at(method));
-                        List<Fact<Advice>> kept = taken;
-                        all.replaceAll(fact -> kept.contains(fact) ? fact.because(why) : fact);
+        private List<Fact<Advice>> computeMethodAdvice(TypeName type, MethodInfo method) {
+            {
+                List<Fact<Advice>> all = new ArrayList<>();
+                Set<Family> onMethod = new java.util.HashSet<>();
+                List<AdviceDefault> classLevel = new ArrayList<>();
+                for (Map.Entry<AdviceDefault, Fact<Long>> entry : enabled.entrySet()) {
+                    AdviceDefault family = entry.getKey();
+                    if (entry.getValue().truth() == Tri.FALSE || family.publicOnly() == Tri.TRUE && !method.is(AccessFlag.PUBLIC)) {
                         continue;
                     }
-                    Tri applies = earlier == Tri.FALSE ? Tri.TRUE : Tri.UNKNOWN;
-                    for (Fact<Advice> entry : entries) {
-                        all.add(applies == Tri.TRUE ? entry : entry.withTruth(entry.truth().and(Tri.UNKNOWN)).because(new Evidence(
-                                entry.value().render() + " applies only where an earlier source's annotation, which may be off, isn't", at(method))));
+                    Optional<Merged> merged = model.annotations.findAny(new Annotated.OnMethod(method.ref()), Set.of(family.annotation().binaryName()),
+                            MergedAnnotations.Search.TYPE_HIERARCHY);
+                    if (merged.isPresent()) {
+                        onMethod.add(family.family());
+                        all.add(entry(family, entry.getValue(), merged.get(), method));
+                    } else {
+                        classLevel.add(family);
                     }
-                    Tri any = entries.stream().map(Fact::truth).reduce(Tri.FALSE, Tri::or);
-                    earlier = earlier.or(any);
-                    taken = entries;
                 }
+                // A family found on the method isn't read again on the class: the method's annotation decides (the attribute
+                // sources' fallback order). Transactions and caching read the method's declaring class; the pointcuts of
+                // @Async and method security the object's class.
+                for (AdviceDefault family : classLevel) {
+                    if (onMethod.contains(family.family())) {
+                        continue;
+                    }
+                    TypeName on = family.family() == Family.TRANSACTION || family.family() == Family.CACHE ? method.ref().owner() : type;
+                    model.annotations.findAny(new Annotated.OnType(on), Set.of(family.annotation().binaryName()), MergedAnnotations.Search.TYPE_HIERARCHY)
+                            .ifPresent(merged -> all.add(entry(family, enabled.get(family), merged, method)));
+                }
+                return all;
             }
-            return all;
         }
 
         private static Fact<Advice> entry(AdviceDefault family, Fact<Long> on, Merged merged, MethodInfo method) {
-            Advice advice = new Advice(family.family(), merged.type(), attributes(family.family(), merged), on.value(), method.ref(), false);
+            Advice advice = new Advice(family.family(), merged.type(), attributes(family.family(), merged), on.value(), method.ref());
             return on.withValue(advice);
         }
 
@@ -1339,8 +1128,6 @@ public final class Proxies {
             for (Fact<Advice> entry : sorted) {
                 result = result.and(entry.withValue(null));
                 truth = truth.and(entry.truth() == Tri.FALSE ? Tri.UNKNOWN : entry.truth());
-                // A call the advisor fails runs none of the list: what runs around it isn't a list of checks.
-                truth = entry.value().fails() ? truth.and(Tri.UNKNOWN) : truth;
             }
             Map<Long, Set<Family>> byOrder = new HashMap<>();
             sorted.stream().filter(fact -> fact.value().family() != Family.ASYNC)

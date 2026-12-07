@@ -105,4 +105,3 @@ javac notes about deprecated APIs in the fixture builds are expected; don't "fix
 
 `.claude/skills/writing-assumptions/` covers writing and reviewing `assuming …` clauses and assumption configurations in both DSLs.
 `.claude/skills/reporting-a-problem/` walks a user through filing a wrong-answer issue; only the user starts it (`/reporting-a-problem`).
-Each skill's evaluation suite is in `.claude/skills/<skill>/evals/`; after `./gradlew assemble :cli:bprobe`, `.claude/skills/run-evals.py all --work <a directory outside the repository>` reruns and grades both suites with and without the skill (`--help` for one suite or eval, `--dry-run` for the number of `claude -p` runs, `--self-test` to check the graders).

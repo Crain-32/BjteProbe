@@ -1,9 +1,0 @@
-with domain spring {
-    // stagingBanner under the staging profile and under the legacy profile
-    from bean b where b.name == "stagingBanner" select b.name, enabled(b)
-        assuming profiles("staging"), profiles("legacy")
-
-    // place()'s calls with Boot's TransactionAutoConfiguration applied
-    from method m, m.calls c where m == fixture.proxies.OrderService#place(..) select c.target, proxied(c), advice(c)
-        assuming autoconfigured("TransactionAutoConfiguration", "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration")
-}

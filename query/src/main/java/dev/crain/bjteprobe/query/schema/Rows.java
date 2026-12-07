@@ -107,7 +107,7 @@ public record Rows<T>(List<Fact<T>> facts, Completeness completeness, List<Diagn
      * {@code diagnostics} distinct on their location and message, sorted. Where several share a location and a message,
      * one line shows, always, the one with the worst severity. The key is the location and the message only: two
      * diagnostics there with different codes are one line too, showing the worst one's code. Exact repeats, as each
-     * read of a relation that derives its rows again appends again, are the simplest case.
+     * read of {@code trace} appends again, are the simplest case.
      * <p>
      * Where the two have the same severity and different codes, the code first in sort order shows, whatever the order
      * met.

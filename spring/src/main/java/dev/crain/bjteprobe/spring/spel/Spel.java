@@ -40,7 +40,7 @@ public record Spel(String text, Reading reading) {
         EXPRESSION,
         /**
          * {@code @ConditionalOnExpression}: placeholders resolved, then read as a template, wrapped in {@code #{...}}
-         * unless it starts with <code>#{</code> ({@link SpelFacts#condition}).
+         * unless it starts with {@code #{} ({@link SpelFacts#condition}).
          */
         CONDITION,
         /** {@code @Value}: placeholders resolved, then read as a template. */

@@ -16,8 +16,8 @@ import java.util.function.BiConsumer;
  * What a method's arguments hold on one path into it, read as the code fixes them: a grammar trace follows a builder
  * from the method it starts at into helpers and customizer lambdas, and an effect's argument there is read through the
  * calls that led to it. A static field holding text is what {@link StaticFields} says it holds for good; a parameter
- * holding text ({@code b.include(names)} in {@code configure(Builder b, String[] names)}) is what the
- * caller passed at that call ({@code configure(b, new String[]{"admin"})}), read the same way in the caller's
+ * holding text ({@code requestMatchers(paths)} in {@code configure(HttpSecurity http, String[] paths)}) is what the
+ * caller passed at that call ({@code configure(http, new String[]{"/admin/**"})}), read the same way in the caller's
  * terms, and so on up to the method the path starts at. Two callers of one helper each have their own values.
  *
  * <p>A caller's value is fixed when it is made of constants (a literal, an array of constants with every index set, a
@@ -25,12 +25,12 @@ import java.util.function.BiConsumer;
  * caller builds and passes on is fixed only if every use of it where it is built reads it ({@link StaticFields#built}:
  * the helper, and what it passes the array on to, only read it), by the allow-list a static array has. Otherwise the
  * parameter isn't fixed, and its reason says why: the method the path starts at is given it by a caller the path
- * doesn't know (a framework may call it), the caller computes it, or something may write into it. The argument then
+ * doesn't know (a bean method's is injected), the caller computes it, or something may write into it. The argument then
  * stays the parameter, as an unfixed static field stays the field read, and the reason goes to {@code unfixed}.
  *
  * <p>Only values a reading may take as text are read this way: a parameter whose declared type is a primitive, a boxed
- * primitive, {@code String} or an array ({@link StaticFields#holdsText(JvmType)}). Another parameter (a function, a
- * comparator, the builder itself) stays a reference and says nothing, and so does a lambda's own parameter, which the
+ * primitive, {@code String} or an array ({@link StaticFields#holdsText(JvmType)}). Another parameter (a filter, a
+ * converter, the builder itself) stays a reference and says nothing, and so does a lambda's own parameter, which the
  * library passes.
  *
  * <p>A parameter of the method the path starts at is never fixed. Whether a step reports an unfixed part depends
@@ -94,8 +94,8 @@ public final class Arguments {
     /**
      * {@code value}, in this method's terms, with what the code fixes in place of each part holding text: a parameter
      * by what its caller passed, a static field by what it holds for good. A part the code doesn't fix stays, and
-     * {@code unfixed} is told the part and why, once per part: {@code p0(names) not fixed: it is Probe#api's parameter
-     * p1(name), which its caller passes}, or where the path starts, {@code p1(name) not fixed: it is a parameter of
+     * {@code unfixed} is told the part and why, once per part: {@code p0(paths) not fixed: it is Probe#api's parameter
+     * p1(path), which its caller passes}, or where the path starts, {@code p1(path) not fixed: it is a parameter of
      * Probe#api, which its caller passes}. Whether a step reports it is the grammar's to say: only where what it shows
      * of the effect reads the part ({@code Tracer}).
      */
@@ -128,14 +128,14 @@ public final class Arguments {
 
     /**
      * {@code value}, an argument that is an array of text as written here, built by this method or one it called
-     * ({@code include(names)}, varargs included; not one read from a parameter, which {@link #bind} checks), or an
+     * ({@code requestMatchers(paths)}, varargs included; not one read from a parameter, which {@link #bind} checks), or an
      * opaque value in its place where the
      * array may change once built ({@link StaticFields#built}), with {@code unfixed} told why:
-     * {@code String[] names = {"a"}; Runnable widen = () -> names[0] = "b"; widen.run(); b.include(names)}
-     * doesn't fix {@code a}. The method that built the array is checked too, not only a helper or lambda it is
-     * passed on to: reading its elements as written there would give a wrong {@code a} and no {@code b}. The
-     * array becomes an opaque value, so the step's names are unknown, as for an unfixed parameter (not: its elements
-     * as written, reported unfixed, which would read "includes {@code a}" TRUE where the lambda replaced it). An
+     * {@code String[] paths = {"/a/**"}; Runnable widen = () -> paths[0] = "/b/**"; widen.run(); http.securityMatcher(paths)}
+     * doesn't fix {@code /a/**}. The method that built the array is checked too, not only a helper or lambda it is
+     * passed on to: reading its elements as written there would give a wrong {@code /a/**} and no {@code /b/**}. The
+     * array becomes an opaque value, so the step's patterns are unknown, as for an unfixed parameter (not: its elements
+     * as written, reported unfixed, which would read "a {@code /a/**} matcher" TRUE where the lambda replaced it). An
      * element read from it is the dataflow's ({@link #escaped}).
      */
     private Val built(Val value, BiConsumer<Val, String> unfixed) {
@@ -153,10 +153,10 @@ public final class Arguments {
 
     /**
      * Tells {@code unfixed} each part of {@code value} that is a read of a slot of an object or array that escaped
-     * ({@link Escapes}): {@code String[] p = {"a"}; Runnable w = () -> p[0] = "b"; w.run();
-     * b.include(p[0])} gives {@code String[]{0: "a"}[0] not fixed: Probe#element captures it in
-     * Probe#lambda$element$0(String[]), which stores into its elements}, where reading the element as written
-     * would give a wrong {@code a}, and no {@code b}.
+     * ({@link Escapes}): {@code String[] p = {"/a/**"}; Runnable w = () -> p[0] = "/b/**"; w.run();
+     * http.securityMatcher(p[0])} gives {@code String[]{0: "/a/**"}[0] not fixed: Probe#patternElement captures it in
+     * Probe#lambda$patternElement$0(String[]), which stores into its elements}, where reading the element as written
+     * would give a wrong {@code /a/**}, and no {@code /b/**}.
      */
     private static void escaped(Val value, BiConsumer<Val, String> unfixed) {
         if (StaticFields.contains(value, part -> Escapes.unfixed(part).isPresent())) {

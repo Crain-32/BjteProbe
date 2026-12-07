@@ -4,7 +4,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -42,14 +41,5 @@ public class ReactiveChainsConfig {
                 .pathMatchers("/rx-reports/**").hasRole("ANALYST")
                 .anyExchange().authenticated());
         return http.build();
-    }
-
-    /**
-     * A Customizer<ServerHttpSecurity> bean: Security 7 applies it to every chain's ServerHttpSecurity before the chain's
-     * own code, so /rx-ping is denied there; Security 5 and 6 don't apply it.
-     */
-    @Bean
-    Customizer<ServerHttpSecurity> pingDenied() {
-        return http -> http.authorizeExchange(exchanges -> exchanges.pathMatchers("/rx-ping").denyAll());
     }
 }

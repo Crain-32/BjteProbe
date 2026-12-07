@@ -25,8 +25,8 @@ public sealed interface Statement extends Node permits Statement.Definition, Sta
     }
 
     /**
-     * {@code assumptions strict = absent("CacheConfig"), config closed}: an assumption
-     * configuration, declared once and named, which a {@code with} block switches on ({@code with assumptions strict {
+     * {@code assumptions noTx = notAutoconfigured("TransactionAutoConfiguration"), config closed}: an assumption
+     * configuration, declared once and named, which a {@code with} block switches on ({@code with assumptions noTx {
      * ... }}) for every statement in it.
      */
     record Assumptions(String name, List<QueryNode.Assume> assumptions) implements Statement {
@@ -39,13 +39,12 @@ public sealed interface Statement extends Node permits Statement.Definition, Sta
     record Param(String name, String type) implements Node {
     }
 
-    /** {@code name value} in a {@code with} block: {@code flowDepth 32}, {@code domain acme}. */
     record Setting(String name, SettingValue value) implements Node {
     }
 
     /**
      * What a setting is set to, as written: a literal ({@code 10}), a word ({@code All}), a bracketed list of them
-     * ({@code [App, "com.acme.*"]}), or values composed with {@code and} and {@code or} ({@code Items and App}). The
+     * ({@code [App, "com.acme.*"]}), or values composed with {@code and} and {@code or} ({@code Beans and App}). The
      * setting decides what it accepts.
      */
     sealed interface SettingValue extends Node permits Expr.Literal, Word, Items, Combine, Bare {

@@ -89,10 +89,7 @@ public sealed interface AuthorityEffect extends Effect {
             return Effect.format(kind(), prefix);
         }
 
-        /**
-         * The prefix the builder adds, {@code ROLE_} for {@code withDefaultRolePrefix()}; null when the code doesn't
-         * fix it.
-         */
+        /** The prefix the builder adds; null when the code doesn't fix it. */
         public String text() {
             return prefix.map(Readings::text).orElse(AuthorityGrammar.DEFAULT_ROLE_PREFIX);
         }

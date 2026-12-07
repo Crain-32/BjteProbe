@@ -197,8 +197,6 @@ public final class Autowiring {
     private final Set<String> priority;
     private final Set<String> optional;
     private final Set<String> providers;
-    private final Set<String> factoryBeans;
-    private final Set<String> lazy;
     private final Set<String> resourceTypes;
     /** The {@code @Resource} spellings Spring may process, where the Framework version isn't known. */
     private final Set<String> maybeResourceTypes;
@@ -227,8 +225,6 @@ public final class Autowiring {
         this.priority = Enabled.names(facts.scan(), JakartaEe.PRIORITY);
         this.optional = Set.of("java.util.Optional");
         this.providers = Enabled.names(facts.scan(), SpringFramework.OBJECT_PROVIDER, JakartaEe.PROVIDER);
-        this.factoryBeans = Enabled.names(facts.scan(), SpringFramework.FACTORY_BEAN);
-        this.lazy = Enabled.names(facts.scan(), SpringFramework.LAZY);
         // The family the version's CommonAnnotationBeanPostProcessor processes, not every one present.
         this.resourceTypes = Enabled.processed(facts.scan(), Tri.TRUE, JakartaEe.RESOURCE);
         Set<String> maybe = new java.util.TreeSet<>(Enabled.processed(facts.scan(), Tri.UNKNOWN, JakartaEe.RESOURCE));
@@ -273,29 +269,7 @@ public final class Autowiring {
                     + "and evaluate(i.value) read", injection.source()));
         }
         Choice choice = autowiring.choose(point.get(), bean -> on.apply(bean).value(), true);
-        if (autowiring.lazy(point.get()) && choice.beans().isEmpty() && (choice.undecided().isPresent() || point.get().required())) {
-            // ContextAnnotationAutowireCandidateResolver injects a proxy that resolves the point when first used: Spring
-            // starts, and a point no bean fits fails at that use.
-            return Fact.<List<Bean>>of(List.of()).withTruth(Tri.UNKNOWN).because(new Evidence(point.get().label() + " is @Lazy: Spring injects a "
-                    + "lazy-resolution proxy and starts; the proxy looks the bean up when it is first used, which "
-                    + choice.undecided().map(why -> "isn't read here (" + why + ")")
-                            .orElse("fails (NoSuchBeanDefinitionException), as no application bean fits, unless a bean the scan doesn't read "
-                                    + "(a library's) does"), point.get().at()));
-        }
         return autowiring.fact(choice, point.get(), on);
-    }
-
-    /**
-     * Whether Spring injects a lazy-resolution proxy at {@code point} ({@code ContextAnnotationAutowireCandidateResolver
-     * .isLazy}): {@code @Lazy} (or an annotation meta-annotated with it) with {@code value} true on the field or
-     * parameter, or on a constructor or void method whose parameter it is.
-     */
-    boolean lazy(Point point) {
-        List<Annotated> elements = new ArrayList<>(List.of(point.element()));
-        point.method().filter(method -> method.name().equals("<init>") || method.descriptor().endsWith(")V"))
-                .ifPresent(method -> elements.add(new Annotated.OnMethod(method)));
-        return elements.stream().anyMatch(element -> annotations.findAny(element, lazy, Search.DIRECT)
-                .map(merged -> merged.bool("value").orElse(true)).orElse(false));
     }
 
     /** A choice as a fact: its beans, UNKNOWN where undecided, a branch TRUE with its note, one or every bean as sure as it is registered. */
@@ -502,7 +476,7 @@ public final class Autowiring {
                     : point.label() + " is a static field, which Spring doesn't inject: it holds what the class stores in it"), false, how, false);
         }
         if (siblings) {
-            Optional<Choice> skipped = skipped(point, enabled).or(() -> unusedConstructor(point, enabled));
+            Optional<Choice> skipped = skipped(point, enabled);
             if (skipped.isPresent()) {
                 return skipped.get();
             }
@@ -566,110 +540,6 @@ public final class Autowiring {
             }
         }
         return Optional.empty();
-    }
-
-    /**
-     * Of several {@code @Autowired(required = false)} constructors, Spring uses one: {@code ConstructorResolver
-     * .autowireConstructor} tries them public first, then those with more parameters first
-     * ({@code AutowireUtils.sortConstructors}), and takes the first whose every parameter it can satisfy. A point of a
-     * constructor Spring doesn't use gets nothing: one it tries first takes more parameters and is satisfied, or another
-     * parameter of this one gets no bean. UNKNOWN, saying why, where that isn't read, or where two constructors it may
-     * satisfy take as many parameters (Spring then compares their type difference weights). Empty where Spring uses this
-     * constructor, or where it isn't one of several optional ones.
-     */
-    private Optional<Choice> unusedConstructor(Point point, Function<Bean, Tri> enabled) {
-        if (!(point.element() instanceof Annotated.OnParameter parameter) || point.method().isEmpty()
-                || !point.method().get().name().equals("<init>")) {
-            return Optional.empty();
-        }
-        MethodRef constructor = point.method().get();
-        List<MethodInfo> candidates = index.type(constructor.owner()).map(type -> type.methods().stream()
-                .filter(method -> method.isConstructor() && !method.isSynthetic())
-                .filter(method -> annotations.findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).isPresent()).toList())
-                .orElse(List.of());
-        boolean optionalCandidates = candidates.size() > 1 && candidates.stream().allMatch(method -> annotations
-                .findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).flatMap(merged -> merged.bool("required")).orElse(true)
-                == Boolean.FALSE);
-        Optional<MethodInfo> own = candidates.stream().filter(method -> method.ref().equals(constructor)).findFirst();
-        if (!optionalCandidates || own.isEmpty()) {
-            return Optional.empty();
-        }
-        List<MethodInfo> order = new ArrayList<>(candidates);
-        order.sort(Comparator.comparing((MethodInfo method) -> !method.is(java.lang.reflect.AccessFlag.PUBLIC))
-                .thenComparing(method -> -method.params().size()));
-        String rendered = CodeTypes.render(constructor);
-        int count = own.get().params().size();
-        boolean before = true;
-        for (MethodInfo other : order) {
-            if (other.ref().equals(constructor)) {
-                before = false;
-                continue;
-            }
-            if (!before && other.params().size() < count) {
-                continue;
-            }
-            Satisfied satisfied = satisfied(point.owner(), other, enabled);
-            String name = CodeTypes.render(other.ref());
-            if (satisfied.answer() == Tri.UNKNOWN) {
-                return Optional.of(new Choice(List.of(), Optional.of("which of " + point.owner().map(Bean::name).orElse("the bean") + "'s "
-                        + "@Autowired(required = false) constructors Spring uses isn't known: it takes the greediest it can satisfy, and whether "
-                        + "it can satisfy " + name + " isn't known (" + satisfied.why() + ")"), false, List.of(), false));
-            }
-            if (satisfied.answer() == Tri.TRUE) {
-                if (before && other.params().size() > count) {
-                    return Optional.of(new Choice(List.of(), Optional.empty(), false, List.of(), false, Optional.of("Spring injects nothing into "
-                            + point.label() + ": of the @Autowired(required = false) constructors it uses " + name + ", which it tries first "
-                            + "(more parameters) and can satisfy, not " + rendered)));
-                }
-                return Optional.of(new Choice(List.of(), Optional.of("whether Spring uses " + rendered + " or " + name + " isn't known: it "
-                        + "may satisfy both, and compares their parameters' type difference weights"), false, List.of(), false));
-            }
-        }
-        Satisfied rest = satisfied(point.owner(), own.get(), enabled, parameter.index());
-        if (rest.answer() == Tri.UNKNOWN) {
-            return Optional.of(new Choice(List.of(), Optional.of("whether Spring uses " + rendered + " isn't known: it is one of several "
-                    + "@Autowired(required = false) constructors, used only where Spring can satisfy each parameter (" + rest.why() + ")"), false,
-                    List.of(), false));
-        }
-        if (rest.answer() == Tri.FALSE) {
-            return Optional.of(new Choice(List.of(), Optional.empty(), false, List.of(), false, Optional.of("Spring injects nothing into "
-                    + point.label() + ": it doesn't use " + rendered + ", one of several @Autowired(required = false) constructors, as "
-                    + rest.why() + ", unless a bean the scan doesn't read (a library's) fits")));
-        }
-        return Optional.empty();
-    }
-
-    /** Whether Spring can satisfy every parameter of a constructor (but {@code skip}), and why not. */
-    private record Satisfied(Tri answer, String why) {
-    }
-
-    private Satisfied satisfied(Optional<Bean> owner, MethodInfo constructor, Function<Bean, Tri> enabled) {
-        return satisfied(owner, constructor, enabled, -1);
-    }
-
-    private Satisfied satisfied(Optional<Bean> owner, MethodInfo constructor, Function<Bean, Tri> enabled, int skip) {
-        Satisfied answer = new Satisfied(Tri.TRUE, "");
-        for (int each = 0; each < constructor.params().size(); each++) {
-            if (each == skip) {
-                continue;
-            }
-            Point sibling = parameter(owner, constructor.ref(), each, false);
-            if (sibling.type().erasure().map(type -> optional.contains(type.binaryName()) || providers.contains(type.binaryName())).orElse(false)
-                    || steps.contains(Step.NULLABLE_ARGUMENT_KEEPS_CALL) && nullable(sibling.element())
-                    || annotations.findAny(sibling.element(), values, Search.DIRECT).isPresent()) {
-                continue;
-            }
-            Choice choice = compute(sibling, enabled, true, false);
-            if (choice.undecided().isPresent()) {
-                answer = new Satisfied(Tri.UNKNOWN, "what " + sibling.label() + " gets isn't known: " + choice.undecided().get());
-            } else if (choice.beans().isEmpty()) {
-                return new Satisfied(Tri.FALSE, sibling.label() + " gets no bean");
-            } else if (answer.answer() == Tri.TRUE && choice.beans().stream().allMatch(bean -> enabled.apply(bean) != Tri.TRUE)) {
-                answer = new Satisfied(Tri.UNKNOWN, "whether " + names(choice.beans()) + ", which " + sibling.label() + " gets, is registered "
-                        + "isn't known");
-            }
-        }
-        return answer;
     }
 
     private boolean nullable(Annotated element) {
@@ -831,22 +701,11 @@ public final class Autowiring {
         Map<Bean, Generics> generic = new java.util.HashMap<>();
         boolean ofType = false;
         for (Bean bean : beans) {
-            if (enabled.apply(bean) == Tri.FALSE) {
+            if (index.hierarchy().isSubtype(bean.beanClass(), declared.name()) != Tri.TRUE || enabled.apply(bean) == Tri.FALSE) {
                 continue;
             }
-            Generics match;
-            if (index.hierarchy().isSubtype(bean.beanClass(), declared.name()) == Tri.TRUE) {
-                match = generics(bean, declared);
-            } else {
-                // A FactoryBean is a bean of its product's type too, under its own name (getBeanNamesForType); a
-                // @Bean method's object, of its class once created.
-                Optional<Generics> product = product(bean, declared, how).or(() -> created(bean, declared));
-                if (product.isEmpty()) {
-                    continue;
-                }
-                match = product.get();
-            }
             ofType = true;
+            Generics match = generics(bean, declared);
             if (match.strict() == Tri.FALSE && match.fallback() == Tri.FALSE) {
                 how.add("bean " + bean.name() + " isn't a " + declared.render() + ": its type arguments differ");
                 continue;
@@ -1592,68 +1451,6 @@ public final class Autowiring {
         return candidate.equals(owner) || candidate.kind() == Bean.Kind.BEAN_METHOD && candidate.declaredBy().equals(owner.beanClass())
                 && owner.kind() != Bean.Kind.BEAN_METHOD && candidate.factoryMethod().flatMap(method -> index.type(method.owner())
                         .flatMap(type -> type.method(method.key()))).map(method -> !method.isStatic()).orElse(true);
-    }
-
-    // ---- Objects matched once created ----
-
-    /**
-     * A {@code @Bean} method declared as a type the point's isn't, whose object is of the point's type
-     * ({@code @Bean Step declared() { return new Impl(); }} for an {@code Impl} point): Spring predicts the bean's type
-     * from the declared return type until it has created the bean, and matches it by the object's class after
-     * ({@code AbstractBeanFactory.isTypeMatch} on the singleton). Whether it is a candidate depends on the order Spring
-     * creates the beans in, which isn't read: UNKNOWN, saying so. Empty for any other bean.
-     */
-    private Optional<Generics> created(Bean bean, GenericType.Declared point) {
-        if (bean.kind() != Bean.Kind.BEAN_METHOD) {
-            return Optional.empty();
-        }
-        boolean mayHold = bean.beanClass().equals(TypeName.OBJECT) || index.hierarchy().isSubtype(point.name(), bean.beanClass()) == Tri.TRUE
-                || index.type(bean.beanClass()).map(TypeInfo::isInterface).orElse(false);
-        if (!mayHold) {
-            return Optional.empty();
-        }
-        Fact<TypeName> made = BeanOrder.objectClass(bean, facts);
-        if (made.truth() != Tri.TRUE || made.value() == null || index.hierarchy().isSubtype(made.value(), point.name()) != Tri.TRUE) {
-            return Optional.empty();
-        }
-        return Optional.of(new Generics(Tri.UNKNOWN, Tri.UNKNOWN, "bean " + bean.name() + " is declared as " + bean.beanClass().simpleName()
-                + " but the object its @Bean method returns is of class " + made.value().simpleName() + ": Spring matches it as a " + point.render() + " only once "
-                + "it has created it, so whether it is a candidate depends on the order Spring creates the beans in, which isn't read"));
-    }
-
-    // ---- FactoryBean products ----
-
-    /**
-     * How a {@code FactoryBean} bean's product matches {@code point}: Spring's {@code getBeanNamesForType} matches a
-     * factory bean by the type of the object it makes, read from its {@code FactoryBean<T>} (the class's, or a
-     * {@code @Bean} method's declared {@code FactoryBean<T>}), else from {@code getObjectType()} on an early instance.
-     * TRUE where the product's type is a {@code point}; UNKNOWN where it isn't read from the generics, or its type
-     * arguments aren't compared; empty where the bean isn't a factory bean, or its product isn't a {@code point}.
-     */
-    private Optional<Generics> product(Bean bean, GenericType.Declared point, List<String> how) {
-        Optional<String> factory = factoryBeans.stream().filter(name -> index.hierarchy().isSubtype(bean.beanClass(), TypeName.of(name)) == Tri.TRUE)
-                .findFirst();
-        if (factory.isEmpty()) {
-            return Optional.empty();
-        }
-        TypeName factoryType = TypeName.of(factory.get());
-        Optional<GenericType> made = bean.type().orElse(null) instanceof GenericType.Declared declared && declared.name().equals(factoryType)
-                ? declared.arguments().stream().findFirst()
-                : index.hierarchy().supertype(bean.beanClass(), factoryType).flatMap(supertype -> supertype.arguments().stream().findFirst());
-        if (!(made.orElse(null) instanceof GenericType.Declared product)) {
-            String why = "bean " + bean.name() + " is a FactoryBean whose product's type isn't in its generics: Spring reads it from "
-                    + "getObjectType() at runtime, so whether it makes a " + point.render() + " isn't known";
-            return Optional.of(new Generics(Tri.UNKNOWN, Tri.UNKNOWN, why));
-        }
-        if (index.hierarchy().isSubtype(product.name(), point.name()) != Tri.TRUE) {
-            return Optional.empty();
-        }
-        how.add("bean " + bean.name() + " is a FactoryBean making a " + product.render() + ", a candidate as that");
-        if (point.arguments().isEmpty()) {
-            return Optional.of(Generics.MATCH);
-        }
-        return Optional.of(new Generics(Tri.UNKNOWN, Tri.UNKNOWN, "whether the " + product.render() + " FactoryBean " + bean.name() + " makes is a "
-                + point.render() + " by its type arguments isn't read"));
     }
 
     // ---- Generics ----

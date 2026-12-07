@@ -1819,44 +1819,6 @@ fixture.handoff.escapes.PathHolder#<init>()V
     special java.lang.Object#<init>()V on v0()
     return
 
-fixture.handoff.fielded.FieldedRulesConfig#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.handoff.fielded.FieldedRulesConfig#fieldedChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
-  params v0(this) v1(http)
-  b0:
-    v2 = getstatic fixture.handoff.fielded.FieldedRulesConfig#RULES
-    v3 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v2)
-    v4 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
-    v5 = (org.springframework.security.web.SecurityFilterChain) v4
-    return v5
-
-fixture.handoff.fielded.FieldedRulesConfig#lambda$static$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
-  params v0(rules)
-  b0:
-    v1 = 1
-    v2 = newarray java.lang.String(v1)
-    v3 = 0
-    v4 = "/fielded/x"
-    v2[v3] = v4
-    v5 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#requestMatchers([Ljava/lang/String;)Ljava/lang/Object; on v0(v2)
-    v6 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v5
-    v7 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#denyAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v6()
-    v8 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v7()
-    v9 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v8
-    v10 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v9()
-    return
-
-fixture.handoff.fielded.FieldedRulesConfig#<clinit>()V
-  params
-  b0:
-    v0 = fn org.springframework.security.config.Customizer.customize -> static fixture.handoff.fielded.FieldedRulesConfig#lambda$static$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
-    fixture.handoff.fielded.FieldedRulesConfig#RULES = v0
-    return
-
 fixture.handoff.held.AdminChains#<init>()V
   params v0(this)
   b0:

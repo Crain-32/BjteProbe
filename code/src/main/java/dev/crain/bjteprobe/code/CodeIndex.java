@@ -34,10 +34,7 @@ public interface CodeIndex {
 
     Hierarchy hierarchy();
 
-    /**
-     * The method's code lifted to SSA, or empty when it has none (abstract, native), its class is missing, or it can't
-     * be lifted (a {@code LIFT_FAILED} diagnostic says why).
-     */
+    /** The method's code lifted to SSA, or empty when it has none (abstract, native) or its class is missing. */
     Optional<dev.crain.bjteprobe.code.ir.Body> body(MethodRef method);
 
     /** Resources at exactly {@code path} in every source, in classpath order. */

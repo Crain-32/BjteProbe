@@ -15,10 +15,6 @@ import dev.crain.bjteprobe.query.schema.Prim;
  * @param className the binary name written in the file
  */
 public record Registration(StableId id, String className, Mechanism mechanism, Origin origin, Location source) {
-    /**
-     * The file a registration is written in: {@code META-INF/spring/...AutoConfiguration.imports}, or the
-     * {@code EnableAutoConfiguration} key of {@code META-INF/spring.factories}.
-     */
     public enum Mechanism { IMPORTS_FILE, SPRING_FACTORIES }
 
     public static final EntityType<Registration> TYPE = EntityType.of("Registration", Registration.class, Registration::className);

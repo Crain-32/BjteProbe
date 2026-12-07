@@ -7,10 +7,10 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The constants of a Java enum as a query type: a variant attribute such as {@code mode}, a
- * {@code Mode}. Text writes a constant as a string, {@code s.mode == "FAST"}, and the checker reads it as
+ * The constants of a Java enum as a query type: a grammar attribute such as {@code matcherKind}, a
+ * {@code MatcherKind}. Text writes a constant as a string, {@code s.matcherKind == "ANT"}, and the checker reads it as
  * the constant, so a string that names none is an error rather than a comparison that never holds. Results print a
- * constant by name, unquoted ({@code FAST}); {@code orderedBy} orders constants as the enum declares them. There is one
+ * constant by name, unquoted ({@code ANT}); {@code orderedBy} orders constants as the enum declares them. There is one
  * type per enum, named by its simple name.
  */
 public final class EnumType<E extends Enum<E>> implements QType<E> {

@@ -118,7 +118,7 @@ bprobe: --query-file needs a file (see bprobe --help)
 
 ## Sources
 
-Each `--sources` path is one scan, named by its file name without the last extension (a directory by its whole name).
+Each `--sources` path is one scan, named by its file name without the last extension.
 
 | Path | Read as | Libraries | Scan name |
 |---|---|---|---|
@@ -352,7 +352,7 @@ select c.target, targets(c), proxied(c)
 ## Output
 
 The query runs on each scan in turn, in `--sources` order.
-Each scan is separate: a statement reads one scan, so there are no joins across scans.
+Each scan is separate: there are no joins across scans.
 
 ### text
 
@@ -448,10 +448,10 @@ $ bprobe --sources boot-4.2.classpath --query-file beans.query --output-file bea
 bprobe: --output-file: beans.query is …/beans.query, which this run reads (see bprobe --help)   # exit 2
 $ bprobe --sources boot-4.2.classpath                    # standard input is a terminal
 bprobe: no query: give --query-file, or pipe the query to standard input (see bprobe --help)   # exit 2
-$ bprobe --sources boot-4.2.classpath --query-file deep.query     # 200,000 nested parentheses
+$ bprobe --sources boot-4.2.classpath --query-file deep.query     # 20,000 nested parentheses
 bprobe: internal error: java.lang.StackOverflowError
 java.lang.StackOverflowError
-	at dev.crain.bjteprobe.query.text.Parser.peek(Parser.java:1009)
+	at dev.crain.bjteprobe.query.text.Parser.peek(Parser.java:949)
 …                                                                                      # exit 3
 ```
 
@@ -477,8 +477,7 @@ $ bprobe --tui --sources app.jar --with 'domain spring, flowDepth 32' --no-index
 $ bprobe --tui                  # no scans and no file: Ctrl-L adds a scan, Ctrl-P opens a file
 ```
 
-The flags are checked as for the one-shot command; a mistake is exit 2 before the screen opens.
-Unlike the one-shot command, `--sources` may be left out, a source that can't be read is listed with its error ([Scans](#scans)), and a `--query-file` that doesn't exist opens as a new file ([The buffer is a `.query` file](#the-buffer-is-a-query-file)).
+The command line is checked as for the one-shot command; a mistake is exit 2 before the screen opens.
 `--output-format` picks the starting format.
 `--output-file` is not accepted with `--tui`, and the TUI needs a terminal on both standard input and standard output:
 
@@ -505,9 +504,9 @@ bprobe: --output-file is not used with --tui: the results show in the TUI (see b
 ─ defs (2) ─────────────│from named("greetingController") b select b.name
   named(n: String)      │
     lib/shared.query:2  │from method m, m.calls c where m.owner.name == "fixture.web.GreetingCon
-  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 2 ms · #1 (1 of 4) · row 1/21 ────
-    controllers.query:3 │ #1 21 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
-                        │from controllers() c … — 21 rows, complete
+  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 7 ms · #1 (1 of 4) · row 1/19 ────
+    controllers.query:3 │ #1 19 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
+                        │from controllers() c … — 19 rows, complete
                         │#  │ c.name
                         │ 1 │ "anyMethodController"
                         │ 2 │ "bindingController"
@@ -517,7 +516,7 @@ bprobe: --output-file is not used with --tui: the results show in the TUI (see b
                         │ 6 │ "greetingApiController"
                         │ 7 │ "greetingController"
                         │ 8 │ "headController"
-F5: exit 0 in 2 ms
+F5: exit 0 in 7 ms
 ```
 
 - **The editor** (top right) holds the query file.
@@ -538,10 +537,10 @@ As F1 lists them (a fallback after the slash, for terminals that don't send the 
 | F5 / Ctrl-R | run the buffer on the active scan |
 | Ctrl-E | run the statement at the cursor |
 | Shift-F5 / Ctrl-G | run the buffer on every scan (also F17, which a Linux console sends for Shift-F5) |
-| Esc / Ctrl-B | cancel the run in progress (the queue goes on); Esc first closes a view, the names browser or a completion that is open, or cancels a question |
+| Esc / Ctrl-B | cancel the running statement (the queue goes on); Esc first closes a view or a completion that is open |
 | Ctrl-S | save (asks for a file when there is none) |
 | Ctrl-P | open a `.query` file (asks first if the buffer is unsaved); a missing file, a directory or a file that isn't UTF-8 is refused and the buffer is unchanged |
-| Ctrl-O | show the def or the name under the cursor, the def selected in the defs pane, or, in the results' table view, the cell under the cursor |
+| Ctrl-O | show the def or the name under the cursor, or the def selected in the defs pane |
 | F2 / Ctrl-N | switch the active scan |
 | F3 / Ctrl-T | toggle the format: text or jsonl (the next run prints it) |
 | F4 | toggle the results between the table view and the raw output |
@@ -563,7 +562,7 @@ The editor's keys are a text field's:
 | Ctrl-V | paste what was copied or cut in this session |
 | Backspace / Delete | delete the selection, or a character |
 | Ctrl-Z / Ctrl-Y | undo / redo |
-| Alt-Backspace / Ctrl-W | delete the word before the cursor; Alt-Delete, Ctrl-Delete and Alt-d the word after it |
+| Alt-Backspace / Ctrl-W | delete the word before the cursor; Alt-Delete and Alt-d the word after it |
 | Ctrl-U | delete to the start of the line (nothing at its start) |
 | Alt-Left / Alt-Right (also Ctrl, and Alt-b / Alt-f) | move by word; with Shift, select |
 | Ctrl-Home / Ctrl-End | the top and the bottom |
@@ -571,24 +570,20 @@ The editor's keys are a text field's:
 Typing replaces the selection.
 Typed characters undo a word at a time; a paste, a cut or a delete is one step.
 Ctrl-C with nothing selected doesn't quit: it says so, and Ctrl-Q quits.
-Ctrl-D drops nothing: it says that F8 drops the active scan and Delete the one selected in the scans pane.
+Ctrl-D no longer drops a scan; it says that F8 does.
 
 macOS terminals send Option with an arrow as Alt-b and Alt-f (Terminal.app) or as Alt with the arrow (iTerm2), and Option-Delete as Alt-Backspace (with "Use Option as Meta key") or as Ctrl-W (iTerm2's "Natural text editing"); each of these works.
 Cmd keys never reach a terminal program: Cmd-C and Cmd-V are the terminal's own copy and paste.
 
 In the panes:
 
-- **Results**, in the table view: arrows move the cursor by row and column, PgUp/PgDn by a page, Home/End to the first and last column, Ctrl-Home and Ctrl-End to the first and last row; `[` and `]` (or `p` and `n`, or a digit) choose the statement; Enter (or Ctrl-O) shows the cell whole; `c` (or Ctrl-C) copies the cell, `r` the row and `t` the table, as tab-separated values; `v` toggles the raw view.
-  In the raw view: Up/Down and PgUp/PgDn scroll the lines, Left/Right scroll sideways by 8 columns, and Home/End go to the left and right edge; Ctrl-Home and Ctrl-End go to the top and bottom; `c` (or Ctrl-C) copies the whole output; `v` toggles the table view.
-- **Scans**: Enter makes the selected scan active; Delete or `d` drops it, after a y/n question; Insert or `a` adds one.
+- **Results**, in the table view: arrows move the cursor by row and column, PgUp/PgDn by a page, Home/End to the first and last column, Ctrl-Home and Ctrl-End to the first and last row; `[` and `]` (or `p` and `n`, or a digit) choose the statement; Enter shows the cell whole; `c` (or Ctrl-C) copies the cell, `r` the row and `t` the table, as tab-separated values; `v` toggles the raw view.
+  In the raw view: arrows, PgUp/PgDn and Home/End scroll; Ctrl-Home and Ctrl-End go to the top and bottom; `c` copies the whole output.
+- **Scans**: Enter makes the selected scan active; Delete or `d` drops it; Insert or `a` adds one.
 - **Defs**: Enter, Space or Ctrl-O shows the selected def's text, from the buffer or the file it is imported from; Ctrl-C copies it.
-- **A question** (a path, or y/n) takes Enter or y/n; Esc, Ctrl-C or Ctrl-Q cancel it; Ctrl-U clears the answer, and a paste or Ctrl-V (what was copied in this session) fills in its first line.
-  In a path, Left/Right, Home/End, Backspace and Delete edit the answer; a y/n question ignores the other keys, so a key typed ahead isn't taken for an answer.
-  Ctrl-B still cancels the run in progress while a question is open, and the question stays.
-- **A view** (a def, a cell) scrolls with Up/Down, PgUp/PgDn and Home/End; `c` or Ctrl-C copies it; Esc, `q` or Enter close it, and Enter on a def in the buffer goes to it.
-  Ctrl-B cancels the run in progress, and Ctrl-Q closes the view and quits as it does elsewhere.
-- **The names browser** (F6): typing filters it, Backspace takes back a character, Ctrl-U clears the filter, and a paste adds its first line to the filter; Up/Down, PgUp/PgDn and Home/End choose a name; Enter inserts it at the cursor; Ctrl-C copies its line; Esc closes the browser.
-  Ctrl-B cancels the run in progress, and Ctrl-Q closes the browser and quits as it does elsewhere.
+- **A question** (a path, or y/n) takes Enter or y/n; Esc, Ctrl-C or Ctrl-Q cancel it; Ctrl-U clears the answer, and a paste fills it with its first line.
+  Ctrl-B still cancels the running statement while a question is open, and the question stays.
+- **A view** (a def, a cell) scrolls with the arrows and PgUp/PgDn; Ctrl-C copies it; Esc, `q` or Enter close it, and Enter on a def in the buffer goes to it.
 
 The TUI turns the terminal's flow control off while it runs, so Ctrl-S and Ctrl-Q arrive; its extended input keys (`stty -iexten`), so Ctrl-V and, on macOS, Ctrl-O arrive rather than being taken by the terminal driver; and its signal keys (`stty -isig`), so Ctrl-Z undoes rather than suspending the TUI, and on macOS Ctrl-Y redoes rather than suspending it at its next read.
 It restores the terminal on exit.
@@ -598,7 +593,7 @@ It restores the terminal on exit.
 Ctrl-C and Ctrl-X send the selection to the system clipboard, and keep it for Ctrl-V in the session:
 
 - always as an OSC 52 escape sequence to the terminal, which sets the clipboard of the machine the terminal runs on, over ssh too, in terminals that allow it (among them iTerm2 with "Applications in terminal may access clipboard" on, kitty, WezTerm, Alacritty, foot and Windows Terminal; tmux passes it on with `set-clipboard on`; Terminal.app ignores it);
-- and, when the session is local (no `SSH_CONNECTION`, `SSH_TTY` or `SSH_CLIENT`), through the platform's clipboard command if one is installed: `pbcopy` on macOS, `wl-copy` under Wayland, `xclip` or `xsel` under X.
+- and, when the session is local (no `SSH_CONNECTION`), through the platform's clipboard command if one is installed: `pbcopy` on macOS, `wl-copy` under Wayland, `xclip` or `xsel` under X.
 
 The status line says what happened: `copied 5 characters: pbcopy, and OSC 52 to the terminal` when a clipboard command took it, or `copied 5 characters: OSC 52 to the terminal (if nothing arrives, the terminal doesn't allow OSC 52)`.
 A text over about 75,000 bytes of UTF-8 (100,000 characters of base64) is too long for OSC 52 and is kept for Ctrl-V only, unless the clipboard command took it.
@@ -613,9 +608,9 @@ The TUI doesn't capture the mouse, so the terminal's own mouse selection and cop
 A run shows as one table per statement, so a large result doesn't push the others out of view:
 
 ```
-  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 2 ms · #1 (1 of 4) · row 1/21 ────
-    controllers.query:3 │ #1 21 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
-                        │from controllers() c … — 21 rows, complete
+  controllers()         │─ results: F5 on boot-4.2 · exit 0 · 7 ms · #1 (1 of 4) · row 1/19 ────
+    controllers.query:3 │ #1 19 rows │ #2 TRUE │ #3 1 row │ #4 2 rows
+                        │from controllers() c … — 19 rows, complete
                         │#  │ c.name
                         │ 1 │ "anyMethodController"
                         │ 2 │ "bindingController"
@@ -668,7 +663,7 @@ Typing filters it (each word anywhere in the line, in any order); Enter inserts 
 
 ```
  bprobe │ controllers.query │ scan: boot-4.2 │ text │ F1 keys
-─ names: 3 of 579 · filter: bean decl ──────────────────────────────────────────────────────────
+─ names: 3 of 527 · filter: bean decl ──────────────────────────────────────────────────────────
  attribute  Bean.declaredBy: Type  · spring.beans, spring.security
  attribute  BeanRegistration.declaredBy: Type  · spring.beans
  attribute  ComponentScan.declaredOn: Type  · spring.beans
@@ -683,8 +678,8 @@ Typing a dot after a variable whose type can be told offers that type's members 
   named(n: String)      │}
     lib/shared.query:2  │from bean b where b.
   controllers()         │─ results: F5 on boo id: String              4 (4 of 4) · row 1/2 ─────
-    controllers.query:3 │ #1 21 rows │ #2 TRU name: String
-                        │from method m, m.cal kind: String            , under scope App
+    controllers.query:3 │ #1 19 rows │ #2 TRU name: String
+                        │from method m, m.cal kind: String            , under scope
                         │# │ targets(c)       class: Type
                         │1 │ [java.lang.Objec type: String
                         │2 │ [fixture.web.Gre factoryMethod: String
@@ -734,7 +729,7 @@ Runs queue and run in the order asked (`F5: the buffer on boot-4.2, queued after
 Each statement the TUI runs obeys its `timeout` (60 seconds unless the buffer's `with timeout`, `--with` or `--timeout` says otherwise): past it, the statement's results are the rows it had, partial, with the `TIMEOUT` warning, and the queue carries on.
 Background indexing and warming have no timeout.
 
-**Esc** (or **Ctrl-B**) cancels the run in progress, usually within milliseconds: the running statement stops, and the statements and scans after it in that run don't start.
+**Esc** (or **Ctrl-B**) cancels the running statement, usually within milliseconds.
 The results show what the one-shot command would have printed up to it (here the raw view, F4), and say where it stopped; the queue then carries on:
 
 ```
@@ -754,7 +749,7 @@ In the one-shot command, Ctrl-C simply ends the process.
 
 ### The statement at the cursor (Ctrl-E)
 
-Ctrl-E runs one statement: the one the cursor is in, or, between statements, the last one that starts before the cursor (the first, when the cursor is before every statement).
+Ctrl-E runs one statement: the one the cursor is in, or, between statements, the last one that starts before the cursor.
 In a `def` or an `assumptions` declaration there is none, and it says so.
 The statement runs with what it depends on (the imports, the definitions it uses, the configurations it switches on, and the `with` blocks around it), and nothing else; its errors are reported at the buffer's line and column.
 

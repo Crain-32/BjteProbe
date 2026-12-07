@@ -38,8 +38,8 @@ select m, c.target, a.family, a.annotation, a.attributes, a.order
 
 // The version facts: how Boot proxies (classes, unless a property says no), each advisor's order, reach and place.
 from proxyingDefault d select d.classProxying, d.autoKey, d.classKey, d.reason
-from adviceDefault d select d.family, d.annotation, d.enabler, d.order, d.orderAttribute, d.publicOnly, d.first, d.classProxying, d.classLevel, d.classPointcut
-from methodSecurityAdvice d select d.family, d.annotation, d.enabler, d.switch, d.order, d.orderAttribute, d.rank, d.duplicates, d.classLevel, d.classPointcut
+from adviceDefault d select d.family, d.annotation, d.enabler, d.order, d.orderAttribute, d.publicOnly, d.first, d.classProxying
+from methodSecurityAdvice d select d.family, d.annotation, d.enabler, d.switch, d.order, d.orderAttribute
 }
 
 // Under the domain, m.callers follows targets(c). AuditHandler#invoke is called wherever a method of the AuditPort

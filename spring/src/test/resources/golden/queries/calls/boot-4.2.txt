@@ -155,35 +155,35 @@ select d.classProxying, d.autoKey, d.classKey, d.reason
 TRUE | "spring.aop.auto" | "spring.aop.proxy-target-class" | "AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0)"
 
 from adviceDefault d
-select d.family, d.annotation, d.enabler, d.order, d.orderAttribute, d.publicOnly, d.first, d.classProxying, d.classLevel, d.classPointcut
--- 7 rows, complete: d.family | d.annotation | d.enabler | d.order | d.orderAttribute | d.publicOnly | d.first | d.classProxying | d.classLevel | d.classPointcut
-TRANSACTION | org.springframework.transaction.annotation.Transactional | org.springframework.transaction.annotation.EnableTransactionManagement | 2147483647 | "order" | FALSE | FALSE | FALSE | DECLARING_CLASS | FALSE
-TRANSACTION | jakarta.transaction.Transactional | org.springframework.transaction.annotation.EnableTransactionManagement | 2147483647 | "order" | FALSE | FALSE | FALSE | DECLARING_CLASS | FALSE
-CACHE | org.springframework.cache.annotation.Cacheable | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE | DECLARING_CLASS | FALSE
-CACHE | org.springframework.cache.annotation.CachePut | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE | DECLARING_CLASS | FALSE
-CACHE | org.springframework.cache.annotation.CacheEvict | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE | DECLARING_CLASS | FALSE
-CACHE | org.springframework.cache.annotation.Caching | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE | DECLARING_CLASS | FALSE
-ASYNC | org.springframework.scheduling.annotation.Async | org.springframework.scheduling.annotation.EnableAsync | 2147483647 | "order" | FALSE | TRUE | TRUE | OBJECT_CLASS | TRUE
+select d.family, d.annotation, d.enabler, d.order, d.orderAttribute, d.publicOnly, d.first, d.classProxying
+-- 7 rows, complete: d.family | d.annotation | d.enabler | d.order | d.orderAttribute | d.publicOnly | d.first | d.classProxying
+TRANSACTION | org.springframework.transaction.annotation.Transactional | org.springframework.transaction.annotation.EnableTransactionManagement | 2147483647 | "order" | FALSE | FALSE | FALSE
+TRANSACTION | jakarta.transaction.Transactional | org.springframework.transaction.annotation.EnableTransactionManagement | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.Cacheable | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.CachePut | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.CacheEvict | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+CACHE | org.springframework.cache.annotation.Caching | org.springframework.cache.annotation.EnableCaching | 2147483647 | "order" | FALSE | FALSE | FALSE
+ASYNC | org.springframework.scheduling.annotation.Async | org.springframework.scheduling.annotation.EnableAsync | 2147483647 | "order" | FALSE | TRUE | TRUE
 
 from methodSecurityAdvice d
-select d.family, d.annotation, d.enabler, d.switch, d.order, d.orderAttribute, d.rank, d.duplicates, d.classLevel, d.classPointcut
--- 16 rows, complete: d.family | d.annotation | d.enabler | d.switch | d.order | d.orderAttribute | d.rank | d.duplicates | d.classLevel | d.classPointcut
-PRE_FILTER | org.springframework.security.access.prepost.PreFilter | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 100 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-PRE_AUTHORIZE | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 200 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-SECURED | org.springframework.security.access.annotation.Secured | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "securedEnabled" | 300 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-JSR250 | jakarta.annotation.security.RolesAllowed | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-JSR250 | jakarta.annotation.security.PermitAll | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-JSR250 | jakarta.annotation.security.DenyAll | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-POST_AUTHORIZE | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 500 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-POST_FILTER | org.springframework.security.access.prepost.PostFilter | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 600 | "offset" | 1 | FAIL_CLOSEST | DECLARING_CLASS | TRUE
-GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PreFilter | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order" | 1 | FIRST_WINS | DECLARING_CLASS | FALSE
-GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order" | 1 | FIRST_WINS | DECLARING_CLASS | FALSE
-GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order" | 1 | FIRST_WINS | DECLARING_CLASS | FALSE
-GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PostFilter | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order" | 1 | FIRST_WINS | DECLARING_CLASS | FALSE
-GLOBAL_METHOD_SECURITY | org.springframework.security.access.annotation.Secured | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "securedEnabled" | 2147483647 | "order" | 2 | FIRST_WINS | DECLARING_CLASS | FALSE
-GLOBAL_METHOD_SECURITY | jakarta.annotation.security.RolesAllowed | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order" | 3 | FIRST_WINS | DECLARING_CLASS | FALSE
-GLOBAL_METHOD_SECURITY | jakarta.annotation.security.PermitAll | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order" | 3 | FIRST_WINS | DECLARING_CLASS | FALSE
-GLOBAL_METHOD_SECURITY | jakarta.annotation.security.DenyAll | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order" | 3 | FIRST_WINS | DECLARING_CLASS | FALSE
+select d.family, d.annotation, d.enabler, d.switch, d.order, d.orderAttribute
+-- 16 rows, complete: d.family | d.annotation | d.enabler | d.switch | d.order | d.orderAttribute
+PRE_FILTER | org.springframework.security.access.prepost.PreFilter | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 100 | "offset"
+PRE_AUTHORIZE | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 200 | "offset"
+SECURED | org.springframework.security.access.annotation.Secured | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "securedEnabled" | 300 | "offset"
+JSR250 | jakarta.annotation.security.RolesAllowed | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset"
+JSR250 | jakarta.annotation.security.PermitAll | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset"
+JSR250 | jakarta.annotation.security.DenyAll | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "jsr250Enabled" | 400 | "offset"
+POST_AUTHORIZE | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 500 | "offset"
+POST_FILTER | org.springframework.security.access.prepost.PostFilter | org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity | "prePostEnabled" | 600 | "offset"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PreFilter | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PreAuthorize | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PostAuthorize | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.prepost.PostFilter | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "prePostEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | org.springframework.security.access.annotation.Secured | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "securedEnabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | jakarta.annotation.security.RolesAllowed | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | jakarta.annotation.security.PermitAll | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order"
+GLOBAL_METHOD_SECURITY | jakarta.annotation.security.DenyAll | org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity | "jsr250Enabled" | 2147483647 | "order"
 
 from method m, m.callers c
 where m == fixture.proxies.AuditHandler#invoke(..) or m == fixture.proxies.MailChannel#send(..) or m == fixture.proxies.OrderService#place(..)

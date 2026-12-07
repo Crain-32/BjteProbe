@@ -44,7 +44,6 @@ import java.util.stream.Collectors;
  * @param maxLength            the longest expression Spring parses, or 0 for no limit
  */
 public record SpelSyntax(Names names, boolean dottedIndex, Failure unsupportedCharacter, int maxLength) {
-    /** Which letters a name may use. */
     public enum Names {
         /** {@code A-Z a-z}, {@code _}, {@code $} and digits: Framework up to 6.0.x. */
         ASCII,
@@ -52,7 +51,6 @@ public record SpelSyntax(Names names, boolean dottedIndex, Failure unsupportedCh
         UNICODE
     }
 
-    /** The exception Spring's tokenizer throws on a character it doesn't know. */
     public enum Failure {
         /** Up to Framework 6.1.14. */
         ILLEGAL_STATE_EXCEPTION,

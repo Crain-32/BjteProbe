@@ -14,7 +14,7 @@ public record Parameter(MethodRef method, int index) {
         }
     }
 
-    /** {@code com.acme.Greeter#greet(java.lang.String) param 0}, as a domain's relation over parameters names it. */
+    /** {@code fixture.web.GreetingController#greet(java.lang.String) param 0}, as the {@code annotation} relation names it. */
     public String render() {
         return CodeTypes.render(method) + " param " + index;
     }

@@ -5,9 +5,9 @@ import java.util.SortedSet;
 import java.util.function.UnaryOperator;
 
 /**
- * A value a domain models itself, which dataflow carries as {@link Val.Domain} without reading it: a pattern the
- * domain parses, an expression in a language of its own, a URI template. It lives in domain code, so a new kind needs
- * no change here.
+ * A value an area models itself, which dataflow carries as {@link Val.Domain} without reading it: a request pattern
+ * (spring.web's {@code RequestPattern}); a SpEL expression or a URI template could be others. It lives in area code,
+ * so a new kind needs no change here.
  *
  * <p>Implementations are immutable and compare by value ({@code equals}), as every {@link Val} does, and render
  * deterministically, since values are ordered by their rendering.

@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A type written by name, as text writes {@code Runnable} or {@code com.acme.Orders}, and the members reached
- * from it: {@code TypeRef.named("com.acme.PayEntry").field("salary")} is {@code com.acme.PayEntry#salary},
+ * A type written by name, as text writes {@code Repository} or {@code com.acme.Orders}, and the members reached
+ * from it: {@code TypeRef.named("fixture.lineage.PayEntry").field("salary")} is {@code fixture.lineage.PayEntry#salary},
  * and {@code .method("of")} is {@code ...#of(..)}. The engine never loads the classes; {@link #of(Class)} only reads
  * the name.
  */
@@ -40,7 +40,7 @@ public final class TypeRef {
         return named(type.getName());
     }
 
-    /** The type name as a value: what {@code t == Runnable} compares {@code t} with. */
+    /** The type name as a value: what {@code t == Repository} compares {@code t} with. */
     public Term<TypeSym> term() {
         return new Term<>(node(written), Builtins.TYPE_REF, List.of());
     }

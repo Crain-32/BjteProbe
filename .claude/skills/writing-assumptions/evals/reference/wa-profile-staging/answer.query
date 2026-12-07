@@ -1,4 +1,0 @@
-with domain spring {
-    from bean b where b.name == "stagingBanner" or b.name == "auditTrail" or b.name == "cloudOnlyService" select b.name, enabled(b) orderedBy b.name
-    assuming profiles("staging")
-}

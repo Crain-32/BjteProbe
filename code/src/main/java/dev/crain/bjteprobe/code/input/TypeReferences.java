@@ -9,7 +9,7 @@ import java.util.SortedSet;
  * says something about library versions even when no library was given.
  */
 public interface TypeReferences {
-    /** Binary names ({@code java.net.http.HttpClient}) referenced by application classes, sorted. */
+    /** Binary names ({@code jakarta.servlet.Filter}) referenced by application classes, sorted. */
     SortedSet<String> referencedTypes();
 
     /** For each referenced type, the application classes that reference it (binary names), sorted. */

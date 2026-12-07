@@ -21,18 +21,20 @@ import java.util.Set;
  * generic signatures with their type variables bound, so that only what nothing binds is erased. What a call returns
  * ({@link #returnedBy}) binds:
  * <ul>
- *   <li>the class's type variables from the receiver's type: {@code O build()} on a {@code Builder} that extends
- *       {@code AbstractBuilder<Product, Builder>} returns {@code Product}, and the {@code B and()} of an inner class
- *       such as {@code Section<Builder>.Registry} returns {@code Builder}, through the enclosing class's arguments
- *       ({@link GenericType.Declared#outer});</li>
+ *   <li>the class's type variables from the receiver's type: {@code O build()} on HttpSecurity, which extends
+ *       {@code AbstractConfiguredSecurityBuilder<DefaultSecurityFilterChain, HttpSecurity>}, returns
+ *       {@code DefaultSecurityFilterChain}, and the {@code H and()} of an inner class such as
+ *       {@code ChannelSecurityConfigurer<HttpSecurity>.ChannelRequestMatcherRegistry} returns HttpSecurity, through the
+ *       enclosing class's arguments ({@link GenericType.Declared#outer});</li>
  *   <li>the method's own type variables from its arguments: a class literal for a {@code Class<C>} parameter
- *       ({@code get(Options.class)}), or a new object for a parameter declared as the variable itself.</li>
+ *       ({@code getSharedObject(AuthenticationManagerBuilder.class)}), or a new object for a parameter declared as the
+ *       variable itself.</li>
  * </ul>
  * A type variable nothing binds is erased, as the call's descriptor has it, and the type says so ({@link #erasedFrom}).
  *
  * @param type       the type: from a generic signature, or raw from a descriptor
  * @param erasedFrom the type variable the type was declared as, when nothing bound it: {@code type} is then its
- *                   erasure ({@code B} erased to {@code AbstractBuilder}); empty when the type is as declared
+ *                   erasure ({@code H} erased to {@code HttpSecurityBuilder}); empty when the type is as declared
  */
 public record StaticType(GenericType.Declared type, Optional<GenericType.Variable> erasedFrom) {
     public static final StaticType OBJECT = of(TypeName.OBJECT);
@@ -56,7 +58,7 @@ public record StaticType(GenericType.Declared type, Optional<GenericType.Variabl
         return erasedFrom.isPresent();
     }
 
-    /** {@code B erased to AbstractBuilder}, for a type nothing bound; empty otherwise. */
+    /** {@code H erased to HttpSecurityBuilder}, for a type nothing bound; empty otherwise. */
     public Optional<String> renderErasure() {
         return erasedFrom.map(variable -> variable.name() + " erased to " + type.name().simpleName());
     }
@@ -84,7 +86,8 @@ public record StaticType(GenericType.Declared type, Optional<GenericType.Variabl
 
     /**
      * The type of parameter {@code index} of the method a call names, its type variables bound as {@link #returnedBy}
-     * binds them: what {@code rules(..)} takes on a {@code Builder}, a {@code Consumer<Rules<Builder>.Registry>}.
+     * binds them: what {@code authorizeHttpRequests(..)} takes on HttpSecurity, a
+     * {@code Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry>}.
      */
     public static Optional<GenericType> parameterOf(CodeIndex index, MethodRef method, Optional<StaticType> receiver, List<?> args, int parameter) {
         Optional<MethodInfo> declared = index.hierarchy().resolve(method.owner(), method.key());
@@ -97,7 +100,7 @@ public record StaticType(GenericType.Declared type, Optional<GenericType.Variabl
 
     /**
      * The type of parameter {@code parameter} of the method a function implements, where the function is passed as
-     * {@code function}: the {@code T} of {@code Consumer<T>.accept(T)}, which is what a lambda's parameter is.
+     * {@code function}: the {@code T} of {@code Customizer<T>.customize(T)}, which is what a lambda's parameter is.
      * Empty when the function's interface or method can't be read, or the parameter's type is no class type.
      */
     public static Optional<GenericType.Declared> functionParameter(CodeIndex index, GenericType function, String method, int parameter) {

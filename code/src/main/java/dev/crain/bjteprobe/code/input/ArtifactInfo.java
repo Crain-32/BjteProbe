@@ -8,9 +8,9 @@ import java.util.regex.Pattern;
 
 /**
  * What an archive says about itself: its file name, its manifest's main attributes and named sections, and any
- * {@code pom.properties} it carries. Some jars carry no {@code pom.properties}; their manifests name and version
- * them. Some jars describe the APIs they embed in per-package sections: a jar that embeds an API may have
- * {@code Name: com/acme/api/} with that API's specification version.
+ * {@code pom.properties} it carries. Spring's own jars carry no {@code pom.properties}; their manifests name and
+ * version them. Some jars describe the APIs they embed in per-package sections: Tomcat's has
+ * {@code Name: jakarta/servlet/} with the Servlet specification version.
  */
 public record ArtifactInfo(String fileName, SortedMap<String, String> manifest,
         SortedMap<String, SortedMap<String, String>> manifestSections, List<PomCoordinates> poms) {
@@ -26,18 +26,18 @@ public record ArtifactInfo(String fileName, SortedMap<String, String> manifest,
         return Optional.ofNullable(manifest.get(attribute));
     }
 
-    /** An attribute of the manifest section {@code section}, such as {@code com/acme/api/}. */
+    /** An attribute of the manifest section {@code name}, such as {@code jakarta/servlet/}. */
     public Optional<String> manifest(String section, String attribute) {
         return Optional.ofNullable(manifestSections.get(section)).map(attributes -> attributes.get(attribute));
     }
 
-    /** {@code acme-lib-1.4.2.jar} → {@code acme-lib}; empty when the name has no version. */
+    /** {@code spring-core-5.3.31.jar} → {@code spring-core}; empty when the name has no version. */
     public Optional<String> nameFromFile() {
         Matcher matcher = NAME_VERSION.matcher(fileName);
         return matcher.matches() ? Optional.of(matcher.group(1)) : Optional.empty();
     }
 
-    /** {@code acme-lib-1.4.2.jar} → {@code 1.4.2}; empty when the name has no version. */
+    /** {@code spring-core-5.3.31.jar} → {@code 5.3.31}; empty when the name has no version. */
     public Optional<String> versionFromFile() {
         Matcher matcher = NAME_VERSION.matcher(fileName);
         return matcher.matches() ? Optional.of(matcher.group(2)) : Optional.empty();

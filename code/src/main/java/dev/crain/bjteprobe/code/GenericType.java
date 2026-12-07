@@ -55,7 +55,6 @@ public sealed interface GenericType
         }
     }
 
-    /** A type variable, by name: {@code T}. */
     record Variable(String name) implements GenericType {
         @Override
         public String render() {
@@ -70,7 +69,6 @@ public sealed interface GenericType
 
     /** {@code ?}, {@code ? extends B} or {@code ? super B}. */
     record Wildcard(Bound bound, Optional<GenericType> type) implements GenericType {
-        /** Which bound a wildcard has. */
         public enum Bound { UNBOUNDED, EXTENDS, SUPER }
 
         @Override
@@ -88,7 +86,6 @@ public sealed interface GenericType
         }
     }
 
-    /** An array of a generic type: {@code T[]}, {@code List<String>[]}. */
     record ArrayOf(GenericType component) implements GenericType {
         @Override
         public String render() {
@@ -101,7 +98,6 @@ public sealed interface GenericType
         }
     }
 
-    /** A primitive type. */
     record Primitive(JvmType.Primitive type) implements GenericType {
         @Override
         public String render() {

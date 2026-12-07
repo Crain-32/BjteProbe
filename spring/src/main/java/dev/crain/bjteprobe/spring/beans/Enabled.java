@@ -45,16 +45,11 @@ import java.util.TreeSet;
  *       property the files don't set leaves the deduction to decide, with no assumption (defaults decide unless a
  *       declaration overrides them). UNKNOWN while the profiles that could set it are undecided, when its value isn't a
  *       type, or when the scan has no deduction (no Boot body for its version).</li>
- *   <li>{@code @ConditionalOnBooleanProperty} (Boot 3.5): as {@code @ConditionalOnProperty} with the boolean
- *       {@code havingValue} (true unless written) as the value required. A repeated {@code @ConditionalOnProperty} is
- *       a condition each time it is written.</li>
- *   <li>{@code @ConditionalOnNotWebApplication}: the web application type, read as above, is NONE.</li>
  *   <li>{@code @ConditionalOnClass}: TRUE where the statement assumes every class it names is an auto-configuration
  *       Boot applies ({@code autoconfigured(..)}), so it is there: by its binary name, or by its simple name where the
  *       scan has the class; UNKNOWN otherwise, as any other.</li>
  *   <li>Any other condition, a bare {@code @Conditional(X.class)} included, depends on the running application:
  *       UNKNOWN.</li>
- *   <li>An annotation that can't be read through ({@link Condition#readable()} false) may be a condition: UNKNOWN.</li>
  * </ul>
  *
  * A bean of one of the application's auto-configurations (the class Boot registers, or a {@code @Bean} method it
@@ -88,37 +83,17 @@ public final class Enabled {
         ConfigView view = ConfigView.of(facts, assumptions);
         String type = condition.annotation().binaryName();
         String name = "@" + condition.annotation().simpleName();
-        if (!condition.readable()) {
-            return Fact.of(Tri.UNKNOWN, new Evidence(name + " can't be read through: its class isn't in the scan, whose libraries are "
-                    + "incomplete, so it may be a condition", at));
-        }
         if (names(facts.scan(), SpringFramework.PROFILE).contains(type)) {
             List<String> expressions = strings(condition.attributes(), "value");
             String written = name + expressions.stream().map(expression -> '"' + expression + '"')
                     .collect(java.util.stream.Collectors.joining(", ", "(", ")"));
-            if (expressions.isEmpty()) {
-                // Profiles.of refuses it: the application doesn't start (StartupRefused), so the bean is never defined.
-                return Fact.of(Tri.FALSE, new Evidence(written + " names no profile expression, which Spring refuses at startup", at));
-            }
             return view.profilesMatch(expressions, written, at);
         }
         if (names(facts.scan(), SpringBoot.CONDITIONAL_ON_PROPERTY).contains(type)) {
             return onProperty(condition.attributes(), at, view);
         }
-        if (names(facts.scan(), SpringBoot.CONDITIONAL_ON_BOOLEAN_PROPERTY).contains(type)) {
-            // OnPropertyCondition with the boolean as the value required (true unless written), matched ignoring case.
-            Map<String, AnnotationValue> attributes = new java.util.HashMap<>(condition.attributes());
-            boolean having = !(attributes.get("havingValue") instanceof AnnotationValue.Prim(Boolean flag)) || flag;
-            attributes.put("havingValue", new AnnotationValue.Str(String.valueOf(having)));
-            return onProperty(attributes, at, view);
-        }
         if (names(facts.scan(), SpringBoot.CONDITIONAL_ON_WEB_APPLICATION).contains(type)) {
-            // The attribute defaults to ANY; javac writes no default into the class file, so a missing one is that.
-            String wanted = condition.attributes().get("type") instanceof AnnotationValue.EnumConst constant ? constant.name() : "ANY";
-            return onWebApplication(wanted, "@ConditionalOnWebApplication(type=" + wanted + ")", at, facts, view);
-        }
-        if (names(facts.scan(), SpringBoot.CONDITIONAL_ON_NOT_WEB_APPLICATION).contains(type)) {
-            return onWebApplication("NONE", "@ConditionalOnNotWebApplication", at, facts, view);
+            return onWebApplication(condition.attributes(), at, facts, view);
         }
         if (names(facts.scan(), SpringBoot.CONDITIONAL_ON_EXPRESSION).contains(type)) {
             // The attribute defaults to "true"; javac writes no default into the class file, so a missing one is that.
@@ -233,8 +208,10 @@ public final class Enabled {
      * for REACTIVE) hold wherever the deduction gives that type. Where the property declares a type whose classes aren't
      * there, those class checks aren't read: the outcome is the type's alone.
      */
-    /** Boot's OnWebApplicationCondition: {@code wanted} is ANY, SERVLET, REACTIVE, or NONE for a non-web application. */
-    private static Fact<Tri> onWebApplication(String wanted, String written, Location at, FactAccess facts, ConfigView view) {
+    private static Fact<Tri> onWebApplication(Map<String, AnnotationValue> attributes, Location at, FactAccess facts, ConfigView view) {
+        // The attribute defaults to ANY; javac writes no default into the class file, so a missing one is that.
+        String wanted = attributes.get("type") instanceof AnnotationValue.EnumConst constant ? constant.name() : "ANY";
+        String written = "@ConditionalOnWebApplication(type=" + wanted + ")";
         String key = String.join(", ", facts.scan().vocabulary().resolve(SpringBoot.WEB_APPLICATION_TYPE_PROPERTY).names());
         Fact<Optional<String>> declared = view.valueOrDefault(key);
         if (declared.truth() != Tri.TRUE) {
@@ -273,12 +250,11 @@ public final class Enabled {
         return switch (wanted) {
             case "SERVLET" -> type == WebApplicationType.SERVLET;
             case "REACTIVE" -> type == WebApplicationType.REACTIVE;
-            case "NONE" -> type == WebApplicationType.NONE;
             default -> type != WebApplicationType.NONE;
         };
     }
 
-    static List<String> strings(Map<String, AnnotationValue> attributes, String attribute) {
+    private static List<String> strings(Map<String, AnnotationValue> attributes, String attribute) {
         AnnotationValue value = attributes.get(attribute);
         List<AnnotationValue> values = value instanceof AnnotationValue.Arr array ? array.values() : value == null ? List.of() : List.of(value);
         return values.stream().filter(AnnotationValue.Str.class::isInstance).map(item -> ((AnnotationValue.Str) item).value()).toList();

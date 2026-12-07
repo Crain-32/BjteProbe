@@ -74,7 +74,7 @@ where b.class has @Controller
 select b.name, b.source
 ```
 ```
--- 23 rows, complete: b.name | b.source
+-- 20 rows, complete: b.name | b.source
 "anyMethodController" | fixture.handlers.AnyMethodController
 "bindingController" | fixture.handlers.BindingController
 "catalogController" | fixture.handlers.CatalogController
@@ -99,12 +99,10 @@ echo 'from requestMatcherDefault d select d.kind, d.reason' \
 == boot-3.5 ==
 -- 1 row, complete: d.kind | d.reason
 MVC | "assumed: Boot's single DispatcherServlet at / (no servlet path, servlet registration or PathPatternRequestMatcher.Builder bean is declared)"
-    because assumed: Boot's single DispatcherServlet at / (no servlet path, servlet registration or PathPatternRequestMatcher.Builder bean is declared) @ o.s.s.c.a.w.AbstractRequestMatcherRegistry#requestMatchers
 
 == boot-4.2 ==
 -- 1 row, complete: d.kind | d.reason
 PATH_PATTERN | "Security 7 builds a PathPatternRequestMatcher for every pattern"
-    because Security 7 builds a PathPatternRequestMatcher for every pattern @ o.s.s.c.a.w.AbstractRequestMatcherRegistry#getRequestMatcherBuilder
 ```
 
 Security 5.7 (Boot 2.7) has no `requestMatchers(String...)`, so there is no row.
@@ -165,11 +163,9 @@ with flowDepth 32 {
 ```
 -- 1 row, complete, under flowDepth 16: flow
 fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
-    because Leaf.salary read from Chain#hop12()@Chain#hop11@L55 in Chain#start @ f.l.Chain#start
 
 -- 1 row, complete, under flowDepth 32: flow
 fixture.lineage.Chain#hop12(fixture.lineage.PayEntry) -> fixture.lineage.Chain#start(fixture.lineage.PayEntry) at return.salary DIRECT
-    because Leaf.salary read from Chain#hop12()@Chain#hop11@L55 in Chain#start @ f.l.Chain#start
 ```
 
 `with` scopes settings such as `flowDepth` to a block; `--with` sets them for every statement.
@@ -286,8 +282,7 @@ diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads
 ```
 
 The result is partial because `trace` as a whole is: another chain in the scan reads past a call the grammar doesn't know.
-A read narrowed to one chain's steps (`s.root == c.root`) is as complete as that chain, but `s` is read once for every row of `c`, including the rows the where clause drops, and each of those reads counts.
-So narrow `c` to the rows you want in its own source (a definition such as `chainRoots()` below, or a subquery), or narrow `s` by grammar too, as above; see [Partitions and completeness](query-language.md#partitions-and-completeness).
+A query that narrows to one chain's steps (`s.root == c.root`) is as complete as that chain.
 
 ### Chains
 
@@ -313,7 +308,6 @@ bprobe --sources build/boot-4.2.classpath --path spring/src/test/resources/queri
 …
 "dispatch" | TRUE | 2147483647 | TRUE  [UNKNOWN]
     because no @Order, @Priority or Ordered: Spring's default, Ordered.LOWEST_PRECEDENCE @ …
-    …
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
 …
 "apiChain" | FALSE | 1 | TRUE
@@ -329,7 +323,7 @@ Two chains of equal order from different classes have an UNKNOWN place: Spring's
 The reactive chains are listed but FALSE: Boot runs this application as a servlet one.
 
 The same definitions work on Security 5.x adapters.
-On the Boot 2.7 fixture, and on 4.2, which has no adapters:
+On the Boot 2.7 fixture:
 
 ```
 import def chainRoots, chainOf from "security-rules.query"
@@ -346,8 +340,6 @@ select b.name, enabled(b), c.method
 
 == boot-4.2 ==
 -- 0 rows, complete: b.name | enabled(b) | c.method
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: …
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; …
 ```
 
 ### Rules
@@ -370,12 +362,10 @@ orderedBy m.index
 "Match" | UNKNOWN | ["/public/**"] | "permitAll" | []
 "Match" | "POST" | ["/admin/**"] | "hasRole" | ["ADMIN"]
 "AnyRequest" | UNKNOWN | UNKNOWN | "authenticated" | []
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: …
-diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; …
 ```
 
 A matcher with no HTTP method has no `httpMethod`, which prints `UNKNOWN`.
-Attributes such as `matcherKind` or `rule` belong to some steps only, so the checker asks you to narrow a step to its grammar first (`r.grammar == "httpSecurity"`); without that you get `NEEDS_NARROWING`, as in [Diagnostics](#diagnostics).
+Attributes such as `matcherKind` or `rule` belong to some steps only, so the checker asks you to narrow a step first (`r.grammar == "httpSecurity"`, or `r.kind == "Access"`); without that you get `NEEDS_NARROWING`, as in [Diagnostics](#diagnostics).
 
 ### Findings
 
@@ -411,12 +401,11 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b) then order(b), registere
 "httpSecurity" | "openChain" | TRUE | "permitAll" | TRUE
 "httpSecurity" | "closedChain" | TRUE | "denyAll" | TRUE
 "httpSecurity" | "reportsAgainChain" | TRUE | "permitAll" | TRUE
-diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: …
 diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: …
 …
 ```
 
-Rules after `anyRequest()`, which Security refuses at startup in every version ("Can't configure requestMatchers after anyRequest"), so the chain's `trace` has a `STARTUP_REFUSED` error too:
+Rules after `anyRequest()`, which never decide anything:
 
 ```
 from chainRoots() c, chainOf(c.method) b, trace a, trace m
@@ -429,7 +418,6 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 ```
 -- 1 row, complete: c.grammar | b.name | enabled(b) | m.matcherKind | m.httpMethod | m.patterns | m.request
 "httpSecurity" | "openChain" | TRUE | REQUEST | UNKNOWN | ["/open/admin/**"] | /open/admin/** (PATH_PATTERN)
-diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: …
 diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: …
 ```
 
@@ -516,12 +504,11 @@ The last column is TRUE when that rule decides every request of the endpoint; an
 The controller's third endpoint, `GET /status`, has no row: `ignoring()` takes it.
 Conditions go first in the `where` clause where they are cheap and drop most rows; `and` stops at its first FALSE.
 
-The file has the other endpoint questions as ready-made statements: endpoints `ignoring()` reaches, endpoints no chain handles, endpoints open to anonymous requests (every deciding rule `permitAll`, and requests no rule matches let through, which `unmatchedRequest` decides by version), and rules no endpoint reaches.
+The file has the other endpoint questions as ready-made statements: endpoints `ignoring()` reaches, endpoints no chain handles, endpoints only `permitAll` reaches, and rules no endpoint reaches.
 Where a request can't be settled, the answer says why.
 An endpoint whose path has a placeholder the files don't fix:
 
 ```
-import def ignoredSome, ignoredAll from "security-endpoints.query"
 from handler h
 where h.stack == "SERVLET" and ignoredSome(h.request)
 select h.method, h.request, ignoredAll(h.request)
@@ -530,15 +517,11 @@ orderedBy h.method
 ```
 -- 6 rows, complete: h.method | h.request | ignoredAll(h.request)
 fixture.annotations.ConventionController#status() | GET,HEAD /status (PATH_PATTERN) | FALSE
-…
 fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTERN) | UNKNOWN  [UNKNOWN]
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET /ignored-union/status (PATH_PATTERN); …; GET /status (PATH_PATTERN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
-    …
 …
 fixture.handlers.SecuredPathsController#status() | GET,HEAD /status (PATH_PATTERN) | FALSE
 fixture.security.ignoredunion.IgnoredUnionController#status() | GET,HEAD /ignored-union/status (PATH_PATTERN) | TRUE
-diagnostic INFO STOPPED_AT_MATCH: ignoredAll's exists stopped at its first TRUE row: …
-…
 ```
 
 `ignoring()` matches `GET /status` only, so the `HEAD /status` the mapping also answers still goes to the chains: `ignoredAll` is FALSE.
@@ -585,11 +568,10 @@ select f.start, f.end, f.kind
 ```
 -- 4 rows, complete, under flowDepth 16: f.start | f.end | f.kind
 fixture.proxies.OrderController#search(java.lang.String) | fixture.proxies.OrderController#search(java.lang.String) | "DERIVED"
-    …
-…
 fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | fixture.proxies.AuditPort#record(java.lang.String) | "DERIVED"  [UNKNOWN]
     …
     because a functional handler isn't invoked through argument resolvers: … handles a route, and Spring passes it the request as it is @ …
+…
 ```
 
 Flow follows calls the way Spring dispatches them: through proxies, to the bean Spring injects, and to each candidate of an ambiguous injection.
@@ -624,7 +606,7 @@ bprobe --sources build/boot-4.2.classpath --with 'domain spring' --assume 'confi
 
 - `profiles("a", "b")`: exactly these profiles are active.
 - `config closed`: the scanned config files are the whole configuration.
-  A property they don't set is missing, and if they activate no profile, the default profiles apply (`spring.profiles.default`, else `default`).
+  A property they don't set is missing, and if they activate no profile, `default` is active.
 - `autoconfigured("X")` / `notAutoconfigured("X")`: Boot applies, or doesn't apply, the auto-configuration `X`.
 - `version("spring-boot", "3.0.0")`: read the scan as if that version ran.
   Strategies change; the classes stay the scanned ones, and the result warns `HYPOTHETICAL_VERSION`.

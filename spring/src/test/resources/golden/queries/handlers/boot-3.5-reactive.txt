@@ -1,16 +1,12 @@
 from handler h
 select h.kind, h.stack, h.httpMethods, h.patterns, h.request, h.method, h.consumes, h.produces, h.params, h.headers, h.version
 orderedBy h.method
--- 25 rows, complete: h.kind | h.stack | h.httpMethods | h.patterns | h.request | h.method | h.consumes | h.produces | h.params | h.headers | h.version
+-- 18 rows, complete: h.kind | h.stack | h.httpMethods | h.patterns | h.request | h.method | h.consumes | h.produces | h.params | h.headers | h.version
 ANNOTATED | REACTIVE | ["GET"] | ["/rx/greetings"] | GET,HEAD /rx/greetings (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#all() | [] | [] | [] | [] | ""
 ANNOTATED | REACTIVE | ["POST"] | ["/rx/greetings"] | POST /rx/greetings (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) | [] | [] | [] | [] | ""
 ANNOTATED | REACTIVE | ["DELETE"] | ["/rx/greetings/{name}"] | DELETE /rx/greetings/{name} (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | [] | [] | [] | [] | ""
 ANNOTATED | REACTIVE | ["GET"] | ["/rx/greetings/{name}"] | GET,HEAD /rx/greetings/{name} (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | [] | [] | [] | [] | ""
-ANNOTATED | REACTIVE | ["GET"] | ["/rx/greetings/object"] | GET,HEAD /rx/greetings/object (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#object() | [] | [] | [] | [] | ""
-ANNOTATED | REACTIVE | ["POST"] | ["/rx/greetings/reason"] | POST /rx/greetings/reason (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#reason() | [] | [] | [] | [] | ""
 ANNOTATED | REACTIVE | ["GET"] | ["/rx/greetings/trace"] | GET,HEAD /rx/greetings/trace (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | [] | [] | [] | [] | ""
-ANNOTATED | REACTIVE | ["GET"] | ["/rx/greetings/zones"] | GET,HEAD /rx/greetings/zones (PATH_PATTERN) | fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | [] | [] | [] | [] | ""
-ANNOTATED | REACTIVE | ["GET"] | ["/rx/hidden"] | GET,HEAD /rx/hidden (PATH_PATTERN) | fixture.webflux.ReactiveHiddenBase#hidden() | [] | [] | [] | [] | ""
 ANNOTATED | REACTIVE | ["GET"] | ["", "/"] | GET,HEAD , / (PATH_PATTERN) | fixture.webflux.ReactivePageController#home() | [] | [] | [] | [] | ""
 ANNOTATED | REACTIVE | ["GET"] | ["/rx/page"] | GET,HEAD /rx/page (PATH_PATTERN) | fixture.webflux.ReactivePageController#page() | [] | [] | [] | [] | ""
 ANNOTATED | REACTIVE | ["GET"] | ["/rx/view"] | GET,HEAD /rx/view (PATH_PATTERN) | fixture.webflux.ReactivePageController#view() | [] | [] | [] | [] | ""
@@ -23,12 +19,6 @@ FUNCTIONAL | REACTIVE | ["DELETE"] | ["/rx-items/{id}"] | DELETE /rx-items/{id} 
     because ROUTER.andRoute(RequestPredicates#DELETE("/rx-items/{id}").RequestPredicate#and(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}).RequestPredicate#negate()), fn ReactiveOrderHandler#create(p0(orders))) => Route(DELETE("/rx-items/{id}").and(accept(MediaType.TEXT_PLAIN).negate()), ReactiveOrderHandler::create) @ f.w.r.ReactiveRouterConfig#reactiveStaticRoutes:40
 FUNCTIONAL | REACTIVE | ["GET"] | ["/rx-orders/{id}"] | GET /rx-orders/{id} (PATH_PATTERN) | fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | [] | [] | [] | [] | ""
     because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
-FUNCTIONAL | REACTIVE | ["GET"] | ["/rx-chained/built"] | GET /rx-chained/built (PATH_PATTERN) | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | [] | [] | [] | [] | ""
-    because BUILDER.GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/built"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:47
-FUNCTIONAL | REACTIVE | ["GET"] | ["/rx-chained/and-route"] | GET /rx-chained/and-route (PATH_PATTERN) | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | [] | [] | [] | [] | ""
-    because ROUTER.andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/and-route"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:49
-FUNCTIONAL | REACTIVE | ["GET"] | ["/rx-chained/nest/{*rest}"] | GET /rx-chained/nest/{*rest} (PATH_PATTERN) | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | [] | [] | [] | [] | ""
-    because ROUTER <- route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/{*rest}"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:50
 FUNCTIONAL | REACTIVE | ["GET"] | ["/rx-orders-json"] | GET /rx-orders-json (PATH_PATTERN) | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | [] | ["application/json"] | [] | [] | ""
     because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1:31
 FUNCTIONAL | REACTIVE | ["GET"] | ["/rx-static/items"] | GET /rx-static/items (PATH_PATTERN) | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | [] | [] | [] | [] | ""
@@ -42,8 +32,7 @@ from handler h
 where h.kind == "ANNOTATED" and (h.mappingMethod != h.method or h.method.owner != h.type)
 select h.type, h.method, h.mappingMethod, h.source
 orderedBy h.method
--- 1 row, complete: h.type | h.method | h.mappingMethod | h.source
-fixture.webflux.ReactiveHiddenController | fixture.webflux.ReactiveHiddenBase#hidden() | fixture.webflux.ReactiveHiddenBase#hidden() | fixture.webflux.ReactiveHiddenBase#hidden()Lreactor/core/publisher/Mono;
+-- 0 rows, complete: h.type | h.method | h.mappingMethod | h.source
 
 from handlerDetection d
 select d.stack, d.annotation, d.reason, d.source
@@ -60,16 +49,11 @@ from handler h
 where enabled(h.bean)
 select h.bean.name, count()
 groupedBy h.bean.name
--- 8 rows, complete: h.bean.name | count()
-"reactiveGreetingController" | 8
-"reactiveHiddenController" | 1
+-- 6 rows, complete: h.bean.name | count()
+"reactiveGreetingController" | 5
 "reactivePageController" | 3
 "reactiveSlashController" | 2
 "reactiveStockController" | 1
-"reactiveChainedRoutes" | 3
-    because BUILDER.GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/built"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:47
-    because ROUTER.andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/and-route"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:49
-    because ROUTER <- route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/{*rest}"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:50
 "reactiveOrderRoutes" | 4
     because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
     because BUILDER.POST(fn ReactiveOrderHandler#create(p0(orders))) => Route(method(POST), ReactiveOrderHandler::create) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:29
@@ -105,19 +89,15 @@ assuming profiles("default"), config closed
 from handler a, handler b
 where a.method != b.method and a.type == b.type and a.request.exact and b.request.exact and overlaps(a.request, b.request)
 select a.method, b.method, covers(a.request, b.request), covers(b.request, a.request)
--- 6 rows, complete: a.method | b.method | covers(a.request, b.request) | covers(b.request, a.request)
+-- 2 rows, complete: a.method | b.method | covers(a.request, b.request) | covers(b.request, a.request)
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | TRUE | FALSE
-fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | TRUE | FALSE
-fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | fixture.webflux.ReactiveGreetingController#object() | TRUE | FALSE
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | FALSE | TRUE
-fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | FALSE | TRUE
-fixture.webflux.ReactiveGreetingController#object() | fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | FALSE | TRUE
 
 from handler h, h.method.parameters p
 where h.kind == "ANNOTATED"
 select h.method, p.index, p.type, p.nameSource, binding(p)
 orderedBy h.method, p.index
--- 8 rows, complete: h.method | p.index | p.type | p.nameSource | binding(p)
+-- 6 rows, complete: h.method | p.index | p.type | p.nameSource | binding(p)
 fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) | 0 | reactor.core.publisher.Mono | METHOD_PARAMETERS | REQUEST_BODY
     because fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) param 0 has @RequestBody: REQUEST_BODY @ f.w.ReactiveGreetingController#create
 fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | 0 | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
@@ -130,17 +110,12 @@ fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.
     because fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) param 1 has @RequestHeader: REQUEST_HEADER @ f.w.ReactiveGreetingController#trace
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | 2 | java.lang.String | METHOD_PARAMETERS | COOKIE
     because fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) param 2 has @CookieValue: COOKIE @ f.w.ReactiveGreetingController#trace
-fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | 0 | java.time.ZoneOffset | METHOD_PARAMETERS | REQUEST_PARAM
-    because ZoneOffset is a simple value type: ClassUtils.isSimpleValueType lists it from 6.1.0 (not in 6.0.23's BeanUtils) @ o.s.u.ClassUtils#isSimpleValueType
-    because fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) param 0 is a ZoneOffset, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ f.w.ReactiveGreetingController#zones
-fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | 1 | java.time.ZoneId | METHOD_PARAMETERS | REQUEST
-    because fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) param 1 is a ZoneId: REQUEST (ServerWebExchangeMethodArgumentResolver) @ f.w.ReactiveGreetingController#zones
 
 from handler h
 where h.kind == "ANNOTATED" and writesBody(h)
 select h.method, responseType(h)
 orderedBy h.method
--- 13 rows, complete: h.method | responseType(h)
+-- 9 rows, complete: h.method | responseType(h)
 fixture.webflux.ReactiveGreetingController#all() | fixture.webflux.Greeting
     because reactor.core.publisher.Flux<fixture.webflux.Greeting> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
     because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#all
@@ -150,21 +125,9 @@ fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) |
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | fixture.webflux.Greeting
     because reactor.core.publisher.Mono<fixture.webflux.Greeting> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
     because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#greet
-fixture.webflux.ReactiveGreetingController#object() | UNKNOWN  [UNKNOWN]
-    because fixture.webflux.ReactiveGreetingController#object() is declared to return Object: Spring picks the return value handler from the returned value's class, which may be HttpEntity, ProblemDetail, ErrorResponse, HttpHeaders, Publisher, CompletionStage, Optional or another @ o.s.w.r.r.m.a.ResponseEntityResultHandler#supports
-    because the value fixture.webflux.ReactiveGreetingController#object() returns decides whether it is the body, and of what type @ f.w.ReactiveGreetingController#object
-fixture.webflux.ReactiveGreetingController#reason() | fixture.webflux.Greeting
-    because reactor.core.publisher.Mono<fixture.webflux.Greeting> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
-    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#reason
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | java.lang.String
     because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
     because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#trace
-fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | java.lang.String
-    because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
-    because ReactiveGreetingController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveGreetingController#zones
-fixture.webflux.ReactiveHiddenBase#hidden() | java.lang.String
-    because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
-    because ReactiveHiddenController has @ResponseBody (through @RestController): the return value is the body @ f.w.ReactiveHiddenBase#hidden
 fixture.webflux.ReactivePageController#home() | java.lang.String
     because reactor.core.publisher.Mono<java.lang.String> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
     because fixture.webflux.ReactivePageController#home() has @ResponseBody: the return value is the body @ f.w.ReactivePageController#home
@@ -183,13 +146,10 @@ from handler h
 where h.kind == "ANNOTATED" and not writesBody(h)
 select h.method, writesBody(h)
 orderedBy h.method
--- 3 rows, complete: h.method | writesBody(h)
+-- 2 rows, complete: h.method | writesBody(h)
 fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | FALSE
     because reactor.core.publisher.Mono<java.lang.Void> is a Publisher: REACTIVE (ReactiveAdapterRegistry adapts it) @ o.s.c.ReactiveAdapterRegistry#new
     because fixture.webflux.ReactiveGreetingController#delete(java.lang.String) completes with Void: no body @ f.w.ReactiveGreetingController#delete
-fixture.webflux.ReactiveGreetingController#object() | UNKNOWN  [UNKNOWN]
-    because fixture.webflux.ReactiveGreetingController#object() is declared to return Object: Spring picks the return value handler from the returned value's class, which may be HttpEntity, ProblemDetail, ErrorResponse, HttpHeaders, Publisher, CompletionStage, Optional or another @ o.s.w.r.r.m.a.ResponseEntityResultHandler#supports
-    because the value fixture.webflux.ReactiveGreetingController#object() returns decides whether it is the body, and of what type @ f.w.ReactiveGreetingController#object
 fixture.webflux.ReactivePageController#view() | FALSE
     because fixture.webflux.ReactivePageController#view() has no @ResponseBody, nor has ReactivePageController: the return value is a view or a model attribute @ f.w.ReactivePageController#view
 
@@ -197,19 +157,13 @@ from handler h
 where h.kind == "FUNCTIONAL"
 select h.bean.name, h.method, h.type, h.mappingMethod, h.source
 orderedBy h.source
--- 10 rows, complete: h.bean.name | h.method | h.type | h.mappingMethod | h.source
+-- 7 rows, complete: h.bean.name | h.method | h.type | h.mappingMethod | h.source
 "reactiveOrderRoutes" | fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler | fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:28@14
     because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
 "reactiveOrderRoutes" | fixture.webflux.routers.ReactiveOrderHandler#create(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler | fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:29@30
     because BUILDER.POST(fn ReactiveOrderHandler#create(p0(orders))) => Route(method(POST), ReactiveOrderHandler::create) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:29
 "reactiveOrderRoutes" | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler | fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1(Lfixture/webflux/routers/ReactiveOrderHandler;Lorg/springframework/web/reactive/function/server/RouterFunctions$Builder;)V:31@14
     because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1:31
-"reactiveChainedRoutes" | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler | fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:47@16
-    because BUILDER.GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/built"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:47
-"reactiveChainedRoutes" | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler | fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:49@42
-    because ROUTER.andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/and-route"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:49
-"reactiveChainedRoutes" | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler | fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:50@68
-    because ROUTER <- route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/{*rest}"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:50
 "reactiveOrderRoutes" | fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveRouterConfig | fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#reactiveOrderRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:32@47
     because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ f.w.r.ReactiveRouterConfig#reactiveOrderRoutes:32
 "reactiveStaticRoutes" | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | fixture.webflux.routers.ReactiveOrderHandler | fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(fixture.webflux.routers.ReactiveOrderHandler) | fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;:38@21
@@ -223,19 +177,13 @@ from handler h, trace s
 where h.kind == "FUNCTIONAL" and (s.grammar == "webMvcFn" or s.grammar == "webFluxFn") and s.location == h.source
 select h.patterns, s.grammar, s.kind, s.predicate, s.patterns, s.httpMethods, s.handler
 orderedBy h.source
--- 10 rows, complete: h.patterns | s.grammar | s.kind | s.predicate | s.patterns | s.httpMethods | s.handler
+-- 7 rows, complete: h.patterns | s.grammar | s.kind | s.predicate | s.patterns | s.httpMethods | s.handler
 ["/rx-orders/{id}"] | "webFluxFn" | "Route" | "GET(\"/{id}\")" | ["/{id}"] | ["GET"] | fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest)
     because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
 ["/rx-orders/**"] | "webFluxFn" | "Route" | "method(POST)" | [] | ["POST"] | fixture.webflux.routers.ReactiveOrderHandler#create(org.springframework.web.reactive.function.server.ServerRequest)
     because BUILDER.POST(fn ReactiveOrderHandler#create(p0(orders))) => Route(method(POST), ReactiveOrderHandler::create) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:29
 ["/rx-orders-json"] | "webFluxFn" | "Route" | "GET(\"/rx-orders-json\")" | ["/rx-orders-json"] | ["GET"] | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest)
     because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1:31
-["/rx-chained/built"] | "webFluxFn" | "Route" | "GET(\"/rx-chained/built\")" | ["/rx-chained/built"] | ["GET"] | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest)
-    because BUILDER.GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/built"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:47
-["/rx-chained/and-route"] | "webFluxFn" | "Route" | "GET(\"/rx-chained/and-route\")" | ["/rx-chained/and-route"] | ["GET"] | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest)
-    because ROUTER.andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/and-route"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:49
-["/rx-chained/nest/{*rest}"] | "webFluxFn" | "Route" | "GET(\"/{*rest}\")" | ["/{*rest}"] | ["GET"] | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest)
-    because ROUTER <- route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/{*rest}"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:50
 ["/rx-ping"] | "webFluxFn" | "Route" | "GET(\"/rx-ping\")" | ["/rx-ping"] | ["GET"] | fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest)
     because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ f.w.r.ReactiveRouterConfig#reactiveOrderRoutes:32
 ["/rx-static/items"] | "webFluxFn" | "Route" | "GET(\"/items\")" | ["/items"] | ["GET"] | fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest)
@@ -265,16 +213,7 @@ select s.method, s.patterns, h.request, h.method
 from handler h
 where h.kind == "FUNCTIONAL"
 select h.method, writesBody(h), responseType(h)
--- 10 rows, complete: h.method | writesBody(h) | responseType(h)
-fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
-    because BUILDER.GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/built"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:47
-    because fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.w.r.ReactiveOrderHandler#list
-fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
-    because ROUTER.andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/and-route"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:49
-    because fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.w.r.ReactiveOrderHandler#list
-fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
-    because ROUTER <- route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/{*rest}"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:50
-    because fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.w.r.ReactiveOrderHandler#list
+-- 7 rows, complete: h.method | writesBody(h) | responseType(h)
 fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
     because fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.w.r.ReactiveOrderHandler#get

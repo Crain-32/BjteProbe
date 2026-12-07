@@ -28,8 +28,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -171,7 +169,11 @@ class CancellationTest {
      *
      * <p>The worker marks itself finished only after {@code run} has returned, so an interrupt can still come in
      * between: after the call's last check site, when the call is over. Such an interrupt is the test's, not one the
-     * call left, so it is told apart by time (sent after the worker saw {@code run} return) and cleared.
+     * call left. It is told apart by what the call did, not by when: the worker reads its interrupt, and whether the
+     * test sent one, under the lock as it marks itself finished, so none is sent after. A call that returned an answer
+     * passed its last check site ({@link Evaluator#run} checks once more before it returns) with no interrupt pending,
+     * so one left then came after it, and is cleared. One left after a {@link Cancellation.Cancelled} (the test sends
+     * at most one, which the cancel consumes), or one the test never sent, is the call's.
      */
     @Test
     void theInterruptNeverOutlivesTheCall() throws Exception {
@@ -179,22 +181,21 @@ class CancellationTest {
         Scan scan = fresh().scan();
         pool = Executors.newSingleThreadExecutor();
         Object lock = new Object();
+        // Guarded by lock: whether the worker is inside run, and whether the test interrupted it there this round.
         boolean[] inside = new boolean[1];
+        boolean[] sent = new boolean[1];
         AtomicReference<Thread> worker = new AtomicReference<>();
-        AtomicLong returnedAt = new AtomicLong();
-        AtomicLong interruptedAt = new AtomicLong();
-        AtomicBoolean interruptSent = new AtomicBoolean();
         Random random = new Random(22);
         int cancelled = 0;
         int completed = 0;
         for (int round = 0; round < 30; round++) {
             Evaluator evaluator = Evaluator.of(scan);
             Plan.Statement statement = statement(scan, ALL_TARGETS);
-            interruptSent.set(false);
             Future<Object> future = pool.submit(() -> {
                 worker.set(Thread.currentThread());
                 synchronized (lock) {
                     inside[0] = true;
+                    sent[0] = false;
                 }
                 Object outcome;
                 try {
@@ -202,26 +203,33 @@ class CancellationTest {
                 } catch (Cancellation.Cancelled stopped) {
                     outcome = stopped;
                 }
-                returnedAt.set(System.nanoTime());
+                boolean left;
+                boolean interrupted;
                 synchronized (lock) {
                     inside[0] = false;
+                    // None comes after this: the test interrupts only while inside, holding the lock.
+                    left = Thread.interrupted();
+                    interrupted = sent[0];
                 }
-                if (Thread.interrupted() && !(interruptSent.get() && interruptedAt.get() - returnedAt.get() >= 0)) {
-                    // Not sent after run returned, and still set: the call left it.
+                if (outcome instanceof Cancellation.Cancelled && !interrupted) {
+                    return "cancelled with no interrupt";
+                }
+                if (left && !(interrupted && outcome instanceof Result)) {
+                    // Set after a cancel (only one interrupt is sent), or never sent: the call left it.
                     return "interrupt left";
                 }
+                // One left after an answer came after the call's last check site: the test's own, cleared above.
                 return outcome instanceof Result result ? result.render() : outcome;
             });
             Thread.sleep(random.nextInt(round < 10 ? 3 : 60));
             synchronized (lock) {
                 if (inside[0]) {
-                    interruptedAt.set(System.nanoTime());
-                    interruptSent.set(true);
+                    sent[0] = true;
                     worker.get().interrupt();
                 }
             }
             Object outcome = future.get(2, TimeUnit.MINUTES);
-            assertThat(outcome).isNotEqualTo("interrupt left");
+            assertThat(outcome).isNotEqualTo("interrupt left").isNotEqualTo("cancelled with no interrupt");
             if (outcome instanceof Cancellation.Cancelled) {
                 cancelled++;
             } else {

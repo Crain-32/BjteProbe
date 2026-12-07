@@ -10,8 +10,7 @@ select h.kind, h.stack, h.httpMethods, h.patterns, h.request, h.method, h.consum
 orderedBy h.method
 
 // Which methods a mapping is read from: an interface's or a superclass's method the handler's method overrides (a
-// generic one through its erasure), or one the handler inherits as it is, also through a javac bridge: HiddenBase's
-// public methods from a package-private class, SubmitBase#submit implementing SubmitApi<String>'s mapping.
+// generic one through its erasure), or one the handler inherits as it is.
 from handler h
 where h.kind == "ANNOTATED" and (h.mappingMethod != h.method or h.method.owner != h.type)
 select h.type, h.method, h.mappingMethod, h.source

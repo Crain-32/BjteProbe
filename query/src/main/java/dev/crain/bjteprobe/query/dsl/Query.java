@@ -25,7 +25,7 @@ import java.util.function.Function;
  *
  * <p>{@link #document()} is the query with the definitions it calls, the same tree the text parser builds from
  * {@link #toText()}. A query keeps the {@link Settings} in force when it was built, and its document wraps it in a
- * {@code with} block for them, which brings in the domains its handles come from ({@code with domain acme}).
+ * {@code with} block for them, which brings in the domains its handles come from ({@code with domain spring}).
  */
 public final class Query<R> {
     private final QueryNode node;
@@ -112,7 +112,7 @@ public final class Query<R> {
     /**
      * The definitions this query calls, each after the ones it calls, then the query, in a {@code with} block for its
      * settings. The block brings in the domains its names come from, as the namespaces that bundle them
-     * ({@code with domain acme}), with any the settings name; it holds the definitions too, since their bodies need
+     * ({@code with domain spring}), with any the settings name; it holds the definitions too, since their bodies need
      * them. A definition a domain exports is the domain's, so the query calls it by name and doesn't copy it.
      */
     public Document document() {
@@ -121,8 +121,8 @@ public final class Query<R> {
 
     /**
      * {@link #document()}, or with {@code verbose}, the full print: the {@code with domain} block lists each area the
-     * names come from ({@code with domain [acme.items, acme.paths]}), and every relation, function and
-     * definition a domain registers is written qualified by its area ({@code items.active(i)}). Both parse back to
+     * names come from ({@code with domain [spring.annotations, spring.beans]}), and every relation, function and
+     * definition a domain registers is written qualified by its area ({@code beans.enabled(b)}). Both parse back to
      * the tree they print, and run alike.
      */
     public Document document(boolean verbose) {

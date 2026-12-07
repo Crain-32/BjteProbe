@@ -46,9 +46,9 @@ public record Fact<T>(T value, Tri truth, Completeness completeness, List<Eviden
     }
 
     /**
-     * This fact with no value, because the engine can't determine one (a key only the runtime sets, an expression only
-     * the running application can evaluate): UNKNOWN, with this fact's evidence and assumptions. Not an in-band value
-     * such as {@code ""}: results print it as {@code UNKNOWN} in every column type, distinct from the string
+     * This fact with no value, because the engine can't determine one (a key only the runtime sets, SpEL only the
+     * running application can evaluate): UNKNOWN, with this fact's evidence and assumptions. Not an in-band value such
+     * as {@code ""}: results print it as {@code UNKNOWN} in every column type, distinct from the string
      * {@code "UNKNOWN"}, and comparing it is UNKNOWN.
      */
     public <U> Fact<U> undetermined() {

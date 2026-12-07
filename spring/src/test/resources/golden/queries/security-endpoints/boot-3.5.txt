@@ -1732,7 +1732,7 @@ from handler h
 where not ignoredAll(h.request) and not handled(h)
 select h.method, h.request
 orderedBy h.method
--- 81 rows, complete: h.method | h.request
+-- 68 rows, complete: h.method | h.request
 fixture.handlers.AbstractListController#list() | GET,HEAD /warehouse/list (PATH_PATTERN)
 fixture.handlers.AnyMethodController#any() | /any (PATH_PATTERN)
 fixture.handlers.AnyMethodController#root() | GET,HEAD , / (PATH_PATTERN)
@@ -1741,7 +1741,6 @@ fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.
 fixture.handlers.BindingController#entity(org.springframework.http.HttpEntity) | POST /bindings/entity (PATH_PATTERN)
 fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) | POST /bindings/parts (PATH_PATTERN)
 fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | GET,HEAD /bindings/{id} (PATH_PATTERN)
-fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | GET,HEAD /bindings/zones (PATH_PATTERN)
 fixture.handlers.CatalogController#add(fixture.handlers.Item) | POST /catalog/items (PATH_PATTERN)
 fixture.handlers.CatalogController#item(java.lang.String) | GET,HEAD /catalog/items/{id} (PATH_PATTERN)
 fixture.handlers.ConditionsController#plain() | GET,HEAD /conditions/plain (PATH_PATTERN)
@@ -1749,8 +1748,6 @@ fixture.handlers.ConditionsController#post() | GET,HEAD,POST /conditions/post (P
 fixture.handlers.ConditionsController#xml() | GET,HEAD /conditions/xml (PATH_PATTERN)
 fixture.handlers.HeadController#head() | HEAD /head/page (PATH_PATTERN)
 fixture.handlers.HeadController#page() | GET,HEAD /head/page (PATH_PATTERN)
-fixture.handlers.HiddenBase#hidden() | GET,HEAD /hidden (PATH_PATTERN)
-fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | GET,HEAD /hidden/{id} (PATH_PATTERN)
 fixture.handlers.MappingFormsController#getPath() | GET,HEAD /forms/get-path (PATH_PATTERN)
 fixture.handlers.MappingFormsController#getValue() | GET,HEAD /forms/get-value (PATH_PATTERN)
 fixture.handlers.MappingFormsController#itemStream() | GET,HEAD /forms/item-stream (PATH_PATTERN)
@@ -1761,7 +1758,6 @@ fixture.handlers.MappingFormsController#root() | /forms, /forms/ (PATH_PATTERN)
 fixture.handlers.MappingFormsController#springThree() | GET,HEAD /forms/spring3 (PATH_PATTERN)
 fixture.handlers.MappingFormsController#textStream() | GET,HEAD /forms/text-stream (PATH_PATTERN)
 fixture.handlers.MappingFormsController#view() | GET,HEAD /forms/view (PATH_PATTERN)
-fixture.handlers.ObjectResponsesController#entity() | GET,HEAD /object-responses/entity (PATH_PATTERN)
 fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN)  [UNKNOWN]
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN) matches, GET /ignored-union/status (PATH_PATTERN); HEAD /ignored-union/status (PATH_PATTERN); /static/** (PATH_PATTERN); /favicon.ico (PATH_PATTERN); GET /status (PATH_PATTERN) else unmapped GET /ignored-union/status (ANT); HEAD /ignored-union/status (ANT); /static/** (ANT); /favicon.ico (ANT); GET /status (ANT) matches too isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN) matches, GET /ignored-union/status (PATH_PATTERN); HEAD /ignored-union/status (PATH_PATTERN); /static/** (PATH_PATTERN); /favicon.ico (PATH_PATTERN); GET /status (PATH_PATTERN) else unmapped GET /ignored-union/status (ANT); HEAD /ignored-union/status (ANT); /static/** (ANT); /favicon.ico (ANT); GET /status (ANT) matches too isn't known @ f.h.PlaceholderController#feature
@@ -1902,7 +1898,6 @@ fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTER
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /reports/** (PATH_PATTERN) else unmapped /reports/** (ANT) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /admin/** (PATH_PATTERN) else unmapped /admin/** (ANT) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
 fixture.handlers.ResponsesController#callable() | GET,HEAD /responses/callable (PATH_PATTERN)
-fixture.handlers.ResponsesController#created() | POST /responses/created (PATH_PATTERN)
 fixture.handlers.ResponsesController#deferred() | GET,HEAD /responses/deferred (PATH_PATTERN)
 fixture.handlers.ResponsesController#entity() | GET,HEAD /responses/entity (PATH_PATTERN)
 fixture.handlers.ResponsesController#flux() | GET,HEAD /responses/flux (PATH_PATTERN)
@@ -1911,13 +1906,10 @@ fixture.handlers.ResponsesController#httpEntity() | GET,HEAD /responses/http-ent
 fixture.handlers.ResponsesController#list() | GET,HEAD /responses/list (PATH_PATTERN)
 fixture.handlers.ResponsesController#mono() | GET,HEAD /responses/mono (PATH_PATTERN)
 fixture.handlers.ResponsesController#nothing() | GET,HEAD /responses/nothing (PATH_PATTERN)
-fixture.handlers.ResponsesController#objectView() | GET,HEAD /responses/object-view (PATH_PATTERN)
 fixture.handlers.ResponsesController#optional() | GET,HEAD /responses/optional (PATH_PATTERN)
 fixture.handlers.ResponsesController#plain() | GET,HEAD /responses/plain (PATH_PATTERN)
-fixture.handlers.ResponsesController#reason() | POST /responses/reason (PATH_PATTERN)
 fixture.handlers.ResponsesController#wildcard() | GET,HEAD /responses/wildcard (PATH_PATTERN)
 fixture.handlers.SecuredPathsController#status() | GET,HEAD /status (PATH_PATTERN)
-fixture.handlers.SubmitBase#submit(java.lang.String) | POST /submit (PATH_PATTERN)
 fixture.handlers.TrailingSlashController#withSlash() | GET,HEAD /slash/a/ (PATH_PATTERN)
 fixture.handlers.TrailingSlashController#withoutSlash() | GET,HEAD /slash/a (PATH_PATTERN)
 fixture.handlers.VariableRoutesController#byId(java.lang.String) | GET,HEAD /vars/{id} (PATH_PATTERN)
@@ -1941,16 +1933,6 @@ fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.Ser
     because BUILDER.POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))) => Route(method(POST).and(contentType(MediaType.APPLICATION_JSON)), OrderHandler::create) @ f.r.RouterConfig#lambda$orderRoutes$0:34
 fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | GET /orders/{id} (PATH_PATTERN)
     because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ f.r.RouterConfig#lambda$orderRoutes$0:33
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/built (PATH_PATTERN)
-    because BUILDER.GET("/chained/built", fn OrderHandler#list(p0(orders))) => Route(GET("/chained/built"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:59
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-route (PATH_PATTERN)
-    because ROUTER.andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-route"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:61
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and (PATH_PATTERN)
-    because ROUTER <- route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:62
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/nest/inner (PATH_PATTERN)
-    because ROUTER <- route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))) => Route(GET("/inner"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:63
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-other (PATH_PATTERN)
-    because ROUTER <- route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-other"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:64
 fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /orders (PATH_PATTERN)
     because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ f.r.RouterConfig#lambda$orderRoutes$0:35
 fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /catalog/items (PATH_PATTERN)
@@ -4954,10 +4936,10 @@ diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
 
 from handler h
-where (decidedBy(h, true) or unmatchedOpen(h, true)) and not decidedBy(h, false) and not unmatchedOpen(h, false)
+where decidedBy(h, true) and not decidedBy(h, false)
 select h.method, h.request
 orderedBy h.method
--- 84 rows, partial: h.method | h.request
+-- 71 rows, partial: h.method | h.request
 fixture.handlers.AbstractListController#list() | GET,HEAD /warehouse/list (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.AnyMethodController#any() | /any (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.AnyMethodController#root() | GET,HEAD , / (PATH_PATTERN)  [UNKNOWN]  [partial]
@@ -4966,7 +4948,6 @@ fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.
 fixture.handlers.BindingController#entity(org.springframework.http.HttpEntity) | POST /bindings/entity (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.BindingController#parts(org.springframework.web.multipart.MultipartFile, org.springframework.web.multipart.MultipartFile) | POST /bindings/parts (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | GET,HEAD /bindings/{id} (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | GET,HEAD /bindings/zones (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.CatalogController#add(fixture.handlers.Item) | POST /catalog/items (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.CatalogController#item(java.lang.String) | GET,HEAD /catalog/items/{id} (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ConditionsController#plain() | GET,HEAD /conditions/plain (PATH_PATTERN)  [UNKNOWN]  [partial]
@@ -4974,8 +4955,6 @@ fixture.handlers.ConditionsController#post() | GET,HEAD,POST /conditions/post (P
 fixture.handlers.ConditionsController#xml() | GET,HEAD /conditions/xml (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.HeadController#head() | HEAD /head/page (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.HeadController#page() | GET,HEAD /head/page (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.HiddenBase#hidden() | GET,HEAD /hidden (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | GET,HEAD /hidden/{id} (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.MappingFormsController#getPath() | GET,HEAD /forms/get-path (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.MappingFormsController#getValue() | GET,HEAD /forms/get-value (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.MappingFormsController#itemStream() | GET,HEAD /forms/item-stream (PATH_PATTERN)  [UNKNOWN]  [partial]
@@ -4986,7 +4965,6 @@ fixture.handlers.MappingFormsController#root() | /forms, /forms/ (PATH_PATTERN) 
 fixture.handlers.MappingFormsController#springThree() | GET,HEAD /forms/spring3 (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.MappingFormsController#textStream() | GET,HEAD /forms/text-stream (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.MappingFormsController#view() | GET,HEAD /forms/view (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.ObjectResponsesController#entity() | GET,HEAD /object-responses/entity (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN)  [UNKNOWN]  [partial]
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /public/** (PATH_PATTERN) else unmapped /public/** (ANT) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether some request matches both /public/** (PATH_PATTERN) else unmapped /public/** (ANT) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
@@ -5062,8 +5040,6 @@ fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PA
     because ${fixture.feature} isn't known, so whether some request matches both <?> (UNKNOWN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ f.h.PlaceholderController#feature
-    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /secure/** (PATH_PATTERN) else unmapped /secure/** (ANT) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
-    because ${fixture.feature} isn't known, so whether some request matches both /secure/** (PATH_PATTERN) else unmapped /secure/** (ANT) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /api/** (PATH_PATTERN); GET /v2/** (PATH_PATTERN) else unmapped /api/** (ANT); GET /v2/** (ANT) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether some request matches both /api/** (PATH_PATTERN); GET /v2/** (PATH_PATTERN) else unmapped /api/** (ANT); GET /v2/** (ANT) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /web/** (PATH_PATTERN) else unmapped /web/** (ANT) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
@@ -5167,7 +5143,6 @@ fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTER
     because PathRequest#toStaticResources().StaticResourceRequest#atCommonLocations() isn't known, so whether some request matches both <?> (UNKNOWN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.s.m.MatcherObjectsConfig#lambda$matcherChain$0:35
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both <?> (UNKNOWN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/items (PATH_PATTERN) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ f.h.PlaceholderController#items
-    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /secure/** (PATH_PATTERN) else unmapped /secure/** (ANT) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /api/** (PATH_PATTERN); GET /v2/** (PATH_PATTERN) else unmapped /api/** (ANT); GET /v2/** (ANT) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /web/** (PATH_PATTERN) else unmapped /web/** (ANT) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/items (PATH_PATTERN) matches, /legacy/public/** (PATH_PATTERN) else unmapped /legacy/public/** (ANT) matches too isn't known @ f.h.PlaceholderController#items
@@ -5197,7 +5172,6 @@ fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTER
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /reports/** (PATH_PATTERN) else unmapped /reports/** (ANT) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /admin/** (PATH_PATTERN) else unmapped /admin/** (ANT) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
 fixture.handlers.ResponsesController#callable() | GET,HEAD /responses/callable (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.ResponsesController#created() | POST /responses/created (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#deferred() | GET,HEAD /responses/deferred (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#entity() | GET,HEAD /responses/entity (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#flux() | GET,HEAD /responses/flux (PATH_PATTERN)  [UNKNOWN]  [partial]
@@ -5206,14 +5180,11 @@ fixture.handlers.ResponsesController#httpEntity() | GET,HEAD /responses/http-ent
 fixture.handlers.ResponsesController#list() | GET,HEAD /responses/list (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#mono() | GET,HEAD /responses/mono (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#nothing() | GET,HEAD /responses/nothing (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.ResponsesController#objectView() | GET,HEAD /responses/object-view (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#optional() | GET,HEAD /responses/optional (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#plain() | GET,HEAD /responses/plain (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.ResponsesController#reason() | POST /responses/reason (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.ResponsesController#wildcard() | GET,HEAD /responses/wildcard (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.SecuredPathsController#info() | GET,HEAD /public/info (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.SecuredPathsController#status() | GET,HEAD /status (PATH_PATTERN)  [UNKNOWN]  [partial]
-fixture.handlers.SubmitBase#submit(java.lang.String) | POST /submit (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.TrailingSlashController#withSlash() | GET,HEAD /slash/a/ (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.TrailingSlashController#withoutSlash() | GET,HEAD /slash/a (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.handlers.VariableRoutesController#byId(java.lang.String) | GET,HEAD /vars/{id} (PATH_PATTERN)  [UNKNOWN]  [partial]
@@ -5239,16 +5210,6 @@ fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.Server
     because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ f.r.RouterConfig#lambda$orderRoutes$0:33
 fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | GET /public/routes/{id} (PATH_PATTERN)  [UNKNOWN]  [partial]
     because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ f.r.RouterConfig#staticRoutes:45
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/built (PATH_PATTERN)  [UNKNOWN]  [partial]
-    because BUILDER.GET("/chained/built", fn OrderHandler#list(p0(orders))) => Route(GET("/chained/built"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:59
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-route (PATH_PATTERN)  [UNKNOWN]  [partial]
-    because ROUTER.andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-route"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:61
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and (PATH_PATTERN)  [UNKNOWN]  [partial]
-    because ROUTER <- route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:62
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/nest/inner (PATH_PATTERN)  [UNKNOWN]  [partial]
-    because ROUTER <- route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))) => Route(GET("/inner"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:63
-fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-other (PATH_PATTERN)  [UNKNOWN]  [partial]
-    because ROUTER <- route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-other"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:64
 fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /orders (PATH_PATTERN)  [UNKNOWN]  [partial]
     because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ f.r.RouterConfig#lambda$orderRoutes$0:35
 fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /catalog/items (PATH_PATTERN)  [UNKNOWN]  [partial]
@@ -5333,8 +5294,6 @@ fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servl
     because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN) matches, DELETE /legacy-api/items/** (PATH_PATTERN) matches too isn't known @ -
     because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ -
     because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ -
-    because path("/internal/**").negate() may narrow the HTTP methods, so whether some request matches both /secure/** (PATH_PATTERN) else unmapped /secure/** (ANT) and DELETE? /<?> (PATH_PATTERN) isn't known @ -
-    because path("/internal/**").negate() isn't known, so whether some request matches both /secure/** (PATH_PATTERN) else unmapped /secure/** (ANT) and DELETE? /<?> (PATH_PATTERN) isn't known @ -
     because path("/internal/**").negate() may narrow the HTTP methods, so whether some request matches both /api/** (PATH_PATTERN); GET /v2/** (PATH_PATTERN) else unmapped /api/** (ANT); GET /v2/** (ANT) and DELETE? /<?> (PATH_PATTERN) isn't known @ -
     because path("/internal/**").negate() isn't known, so whether some request matches both /api/** (PATH_PATTERN); GET /v2/** (PATH_PATTERN) else unmapped /api/** (ANT); GET /v2/** (ANT) and DELETE? /<?> (PATH_PATTERN) isn't known @ -
     because path("/internal/**").negate() may narrow the HTTP methods, so whether some request matches both /web/** (PATH_PATTERN) else unmapped /web/** (ANT) and DELETE? /<?> (PATH_PATTERN) isn't known @ -
@@ -5402,7 +5361,6 @@ diagnostic INFO STOPPED_AT_MATCH: decidedBy's exists stopped at its first TRUE r
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
-diagnostic INFO STOPPED_AT_MATCH: ruleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
 
@@ -7290,12 +7248,7 @@ where m.grammar == "httpSecurity" and m.kind == "Match" and m.matcherKind == "DI
 select m.method, m.request, covers(m.request, h.request), count()
 groupedBy m.method, m.request, covers(m.request, h.request)
 -- 1 row, partial: m.method | m.request | covers(m.request, h.request) | count()
-fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | /** on FORWARD,ERROR (PATH_PATTERN) | FALSE | 89  [partial]
-    because BUILDER.GET("/chained/built", fn OrderHandler#list(p0(orders))) => Route(GET("/chained/built"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:59
-    because ROUTER.andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-route"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:61
-    because ROUTER <- route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:62
-    because ROUTER <- route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))) => Route(GET("/inner"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:63
-    because ROUTER <- route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-other"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:64
+fixture.security.dispatch.DispatcherSecurityConfig#dispatch(org.springframework.security.config.annotation.web.builders.HttpSecurity) | /** on FORWARD,ERROR (PATH_PATTERN) | FALSE | 76  [partial]
     because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ f.r.RouterConfig#lambda$orderRoutes$0:33
     because BUILDER.POST(RequestPredicates#contentType(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#create(p0(orders))) => Route(method(POST).and(contentType(MediaType.APPLICATION_JSON)), OrderHandler::create) @ f.r.RouterConfig#lambda$orderRoutes$0:34
     because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ f.r.RouterConfig#lambda$orderRoutes$0:35

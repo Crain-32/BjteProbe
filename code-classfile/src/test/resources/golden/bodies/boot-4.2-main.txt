@@ -1747,12 +1747,6 @@ fixture.handlers.BindingController#parts(Lorg/springframework/web/multipart/Mult
     v3 = interface org.springframework.web.multipart.MultipartFile#getName()Ljava/lang/String; on v1()
     return v3
 
-fixture.handlers.BindingController#zones(Ljava/time/ZoneOffset;Ljava/util/SimpleTimeZone;Ljava/time/ZoneId;)Ljava/lang/String;
-  params v0(this) v1(offset) v2(timeZone) v3(zone)
-  b0:
-    v4 = static java.lang.String#valueOf(Ljava/lang/Object;)Ljava/lang/String;(v1)
-    return v4
-
 fixture.handlers.BindingController#attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String;
   params v0(this) v1(a) v2(s) v3(feature) v4(model)
   b0:
@@ -1893,41 +1887,6 @@ fixture.handlers.HeadController#head()Ljava/lang/String;
     v1 = ""
     return v1
 
-fixture.handlers.HiddenBase#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.handlers.HiddenBase#hidden()Ljava/lang/String;
-  params v0(this)
-  b0:
-    v1 = "hidden"
-    return v1
-
-fixture.handlers.HiddenBase#hiddenItem(Ljava/lang/String;)Ljava/lang/String;
-  params v0(this) v1(id)
-  b0:
-    return v1
-
-fixture.handlers.HiddenBaseController#<init>()V
-  params v0(this)
-  b0:
-    special fixture.handlers.HiddenBase#<init>()V on v0()
-    return
-
-fixture.handlers.HiddenBaseController#hiddenItem(Ljava/lang/String;)Ljava/lang/String;
-  params v0(this) v1
-  b0:
-    v2 = special fixture.handlers.HiddenBase#hiddenItem(Ljava/lang/String;)Ljava/lang/String; on v0(v1)
-    return v2
-
-fixture.handlers.HiddenBaseController#hidden()Ljava/lang/String;
-  params v0(this)
-  b0:
-    v1 = special fixture.handlers.HiddenBase#hidden()Ljava/lang/String; on v0()
-    return v1
-
 fixture.handlers.Item#<init>()V
   params v0(this)
   b0:
@@ -2032,19 +1991,6 @@ fixture.handlers.MappingFormsController#view()Ljava/lang/String;
     v1 = "forms"
     return v1
 
-fixture.handlers.ObjectResponsesController#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.handlers.ObjectResponsesController#entity()Ljava/lang/Object;
-  params v0(this)
-  b0:
-    v1 = "entity-body"
-    v2 = static org.springframework.http.ResponseEntity#ok(Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity;(v1)
-    return v2
-
 fixture.handlers.PlaceholderController#<init>()V
   params v0(this)
   b0:
@@ -2141,25 +2087,6 @@ fixture.handlers.ResponsesController#list()Ljava/util/List;
     v1 = static java.util.List#of()Ljava/util/List;()
     return v1
 
-fixture.handlers.ResponsesController#reason()Lfixture/handlers/Item;
-  params v0(this)
-  b0:
-    v1 = new fixture.handlers.Item()V()
-    return v1
-
-fixture.handlers.ResponsesController#created()Lfixture/handlers/Item;
-  params v0(this)
-  b0:
-    v1 = new fixture.handlers.Item()V()
-    return v1
-
-fixture.handlers.ResponsesController#objectView()Ljava/lang/Object;
-  params v0(this)
-  b0:
-    v1 = "redirect:/responses/plain"
-    v2 = new org.springframework.web.servlet.ModelAndView(Ljava/lang/String;)V(v1)
-    return v2
-
 fixture.handlers.ResponsesController#nothing()V
   params v0(this)
   b0:
@@ -2188,30 +2115,6 @@ fixture.handlers.SecuredPathsController#status()Ljava/lang/String;
   b0:
     v1 = "ok"
     return v1
-
-fixture.handlers.SubmitBase#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.handlers.SubmitBase#submit(Ljava/lang/String;)Ljava/lang/String;
-  params v0(this) v1(body)
-  b0:
-    return v1
-
-fixture.handlers.SubmitController#<init>()V
-  params v0(this)
-  b0:
-    special fixture.handlers.SubmitBase#<init>()V on v0()
-    return
-
-fixture.handlers.SubmitController#submit(Ljava/lang/Object;)Ljava/lang/String;
-  params v0(this) v1
-  b0:
-    v2 = (java.lang.String) v1
-    v3 = special fixture.handlers.SubmitBase#submit(Ljava/lang/String;)Ljava/lang/String; on v0(v2)
-    return v3
 
 fixture.handlers.TrailingSlashController#<init>()V
   params v0(this)
@@ -2454,278 +2357,6 @@ fixture.handmade.VanCarrier#carry(Ljava/lang/String;)V
     v2 = getstatic java.lang.System#out
     v3 = concat("van ", v1)
     virtual java.io.PrintStream#println(Ljava/lang/String;)V on v2(v3)
-    return
-
-fixture.injection.Absent#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.FastStage#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.Gadget#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.GadgetConfig#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.GadgetConfig#loanGadget()Lorg/springframework/beans/factory/FactoryBean;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.LoanGadgetFactory()V()
-    return v1
-
-fixture.injection.GadgetFactory#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.GadgetFactory#getObject()Lfixture/injection/Gadget;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.Gadget()V()
-    return v1
-
-fixture.injection.GadgetFactory#getObjectType()Ljava/lang/Class;
-  params v0(this)
-  b0:
-    v1 = fixture.injection.Gadget.class
-    return v1
-
-fixture.injection.GadgetFactory#getObject()Ljava/lang/Object;
-  params v0(this)
-  b0:
-    v1 = virtual fixture.injection.GadgetFactory#getObject()Lfixture/injection/Gadget; on v0()
-    return v1
-
-fixture.injection.GadgetUser#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.Holder#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.LazyUser#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.LoanGadgetFactory#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.LoanGadgetFactory#getObject()Lfixture/injection/Gadget;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.Gadget()V()
-    return v1
-
-fixture.injection.LoanGadgetFactory#getObjectType()Ljava/lang/Class;
-  params v0(this)
-  b0:
-    v1 = fixture.injection.Gadget.class
-    return v1
-
-fixture.injection.LoanGadgetFactory#getObject()Ljava/lang/Object;
-  params v0(this)
-  b0:
-    v1 = virtual fixture.injection.LoanGadgetFactory#getObject()Lfixture/injection/Gadget; on v0()
-    return v1
-
-fixture.injection.Meter#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.MeterBase#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.MeterBase#meter()Lfixture/injection/Meter;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.Meter()V()
-    return v1
-
-fixture.injection.MeterConfig#<init>()V
-  params v0(this)
-  b0:
-    special fixture.injection.MeterBase#<init>()V on v0()
-    return
-
-fixture.injection.MeterConfig#meter()Lfixture/injection/Meter;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.PreciseMeter()V()
-    return v1
-
-fixture.injection.OptionalConstructorsUser#<init>(Lfixture/injection/Absent;Lfixture/injection/Tally;)V
-  params v0(this) v1(absent) v2(tally)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    v0.fixture.injection.OptionalConstructorsUser#absent = v1
-    v0.fixture.injection.OptionalConstructorsUser#tally = v2
-    return
-
-fixture.injection.OptionalConstructorsUser#<init>(Lfixture/injection/Tally;)V
-  params v0(this) v1(tally)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    v2 = null
-    v0.fixture.injection.OptionalConstructorsUser#absent = v2
-    v0.fixture.injection.OptionalConstructorsUser#tally = v1
-    return
-
-fixture.injection.PreciseMeter#<init>()V
-  params v0(this)
-  b0:
-    special fixture.injection.Meter#<init>()V on v0()
-    return
-
-fixture.injection.QuietTallyAwareUser#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.QuietTallyAwareUser#useTally(Lfixture/injection/Tally;)V
-  params v0(this) v1(tally)
-  b0:
-    return
-
-fixture.injection.QuietTallyAwareUser#record(Lfixture/injection/Tally;)V
-  params v0(this) v1(tally)
-  b0:
-    return
-
-fixture.injection.QuietTallyUser#<init>()V
-  params v0(this)
-  b0:
-    special fixture.injection.TallySetterBase#<init>()V on v0()
-    return
-
-fixture.injection.QuietTallyUser#setTally(Lfixture/injection/Tally;)V
-  params v0(this) v1(tally)
-  b0:
-    return
-
-fixture.injection.RealGadget#<init>()V
-  params v0(this)
-  b0:
-    special fixture.injection.Gadget#<init>()V on v0()
-    return
-
-fixture.injection.ReportConfig#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.ReportConfig#tallyReport()Lfixture/injection/TallyReport;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.TallyReport()V()
-    return v1
-
-fixture.injection.StageConfig#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.StageConfig#declaredStage()Lfixture/injection/Stage;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.FastStage()V()
-    return v1
-
-fixture.injection.StageConfig#fastStage()Lfixture/injection/FastStage;
-  params v0(this)
-  b0:
-    v1 = new fixture.injection.FastStage()V()
-    return v1
-
-fixture.injection.StageUser#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.Tally#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.TallyAware#useTally(Lfixture/injection/Tally;)V
-  params v0(this) v1(tally)
-  b0:
-    interface fixture.injection.TallyAware#record(Lfixture/injection/Tally;)V on v0(v1)
-    return
-
-fixture.injection.TallyAwareUser#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.TallyAwareUser#record(Lfixture/injection/Tally;)V
-  params v0(this) v1(tally)
-  b0:
-    v0.fixture.injection.TallyAwareUser#tally = v1
-    return
-
-fixture.injection.TallyHolder#<init>()V
-  params v0(this)
-  b0:
-    special fixture.injection.Holder#<init>()V on v0()
-    return
-
-fixture.injection.TallyReport#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.TallySetterBase#<init>()V
-  params v0(this)
-  b0:
-    special java.lang.Object#<init>()V on v0()
-    return
-
-fixture.injection.TallySetterBase#setTally(Lfixture/injection/Tally;)V
-  params v0(this) v1(tally)
-  b0:
-    v0.fixture.injection.TallySetterBase#tally = v1
-    return
-
-fixture.injection.TallyUser#<init>()V
-  params v0(this)
-  b0:
-    special fixture.injection.TallySetterBase#<init>()V on v0()
     return
 
 fixture.lineage.Chain#<init>()V
@@ -5320,42 +4951,6 @@ fixture.routers.RouterConfig#staticRoutes(Lfixture/routers/OrderHandler;)Lorg/sp
     v38 = interface org.springframework.web.servlet.function.RouterFunction#andRoute(Lorg/springframework/web/servlet/function/RequestPredicate;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunction; on v29(v35, v37)
     v39 = interface org.springframework.web.servlet.function.RouterFunction#andNest(Lorg/springframework/web/servlet/function/RequestPredicate;Lorg/springframework/web/servlet/function/RouterFunction;)Lorg/springframework/web/servlet/function/RouterFunction; on v22(v24, v38)
     return v39
-
-fixture.routers.RouterConfig#chainedRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction;
-  params v0(this) v1(orders)
-  b0:
-    v2 = static org.springframework.web.servlet.function.RouterFunctions#route()Lorg/springframework/web/servlet/function/RouterFunctions$Builder;()
-    v3 = "/chained/built"
-    v4 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
-    v5 = fn org.springframework.web.servlet.function.HandlerFunction.handle -> virtual fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; capturing(v1)
-    v6 = interface org.springframework.web.servlet.function.RouterFunctions$Builder#GET(Ljava/lang/String;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunctions$Builder; on v2(v3, v5)
-    v7 = interface org.springframework.web.servlet.function.RouterFunctions$Builder#build()Lorg/springframework/web/servlet/function/RouterFunction; on v6()
-    v8 = "/chained/and-route"
-    v9 = static org.springframework.web.servlet.function.RequestPredicates#GET(Ljava/lang/String;)Lorg/springframework/web/servlet/function/RequestPredicate;(v8)
-    v10 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
-    v11 = fn org.springframework.web.servlet.function.HandlerFunction.handle -> virtual fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; capturing(v1)
-    v12 = interface org.springframework.web.servlet.function.RouterFunction#andRoute(Lorg/springframework/web/servlet/function/RequestPredicate;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunction; on v7(v9, v11)
-    v13 = "/chained/and"
-    v14 = static org.springframework.web.servlet.function.RequestPredicates#GET(Ljava/lang/String;)Lorg/springframework/web/servlet/function/RequestPredicate;(v13)
-    v15 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
-    v16 = fn org.springframework.web.servlet.function.HandlerFunction.handle -> virtual fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; capturing(v1)
-    v17 = static org.springframework.web.servlet.function.RouterFunctions#route(Lorg/springframework/web/servlet/function/RequestPredicate;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunction;(v14, v16)
-    v18 = interface org.springframework.web.servlet.function.RouterFunction#and(Lorg/springframework/web/servlet/function/RouterFunction;)Lorg/springframework/web/servlet/function/RouterFunction; on v12(v17)
-    v19 = "/chained/nest"
-    v20 = static org.springframework.web.servlet.function.RequestPredicates#path(Ljava/lang/String;)Lorg/springframework/web/servlet/function/RequestPredicate;(v19)
-    v21 = "/inner"
-    v22 = static org.springframework.web.servlet.function.RequestPredicates#GET(Ljava/lang/String;)Lorg/springframework/web/servlet/function/RequestPredicate;(v21)
-    v23 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
-    v24 = fn org.springframework.web.servlet.function.HandlerFunction.handle -> virtual fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; capturing(v1)
-    v25 = static org.springframework.web.servlet.function.RouterFunctions#route(Lorg/springframework/web/servlet/function/RequestPredicate;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunction;(v22, v24)
-    v26 = interface org.springframework.web.servlet.function.RouterFunction#andNest(Lorg/springframework/web/servlet/function/RequestPredicate;Lorg/springframework/web/servlet/function/RouterFunction;)Lorg/springframework/web/servlet/function/RouterFunction; on v18(v20, v25)
-    v27 = "/chained/and-other"
-    v28 = static org.springframework.web.servlet.function.RequestPredicates#GET(Ljava/lang/String;)Lorg/springframework/web/servlet/function/RequestPredicate;(v27)
-    v29 = static java.util.Objects#requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;(v1)
-    v30 = fn org.springframework.web.servlet.function.HandlerFunction.handle -> virtual fixture.routers.OrderHandler#list(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; capturing(v1)
-    v31 = static org.springframework.web.servlet.function.RouterFunctions#route(Lorg/springframework/web/servlet/function/RequestPredicate;Lorg/springframework/web/servlet/function/HandlerFunction;)Lorg/springframework/web/servlet/function/RouterFunction;(v28, v30)
-    v32 = interface org.springframework.web.servlet.function.RouterFunction#andOther(Lorg/springframework/web/servlet/function/RouterFunction;)Lorg/springframework/web/servlet/function/RouterFunction; on v26(v31)
-    return v32
 
 fixture.routers.RouterConfig#lambda$staticRoutes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse;
   params v0(request)

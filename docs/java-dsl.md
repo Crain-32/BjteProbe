@@ -69,7 +69,7 @@ for (Result result : ran.results()) {
 from bean b
 where b.class has @Controller
 select b.name
--- 23 rows, complete: b.name
+-- 20 rows, complete: b.name
 "anyMethodController"
 "bindingController"
 …
@@ -315,25 +315,6 @@ with domain spring {
 ```
 
 A query that reads the attribute without the narrowing compiles, but fails its check with `NEEDS_NARROWING` when it runs.
-
-Text's union of annotations (`a == @PreFilter or a == @PostFilter`, then the attribute they share read bare) is an `AttrUnion`, made with `AttrSym.union(..)` from the members' attributes; a source's `of(union)` narrows the variable where it binds, and `a.get(union)` reads the shared attribute:
-
-```java
-AttrUnion<Spel> filters = AttrSym.union(PreFilter.VALUE, PostFilter.VALUE);
-Var<MergedAnnotation> a = m.get(AnnotationFacts.METHOD_ANNOTATIONS).of(filters).as("a");
-Query<Row4<MethodRef, TypeName, Spel, String>> filtered = from(m, a)
-        .select(m, a.get(MergedAnnotation.ANNOTATION), a.get(filters), a.get(PreFilter.FILTER_TARGET));
-```
-```
-with domain spring {
-    from method m, m.annotation a
-    where a == @PreFilter or a == @PostFilter
-    select m, a.annotation, a.value, a.@PreFilter.filterTarget
-}
-```
-
-javac rejects members whose attributes have different value types, and `AttrSym.union` fewer than two members or attributes with different names.
-
 `Dsl.spread(list).as("p")` is text's `list* p`, a variable over the elements; the string tests (`startsWith`, `endsWith`, `contains`, `matches`) and `in` are static methods on `Dsl`.
 The spread example is under [typed traces](#typed-traces).
 
@@ -404,7 +385,6 @@ with domain spring, flowDepth 32 {
 Building it this way, rather than reading the setting when the query runs, means a query built inside `call(...)` may be run anywhere (only `StructuredTaskScope` forks inherit scoped values), and caches and results know what it was built with.
 Definitions keep no settings; they run under the statement that calls them.
 The scope is `.with(CodeScope.SETTING, CodeScope.ALL)`, dead code `.ignoreDeadCode()`, the time a statement may run `.timeout(Duration.ofMinutes(10))` (`.with(Schema.TIMEOUT, 600L)`, whole seconds, `Duration.ZERO` for no limit), how results show call sites and places `.verbosity(Rendering.Verbosity.FULL)` (`.with(Schema.VERBOSITY, Rendering.Verbosity.FULL)`; a front end overrides it with `result.render(Rendering.Verbosity.SHORT)` or `result.withVerbosity(..)`), and extra domains `.domain("spring")`.
-A scope is `CodeScope.APP`, `CodeScope.ALL`, `CodeScope.of(app, packages, modules)` or the spring domain's `BeanFacts.BEANS`, combined with `and` and `or`: `BeanFacts.BEANS.and(CodeScope.of(false, List.of("com.acme"), List.of()))` prints `scope Beans and "com.acme.*"`, and `CodeScope.APP.or(CodeScope.of(false, List.of(), List.of("spring-web")))` prints `scope [App, "spring-web"]`.
 
 ```java
 Query<Row1<MethodRef>> patient = Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() ->
@@ -420,7 +400,7 @@ with timeout 600 {
 
 The deadline is armed when the statement runs, not when it is built; what a timed-out statement returns is in [the query language](query-language.md#settings).
 
-`Flow.of(...)` (spring's `dev.crain.bjteprobe.spring.flow.Flow`) builds a `flow` of a field (`TypeRef.field`) or of a class (`Flow.of(TypeRef)`, text's `flow String`): `source`, `sink` (optionally with a parameter index, `.sink(m, 0)` for `param 0`) and `sinkReturn` take a method term (`TypeRef.method`, `TypeRef.constructors()`), a definition's call or a one-column query of methods, and `sourceParameters` and `sinkParameters` a definition's call or a one-column query of `Parameter`s.
+`Flow.of(...)` (spring's `dev.crain.bjteprobe.spring.flow.Flow`) builds a `flow`: `source`, `sink` (optionally with a parameter index), `sourceParameters`, `sinkParameters` and `sinkReturn` take a method term (`TypeRef.method`, `TypeRef.constructors()`), a definition's call or a one-column query of methods.
 `through` adds a waypoint between the source and the sink, as text's `through`; several are crossed in order.
 `through(...)` takes a method term (`TypeRef.method`), a definition's call (`Source<MethodRef>`) or a one-column query of methods, crossed by a call that runs one of them; `throughCalls(...)` takes a definition's call (`Source<CallSite>`) or a one-column query of `CallSite`s, crossed by that call.
 `through(Waypoint)` takes a `Waypoint` (spring's `dev.crain.bjteprobe.spring.flow.Waypoint`): `Waypoint.method`, `Waypoint.methods` and `Waypoint.calls` make one as `through` and `throughCalls` do, `.as("n")` names it (text's `as n`), and `.and(..)` and `.or(..)` combine waypoints as text's `and` and `or`.
@@ -440,7 +420,7 @@ with domain spring {
 }
 ```
 
-A waypoint with the route's calls read back (`repositoryReads`, `cachedCalls` and `bodies` are `Def0`s written as the text's in [the query language](query-language.md#routes-and-waypoints); the print declares them before the query, left out here):
+A waypoint with the route's calls read back (`repositoryReads`, `cachedCalls` and `bodies` are definitions, as the text's):
 
 ```java
 Var<FlowRow> f = Flow.of(TypeRef.named("fixture.route.Order").field("total"))
@@ -465,13 +445,14 @@ Query<Row3<MethodRef, CallSite, CallSite>> where = from(f).select(f.get(FlowRow.
 ```
 ```
 with domain spring {
-    from (flow fixture.route.Order#total source repositoryReads() through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop sink bodies() return) f
+    from (flow fixture.route.Order#total source repositoryReads()
+          through cachedCalls() as cache or through fixture.route.OrderService#walk(..) as hop
+          sink bodies() return) f
     select f.end, cache, hop
 }
 ```
 
 `TypeRef.named("com.acme.Foo")` names an application type by its binary name; `TypeRef.of(SYMBOL)` a vocabulary symbol; `TypeRef.of(Foo.class)` reads only the class's name, never loading anything from the scan.
-Only the symbols a domain registers can be named this way ([type names and symbols](query-language.md#type-names-and-symbols)): `TypeRef.of(SpringDataVocabulary.REPOSITORY)` prints `springData.Repository`, which the checker reads as a literal class name, as text does.
 
 ## Typed traces
 
@@ -548,19 +529,15 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `select a, b` | `.select(a, b)` (`Row2`; five or more: `Row`) |
 | `exists ...` | `Dsl.exists(from(...).where(...))` |
 | `b.name == "x"`, `!=` | `b.get(Bean.NAME).eq("x")`, `.ne(...)` |
-| `t == Repository`, `t === Repository`, `t !== Repository` | `t.subtypeOf(SYM)`, `t.eq(SYM)`, `t.ne(SYM)` |
-| `m == A#x(..)`, `m === A#x(String)` | `m.subtypeOf(A.method("x"))`, `m.exactly(A.method("x", "String"))` |
+| `t == Repository`, `t === Repository` | `t.subtypeOf(SYM)`, `t.eq(SYM)` |
 | `b.class has @Transactional` | `b.get(Bean.CLASS).has(SYM)` |
 | `m.annotation a` | `m.get(AnnotationFacts.METHOD_ANNOTATIONS).as("a")` |
 | `a.@PreAuthorize.value` | `a.get(PreAuthorize.VALUE)` |
-| `where a == @PreFilter or a == @PostFilter` ... `a.value` | `u = AttrSym.union(PreFilter.VALUE, PostFilter.VALUE)`; `m.get(...).of(u).as("a")` ... `a.get(u)` |
 | `f(x)`, `!f(x)` | `F.call(x)`, `F.callOrUnknown(x)` |
 | `def d(p: T) = ...` | `Def0`..`Def3`, `Def.exists` |
 | `x < y`, `x > y` | `Dsl.lt(x, y)`, `Dsl.gt(x, y)` |
 | `v in list` | `Dsl.in(v, list)` |
 | `list[0]`, `list[1:3]`, `list*` | `Dsl.at(list, 0)`, `Dsl.slice(list, 1, 3)`, `Dsl.spread(list)` |
-| `list[1:]`, `list[:2]` | `Dsl.sliceFrom(list, 1)`, `Dsl.sliceTo(list, 2)` |
-| `startsWith(s, "x")`, `endsWith`, `contains`, `matches` | `Dsl.startsWith(s, "x")`, `Dsl.endsWith`, `Dsl.contains`, `Dsl.matches` |
 | `count()`, `groupedBy`, `orderedBy` | `Dsl.count()`, `.groupedBy(...)`, `.orderedBy(...)` |
 | `type(x)`, `str(x)`, `exists(x)`, `size(l)` | `Dsl.type`, `Dsl.str`, `Dsl.exists(term)`, `Dsl.size` |
 | `from (from bean b select b.name) n` | `Dsl.subquery(query, "n")` |
@@ -568,11 +545,8 @@ The grammar attributes are listed in the [query language](query-language.md) ref
 | `with flowDepth 32 { ... }` | `Settings.inheritAndOverride().with(CodeSchema.FLOW_DEPTH, 32L).call(() -> ...)` |
 | `with timeout 600 { ... }` | `Settings.inheritAndOverride().timeout(Duration.ofMinutes(10)).call(() -> ...)` |
 | `with verbosity full { ... }` | `Settings.inheritAndOverride().verbosity(Rendering.Verbosity.FULL).call(() -> ...)` |
-| `with ignoreDeadCode { ... }`, `with scope All { ... }`, `with domain spring { ... }` | `Settings.inheritAndOverride().ignoreDeadCode()`, `.with(CodeScope.SETTING, CodeScope.ALL)`, `.domain("spring")`, then `.call(() -> ...)` |
-| `assumptions staging = ...`, `with assumptions staging { ... }` | `Assumptions.named("staging", ...)`, `Settings.inheritAndOverride().assumptions(STAGING).call(() -> ...)` |
 | `reaches(m, A#x(..))`, `reaches(m, n)` | `CodeFunctions.REACHES.call(m, A.method("x"))`, `CodeFunctions.REACHES.call(m, n)` |
 | `flow B#foo source A#x(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).sink(C.method("y"))` |
-| `flow java.lang.String sink C#y(..) param 0` | `Flow.of(TypeRef.named("java.lang.String")).sink(C.method("y"), 0)` |
 | `flow B#foo source A#x(..) through D#z(..) sink C#y(..)` | `Flow.of(B.field("foo")).source(A.method("x")).through(D.method("z")).sink(C.method("y"))` |
 | `flow o source reads() through cachedCalls() sink bodies() return` | `Flow.of(o).source(reads.call()).throughCalls(cachedCalls.call()).sinkReturn(bodies.call())` |
 | `through cachedCalls() as cache` | `.through(Waypoint.calls(cachedCalls.call()).as("cache"))`, then `cache.call()` |

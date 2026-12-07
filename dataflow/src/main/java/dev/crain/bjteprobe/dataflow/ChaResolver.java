@@ -83,7 +83,7 @@ public final class ChaResolver implements CallResolver {
         return new CallResolver.GaveUp(gaveUp(method, all.size()), List.copyOf(all));
     }
 
-    /** Why a call's targets aren't listed: as the dispatch says it. */
+    /** Why a call's targets aren't listed: as {@code targets(c)} says it. */
     private String gaveUp(MethodRef method, int implementations) {
         return "the class hierarchy gave up: " + method.owner().simpleName() + " has " + implementations + " implementations of " + method.name()
                 + " with code, and the call resolution lists at most " + maxTargets + ", so the call may run any of them";

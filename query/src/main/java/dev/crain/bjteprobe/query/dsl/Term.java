@@ -63,10 +63,7 @@ public non-sealed class Term<V> implements OrderKey {
         return new Term<>(new Expr.Name(name), type, List.of());
     }
 
-    /**
-     * A literal: a string, a number, a boolean, an enum constant (written as its name), or a type symbol (written
-     * {@code @Name}, or by name where {@code type} is {@link Builtins#TYPE_REF}).
-     */
+    /** A literal: a string, a number, a boolean, or a type symbol (written {@code @Name}). */
     public static <V> Term<V> literal(V value, QType<V> type) {
         return new Term<>(type == Builtins.TYPE_REF ? TypeRef.node(Schema.installed().symbols().shortestName((TypeSym) value))
                 : literalNode(value), type, List.of());
@@ -101,19 +98,19 @@ public non-sealed class Term<V> implements OrderKey {
     }
 
     /**
-     * {@code i.name}: an attribute declared on this term's type or a supertype of it, so an attribute a family of
-     * variants declares ({@code Attr<Step<? extends BaseKind>, W>}) reads on a variable of one member
-     * ({@code Var<Step<AKind>>}), and one a variant declares doesn't compile on another variant's.
+     * {@code b.name}: an attribute declared on this term's type or a supertype of it, so an attribute a family of
+     * variants declares ({@code Attr<TraceStep<? extends WebSecurityEffect>, W>}) reads on a variable of one member
+     * ({@code Var<TraceStep<SecurityEffect>>}), and one a variant declares doesn't compile on another variant's.
      */
     public <W> Term<W> get(Attr<? super V, W> attribute) {
         return new Term<>(new Expr.Get(node, attribute.name()), attribute.type(), uses);
     }
 
     /**
-     * {@code a.@Audited.value}: a typed attribute of the annotation this row is, written
-     * {@code a.get(Audited.VALUE)}. The tree carries the attribute's annotation, since every single-element
+     * {@code a.@PreAuthorize.value}: a typed attribute of the annotation this row is, written
+     * {@code a.get(PreAuthorize.VALUE)}. The tree carries the attribute's annotation, since every single-element
      * annotation's element is {@code value}; the shared type checker verifies that the where clause narrows this
-     * variable to that annotation, alone or in a union ({@code a.subtypeOf(AUDITED)}). A row of another
+     * variable to that annotation, alone or in a union ({@code a.subtypeOf(PRE_AUTHORIZE)}). A row of another
      * annotation of the union has no value.
      */
     public <W> Term<W> get(AttrSym<W> attribute) {
@@ -131,7 +128,7 @@ public non-sealed class Term<V> implements OrderKey {
 
     /**
      * {@code m.annotation}: the rows of a multi-valued attribute, for a variable to range over after this one's:
-     * {@code Var<Ann> a = m.get(ANNOTATIONS).as("a")}, then {@code from(m, a)}.
+     * {@code Var<MergedAnnotation> a = m.get(METHOD_ANNOTATIONS).as("a")}, then {@code from(m, a)}.
      */
     public <E> Source<E> get(MultiAttr<V, E> attribute) {
         return new Source<>(new QueryNode.Navigate(node, attribute.name()), attribute.element(), uses);

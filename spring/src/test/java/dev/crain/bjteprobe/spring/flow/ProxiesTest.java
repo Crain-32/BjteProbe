@@ -2,7 +2,6 @@ package dev.crain.bjteprobe.spring.flow;
 
 import static dev.crain.bjteprobe.query.dsl.Dsl.from;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assumptions.assumeThat;
 
 import dev.crain.bjteprobe.classfile.Inputs;
 import dev.crain.bjteprobe.code.MethodRef;
@@ -63,37 +62,6 @@ class ProxiesTest {
     void callsQueriesMatchGolden(Fixture fixture) {
         scan = FixtureScan.of(fixture, true);
         Golden.assertMatches("queries/calls/" + fixture.name() + ".txt", QueryFile.run(scan, "calls.query"));
-    }
-
-    /**
-     * advice(c) on the global method security application ({@code fixture.globalsecurity}, Boot 2.7 and 3.5): only the
-     * first of @EnableGlobalMethodSecurity's sources that finds an annotation applies.
-     */
-    @ParameterizedTest
-    @FixtureSource
-    void globalSecurityAdviceMatchesGolden(Fixture fixture) {
-        assumeThat(fixture.sourceSets()).as("@EnableGlobalMethodSecurity needs spring-security-access from Security 7").containsKey("globalsecurity");
-        scan = FixtureScan.of(fixture, "globalsecurity");
-        Golden.assertMatches("queries/method-advice/" + fixture.name() + "-globalsecurity.txt", QueryFile.run(scan, "method-advice.query"));
-    }
-
-    /** The same file on the main application, which has no Caller: every statement finds nothing there. */
-    @ParameterizedTest
-    @FixtureSource
-    void methodAdviceOnTheMainApplicationMatchesGolden(Fixture fixture) {
-        scan = FixtureScan.of(fixture, true);
-        Golden.assertMatches("queries/method-advice/" + fixture.name() + ".txt", QueryFile.run(scan, "method-advice.query"));
-    }
-
-    /**
-     * advice(c) on the method security application ({@code fixture.methodadvice}): @EnableMethodSecurity requires one
-     * annotation of a family where it looks, so a call that finds two fails, by each version's rule.
-     */
-    @ParameterizedTest
-    @FixtureSource
-    void methodAdviceMatchesGolden(Fixture fixture) {
-        scan = FixtureScan.of(fixture, "methodadvice");
-        Golden.assertMatches("queries/method-advice/" + fixture.name() + "-methodadvice.txt", QueryFile.run(scan, "method-advice.query"));
     }
 
     /**

@@ -1,8 +1,0 @@
-// What happens to OrderService#place's calls if Boot doesn't apply its TransactionAutoConfiguration?
-assumptions noTx = notAutoconfigured("TransactionAutoConfig")
-
-with domain spring {
-    from method m, m.calls c
-    where m == fixture.proxies.OrderService#place(..)
-    select c.target, proxied(c), advice(c)
-}

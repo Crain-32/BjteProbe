@@ -7,7 +7,7 @@ import dev.crain.bjteprobe.core.Rendering;
  * types. {@code V} is the Java class of the values, which is what makes the Java DSL type-safe.
  */
 public sealed interface QType<V> permits Prim, EntityType, UnionType, ListType, EnumType {
-    /** The name a query writes: {@code String}, {@code Item}. */
+    /** The name a query writes: {@code String}, {@code Bean}. */
     String name();
 
     Class<V> javaType();

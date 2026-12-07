@@ -35,7 +35,6 @@ public sealed interface MemberRef permits MemberRef.Method, MemberRef.Field {
         }
     }
 
-    /** A field reference, {@code B#foo}: the field {@code name} of {@code owner}. */
     record Field(TypeSym owner, String name) implements MemberRef {
         public String render() {
             return owner.id() + "#" + name;

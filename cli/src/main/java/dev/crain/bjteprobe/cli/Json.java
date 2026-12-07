@@ -17,14 +17,12 @@ public final class Json {
     private Json() {
     }
 
-    /** {@code value} as JSON. */
     public static String write(Object value) {
         StringBuilder out = new StringBuilder();
         write(value, out);
         return out.toString();
     }
 
-    /** Appends {@code value} as JSON to {@code out}; a value of another type is an {@link IllegalArgumentException}. */
     public static void write(Object value, StringBuilder out) {
         switch (value) {
             case null -> out.append("null");
@@ -63,7 +61,6 @@ public final class Json {
         }
     }
 
-    /** Appends {@code text} as a JSON string, quoted and escaped, to {@code out}. */
     public static void string(String text, StringBuilder out) {
         out.append('"');
         for (int i = 0; i < text.length(); i++) {

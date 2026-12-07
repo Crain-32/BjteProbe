@@ -32,8 +32,6 @@ public final class SpringSecurity {
             before("org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter", SPRING_SECURITY, "6.0"));
     public static final TypeSym SECURITY_FILTER_CHAIN = type("SecurityFilterChain",
             since("org.springframework.security.web.SecurityFilterChain", SPRING_SECURITY, "5.4"));
-    /** The chain HttpSecurity builds, and one an application may build itself: in 5.7.11 to 7.2.0 (same package). */
-    public static final TypeSym DEFAULT_SECURITY_FILTER_CHAIN = stable("web.DefaultSecurityFilterChain");
     public static final TypeSym HTTP_SECURITY = stable("config.annotation.web.builders.HttpSecurity");
     public static final TypeSym REQUEST_MATCHER_REGISTRY = stable("config.annotation.web.AbstractRequestMatcherRegistry");
     public static final TypeSym CUSTOMIZER = stable("config.Customizer");
@@ -137,12 +135,6 @@ public final class SpringSecurity {
             between("org.springframework.security.authorization.method.PrePostTemplateDefaults", SPRING_SECURITY, "6.3", "7.0"));
     /** What authorizeHttpRequests installs; its constructor sets which dispatches it authorizes. Range-checked, in every release. */
     public static final TypeSym AUTHORIZATION_FILTER = stable("web.access.intercept.AuthorizationFilter");
-    /** authorizeHttpRequests' manager over the rules: in every release (same package). */
-    public static final TypeSym REQUEST_MATCHER_DELEGATING_AUTHORIZATION_MANAGER = stable(
-            "web.access.intercept.RequestMatcherDelegatingAuthorizationManager");
-    /** authorizeRequests' interceptor: until 7.0 (7.0.0 lacks it; javap). */
-    public static final TypeSym FILTER_SECURITY_INTERCEPTOR = type("FilterSecurityInterceptor",
-            before("org.springframework.security.web.access.intercept.FilterSecurityInterceptor", SPRING_SECURITY, "7.0"));
     /** Reads the method-security beans (GrantedAuthorityDefaults, the template defaults): range-checked, in every release. */
     public static final TypeSym PRE_POST_METHOD_SECURITY_CONFIGURATION = stable(
             "config.annotation.method.configuration.PrePostMethodSecurityConfiguration");
@@ -526,7 +518,7 @@ public final class SpringSecurity {
     }
 
     public static List<Symbol> symbols() {
-        return List.of(ENABLE_WEB_SECURITY, WEB_SECURITY_CONFIGURER_ADAPTER, SECURITY_FILTER_CHAIN, DEFAULT_SECURITY_FILTER_CHAIN, HTTP_SECURITY,
+        return List.of(ENABLE_WEB_SECURITY, WEB_SECURITY_CONFIGURER_ADAPTER, SECURITY_FILTER_CHAIN, HTTP_SECURITY,
                 REQUEST_MATCHER_REGISTRY, CUSTOMIZER, ENABLE_METHOD_SECURITY, ENABLE_GLOBAL_METHOD_SECURITY,
                 ENABLE_REACTIVE_METHOD_SECURITY, PRE_AUTHORIZE, POST_AUTHORIZE, SECURED, ANT_PATH_REQUEST_MATCHER, MVC_REQUEST_MATCHER,
                 PATH_PATTERN_REQUEST_MATCHER, ACCESS_DECISION_MANAGER, AUTHORIZE_REQUESTS, AUTHORIZE_HTTP_REQUESTS, SECURITY_MATCHER,
@@ -547,8 +539,7 @@ public final class SpringSecurity {
                 AUTHORITY_AUTHORIZATION_MANAGER, AUTHENTICATED_AUTHORIZATION_MANAGER, IP_ADDRESS_AUTHORIZATION_MANAGER,
                 WEB_EXPRESSION_AUTHORIZATION_MANAGER, HAS_VARIABLE, AUTHORIZED_URL_VARIABLE, VARIABLE_EQUAL_TO, PRE_FILTER, POST_FILTER,
                 GRANTED_AUTHORITY_DEFAULTS, ANNOTATION_TEMPLATE_EXPRESSION_DEFAULTS, PRE_POST_TEMPLATE_DEFAULTS, AUTHORIZATION_FILTER,
-                PRE_POST_METHOD_SECURITY_CONFIGURATION, OBJECT_POST_PROCESSOR, REQUEST_MATCHER_DELEGATING_AUTHORIZATION_MANAGER,
-                FILTER_SECURITY_INTERCEPTOR);
+                PRE_POST_METHOD_SECURITY_CONFIGURATION, OBJECT_POST_PROCESSOR);
     }
 
     /** The authority sources' symbols: the JWT converters, role hierarchies, and what Security refuses to start with. */

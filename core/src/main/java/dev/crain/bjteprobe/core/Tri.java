@@ -1,6 +1,6 @@
 package dev.crain.bjteprobe.core;
 
-/** Three-valued logic, for facts the engine can't always decide: "is acme-lib 6 on the classpath?" */
+/** Three-valued logic, for facts the engine can't always decide: "is Security 6 on the classpath?" */
 public enum Tri {
     TRUE, FALSE, UNKNOWN;
 

@@ -21,8 +21,6 @@ public final class BeanFacts {
     public static final RelationDef<LibraryImport> LIBRARY_IMPORT = RelationDef.of("libraryImport", LibraryImport.TYPE);
     /** The order Spring gives an unordered object, by Framework version ({@link BeanOrder#DEFAULT_ORDER}). */
     public static final RelationDef<DefaultOrder> DEFAULT_ORDER = RelationDef.of("defaultOrder", DefaultOrder.TYPE);
-    /** The checks the scan's Framework runs on a bean's name as it registers it, by version ({@link BeanNameChecks}). */
-    public static final RelationDef<BeanNameCheck> BEAN_NAME_CHECK = RelationDef.of("beanNameCheck", BeanNameCheck.TYPE);
     /**
      * The class of what a library method declared to return an interface makes, by version ({@link BuiltObjects}):
      * {@code objectClass(b)} reads it for a {@code @Bean} method that returns such a call.

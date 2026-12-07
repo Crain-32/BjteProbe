@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A fact relation: {@code item}, {@code order}. Its rows come from the {@link FactStrategy strategies} the
+ * A fact relation: {@code bean}, {@code property}. Its rows come from the {@link FactStrategy strategies} the
  * schema registers for it, extracted once per scan and version context, whatever the query.
  */
 public final class RelationDef<T> {
@@ -20,7 +20,7 @@ public final class RelationDef<T> {
     private final Optional<Attr<T, ?>> scope;
 
     /**
-     * The rows that head each partition: those whose {@code attribute} is {@code value} (a chain's {@code HEAD}
+     * The rows that head each partition: those whose {@code attribute} is {@code value} (a trace chain's {@code ROOT}
      * step). A strategy that marks a partition partial has still produced its head, so the heads are missing only where
      * the relation as a whole is ({@link Rows.Partitions#rest}).
      */
@@ -42,10 +42,10 @@ public final class RelationDef<T> {
     }
 
     /**
-     * A relation whose completeness is kept per value of {@code key}: a partition (a {@code step} relation's chains,
-     * by {@code chain}). A strategy marks one partition partial ({@link Extraction#partial(RelationDef, Object)}), and
-     * a read restricted to another, by a where conjunct {@code x.chain == e}, stays complete: {@code not exists} over
-     * one chain is decided by that chain alone. A read of the whole relation is partial when any partition is.
+     * A relation whose completeness is kept per value of {@code key}: a partition (the {@code trace} relation's chains,
+     * by {@code root}). A strategy marks one partition partial ({@link Extraction#partial(RelationDef, Object)}), and a
+     * read restricted to another, by a where conjunct {@code x.root == e}, stays complete: {@code not exists} over one
+     * chain is decided by that chain alone. A read of the whole relation is partial when any partition is.
      */
     public static <T> RelationDef<T> partitioned(String name, EntityType<T> type, Attr<T, ?> key) {
         if (key.owner() != type || key.looksUp()) {
@@ -56,8 +56,8 @@ public final class RelationDef<T> {
 
     /**
      * This partitioned relation, whose partitions each have one value of every one of {@code attributes} (or a few:
-     * a chain's steps all have its {@code format}), so a read narrowed to some values of one
-     * ({@code s.format == "a"}, or an {@code or} of them) is as complete as the partitions whose rows
+     * a trace chain's steps all have its {@code grammar}), so a read narrowed to some values of one
+     * ({@code s.grammar == "httpSecurity"}, or an {@code or} of them) is as complete as the partitions whose rows
      * have them. A partition's values are read from the rows it has, so a partition's missing rows
      * must have values its present ones have: its head ({@link #headedBy}) has them, when every row of it shares them.
      */
@@ -76,8 +76,8 @@ public final class RelationDef<T> {
     /**
      * This partitioned relation, whose rows with {@code attribute} equal to {@code value} head their partitions: a
      * strategy that marks a partition partial still produces its head, so a read narrowed to the heads
-     * ({@code c.kind == "HEAD"}) is as complete as the relation's strategies, whatever partitions they marked: each
-     * chain's {@code HEAD} rows are complete.
+     * ({@code c.outcome == "ROOT"}) is as complete as the relation's strategies, whatever partitions they marked: each
+     * chain's ROOT rows are complete.
      */
     public RelationDef<T> headedBy(Attr<T, ?> attribute, Object value) {
         if (partition.isEmpty() || attribute.owner() != type || attribute.looksUp()) {
@@ -90,9 +90,9 @@ public final class RelationDef<T> {
      * This partitioned relation, whose strategies may mark a partition partial for only some values of
      * {@code attribute} ({@link Extraction#partial(RelationDef, Object, java.util.Set)}): the partition may be missing
      * rows, but none whose {@code attribute} has one of the values said to be complete. A read of the partition
-     * narrowed to those values ({@code s.chain == c.chain and s.kind == "Guard"}) is complete (a chain whose
-     * extraction read past a call that can't add a guard is partial in every kind of step but its
-     * {@code Guard}s).
+     * narrowed to those values ({@code s.root == c.root and s.kind == "SecurityMatcher"}) is complete (a trace chain
+     * that read past a call that can't set its request matcher is partial in every kind of step but its
+     * {@code SecurityMatcher}s).
      */
     public RelationDef<T> scopedBy(Attr<T, ?> attribute) {
         if (partition.isEmpty() || attribute.owner() != type || attribute.looksUp()) {
@@ -130,8 +130,8 @@ public final class RelationDef<T> {
     }
 
     /**
-     * A Java DSL variable ranging over this relation: {@code Var<Item> i = ITEM.as("i")}. Where another domain
-     * registers the same name, the relation is written qualified by its domain ({@code from items.item i}), as text
+     * A Java DSL variable ranging over this relation: {@code Var<Bean> b = BEAN.as("b")}. Where another domain
+     * registers the same name, the relation is written qualified by its domain ({@code from beans.bean b}), as text
      * parses it.
      */
     public Var<T> as(String variable) {
@@ -143,10 +143,7 @@ public final class RelationDef<T> {
         private Sources() {
         }
 
-        /**
-         * {@code item}, or {@code items.item} as the parser reads it: the relation {@code item} after its domain's
-         * qualifier.
-         */
+        /** {@code bean}, or {@code beans.bean} as the parser reads it: the relation {@code bean} after its domain's qualifier. */
         public static QueryNode.Source of(String written) {
         int dot = written.lastIndexOf('.');
         if (dot < 0) {
@@ -163,8 +160,8 @@ public final class RelationDef<T> {
 
     /**
      * This relation's rows of some variants of its type, for a Java DSL variable typed by them:
-     * {@code Var<Step<AKind>> s = STEP.of(A).as("s")}. The variable prints
-     * as the where conjunct that narrows it in text, first in the where clause: {@code s.format == "a"},
+     * {@code Var<TraceStep<SecurityEffect>> s = TRACE.of(HttpSecurityGrammar.GRAMMAR).as("s")}. The variable prints
+     * as the where conjunct that narrows it in text, first in the where clause: {@code s.grammar == "httpSecurity"},
      * or for a union ({@link Family#union}) an {@code or} of them. javac then checks the attributes read on it: a
      * variant's own, its families', and the type's.
      */
@@ -177,7 +174,7 @@ public final class RelationDef<T> {
 
     /**
      * This relation's rows narrowed to the annotations of {@code union}, waiting for a variable name:
-     * {@code ANNOTATION.of(tags).as("a")}, where {@code a == @Audited or a == @Logged} ({@link AttrUnion}).
+     * {@code ANNOTATION.of(filters).as("a")}, where {@code a == @PreFilter or a == @PostFilter} ({@link AttrUnion}).
      */
     public Source.Narrowed<T> of(AttrUnion<?> union) {
         return new Source<>(Sources.of(Schema.installed().written(this)), type, List.of()).of(union);
