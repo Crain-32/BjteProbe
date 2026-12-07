@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 /**
  * Lists of values of one type: {@code List<String>}, what a {@code String[]} annotation element holds. A query selects
- * from one as JSON paths and SpEL do: {@code x[0]} is the first element and {@code x[0:2]} a list of the first two (the
+ * from one as JSON paths do: {@code x[0]} is the first element and {@code x[0:2]} a list of the first two (the
  * end is exclusive); {@code x*}, the spread, is a row per element. Values are immutable Java lists. There is one list
  * type per element type, and text can't write one. A list's elements may be lists themselves ({@code legs[0]} is a list).
  */

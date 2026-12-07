@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A variable ranging over the rows of a source: {@code Var<Bean> b = BEAN.as("b")}. Named explicitly, because Java
+ * A variable ranging over the rows of a source: {@code Var<Item> i = ITEM.as("i")}. Named explicitly, because Java
  * can't see a lambda parameter's name at runtime and the printed text must say what the variable is called.
  */
 public final class Var<T> extends Term<T> {
@@ -28,7 +28,7 @@ public final class Var<T> extends Term<T> {
 
     /**
      * As {@link #bind(String, QueryNode.Source, QType, List)}, over the rows of {@code source} that {@code condition}
-     * picks: given the variable, the where conjunct that narrows it ({@code s.grammar == "httpSecurity"}), which the
+     * picks: given the variable, the where conjunct that narrows it ({@code s.format == "a"}), which the
      * query writes first in its where clause. Java narrows a variable where it binds it, so javac knows its rows' type.
      */
     public static <T> Var<T> bind(String name, QueryNode.Source source, QType<T> type, List<Def> uses,

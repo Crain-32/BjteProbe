@@ -9,8 +9,8 @@ package dev.crain.bjteprobe.core;
  */
 public final class EngineThreads {
     /**
-     * The stack each gets: 32 MiB, sixteen times the 2 MiB that 256 nested summaries under the spring domain were measured
-     * to need. It is address space reserved, not memory used, until a statement goes that deep.
+     * The stack each gets: 32 MiB, sixteen times the 2 MiB that 256 nested summaries under the largest domain were
+     * measured to need. It is address space reserved, not memory used, until a statement goes that deep.
      */
     public static final long STACK_BYTES = 32L << 20;
 

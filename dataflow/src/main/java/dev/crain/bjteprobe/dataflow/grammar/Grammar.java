@@ -18,8 +18,8 @@ import java.util.function.Function;
  * differences live in the {@link Symbol.MethodSym}s, which resolve against the scanned classpath: a method that
  * doesn't exist in this generation simply never matches.
  *
- * <p>A grammar is a value; a module that shows traces as facts may extend it with what it needs there (the spring
- * module's {@code TraceGrammar} declares the attributes of its steps), through {@link #Grammar(Grammar)}.
+ * <p>A grammar is a value; a module that shows traces as facts may extend it with what it needs there (the
+ * attributes of its steps, say), through {@link #Grammar(Grammar)}.
  */
 public class Grammar<S extends Enum<S>, E extends Effect> {
     private final String name;
@@ -57,8 +57,8 @@ public class Grammar<S extends Enum<S>, E extends Effect> {
     }
 
     /**
-     * A grammar named {@code name}, which queries write as a string ({@code s.grammar == "httpSecurity"}) and as a
-     * qualifier ({@code s.*httpSecurity.matcherKind}), so it is a name: a lower-case letter, then letters and digits.
+     * A grammar named {@code name}, which queries write as a string ({@code x.name == "myDsl"}) and as a
+     * qualifier ({@code x.*myDsl.kind}), so it is a name: a lower-case letter, then letters and digits.
      */
     public static <S extends Enum<S>, E extends Effect> Builder<S, E> builder(String name, Class<S> states, Class<E> effects) {
         if (!name.matches("[a-z][A-Za-z0-9]*")) {
@@ -67,7 +67,7 @@ public class Grammar<S extends Enum<S>, E extends Effect> {
         return new Builder<>(name, states, effects);
     }
 
-    /** The name queries write: {@code httpSecurity}. */
+    /** The name queries write: {@code myDsl}. */
     public String name() {
         return name;
     }
@@ -97,10 +97,10 @@ public class Grammar<S extends Enum<S>, E extends Effect> {
 
     /**
      * Whether the tracer follows an application function given to a call this grammar doesn't recognise:
-     * {@code requiresChannel(c -> c.anyRequest().requiresSecure())}, which the security grammars keep. Its parameter is
+     * {@code b.section(s -> s.all().strict())}, which a grammar may keep. Its parameter is
      * what the call would have returned had it taken no function, by the receiver's state's {@link Unrecognised} policy
      * (the receiver's own state where it is the receiver's type, else opaque in a scope nested in the receiver's), so
-     * {@code c.and()} returns to the HttpSecurity and what is called on it after is the chain's. The step records the
+     * {@code s.and()} returns to the builder and what is called on it after is the chain's. The step records the
      * argument as followed ({@link Trace.Step#followed}). A grammar that doesn't leaves such a function alone: its
      * calls aren't traced.
      */
@@ -110,7 +110,7 @@ public class Grammar<S extends Enum<S>, E extends Effect> {
 
     /**
      * What the grammar shows of an effect, compared to tell whether a value the code doesn't fix decides it: the
-     * effect itself, so any part it holds does. A module that shows effects through readings (the spring module's
+     * effect itself, so any part it holds does. A module that shows effects through readings (a domain's
      * attributes) gives what they read, so a part they don't read (a URI variable the template keeps as
      * {@code {id}}) says nothing. See {@link #reads}.
      */

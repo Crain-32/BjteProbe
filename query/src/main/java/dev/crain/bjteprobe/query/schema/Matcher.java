@@ -7,8 +7,8 @@ import dev.crain.bjteprobe.core.Tri;
 import java.util.Objects;
 
 /**
- * What {@code ==} and {@code ===} mean between an entity and a symbol: {@code t == Repository} for a type and a type
- * symbol, {@code m == A#x(..)} for a method and a method reference, {@code a == @PreAuthorize} for an annotation row
+ * What {@code ==} and {@code ===} mean between an entity and a symbol: {@code t == Runnable} for a type and a type
+ * symbol, {@code m == A#x(..)} for a method and a method reference, {@code a == @Audited} for an annotation row
  * and an annotation symbol. Against a symbol, {@code ==} matches a branch (the symbol and what descends from it:
  * subtypes, overrides, meta-annotations) and {@code ===} a node (the symbol itself). Between two values of one type
  * there is no matcher, and both operators are plain equality.

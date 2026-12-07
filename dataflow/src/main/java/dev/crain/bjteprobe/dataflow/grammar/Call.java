@@ -19,9 +19,9 @@ import java.util.function.Function;
  * symbol so that an effect never names a class directly.
  *
  * <p>Its arguments are read as the code fixes them ({@link Arguments}): a static field read that holds text
- * ({@code String}, a primitive, an array: {@code requestMatchers(ADMIN_PATHS)}) is what the field holds for good
+ * ({@code String}, a primitive, an array: {@code include(NAMES)}) is what the field holds for good
  * ({@link StaticFields}), its array's elements spread as written ones are; a parameter that holds text, of a helper or
- * lambda the trace followed ({@code requestMatchers(paths)}), is what the caller passed at that call, read the same
+ * lambda the trace followed ({@code include(names)}), is what the caller passed at that call, read the same
  * way. Where the code doesn't fix such a field or parameter, the argument stays as written and {@link #unfixed()} says
  * why, so the step can report it where the grammar's readings of the effect read it.
  */
@@ -73,9 +73,9 @@ public final class Call {
     /**
      * Why an argument the effect read isn't fixed by the code: a static field holding text that isn't {@code static
      * final}, isn't set to constants by its class initialiser, or whose array is used other than read
-     * ({@code SecurityConfig.ADMIN_PATHS not fixed: SecurityConfig#reset stores into its elements}); a parameter holding
+     * ({@code Config.NAMES not fixed: Config#reset stores into its elements}); a parameter holding
      * text whose caller passes something it doesn't fix, or that the method the trace starts at is given
-     * ({@code p0(paths) not fixed: it is SecurityConfig#api's parameter p1(path), which its caller passes}). Empty when
+     * ({@code p0(names) not fixed: it is Config#api's parameter p1(name), which its caller passes}). Empty when
      * every one is.
      */
     public List<String> unfixed() {

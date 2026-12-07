@@ -11,8 +11,8 @@ import java.util.Map;
 
 /**
  * Rewrites a Java DSL document's tree for the verbose print: every relation, function and definition a domain
- * registers is written qualified by its area ({@code beans.bean}, {@code beans.enabled(b)}), as text would write it.
- * What can't be qualified in text stays as it is: {@code has}, a navigation ({@code m.annotation}), {@code flow}, an
+ * registers is written qualified by its area ({@code items.item}, {@code items.active(i)}), as text would write it.
+ * What can't be qualified in text stays as it is: {@code has}, a navigation ({@code m.tags}), {@code flow}, an
  * assumption, a setting's word.
  */
 final class Qualify {
@@ -38,7 +38,10 @@ final class Qualify {
         };
     }
 
-    /** {@code covers} in {@code spring.web} as {@code web.covers}: its area's shortest qualifier among the others with that name. */
+    /**
+     * {@code matches} in {@code acme.paths} as {@code paths.matches}: its area's shortest qualifier among the others
+     * with that name.
+     */
     private String qualified(String written, Node at) {
         Domain domain = names.get(at);
         if (domain == null) {

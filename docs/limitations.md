@@ -229,7 +229,8 @@ Each is a bug.
   It is only compared with `--query-file` and the sources themselves.
 - **Answers are per scan.** Each source is its own scan, and a statement reads one scan; there are no joins across scans.
   Comparing services means comparing the outputs.
-- **A very deeply nested expression** (about 100,000 parentheses) overflows the parser's stack and ends in an internal error (exit 3) rather than a query error.
+- **A very deeply nested expression** overflows the parser's stack and ends in an internal error (exit 3) rather than a query error.
+  Where it starts varies from run to run, as the JVM compiles the parser: in four runs at each depth on boot-4.2, `((…(true)…))` in a where clause parsed every time at 30,000 and 40,000 parentheses, failed every time at 45,000, 150,000 and 200,000, and failed about half the time at 50,000 to 100,000.
 - **A statement that runs out of Java stack** while it is evaluated keeps the rows it found before, partial, with the warning `STACK_OVERFLOW`; an `exists` is `UNKNOWN`, and the other statements and scans keep their results.
   Summaries nested deep never get there (they start again under a lower bound); what does is recursion elsewhere that a very deep structure drives.
 - **Out of memory exits with status 1** ("the query has errors") and a JVM stack trace.
@@ -316,7 +317,8 @@ Each is a bug.
   A route that goes round a recursion cycle whose summaries take more than 4 rounds to settle (one of three methods or more) is `DERIVED`, not `DIRECT`: from round 4 the calls inside the cycle answer with values made opaque, which keep their sources and routes but not that the value is the subject itself.
 - The heap is flow-insensitive and keyed by allocation site: a field stored twice (two values in one constructor, say) reads as either value, not the last one written.
 - Objects returned by one factory method share its allocation site, so two of them share heap fields.
-- Writes made inside lambdas a model applies (`Optional.map`, stream functions, `forEach`) are dropped, and a constructor's writes to objects other than the one it builds are never seen.
+- A lambda or method reference a model applies (`Optional.map`, stream functions, `forEach`) that may write what it is given makes those values unknown, with `not fixed` evidence naming the call, rather than applying its writes.
+  A constructor's writes to objects other than the one it builds are never seen, so a constructor reference (`list.stream().map(Holder::new)`), or a lambda that only passes what it is given to a constructor, counts as writing nothing: a field its constructor sets on that object keeps the value read before, a confident wrong answer.
 - `Collectors.joining(..)` and other collectors not known to make a mutable collection are read as a container of the stream's elements, not as the joined string.
 - A `char` reaching a string concatenation as an `int` constant after interprocedural substitution prints as a number.
 - Exceptions: a block that may throw from a call or `athrow` inside a `try` gets an edge to the handler; implicit exceptions (a null dereference, an array index) get none.

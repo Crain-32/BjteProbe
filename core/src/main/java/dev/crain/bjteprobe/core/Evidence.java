@@ -19,8 +19,8 @@ public record Evidence(String fact, Location at) implements Comparable<Evidence>
     private static final Comparator<Evidence> ORDER = Comparator.comparing(Evidence::at).thenComparing(Evidence::fact);
 
     /**
-     * An ambiguity note: several candidates could serve what the fact rests on (several beans could be injected where a
-     * call is made), each one a branch the application may take.
+     * An ambiguity note: several candidates could serve what the fact rests on (several objects could be the receiver
+     * where a call is made), each one a branch the application may take.
      *
      * @param detail what the candidates are, without the {@code AMBIGUOUS: } prefix
      */

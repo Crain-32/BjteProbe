@@ -3,9 +3,9 @@ package dev.crain.bjteprobe.query.schema;
 import java.util.Optional;
 
 /**
- * How {@code orderedBy} orders a type's values when the order between some of them isn't known: the order Spring
- * registers beans in is the order their class declares them, within a class, but across classes it depends on how the
- * classes were found, which the scan doesn't know. A type declares one with {@link EntityType#ordered}.
+ * How {@code orderedBy} orders a type's values when the order between some of them isn't known: the order a framework
+ * registers objects in may be the order their class declares them within a class, while across classes it depends on
+ * how the classes were found, which the scan doesn't know. A type declares one with {@link EntityType#ordered}.
  *
  * <p>{@code orderedBy} lists rows in {@link #compare}'s order, which is total, so the listing is the same every run.
  * Rows tied on every key before this one, whose values here are {@link #undetermined} between them, are labelled

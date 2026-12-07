@@ -182,7 +182,7 @@ public sealed interface Result permits Result.Table, Result.Truth {
     }
 
     /**
-     * {@code , assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")}: each configuration in force, with
+     * {@code , assumptions strict = absent("CacheConfig")}: each configuration in force, with
      * what of it holds, {@code ; } between two; nothing when none is. The header names the assumptions in force, a
      * {@code with} configuration's name and what it holds; rows keep their own labels.
      */

@@ -16,9 +16,9 @@ import dev.crain.bjteprobe.query.schema.SettingDef;
  * with the dispatch a domain in scope contributes ({@link DispatchContributor}).
  *
  * <p>It registers on the schema builder itself, not under a domain: with the language and the Java built-ins, these
- * are the primitives every query has without {@code with domain}. None of it is Spring knowledge; it reads class
- * files. What a domain attaches to it stays in that domain: the spring domain's {@code t.annotation} navigation, its
- * {@code has}, and its {@code Beans} scope word ({@link CodeScope#define}).
+ * are the primitives every query has without {@code with domain}. None of it is a framework's knowledge; it reads
+ * class files. What a domain attaches to it stays in that domain: its navigation from a type (such as {@code t.tags}),
+ * its functions, and its scope words ({@link CodeScope#define}).
  */
 public final class CodeSchema implements SchemaProvider {
     /**
@@ -26,8 +26,8 @@ public final class CodeSchema implements SchemaProvider {
      * builds, each node with new values, so none repeats): past it, the walk stops there with a {@code FLOW_CUT} that
      * names the setting, and the result is partial. A cycle (an owner's pet's owner) ends whatever it is: an object met
      * again inside itself isn't read again. At least 1, default 16 (dataflow's {@code FlowSearch.FLOW_DEPTH}). The
-     * dataflow engine's precision, which knows nothing of Spring, so a built-in, global as {@code scope} is, and needing
-     * no domain, though {@code flow} itself is the spring domain's: {@code with flowDepth 32 { flow ... }}. Here, beside
+     * dataflow engine's precision, which knows no framework, so a built-in, global as {@code scope} is, and needing
+     * no domain, though what {@code flow} means is a domain's: {@code with flowDepth 32 { flow ... }}. Here, beside
      * the code built-in, since the {@code dataflow} module has no query side of its own.
      */
     public static final SettingDef<Long> FLOW_DEPTH = SettingDef.atLeast("flowDepth", 16, 1);

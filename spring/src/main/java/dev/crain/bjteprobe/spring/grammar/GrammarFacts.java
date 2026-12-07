@@ -39,15 +39,17 @@ public final class GrammarFacts {
     /**
      * Every step of every application method's trace, grammar by grammar, in trace order. Its completeness is kept per
      * chain ({@code root}): a chain where a value was dropped or calls were read past may be missing steps, and only
-     * it, so an {@code exists} restricted to another chain ({@code s.root == r.root}) is still settled. A chain's steps
-     * share its {@code grammar}, and its {@code ROOT} step is there however partial the rest is, so a read narrowed to
-     * some grammars ({@code s.grammar == "httpSecurity"}) is as complete as those grammars' chains, and a read of the
-     * chains' roots ({@code c.outcome == "ROOT"}) is complete. A security chain that only read past calls that can't
-     * set its request matcher is partial in every kind of step but {@code SecurityMatcher} ({@link ReadPast}), so a
-     * read of its {@code SecurityMatcher} steps ({@code s.root == c.root and s.kind == "SecurityMatcher"}) is complete.
-     * Each diagnostic about a chain ({@code TRACE_HANDED}, {@code TRACE_UNFIXED}, ...) is about its partition, so a
-     * read narrowed to some grammars shows only those grammars' chains' problems: a statement shows only the problems
-     * of the grammars it reads.
+     * it, so an {@code exists} restricted to another chain ({@code s.root == r.root}) is still settled. A join reads
+     * the chain of every row of the binding before it, rows the where clause drops included ({@code from trace c, trace
+     * s where c.outcome == "ROOT" and s.root == c.root} reads every step's chain), and each read counts. A chain's
+     * steps share its {@code grammar}, and its {@code ROOT} step is there however partial the rest is, so a read
+     * narrowed to some grammars ({@code s.grammar == "httpSecurity"}) is as complete as those grammars' chains, and a
+     * read of the chains' roots ({@code c.outcome == "ROOT"}) is complete. A security chain that only read past calls
+     * that can't set its request matcher is partial in every kind of step but {@code SecurityMatcher} ({@link
+     * ReadPast}), so a read of its {@code SecurityMatcher} steps ({@code s.root == c.root and s.kind ==
+     * "SecurityMatcher"}) is complete. Each diagnostic about a chain ({@code TRACE_HANDED}, {@code TRACE_UNFIXED}, ...)
+     * is about its partition, so a read narrowed to some grammars shows only those grammars' chains' problems: a
+     * statement shows only the problems of the grammars it reads.
      */
     public static final RelationDef<TraceStep<?>> TRACE = RelationDef.partitioned("trace", TraceStep.TYPE, TraceStep.ROOT)
             .sharing(TraceStep.GRAMMAR).headedBy(TraceStep.OUTCOME, "ROOT").scopedBy(TraceStep.KIND);

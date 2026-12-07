@@ -14,7 +14,10 @@ public interface Calls {
 
     Optional<CallEffect> apply(Invocation invocation);
 
-    /** Whether code given {@code fn} may write into the values it applies it to; by default, yes. */
+    /**
+     * Whether code given {@code fn} may write into the values it applies it to; by default, yes. {@link Summaries}
+     * answers no for a constructor reference ({@code Foo::new}), whatever the constructor does.
+     */
     default boolean writesParameters(Val.Fn fn) {
         return true;
     }

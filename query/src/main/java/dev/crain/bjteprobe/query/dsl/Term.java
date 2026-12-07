@@ -101,19 +101,19 @@ public non-sealed class Term<V> implements OrderKey {
     }
 
     /**
-     * {@code b.name}: an attribute declared on this term's type or a supertype of it, so an attribute a family of
-     * variants declares ({@code Attr<TraceStep<? extends WebSecurityEffect>, W>}) reads on a variable of one member
-     * ({@code Var<TraceStep<SecurityEffect>>}), and one a variant declares doesn't compile on another variant's.
+     * {@code i.name}: an attribute declared on this term's type or a supertype of it, so an attribute a family of
+     * variants declares ({@code Attr<Step<? extends BaseKind>, W>}) reads on a variable of one member
+     * ({@code Var<Step<AKind>>}), and one a variant declares doesn't compile on another variant's.
      */
     public <W> Term<W> get(Attr<? super V, W> attribute) {
         return new Term<>(new Expr.Get(node, attribute.name()), attribute.type(), uses);
     }
 
     /**
-     * {@code a.@PreAuthorize.value}: a typed attribute of the annotation this row is, written
-     * {@code a.get(PreAuthorize.VALUE)}. The tree carries the attribute's annotation, since every single-element
+     * {@code a.@Audited.value}: a typed attribute of the annotation this row is, written
+     * {@code a.get(Audited.VALUE)}. The tree carries the attribute's annotation, since every single-element
      * annotation's element is {@code value}; the shared type checker verifies that the where clause narrows this
-     * variable to that annotation, alone or in a union ({@code a.subtypeOf(PRE_AUTHORIZE)}). A row of another
+     * variable to that annotation, alone or in a union ({@code a.subtypeOf(AUDITED)}). A row of another
      * annotation of the union has no value.
      */
     public <W> Term<W> get(AttrSym<W> attribute) {
@@ -131,7 +131,7 @@ public non-sealed class Term<V> implements OrderKey {
 
     /**
      * {@code m.annotation}: the rows of a multi-valued attribute, for a variable to range over after this one's:
-     * {@code Var<MergedAnnotation> a = m.get(METHOD_ANNOTATIONS).as("a")}, then {@code from(m, a)}.
+     * {@code Var<Ann> a = m.get(ANNOTATIONS).as("a")}, then {@code from(m, a)}.
      */
     public <E> Source<E> get(MultiAttr<V, E> attribute) {
         return new Source<>(new QueryNode.Navigate(node, attribute.name()), attribute.element(), uses);

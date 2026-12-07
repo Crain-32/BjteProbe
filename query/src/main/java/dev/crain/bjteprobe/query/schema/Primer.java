@@ -3,8 +3,8 @@ package dev.crain.bjteprobe.query.schema;
 import java.util.function.BooleanSupplier;
 
 /**
- * Builds ahead of time what a domain's statements would otherwise build on first use, such as the spring domain's
- * call-site index: {@link dev.crain.bjteprobe.query.Queries#prime}. Implementations are found with
+ * Builds ahead of time what a domain's statements would otherwise build on first use, such as an index of call
+ * sites: {@link dev.crain.bjteprobe.query.Queries#prime}. Implementations are found with
  * {@link java.util.ServiceLoader}: list them in {@code META-INF/services/dev.crain.bjteprobe.query.schema.Primer}.
  *
  * <p>A small SPI of its own, beside {@link SchemaProvider}, so a front end primes a scan knowing nothing of a domain's
@@ -13,7 +13,7 @@ import java.util.function.BooleanSupplier;
  */
 public interface Primer {
     /**
-     * The domain whose statements the prime builds for ({@code spring}): the prime's statement runs with it in scope, and
+     * The domain whose statements the prime builds for ({@code acme}): the prime's statement runs with it in scope, and
      * so do the prime's assumptions, which may be the domain's.
      */
     String domain();

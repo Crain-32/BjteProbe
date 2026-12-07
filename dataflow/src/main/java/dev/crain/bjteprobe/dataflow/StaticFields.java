@@ -32,13 +32,13 @@ import java.util.stream.Collectors;
 
 /**
  * What a static field holds for good, where the code fixes it: a {@code static final} field of the application that
- * its class initialiser sets once to constants ({@code static final String[] ADMIN_PATHS = {"/admin/**"}}), and whose
+ * its class initialiser sets once to constants ({@code static final String[] NAMES = {"admin"}}), and whose
  * array nothing can change. A grammar reads a value passed as such a field as that value, not as the field's name.
  * Where the code doesn't fix it (not final, set to something computed, its array used in a way that may change it, a
  * library's field, whose code isn't read), it says why.
  *
  * <p>Only values a reading may take as text are read this way: a field of a primitive type, a boxed primitive,
- * {@code String}, or an array. A field of its own class ({@code HttpMethod.POST}, an enum constant) names a constant,
+ * {@code String}, or an array. A field of its own class ({@code TimeUnit.SECONDS}, an enum constant) names a constant,
  * and stays as it is; so does a field holding another object, whose value nothing reads as text.
  *
  * <p><b>An array is fixed only if every use of it is a read</b>, an allow-list: wherever the application reads the field
@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>an element load, {@code arraylength}, a comparison (a null check), or a method of {@code Object} on the array
  *       itself ({@code clone()}, {@code equals(..)});</li>
- *   <li>an argument to a call the grammar models and reads ({@code requestMatchers(..)}, {@code hasAnyRole(..)}: the
+ *   <li>an argument to a call the grammar models and reads ({@code include(..)}, {@code allowAny(..)}: the
  *       {@code reads} predicate);</li>
  *   <li>an argument to one of a few JDK methods that only read it ({@link #READERS}: {@code Arrays.stream},
  *       {@code List.of}, {@code String.join}, {@code Arrays.copyOf}, ...; not {@code Arrays.asList}, which is a view
@@ -61,7 +61,7 @@ import java.util.stream.Collectors;
  * helper writing into its parameter, and the array escaping.
  *
  * <p>The same rule fixes an array a method builds and passes to a helper or captures in a lambda
- * ({@code configure(http, new String[]{"/admin/**"})}): {@link #built} checks every use of it in the method that builds
+ * ({@code configure(b, new String[]{"admin"})}): {@link #built} checks every use of it in the method that builds
  * it, its stores into its own elements counting as building it, as the class initialiser's do ({@link Arguments}).
  *
  * <p>Not thread-safe; keep one per {@link Summaries}.
@@ -141,7 +141,7 @@ public final class StaticFields {
      * Reads the static fields of {@code index}'s classes, following the calls an array is passed to with
      * {@code summaries}.
      *
-     * @param reads the calls a grammar models whose arguments it reads ({@code requestMatchers(..)}): an array given to
+     * @param reads the calls a grammar models whose arguments it reads ({@code include(..)}): an array given to
      *              one stays as it is
      */
     public StaticFields(CodeIndex index, Summaries summaries, Predicate<MethodRef> reads) {
@@ -342,9 +342,9 @@ public final class StaticFields {
     }
 
     /**
-     * Why the array a method builds at {@code allocation} ({@code new String[]{"/admin/**"}}) may change once built:
+     * Why the array a method builds at {@code allocation} ({@code new String[]{"admin"}}) may change once built:
      * the first use of it there that isn't a read, by the rules above, named with the method ({@code Probe#admin passes
-     * it to Probe#configure(HttpSecurity, String[]), which stores into its elements}). Its stores into its own elements
+     * it to Probe#configure(Builder, String[]), which stores into its elements}). Its stores into its own elements
      * are its building: the method's dataflow already has them in the array's value. Empty when every other use is a
      * read, so the value the method passes is what the array holds for good.
      */

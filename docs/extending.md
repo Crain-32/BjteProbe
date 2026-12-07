@@ -43,8 +43,9 @@ Everything else goes under a domain: `schema.domain("spring.beans")` returns a `
 - `implies(MultiAttr, MultiAttr)`: what a built-in navigation means where this domain is in scope, read by a getter of the domain's own;
 - `shapes(MultiAttr)`: that the domain shapes a built-in navigation through an SPI, not a getter (`m.callers`, the call graph reversed, follows the domain's `DispatchContributor`), so a print of a query that uses it names the domain;
 - `reads(..)`: which partitioned relations the name registered just before reads, so a statement shows their problems (the test build sets `bjteprobe.checkReads` and fails on an undeclared read);
-- `includes(String... paths)`: the domains this one brings in for `ignoreDeadCode` (`schema.domain("spring") .includes("jackson", …)`);
-- `symbols(..)`, `attributes(..)`, `matcher(..)` and `component(..)`, which belong to no domain.
+- `includes(String... paths)`: the domains this one brings in for `ignoreDeadCode` (`schema.domain("spring").includes("jackson", …)`);
+- `symbols(..)`, `attributes(..)`, `matcher(..)` and `component(..)`, which belong to no domain: a symbol's attributes and what `==` means between two types hold wherever the types are.
+  The types `attributes(..)` and `matcher(..)` use are registered under the area's domain, though, as `type(..)` would register them, so a query names those types only where that domain is in scope.
 
 Relations, functions and definitions share one namespace per domain; settings, assumptions and type names must be unique across domains, and no domain may take a built-in's name.
 The schema checks these when it is built, and fails on a strategy that produces an unregistered relation.
@@ -127,6 +128,7 @@ public record Candidate(String name, Component component, VersionRange expected)
 A scan's `Vocabulary` resolves a symbol to the spellings present on the classpath first, and falls back on the versions only where the classpath can't tell (real classpaths mix generations).
 Spring's tables are under `spring/src/main/java/dev/crain/bjteprobe/spring/vocabulary/`, written with the helpers in `Spell` (`always`, `since`, `before`, `between`, `moved`), and registered with `schema.symbols(SpringVocabulary.symbols())`; that registration is what lets a query write `@RestController`, and what the vocabulary goldens check against real jars.
 A library module keeps its own table (`JacksonVocabulary`); its contributor reads it through `LiveCode.Round.names(symbol)`.
+No library domain registers its table, so a query can't name its symbols: `jackson.TypeReference` in a query is a literal class name, not the symbol ([type names and symbols](query-language.md#type-names-and-symbols)).
 
 ### Grammars
 
@@ -267,7 +269,7 @@ public final class JacksonSchema implements SchemaProvider {
 }
 ```
 
-A domain that exports names registers them here, on the area: `schema.domain(DOMAIN).relation(..).strategy(..) .function(..)`, with its strategies gated by an `Applicability` on the library's components.
+A domain that exports names registers them here, on the area: `schema.domain(DOMAIN).relation(..).strategy(..).function(..)`, with its strategies gated by an `Applicability` on the library's components.
 A domain path is names joined by dots, so a name with a hyphen (Spring Data) is written `springData`.
 
 ### 4. The facts: a live-code contributor

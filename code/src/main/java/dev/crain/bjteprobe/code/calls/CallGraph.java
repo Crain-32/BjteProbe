@@ -194,7 +194,8 @@ public final class CallGraph implements Reachability.Graph {
         Fact<List<MethodRef>> methods = targets.methods();
         boolean virtual = virtual(site);
         if (methods.value() == null || methods.value().isEmpty() && methods.truth() != Tri.TRUE) {
-            // Nothing listed, and that isn't sure: the call may run what it names (a bean the scan doesn't read), or nothing.
+            // Nothing listed, and that isn't sure: the call may run what it names (an implementation the scan
+            // doesn't read), or nothing.
             MethodRef named = resolved(site.target());
             direct.add(step(named, methods.withValue(named).withTruth(Tri.UNKNOWN), site, Reachability.Step.Kind.RUNS));
             return;

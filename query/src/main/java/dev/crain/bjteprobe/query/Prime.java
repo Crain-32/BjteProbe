@@ -17,12 +17,12 @@ import java.util.concurrent.locks.LockSupport;
  * prime. It has two parts:
  *
  * <ul>
- *   <li><b>Indexing</b>: each {@link Primer}'s {@link Primer.Job} (the spring domain's: the call-site index, a method at a
- *       time, then {@code m.callers}' index). A statement that asks for the lock meanwhile gets it after the step's
+ *   <li><b>Indexing</b>: each {@link Primer}'s {@link Primer.Job} (a domain's may be: the call-site index, a method at
+ *       a time, then {@code m.callers}' index). A statement that asks for the lock meanwhile gets it after the step's
  *       current unit of work, and builds what is left itself if it needs it; the prime yields to it, resumes after it,
  *       and carries on until the index is complete.</li>
  *   <li><b>Warming</b>: each primer's {@link Primer#query()}, run once and its result dropped, so whatever such a
- *       statement builds on first use (the {@code trace} relation, say) is built. It runs after all the indexing, and is
+ *       statement builds on first use (a partitioned relation, say) is built. It runs after all the indexing, and is
  *       dropped for good once a user statement has started on the scan: not started after that, and cancelled if it is
  *       running ({@link Evaluator#warm}). User statements build what they need themselves.</li>
  * </ul>
@@ -54,8 +54,8 @@ public final class Prime {
     }
 
     /**
-     * Units of work done and in all, and the state: each primer's indexing units (the spring domain's: one per method of
-     * the call-site index, then one for {@code m.callers}), then one per primer for its warming query. A dropped warming
+     * Units of work done and in all, and the state: each primer's indexing units (for a call-site index: one per method
+     * of the index, then one for {@code m.callers}), then one per primer for its warming query. A dropped warming
      * counts as done, so {@code done == total} once the prime is {@link State#DONE}. {@code indexed}: the indexing is
      * complete; {@code warming}: where the warming is. {@link State#DONE} means the indexing is complete and the warming
      * ran or was dropped.

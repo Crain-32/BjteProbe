@@ -6,8 +6,8 @@ package dev.crain.bjteprobe.query.syntax;
  *
  * <ul>
  *   <li>The query language: {@code "..."} on one line, with the escapes {@code \" \\ \n \t \r}.</li>
- *   <li>SpEL: {@code '...'} (or {@code "..."}), where the quote written twice is one quote, over any number of
- *       lines.</li>
+ *   <li>An expression language a domain reads: {@code '...'} (or {@code "..."}), where the quote written twice is
+ *       one quote, over any number of lines.</li>
  * </ul>
  */
 public record Quoting(char quote, Escapes escapes, boolean oneLine) {
@@ -45,7 +45,7 @@ public record Quoting(char quote, Escapes escapes, boolean oneLine) {
         }
     }
 
-    /** The quote written twice stands for one quote, as in SQL and SpEL. Nothing else is special. */
+    /** The quote written twice stands for one quote, as in SQL. Nothing else is special. */
     public record DoubledQuote() implements Escapes {
     }
 

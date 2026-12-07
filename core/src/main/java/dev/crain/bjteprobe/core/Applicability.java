@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
  * When a strategy applies: every requirement must hold. Unknown versions make the test UNKNOWN, not false.
  *
  * <p>A requirement is also an {@link Assumption}: when the platform can't decide one, the strategy runs anyway and
- * its facts carry the requirement as what they assume ({@code version("spring-boot", "[2.4,3.0)")}).
+ * its facts carry the requirement as what they assume ({@code version("acme-lib", "[2.4,3.0)")}).
  */
 public record Applicability(List<Requirement> requirements) {
     public static final Applicability ALWAYS = new Applicability(List.of());
@@ -27,8 +27,7 @@ public record Applicability(List<Requirement> requirements) {
 
     /**
      * {@code component} is present at a version in {@code range}. As an assumption a query states, it is written
-     * {@code version("spring-boot", "3.2.0")} for one version and {@code version("spring-boot", "[3.0,4.0)")} for a
-     * range.
+     * {@code version("acme-lib", "3.2.0")} for one version and {@code version("acme-lib", "[3.0,4.0)")} for a range.
      */
     public record InRange(Component component, VersionRange range) implements Requirement {
         @Override

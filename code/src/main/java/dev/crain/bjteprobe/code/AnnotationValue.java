@@ -3,7 +3,7 @@ package dev.crain.bjteprobe.code;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** A value of an annotation element, as stored in the class file (before any Spring merging or aliasing). */
+/** A value of an annotation element, as stored in the class file (before a framework merges or aliases it). */
 public sealed interface AnnotationValue
         permits AnnotationValue.Str, AnnotationValue.Prim, AnnotationValue.EnumConst, AnnotationValue.ClassLit,
                 AnnotationValue.Nested, AnnotationValue.Arr {
