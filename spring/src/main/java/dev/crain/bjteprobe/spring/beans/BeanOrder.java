@@ -280,9 +280,9 @@ public final class BeanOrder {
         if (facts.scan().facet(CodeIndex.class).isEmpty()) {
             return unknown(new Evidence("the scan has no code index", bean.source()));
         }
-        MethodRef method = bean.factoryMethod().get();
-        Location at = location(method);
         CodeIndex index = facts.scan().require(CodeIndex.class);
+        MethodRef method = bean.factoryCode(index.hierarchy()).orElseThrow();
+        Location at = location(method);
         Optional<Val> returned = Summaries.of(index).summary(method).flatMap(Summary::returned);
         if (returned.orElse(null) instanceof Val.Fn lambda) {
             // A lambda's or method reference's class implements only its interface, and carries no annotations.

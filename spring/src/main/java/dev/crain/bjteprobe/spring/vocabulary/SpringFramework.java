@@ -30,6 +30,7 @@ public final class SpringFramework {
     public static final TypeSym CONTROLLER = stable("stereotype.Controller");
     public static final TypeSym CONFIGURATION = stable("context.annotation.Configuration");
     public static final TypeSym BEAN = stable("context.annotation.Bean");
+    public static final TypeSym LAZY = stable("context.annotation.Lazy");
     public static final TypeSym IMPORT = stable("context.annotation.Import");
     public static final TypeSym COMPONENT_SCAN = stable("context.annotation.ComponentScan");
     public static final TypeSym PROFILE = stable("context.annotation.Profile");
@@ -66,6 +67,7 @@ public final class SpringFramework {
     public static final TypeSym BEAN_FACTORY = stable("beans.factory.BeanFactory");
     public static final TypeSym AUTOWIRE_CAPABLE_BEAN_FACTORY = stable("beans.factory.config.AutowireCapableBeanFactory");
     public static final TypeSym OBJECT_PROVIDER = stable("beans.factory.ObjectProvider");
+    public static final TypeSym FACTORY_BEAN = stable("beans.factory.FactoryBean");
     public static final TypeSym BEAN_UTILS = stable("beans.BeanUtils");
     /** {@code getBean(Class, Object...)}: explicit constructor arguments for a prototype, which aren't read. */
     public static final MethodSym GET_BEAN = method("BeanFactory.getBean", BEAN_FACTORY, always("getBean", SPRING_FRAMEWORK));
@@ -322,6 +324,7 @@ public final class SpringFramework {
     public static final TypeSym REQUEST_ATTRIBUTE = stable("web.bind.annotation.RequestAttribute");
     public static final TypeSym SESSION_ATTRIBUTE = stable("web.bind.annotation.SessionAttribute");
     public static final TypeSym RESPONSE_BODY = stable("web.bind.annotation.ResponseBody");
+    public static final TypeSym RESPONSE_STATUS = stable("web.bind.annotation.ResponseStatus");
 
     /** {@code @PathVariable}: {@code name} and {@code value} mirror each other. */
     public static final class PathVariable {
@@ -536,13 +539,13 @@ public final class SpringFramework {
         List<Symbol> symbols = new ArrayList<>(List.of(COMPONENT, SERVICE, REPOSITORY, CONTROLLER, CONFIGURATION, BEAN, IMPORT, COMPONENT_SCAN, PROFILE, CONDITIONAL, PRIMARY,
                 QUALIFIER, AUTOWIRED, VALUE, ALIAS_FOR, REST_CONTROLLER, REQUEST_MAPPING, GET_MAPPING, POST_MAPPING, PUT_MAPPING,
                 DELETE_MAPPING, PATCH_MAPPING, PATH_VARIABLE, REQUEST_PARAM, REQUEST_BODY, REQUEST_HEADER, COOKIE_VALUE, MATRIX_VARIABLE,
-                REQUEST_PART, MODEL_ATTRIBUTE, REQUEST_ATTRIBUTE, SESSION_ATTRIBUTE, RESPONSE_BODY, HTTP_METHOD,
+                REQUEST_PART, MODEL_ATTRIBUTE, REQUEST_ATTRIBUTE, SESSION_ATTRIBUTE, RESPONSE_BODY, RESPONSE_STATUS, HTTP_METHOD,
                 ONCE_PER_REQUEST_FILTER, DISPATCHER_SERVLET, DISPATCHER_HANDLER, CONFIGURABLE_WEB_APPLICATION_CONTEXT, SERVLET_ROUTER_FUNCTIONS, REACTIVE_ROUTER_FUNCTIONS, URL_HANDLER_FILTER, REST_TEMPLATE,
                 REST_CLIENT, WEB_CLIENT, HTTP_EXCHANGE, IMPORT_HTTP_SERVICES, WEB_CLIENT_BUILDER, REST_CLIENT_BUILDER, HTTP_CLIENTS,
                 URI_SPEC, REQUEST_HEADERS_SPEC, RESPONSE_SPEC, CLIENT_BUILDERS, REST_TEMPLATE_EXCHANGES, CLIENT_HTTP_METHODS,
                 CLIENT_CREATE, CLIENT_NEW_BUILDER, CLIENT_BASE_URL, CLIENT_BUILD, URI, RETRIEVE, RESPONSE_BODIES, Value.VALUE.spellings(),
                 ORDER, Order.VALUE.spellings(), ORDERED, PRIORITY_ORDERED, GET_ORDER, FALLBACK, BEAN_FACTORY,
-                AUTOWIRE_CAPABLE_BEAN_FACTORY, OBJECT_PROVIDER, BEAN_UTILS, GET_BEAN, GET_BEAN_PROVIDER, CREATE_BEAN, GET_OBJECT, INSTANTIATE_CLASS, JAVA_CLASS,
+                AUTOWIRE_CAPABLE_BEAN_FACTORY, OBJECT_PROVIDER, FACTORY_BEAN, LAZY, BEAN_UTILS, GET_BEAN, GET_BEAN_PROVIDER, CREATE_BEAN, GET_OBJECT, INSTANTIATE_CLASS, JAVA_CLASS,
                 JAVA_CONSTRUCTOR, CLASS_NEW_INSTANCE, CONSTRUCTOR_NEW_INSTANCE));
         symbols.add(ROUTER_FUNCTION_MAPPING);
         symbols.addAll(List.of(JAVA_CLASS_LOADER, CLASS_FOR_NAME, LOAD_CLASS, CLASS_UTILS, CLASS_UTILS_FOR_NAME, SPRING_FACTORIES, IMPORT_SELECTOR,

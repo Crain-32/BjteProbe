@@ -959,6 +959,11 @@ class fixture.handlers.BindingController [public super] java major 55 (classes/j
     param file (METHOD_PARAMETERS) org.springframework.web.multipart.MultipartFile
       @org.springframework.web.bind.annotation.RequestPart(value="file")
     param other (METHOD_PARAMETERS) org.springframework.web.multipart.MultipartFile
+  method zones(Ljava/time/ZoneOffset;Ljava/util/SimpleTimeZone;Ljava/time/ZoneId;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/zones"})
+    param offset (METHOD_PARAMETERS) java.time.ZoneOffset
+    param timeZone (METHOD_PARAMETERS) java.util.SimpleTimeZone
+    param zone (METHOD_PARAMETERS) java.time.ZoneId
   method attributes(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/springframework/ui/Model;)Ljava/lang/String; [public] returns java.lang.String
     @org.springframework.web.bind.annotation.GetMapping(value={"/attributes"})
     param a (METHOD_PARAMETERS) java.lang.String
@@ -1033,6 +1038,25 @@ class fixture.handlers.HeadController [public super] java major 55 (classes/java
     @org.springframework.web.bind.annotation.GetMapping(value={"/head/page"})
   method head()Ljava/lang/String; [public] returns java.lang.String
     @org.springframework.web.bind.annotation.RequestMapping(method={RequestMethod.HEAD}, path={"/head/page"})
+class fixture.handlers.HiddenBase [abstract super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [] returns void
+  method hidden()Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/hidden"})
+  method hiddenItem(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/hidden/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable(value="id")
+class fixture.handlers.HiddenBaseController [public super] java major 55 (classes/java/main)
+  extends fixture.handlers.HiddenBase
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method hiddenItem(Ljava/lang/String;)Ljava/lang/String; [bridge public synthetic] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/hidden/{id}"})
+    param id (METHOD_PARAMETERS) java.lang.String
+      @org.springframework.web.bind.annotation.PathVariable(value="id")
+  method hidden()Ljava/lang/String; [bridge public synthetic] returns java.lang.String
+    @org.springframework.web.bind.annotation.GetMapping(value={"/hidden"})
 class fixture.handlers.Item [public super] java major 55 (classes/java/main)
   extends java.lang.Object
   field id java.lang.String [private]
@@ -1084,6 +1108,13 @@ class fixture.handlers.MappingFormsController [public super] java major 55 (clas
     @org.springframework.web.bind.annotation.GetMapping(value={"/item-stream"})
   method view()Ljava/lang/String; [public] returns java.lang.String
     @org.springframework.web.bind.annotation.GetMapping(value={"/view"})
+class fixture.handlers.ObjectResponsesController [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Controller
+  @org.springframework.web.bind.annotation.RequestMapping(value={"/object-responses"})
+  method <init>()V [public] returns void
+  method entity()Ljava/lang/Object; [public] returns java.lang.Object
+    @org.springframework.web.bind.annotation.GetMapping(value={"/entity"})
 class fixture.handlers.PlaceholderController [public super] java major 55 (classes/java/main)
   extends java.lang.Object
   @org.springframework.web.bind.annotation.RestController
@@ -1120,6 +1151,14 @@ class fixture.handlers.ResponsesController [public super] java major 55 (classes
     @org.springframework.web.bind.annotation.GetMapping(value={"/flux"})
   method list()Ljava/util/List; [public] returns java.util.List<fixture.handlers.Item>
     @org.springframework.web.bind.annotation.GetMapping(value={"/list"})
+  method reason()Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    @org.springframework.web.bind.annotation.PostMapping(value={"/reason"})
+    @org.springframework.web.bind.annotation.ResponseStatus(code=HttpStatus.CREATED, reason="made")
+  method created()Lfixture/handlers/Item; [public] returns fixture.handlers.Item
+    @org.springframework.web.bind.annotation.PostMapping(value={"/created"})
+    @org.springframework.web.bind.annotation.ResponseStatus(value=HttpStatus.CREATED)
+  method objectView()Ljava/lang/Object; [public] returns java.lang.Object
+    @org.springframework.web.bind.annotation.GetMapping(value={"/object-view"})
   method nothing()V [public] returns void
     @org.springframework.web.bind.annotation.GetMapping(value={"/nothing"})
 class fixture.handlers.SecuredPathsController [public super] java major 55 (classes/java/main)
@@ -1132,6 +1171,24 @@ class fixture.handlers.SecuredPathsController [public super] java major 55 (clas
     @org.springframework.web.bind.annotation.PostMapping(value={"/admin/reset"})
   method status()Ljava/lang/String; [public] returns java.lang.String
     @org.springframework.web.bind.annotation.GetMapping(params={"verbose"}, path={"/status"})
+interface fixture.handlers.SubmitApi<T extends java.lang.Object> [abstract interface public] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method submit(Ljava/lang/Object;)Ljava/lang/String; [abstract public] no-code returns java.lang.String
+    @org.springframework.web.bind.annotation.PostMapping(value={"/submit"})
+    param body (METHOD_PARAMETERS) T
+      @org.springframework.web.bind.annotation.RequestBody
+class fixture.handlers.SubmitBase [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+  method submit(Ljava/lang/String;)Ljava/lang/String; [public] returns java.lang.String
+    param body (METHOD_PARAMETERS) java.lang.String
+class fixture.handlers.SubmitController [public super] java major 55 (classes/java/main)
+  extends fixture.handlers.SubmitBase
+  implements fixture.handlers.SubmitApi<java.lang.String>
+  @org.springframework.web.bind.annotation.RestController
+  method <init>()V [public] returns void
+  method submit(Ljava/lang/Object;)Ljava/lang/String; [bridge public synthetic] returns java.lang.String
+    param body (METHOD_PARAMETERS) java.lang.Object
 class fixture.handlers.TrailingSlashController [public super] java major 55 (classes/java/main)
   extends java.lang.Object
   @org.springframework.web.bind.annotation.RestController
@@ -1262,6 +1319,179 @@ class fixture.handmade.VanCarrier [public super] java major 55 (classes/java/mai
   method <init>()V [public] returns void
   method carry(Ljava/lang/String;)V [public] returns void
     param parcel (METHOD_PARAMETERS) java.lang.String
+class fixture.injection.Absent [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+class fixture.injection.FastStage [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.injection.Stage
+  method <init>()V [public] returns void
+class fixture.injection.Gadget [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+class fixture.injection.GadgetConfig [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method loanGadget()Lorg/springframework/beans/factory/FactoryBean; [public] returns org.springframework.beans.factory.FactoryBean<fixture.injection.Gadget>
+    @org.springframework.context.annotation.Bean
+class fixture.injection.GadgetFactory [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.beans.factory.FactoryBean<fixture.injection.Gadget>
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method getObject()Lfixture/injection/Gadget; [public] returns fixture.injection.Gadget
+  method getObjectType()Ljava/lang/Class; [public] returns java.lang.Class<?>
+  method getObject()Ljava/lang/Object; [bridge public synthetic] returns java.lang.Object
+    throws java.lang.Exception
+class fixture.injection.GadgetUser [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field gadgets java.util.List<fixture.injection.Gadget> [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  field gadgetsByName java.util.Map<java.lang.String, fixture.injection.Gadget> [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  field made fixture.injection.Gadget [private]
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.beans.factory.annotation.Qualifier(value="gadgetFactory")
+  field factory fixture.injection.GadgetFactory [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [public] returns void
+class fixture.injection.Holder<T extends java.lang.Object> [abstract public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  field held T [protected]
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [public] returns void
+class fixture.injection.LazyUser [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field absentLater fixture.injection.Absent [private]
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+  field tallyLater fixture.injection.Tally [private]
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+  method <init>()V [public] returns void
+class fixture.injection.LoanGadgetFactory [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  implements org.springframework.beans.factory.FactoryBean<fixture.injection.Gadget>
+  method <init>()V [public] returns void
+  method getObject()Lfixture/injection/Gadget; [public] returns fixture.injection.Gadget
+  method getObjectType()Ljava/lang/Class; [public] returns java.lang.Class<?>
+  method getObject()Ljava/lang/Object; [bridge public synthetic] returns java.lang.Object
+    throws java.lang.Exception
+class fixture.injection.Meter [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+class fixture.injection.MeterBase [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method <init>()V [public] returns void
+  method meter()Lfixture/injection/Meter; [public] returns fixture.injection.Meter
+    @org.springframework.context.annotation.Bean
+class fixture.injection.MeterConfig [public super] java major 55 (classes/java/main)
+  extends fixture.injection.MeterBase
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method meter()Lfixture/injection/Meter; [public] returns fixture.injection.Meter
+class fixture.injection.OptionalConstructorsUser [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field tally fixture.injection.Tally [final private]
+  field absent fixture.injection.Absent [final private]
+  method <init>(Lfixture/injection/Absent;Lfixture/injection/Tally;)V [public] returns void
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    param absent (METHOD_PARAMETERS) fixture.injection.Absent
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+  method <init>(Lfixture/injection/Tally;)V [public] returns void
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+class fixture.injection.PreciseMeter [public super] java major 55 (classes/java/main)
+  extends fixture.injection.Meter
+  method <init>()V [public] returns void
+class fixture.injection.QuietTallyAwareUser [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.injection.TallyAware
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method useTally(Lfixture/injection/Tally;)V [public] returns void
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+  method record(Lfixture/injection/Tally;)V [public] returns void
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+class fixture.injection.QuietTallyUser [public super] java major 55 (classes/java/main)
+  extends fixture.injection.TallySetterBase
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+  method setTally(Lfixture/injection/Tally;)V [public] returns void
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+class fixture.injection.RealGadget [public super] java major 55 (classes/java/main)
+  extends fixture.injection.Gadget
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+class fixture.injection.ReportConfig [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method tallyReport()Lfixture/injection/TallyReport; [public] returns fixture.injection.TallyReport
+    @org.springframework.context.annotation.Bean
+interface fixture.injection.Stage [abstract interface public] java major 55 (classes/java/main)
+  extends java.lang.Object
+class fixture.injection.StageConfig [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.context.annotation.Configuration
+  method <init>()V [public] returns void
+  method declaredStage()Lfixture/injection/Stage; [public] returns fixture.injection.Stage
+    @org.springframework.context.annotation.Bean
+  method fastStage()Lfixture/injection/FastStage; [public] returns fixture.injection.FastStage
+    @org.springframework.context.annotation.Bean
+class fixture.injection.StageUser [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  field stages java.util.List<fixture.injection.Stage> [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  field fast fixture.injection.FastStage [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  method <init>()V [public] returns void
+class fixture.injection.Tally [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+interface fixture.injection.TallyAware [abstract interface public] java major 55 (classes/java/main)
+  extends java.lang.Object
+  method useTally(Lfixture/injection/Tally;)V [public] returns void
+    @org.springframework.beans.factory.annotation.Autowired
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+  method record(Lfixture/injection/Tally;)V [abstract public] no-code returns void
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+class fixture.injection.TallyAwareUser [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  implements fixture.injection.TallyAware
+  @org.springframework.stereotype.Component
+  field tally fixture.injection.Tally [private]
+  method <init>()V [public] returns void
+  method record(Lfixture/injection/Tally;)V [public] returns void
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+class fixture.injection.TallyHolder [public super] java major 55 (classes/java/main)
+  extends fixture.injection.Holder<fixture.injection.Tally>
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
+class fixture.injection.TallyReport [public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  field tally fixture.injection.Tally [private]
+    @org.springframework.beans.factory.annotation.Autowired
+  field absent fixture.injection.Absent [private]
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+  method <init>()V [public] returns void
+class fixture.injection.TallySetterBase [abstract public super] java major 55 (classes/java/main)
+  extends java.lang.Object
+  field tally fixture.injection.Tally [protected]
+  method <init>()V [public] returns void
+  method setTally(Lfixture/injection/Tally;)V [public] returns void
+    @org.springframework.beans.factory.annotation.Autowired
+    param tally (METHOD_PARAMETERS) fixture.injection.Tally
+class fixture.injection.TallyUser [public super] java major 55 (classes/java/main)
+  extends fixture.injection.TallySetterBase
+  @org.springframework.stereotype.Component
+  method <init>()V [public] returns void
 class fixture.methodsecurity.AdminService [public super] java major 55 (classes/java/main)
   extends java.lang.Object
   @org.springframework.stereotype.Service
@@ -2071,6 +2301,9 @@ class fixture.routers.RouterConfig [public super] java major 55 (classes/java/ma
     @org.springframework.context.annotation.Bean
     param orders (METHOD_PARAMETERS) fixture.routers.OrderHandler
   method staticRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction; [public] returns org.springframework.web.servlet.function.RouterFunction<org.springframework.web.servlet.function.ServerResponse>
+    @org.springframework.context.annotation.Bean
+    param orders (METHOD_PARAMETERS) fixture.routers.OrderHandler
+  method chainedRoutes(Lfixture/routers/OrderHandler;)Lorg/springframework/web/servlet/function/RouterFunction; [public] returns org.springframework.web.servlet.function.RouterFunction<?>
     @org.springframework.context.annotation.Bean
     param orders (METHOD_PARAMETERS) fixture.routers.OrderHandler
   method lambda$staticRoutes$0(Lorg/springframework/web/servlet/function/ServerRequest;)Lorg/springframework/web/servlet/function/ServerResponse; [private static synthetic] returns org.springframework.web.servlet.function.ServerResponse

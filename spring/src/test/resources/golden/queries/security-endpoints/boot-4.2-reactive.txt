@@ -8,12 +8,16 @@ from handler h, chainRoots() c, chainOf(c.method) b
 where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and enabled(b) and chainMeets(c, h.request) and handlesSome(c, b, h.request)
 select h.method, h.request, b.name, handlesAll(c, b, h.request)
 orderedBy h.method, priorityOrdered(b), order(b), registered(b)
--- 18 rows, complete: h.method | h.request | b.name | handlesAll(c, b, h.request)
+-- 25 rows, complete: h.method | h.request | b.name | handlesAll(c, b, h.request)
 fixture.webflux.ReactiveGreetingController#all() | GET,HEAD /rx/greetings (PATH_PATTERN) | "greetingsChain" | TRUE
 fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) | POST /rx/greetings (PATH_PATTERN) | "greetingsChain" | TRUE
 fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | DELETE /rx/greetings/{name} (PATH_PATTERN) | "greetingsChain" | TRUE
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveGreetingController#object() | GET,HEAD /rx/greetings/object (PATH_PATTERN) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveGreetingController#reason() | POST /rx/greetings/reason (PATH_PATTERN) | "greetingsChain" | TRUE
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | GET,HEAD /rx/greetings/zones (PATH_PATTERN) | "greetingsChain" | TRUE
+fixture.webflux.ReactiveHiddenBase#hidden() | GET,HEAD /rx/hidden (PATH_PATTERN) | "applicationChain" | TRUE
 fixture.webflux.ReactivePageController#home() | GET,HEAD , / (PATH_PATTERN) | "applicationChain" | TRUE
 fixture.webflux.ReactivePageController#page() | GET,HEAD /rx/page (PATH_PATTERN) | "applicationChain" | TRUE
 fixture.webflux.ReactivePageController#view() | GET,HEAD /rx/view (PATH_PATTERN) | "applicationChain" | TRUE
@@ -26,6 +30,12 @@ fixture.webflux.routers.ReactiveOrderHandler#create(org.springframework.web.reac
     because ROUTER.andRoute(RequestPredicates#DELETE("/rx-items/{id}").RequestPredicate#and(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}).RequestPredicate#negate()), fn ReactiveOrderHandler#create(p0(orders))) => Route(DELETE("/rx-items/{id}").and(accept(MediaType.TEXT_PLAIN).negate()), ReactiveOrderHandler::create) @ f.w.r.ReactiveRouterConfig#reactiveStaticRoutes:40
 fixture.webflux.routers.ReactiveOrderHandler#get(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-orders/{id} (PATH_PATTERN) | "applicationChain" | TRUE
     because BUILDER.GET("/{id}", fn ReactiveOrderHandler#get(p0(orders))) => Route(GET("/{id}"), ReactiveOrderHandler::get) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$0:28
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-chained/built (PATH_PATTERN) | "applicationChain" | TRUE
+    because BUILDER.GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/built"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:47
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-chained/and-route (PATH_PATTERN) | "applicationChain" | TRUE
+    because ROUTER.andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/and-route"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:49
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-chained/nest/{*rest} (PATH_PATTERN) | "applicationChain" | TRUE
+    because ROUTER <- route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/{*rest}"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:50
 fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-orders-json (PATH_PATTERN) | "applicationChain" | TRUE
     because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1:31
 fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/items (PATH_PATTERN) | "applicationChain" | TRUE
@@ -59,7 +69,7 @@ from handler h, chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m)
 where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and enabled(b) and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request) and handlesSome(c, b, h.request)
 select h.method, h.request, b.name, m.request, r.effect, covers(m.request, h.request) and not earlierRuleMeets(m, h.request)
 orderedBy h.method, priorityOrdered(b), order(b), registered(b), m.index
--- 22 rows, complete: h.method | h.request | b.name | m.request | r.effect | covers(m.request, h.request) and not earlierRuleMeets(m, h.request)
+-- 31 rows, complete: h.method | h.request | b.name | m.request | r.effect | covers(m.request, h.request) and not earlierRuleMeets(m, h.request)
 fixture.webflux.ReactiveGreetingController#all() | GET,HEAD /rx/greetings (PATH_PATTERN) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
 fixture.webflux.ReactiveGreetingController#create(reactor.core.publisher.Mono) | POST /rx/greetings (PATH_PATTERN) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
 fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | DELETE /rx/greetings/{name} (PATH_PATTERN) | "greetingsChain" | /rx/greetings/trace (PATH_PATTERN) | "Access(hasRole, [\"ADMIN\"])" | FALSE
@@ -67,8 +77,14 @@ fixture.webflux.ReactiveGreetingController#delete(java.lang.String) | DELETE /rx
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN) | "greetingsChain" | GET /rx/greetings/{name} (PATH_PATTERN) | "Access(permitAll)" | FALSE
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN) | "greetingsChain" | /rx/greetings/trace (PATH_PATTERN) | "Access(hasRole, [\"ADMIN\"])" | FALSE
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | FALSE
+fixture.webflux.ReactiveGreetingController#object() | GET,HEAD /rx/greetings/object (PATH_PATTERN) | "greetingsChain" | GET /rx/greetings/{name} (PATH_PATTERN) | "Access(permitAll)" | FALSE
+fixture.webflux.ReactiveGreetingController#object() | GET,HEAD /rx/greetings/object (PATH_PATTERN) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | FALSE
+fixture.webflux.ReactiveGreetingController#reason() | POST /rx/greetings/reason (PATH_PATTERN) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN) | "greetingsChain" | GET /rx/greetings/{name} (PATH_PATTERN) | "Access(permitAll)" | FALSE
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN) | "greetingsChain" | /rx/greetings/trace (PATH_PATTERN) | "Access(hasRole, [\"ADMIN\"])" | FALSE
+fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | GET,HEAD /rx/greetings/zones (PATH_PATTERN) | "greetingsChain" | GET /rx/greetings/{name} (PATH_PATTERN) | "Access(permitAll)" | FALSE
+fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | GET,HEAD /rx/greetings/zones (PATH_PATTERN) | "greetingsChain" | /** (PATH_PATTERN) | "Access(authenticated)" | FALSE
+fixture.webflux.ReactiveHiddenBase#hidden() | GET,HEAD /rx/hidden (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
 fixture.webflux.ReactivePageController#home() | GET,HEAD , / (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
 fixture.webflux.ReactivePageController#page() | GET,HEAD /rx/page (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
 fixture.webflux.ReactivePageController#view() | GET,HEAD /rx/view (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
@@ -85,6 +101,12 @@ fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reacti
     because ROUTER <- route(RequestPredicates#GET("/items"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/items"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveStaticRoutes:38
 fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-static/search (PATH_PATTERN) | "applicationChain" | /rx-static/**, /rx-ping (PATH_PATTERN) | "Access(permitAll)" | TRUE
     because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/search").and(queryParam("q", "all")), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveStaticRoutes:39
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-chained/built (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+    because BUILDER.GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/built"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:47
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-chained/and-route (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+    because ROUTER.andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-chained/and-route"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:49
+fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-chained/nest/{*rest} (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
+    because ROUTER <- route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/{*rest}"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveChainedRoutes:50
 fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-orders-json (PATH_PATTERN) | "applicationChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE
     because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1:31
 fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-ping (PATH_PATTERN) | "applicationChain" | /rx-ping (PATH_PATTERN) | "Access(denyAll)" | TRUE
@@ -141,10 +163,12 @@ from handler h, trace s
 where (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and (s.kind == "Match" or s.kind == "SecurityMatcher" or s.kind == "Ignore") and (s.grammar == "httpSecurity" and h.stack == "SERVLET" or s.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and s.matcherKind != "DISPATCHER_TYPE" and "HEAD" in h.request.methods and h.request.exact and s.request.exact and overlaps(s.request, h.request) and not covers(s.request, h.request)
 select h.method, h.request, s.kind, s.request
 orderedBy h.method, s.location
--- 4 rows, complete: h.method | h.request | s.kind | s.request
+-- 6 rows, complete: h.method | h.request | s.kind | s.request
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN) | "Match" | GET /rx/greetings/{name} (PATH_PATTERN)
 fixture.webflux.ReactiveGreetingController#greet(java.lang.String) | GET,HEAD /rx/greetings/{name} (PATH_PATTERN) | "Match" | /rx/greetings/trace (PATH_PATTERN)
+fixture.webflux.ReactiveGreetingController#object() | GET,HEAD /rx/greetings/object (PATH_PATTERN) | "Match" | GET /rx/greetings/{name} (PATH_PATTERN)
 fixture.webflux.ReactiveGreetingController#trace(org.springframework.web.server.ServerWebExchange, java.lang.String, java.lang.String) | GET,HEAD /rx/greetings/trace (PATH_PATTERN) | "Match" | GET /rx/greetings/{name} (PATH_PATTERN)
+fixture.webflux.ReactiveGreetingController#zones(java.time.ZoneOffset, java.time.ZoneId) | GET,HEAD /rx/greetings/zones (PATH_PATTERN) | "Match" | GET /rx/greetings/{name} (PATH_PATTERN)
 fixture.webflux.ReactiveStockController#stock() | GET,HEAD /rx-api/stock (PATH_PATTERN) | "Match" | GET /rx-api/stock (PATH_PATTERN)
 
 from handler h, trace m

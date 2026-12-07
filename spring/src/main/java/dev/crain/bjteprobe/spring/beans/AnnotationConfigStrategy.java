@@ -7,7 +7,14 @@ import dev.crain.bjteprobe.code.GenericType;
 import dev.crain.bjteprobe.code.JvmType;
 import dev.crain.bjteprobe.code.MethodInfo;
 import dev.crain.bjteprobe.code.ParamInfo;
+import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.code.TypeInfo;
+import dev.crain.bjteprobe.code.ir.Block;
+import dev.crain.bjteprobe.code.ir.Body;
+import dev.crain.bjteprobe.code.ir.Expr;
+import dev.crain.bjteprobe.code.ir.Stmt;
+import dev.crain.bjteprobe.code.ir.Terminator;
+import dev.crain.bjteprobe.code.ir.Var;
 import dev.crain.bjteprobe.code.TypeName;
 import dev.crain.bjteprobe.code.annotations.Annotated;
 import dev.crain.bjteprobe.code.annotations.Merged;
@@ -39,6 +46,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -104,6 +112,8 @@ public final class AnnotationConfigStrategy implements FactStrategy {
 
         private final List<ComponentScan> scans = new ArrayList<>();
         private final List<Defined> beans = new ArrayList<>();
+        /** Whether each application class has injection members, for a @Bean method's object ({@link #injects}). */
+        private final Map<TypeName, Boolean> injecting = new HashMap<>();
         private final List<LibraryImport> libraryImports = new ArrayList<>();
 
         Builder(Extraction extraction) {
@@ -321,6 +331,9 @@ public final class AnnotationConfigStrategy implements FactStrategy {
                 for (int i = 0; i < method.params().size(); i++) {
                     points.add(parameterPoint(defined, Injection.Kind.METHOD_PARAMETER, method, i));
                 }
+                // Spring injects the object the method returns as it does a component (AutowiredAnnotationBeanPostProcessor
+                // reads the object's class): its fields and methods, not its constructor, which the method calls.
+                madeObject(defined, method).ifPresent(made -> points.addAll(classInjection(defined, made, false)));
                 beans.add(new Defined(defined, label, points));
             }
         }
@@ -346,33 +359,108 @@ public final class AnnotationConfigStrategy implements FactStrategy {
             return conditions;
         }
 
+        /**
+         * The application class of the object a {@code @Bean} method returns, where the code says it: the class of the
+         * new object every {@code return} of its code returns, as written there ({@code return new Foo();}, or a
+         * variable assigned {@code new Foo()}), else its declared type where that is a concrete application class.
+         * The code is read only where some application class the object may be (the declared type, or one of its
+         * application subtypes) has injection members, and without dataflow, so the bean model stays cheap. Empty
+         * otherwise.
+         */
+        private Optional<TypeInfo> madeObject(Bean defined, MethodInfo method) {
+            TypeName declared = defined.beanClass();
+            List<TypeName> may = new ArrayList<>(index.hierarchy().applicationSubtypes(declared));
+            may.add(declared);
+            if (may.stream().noneMatch(type -> injects(defined, type))) {
+                return Optional.empty();
+            }
+            MethodRef code = defined.factoryCode(index.hierarchy()).orElse(method.ref());
+            Optional<TypeInfo> found = returnedNew(code).flatMap(index::type);
+            if (found.isEmpty()) {
+                found = index.type(declared).filter(info -> !info.isInterface() && !info.is(AccessFlag.ABSTRACT));
+            }
+            return found.filter(info -> info.origin() == Origin.APPLICATION);
+        }
+
+        /** Whether an application class has injection members (fields, methods), read once per class. */
+        private boolean injects(Bean owner, TypeName type) {
+            return injecting.computeIfAbsent(type, key -> index.type(key).filter(info -> info.origin() == Origin.APPLICATION && !info.isInterface())
+                    .map(info -> !classInjection(owner, info, false).isEmpty()).orElse(false));
+        }
+
+        /** The class of the new object every return of {@code method} returns, as its code writes it; empty otherwise. */
+        private Optional<TypeName> returnedNew(MethodRef method) {
+            Optional<Body> body = index.body(method);
+            if (body.isEmpty()) {
+                return Optional.empty();
+            }
+            Map<Var, TypeName> made = new HashMap<>();
+            for (Block block : body.get().blocks()) {
+                for (Stmt statement : block.statements()) {
+                    if (statement instanceof Stmt.Assign assign && assign.expr() instanceof Expr.New allocated) {
+                        made.put(assign.target(), allocated.type());
+                    }
+                }
+            }
+            Set<TypeName> returned = new TreeSet<>();
+            for (Block block : body.get().blocks()) {
+                if (block.terminator() instanceof Terminator.Return exit) {
+                    TypeName type = exit.value().map(made::get).orElse(null);
+                    if (type == null) {
+                        return Optional.empty();
+                    }
+                    returned.add(type);
+                }
+            }
+            return returned.size() == 1 ? Optional.of(returned.iterator().next()) : Optional.empty();
+        }
+
         private List<Injection> classInjection(Bean owner, TypeInfo type) {
+            return classInjection(owner, type, true);
+        }
+
+        private List<Injection> classInjection(Bean owner, TypeInfo type, boolean withConstructor) {
             List<Injection> points = new ArrayList<>();
             List<MethodInfo> constructors = type.methods().stream().filter(MethodInfo::isConstructor).filter(method -> !method.isSynthetic()).toList();
-            Optional<MethodInfo> constructor = constructors.size() == 1
-                    ? Optional.of(constructors.getFirst())
-                    : constructors.stream().filter(method -> annotations.findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).isPresent()).findFirst();
-            constructor.ifPresent(method -> {
+            List<MethodInfo> annotated = constructors.stream()
+                    .filter(method -> annotations.findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).isPresent()).toList();
+            // Several @Autowired(required = false) constructors are all candidates
+            // (AutowiredAnnotationBeanPostProcessor.determineCandidateConstructors): Spring uses the greediest it can
+            // satisfy (ConstructorResolver.autowireConstructor), so each one's parameters are points, optional, and
+            // candidates(i) says which constructor Spring uses.
+            boolean optionalCandidates = annotated.size() > 1 && annotated.stream().allMatch(method -> annotations
+                    .findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).flatMap(merged -> merged.bool("required"))
+                    .orElse(true) == Boolean.FALSE);
+            List<MethodInfo> used = constructors.size() == 1 ? List.of(constructors.getFirst())
+                    : optionalCandidates ? annotated : annotated.stream().limit(1).toList();
+            for (MethodInfo method : withConstructor ? used : List.<MethodInfo>of()) {
+                Merged onConstructor = optionalCandidates
+                        ? annotations.findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).orElseThrow() : null;
                 for (int i = 0; i < method.params().size(); i++) {
                     ParamInfo param = method.params().get(i);
                     if (!param.flags().contains(AccessFlag.MANDATED) && !param.flags().contains(AccessFlag.SYNTHETIC)) {
-                        points.add(parameterPoint(owner, Injection.Kind.CONSTRUCTOR_PARAMETER, method, i));
+                        points.add(parameterPoint(owner, Injection.Kind.CONSTRUCTOR_PARAMETER, method, i, onConstructor));
                     }
                 }
-            });
+            }
+            Set<MethodRef> defaults = new HashSet<>();
             for (TypeInfo current = type; current != null; ) {
                 for (FieldInfo field : current.fields()) {
                     Annotated element = new Annotated.OnField(current.name(), field.name());
                     Optional<Merged> injected = annotations.findAny(element, injectLike, Search.DIRECT);
                     if (injected.isPresent()) {
                         points.add(point(owner, Injection.Kind.FIELD, field.name(), -1,
-                                field.genericType().orElse(generic(field.type())), element, injected.get()));
+                                seenBy(type.name(), current.name(), field.genericType().orElse(generic(field.type()))), element, injected.get()));
                     }
                 }
-                for (MethodInfo method : current.methods()) {
+                List<MethodInfo> methods = new ArrayList<>(current.methods());
+                methods.addAll(interfaceDefaults(current, defaults));
+                for (MethodInfo method : methods) {
                     // A @Resource method of one parameter (CommonAnnotationBeanPostProcessor.buildResourceMetadata) is
-                    // an injection method too, as an @Autowired one is.
-                    if (!method.isConstructor() && !method.isStatic()
+                    // an injection method too, as an @Autowired one is. Either is injected only where it is the
+                    // method the bean's class runs (ClassUtils.getMostSpecificMethod): a subclass's override, with
+                    // the annotation or without, replaces it.
+                    if (!method.isConstructor() && !method.isStatic() && runs(type, method)
                             && (annotations.findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).isPresent()
                                     || method.params().size() == 1 && !method.isSynthetic()
                                             && annotations.findAny(new Annotated.OnMethod(method.ref()), resource, Search.DIRECT).isPresent())) {
@@ -380,7 +468,7 @@ public final class AnnotationConfigStrategy implements FactStrategy {
                         // (AutowiredMethodElement: with one it can't resolve, Spring doesn't call the method).
                         Merged onMethod = annotations.findAny(new Annotated.OnMethod(method.ref()), autowired, Search.DIRECT).orElse(null);
                         for (int i = 0; i < method.params().size(); i++) {
-                            points.add(parameterPoint(owner, Injection.Kind.METHOD_PARAMETER, method, i, onMethod));
+                            points.add(parameterPoint(owner, Injection.Kind.METHOD_PARAMETER, method, i, onMethod, type.name()));
                         }
                     }
                 }
@@ -391,18 +479,93 @@ public final class AnnotationConfigStrategy implements FactStrategy {
             return points;
         }
 
+        /**
+         * The default methods of the application interfaces {@code type} implements, theirs and their superinterfaces',
+         * each once ({@code seen}): ReflectionUtils.doWithLocalMethods offers them with the class's own methods, so an
+         * {@code @Autowired} default method is an injection method of the class that implements it.
+         */
+        private List<MethodInfo> interfaceDefaults(TypeInfo type, Set<MethodRef> seen) {
+            List<MethodInfo> found = new ArrayList<>();
+            for (TypeName name : type.interfaces()) {
+                Optional<TypeInfo> direct = index.type(name).filter(info -> info.origin() == Origin.APPLICATION);
+                if (direct.isEmpty()) {
+                    continue;
+                }
+                List<TypeName> interfaces = new ArrayList<>(List.of(name));
+                interfaces.addAll(index.hierarchy().supertypes(name));
+                for (TypeName each : interfaces) {
+                    index.type(each).filter(info -> info.isInterface() && info.origin() == Origin.APPLICATION).ifPresent(info -> info.methods().stream()
+                            .filter(method -> !method.isStatic() && !method.is(AccessFlag.ABSTRACT) && !method.isSynthetic()
+                                    && !method.is(AccessFlag.PRIVATE) && seen.add(method.ref()))
+                            .forEach(found::add));
+                }
+            }
+            return found;
+        }
+
+        /**
+         * Whether {@code method} is the one an object of {@code type} runs for its signature, as the JVM selects it
+         * ({@link dev.crain.bjteprobe.code.Hierarchy#dispatch}), which is the method Spring's
+         * {@code ClassUtils.getMostSpecificMethod} finds; TRUE where the selection needs a class the scan doesn't have.
+         */
+        private boolean runs(TypeInfo type, MethodInfo method) {
+            if (method.is(AccessFlag.PRIVATE) || method.ref().owner().equals(type.name())) {
+                return true;
+            }
+            return index.hierarchy().dispatch(type.name(), method.ref()).map(selected -> selected.ref().equals(method.ref())).orElse(true);
+        }
+
         private Injection parameterPoint(Bean owner, Injection.Kind kind, MethodInfo method, int i) {
             return parameterPoint(owner, kind, method, i, null);
         }
 
         private Injection parameterPoint(Bean owner, Injection.Kind kind, MethodInfo method, int i, Merged onMethod) {
+            return parameterPoint(owner, kind, method, i, onMethod, method.ref().owner());
+        }
+
+        /**
+         * A parameter's point, its type as {@code view}, the bean's class, sees it ({@link #seenBy}); Spring's
+         * {@code MethodParameter} for an injection method is resolved against the bean's class.
+         */
+        private Injection parameterPoint(Bean owner, Injection.Kind kind, MethodInfo method, int i, Merged onMethod, TypeName view) {
             ParamInfo param = method.params().get(i);
             Annotated element = new Annotated.OnParameter(method.ref(), i);
             Optional<Merged> injected = annotations.findAny(element, injectLike, Search.DIRECT);
-            return point(owner, kind, method.name(), i, param.genericType().orElse(generic(param.type())), element, injected.orElse(onMethod));
+            // Of several constructors' parameters, each is told apart by its constructor's descriptor.
+            String distinct = onMethod != null && method.isConstructor() ? method.name() + method.ref().descriptor() : method.name();
+            return point(owner, kind, method.name(), distinct, i, seenBy(view, method.ref().owner(), param.genericType().orElse(generic(param.type()))),
+                    element, injected.orElse(onMethod));
         }
 
         private Injection point(Bean owner, Injection.Kind kind, String member, int position, GenericType type, Annotated element, Merged injected) {
+            return point(owner, kind, member, member, position, type, element, injected);
+        }
+
+        /**
+         * A member's type as the bean's class sees it: the type variables of the class or interface that declares it
+         * bound as the bean's class binds them ({@code ResolvableType.forField(field, beanClass)}, and for a method's
+         * parameter its {@code MethodParameter} with the bean's class as containing class): {@code T dep} in
+         * {@code Base<T>} is a {@code Foo} in {@code Child extends Base<Foo>}. As written where the bean's class
+         * doesn't bind them, or a class between can't be read.
+         */
+        private GenericType seenBy(TypeName beanClass, TypeName declaring, GenericType written) {
+            if (beanClass.equals(declaring)) {
+                return written;
+            }
+            Optional<TypeInfo> info = index.type(declaring);
+            Optional<List<GenericType>> arguments = index.hierarchy().typeArguments(beanClass, declaring);
+            if (info.isEmpty() || arguments.isEmpty() || info.get().typeParameters().size() != arguments.get().size()) {
+                return written;
+            }
+            Map<String, GenericType> bindings = new HashMap<>();
+            for (int i = 0; i < arguments.get().size(); i++) {
+                bindings.put(info.get().typeParameters().get(i).name(), arguments.get().get(i));
+            }
+            return written.substitute(bindings);
+        }
+
+        private Injection point(Bean owner, Injection.Kind kind, String member, String distinct, int position, GenericType type, Annotated element,
+                Merged injected) {
             Optional<String> qualified = annotations.findAny(element, qualifier, Search.DIRECT).flatMap(found -> found.string("value"))
                     .filter(name -> !name.isEmpty());
             // An annotation named Nullable, of any package, on the field or parameter makes it optional too
@@ -410,7 +573,7 @@ public final class AnnotationConfigStrategy implements FactStrategy {
             boolean nullable = Autowiring.nullable(index, element);
             boolean required = !nullable && (injected == null || !autowired.contains(injected.type().binaryName()) || injected.bool("required").orElse(true));
             Optional<String> expression = annotations.findAny(element, value, Search.DIRECT).flatMap(found -> found.string("value"));
-            return new Injection(StableId.of(scan, "injection", owner.id().value(), kind.name(), member, Integer.toString(position)), owner, kind,
+            return new Injection(StableId.of(scan, "injection", owner.id().value(), kind.name(), distinct, Integer.toString(position)), owner, kind,
                     member, position, type, qualified, required, expression, location(element));
         }
 

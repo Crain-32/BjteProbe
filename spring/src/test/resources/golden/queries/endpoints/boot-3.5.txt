@@ -1,7 +1,7 @@
 from handler h
 select h.kind, h.stack, h.type, h.method, h.patterns, h.httpMethods, size(h.httpMethods) == 0, h.request, writesBody(h), !responseType(h)
 orderedBy h.stack, h.method, h.source
--- 76 rows, complete: h.kind | h.stack | h.type | h.method | h.patterns | h.httpMethods | size(h.httpMethods) == 0 | h.request | writesBody(h) | !responseType(h)
+-- 89 rows, complete: h.kind | h.stack | h.type | h.method | h.patterns | h.httpMethods | size(h.httpMethods) == 0 | h.request | writesBody(h) | !responseType(h)
 ANNOTATED | SERVLET | fixture.annotations.ConventionController | fixture.annotations.ConventionController#status() | ["/api/status"] | ["GET"] | FALSE | GET,HEAD /api/status (PATH_PATTERN) | TRUE | java.lang.String
     because ConventionController has @ResponseBody (through @RestController): the return value is the body @ f.a.ConventionController#status
 ANNOTATED | SERVLET | fixture.handlers.WarehouseController | fixture.handlers.AbstractListController#list() | ["/warehouse/list"] | ["GET"] | FALSE | GET,HEAD /warehouse/list (PATH_PATTERN) | TRUE | java.util.List
@@ -20,6 +20,8 @@ ANNOTATED | SERVLET | fixture.handlers.BindingController | fixture.handlers.Bind
     because BindingController has @ResponseBody (through @RestController): the return value is the body @ f.h.BindingController#parts
 ANNOTATED | SERVLET | fixture.handlers.BindingController | fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | ["/bindings/{id}"] | ["GET"] | FALSE | GET,HEAD /bindings/{id} (PATH_PATTERN) | TRUE | java.lang.String
     because BindingController has @ResponseBody (through @RestController): the return value is the body @ f.h.BindingController#read
+ANNOTATED | SERVLET | fixture.handlers.BindingController | fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | ["/bindings/zones"] | ["GET"] | FALSE | GET,HEAD /bindings/zones (PATH_PATTERN) | TRUE | java.lang.String
+    because BindingController has @ResponseBody (through @RestController): the return value is the body @ f.h.BindingController#zones
 ANNOTATED | SERVLET | fixture.handlers.CatalogController | fixture.handlers.CatalogController#add(fixture.handlers.Item) | ["/catalog/items"] | ["POST"] | FALSE | POST /catalog/items (PATH_PATTERN) | TRUE | fixture.handlers.Item
     because CatalogController has @ResponseBody (through @RestController): the return value is the body @ f.h.CatalogController#add
 ANNOTATED | SERVLET | fixture.handlers.CatalogController | fixture.handlers.CatalogController#item(java.lang.String) | ["/catalog/items/{id}"] | ["GET"] | FALSE | GET,HEAD /catalog/items/{id} (PATH_PATTERN) | TRUE | fixture.handlers.Item
@@ -34,6 +36,10 @@ ANNOTATED | SERVLET | fixture.handlers.HeadController | fixture.handlers.HeadCon
     because HeadController has @ResponseBody (through @RestController): the return value is the body @ f.h.HeadController#head
 ANNOTATED | SERVLET | fixture.handlers.HeadController | fixture.handlers.HeadController#page() | ["/head/page"] | ["GET"] | FALSE | GET,HEAD /head/page (PATH_PATTERN) | TRUE | java.lang.String
     because HeadController has @ResponseBody (through @RestController): the return value is the body @ f.h.HeadController#page
+ANNOTATED | SERVLET | fixture.handlers.HiddenBaseController | fixture.handlers.HiddenBase#hidden() | ["/hidden"] | ["GET"] | FALSE | GET,HEAD /hidden (PATH_PATTERN) | TRUE | java.lang.String
+    because HiddenBaseController has @ResponseBody (through @RestController): the return value is the body @ f.h.HiddenBase#hidden
+ANNOTATED | SERVLET | fixture.handlers.HiddenBaseController | fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | ["/hidden/{id}"] | ["GET"] | FALSE | GET,HEAD /hidden/{id} (PATH_PATTERN) | TRUE | java.lang.String
+    because HiddenBaseController has @ResponseBody (through @RestController): the return value is the body @ f.h.HiddenBase#hiddenItem
 ANNOTATED | SERVLET | fixture.handlers.MappingFormsController | fixture.handlers.MappingFormsController#getPath() | ["/forms/get-path"] | ["GET"] | FALSE | GET,HEAD /forms/get-path (PATH_PATTERN) | TRUE | java.lang.String
     because fixture.handlers.MappingFormsController#getPath() has @ResponseBody: the return value is the body @ f.h.MappingFormsController#getPath
 ANNOTATED | SERVLET | fixture.handlers.MappingFormsController | fixture.handlers.MappingFormsController#getValue() | ["/forms/get-value"] | ["GET"] | FALSE | GET,HEAD /forms/get-value (PATH_PATTERN) | TRUE | java.lang.String
@@ -56,6 +62,9 @@ ANNOTATED | SERVLET | fixture.handlers.MappingFormsController | fixture.handlers
     because fixture.handlers.MappingFormsController#textStream() returns a stream of text, which MVC's ReactiveTypeHandler writes whatever the annotations @ o.s.w.s.m.m.a.ReactiveTypeHandler#handleValue
 ANNOTATED | SERVLET | fixture.handlers.MappingFormsController | fixture.handlers.MappingFormsController#view() | ["/forms/view"] | ["GET"] | FALSE | GET,HEAD /forms/view (PATH_PATTERN) | FALSE | UNKNOWN  [UNKNOWN]
     because fixture.handlers.MappingFormsController#view() has no @ResponseBody, nor has MappingFormsController: the return value is a view or a model attribute @ f.h.MappingFormsController#view
+ANNOTATED | SERVLET | fixture.handlers.ObjectResponsesController | fixture.handlers.ObjectResponsesController#entity() | ["/object-responses/entity"] | ["GET"] | FALSE | GET,HEAD /object-responses/entity (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.handlers.ObjectResponsesController#entity() is declared to return Object: Spring picks the return value handler from the returned value's class, which may be ModelAndView, View, Model, ResponseBodyEmitter, StreamingResponseBody, HttpEntity, ProblemDetail, ErrorResponse, HttpHeaders, Callable, DeferredResult, CompletionStage, ListenableFuture, WebAsyncTask, Publisher, Optional or another @ o.s.w.m.HandlerMethod$ReturnValueMethodParameter#getParameterType
+    because the value fixture.handlers.ObjectResponsesController#entity() returns decides whether it is the body, and of what type @ f.h.ObjectResponsesController#entity
 ANNOTATED | SERVLET | fixture.handlers.PlaceholderController | fixture.handlers.PlaceholderController#feature() | ["${fixture.handlers.base:/ph}/features/${fixture.feature}"] | ["GET"] | FALSE | GET,HEAD <?>/features/<?> (PATH_PATTERN) | TRUE | java.lang.String
     because PlaceholderController has @ResponseBody (through @RestController): the return value is the body @ f.h.PlaceholderController#feature
 ANNOTATED | SERVLET | fixture.handlers.PlaceholderController | fixture.handlers.PlaceholderController#items() | ["${fixture.handlers.base:/ph}/items"] | ["GET"] | FALSE | GET,HEAD <?>/items (PATH_PATTERN) | TRUE | java.lang.String
@@ -63,6 +72,8 @@ ANNOTATED | SERVLET | fixture.handlers.PlaceholderController | fixture.handlers.
 ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#callable() | ["/responses/callable"] | ["GET"] | FALSE | GET,HEAD /responses/callable (PATH_PATTERN) | TRUE | fixture.handlers.Item
     because java.util.concurrent.Callable<fixture.handlers.Item> is a Callable: ASYNC (CallableMethodReturnValueHandler: MVC's return value handlers, before RequestResponseBodyMethodProcessor (6.0)) @ o.s.w.s.m.m.a.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
     because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ f.h.ResponsesController#callable
+ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#created() | ["/responses/created"] | ["POST"] | FALSE | POST /responses/created (PATH_PATTERN) | TRUE | fixture.handlers.Item
+    because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ f.h.ResponsesController#created
 ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#deferred() | ["/responses/deferred"] | ["GET"] | FALSE | GET,HEAD /responses/deferred (PATH_PATTERN) | TRUE | fixture.handlers.Item
     because org.springframework.web.context.request.async.DeferredResult<org.springframework.http.ResponseEntity<fixture.handlers.Item>> is a DeferredResult: ASYNC (DeferredResultMethodReturnValueHandler: MVC's return value handlers, before RequestResponseBodyMethodProcessor (6.0)) @ o.s.w.s.m.m.a.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
     because org.springframework.http.ResponseEntity<fixture.handlers.Item> is a HttpEntity: ENTITY (HttpEntityMethodProcessor: MVC's return value handlers, before RequestResponseBodyMethodProcessor (6.0)) @ o.s.w.s.m.m.a.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
@@ -83,11 +94,16 @@ ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.Re
     because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ f.h.ResponsesController#mono
 ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#nothing() | ["/responses/nothing"] | ["GET"] | FALSE | GET,HEAD /responses/nothing (PATH_PATTERN) | FALSE | UNKNOWN  [UNKNOWN]
     because fixture.handlers.ResponsesController#nothing() returns void: no body @ f.h.ResponsesController#nothing
+ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#objectView() | ["/responses/object-view"] | ["GET"] | FALSE | GET,HEAD /responses/object-view (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.handlers.ResponsesController#objectView() is declared to return Object: Spring picks the return value handler from the returned value's class, which may be ModelAndView, View, Model, ResponseBodyEmitter, StreamingResponseBody, HttpEntity, ProblemDetail, ErrorResponse, HttpHeaders, Callable, DeferredResult, CompletionStage, ListenableFuture, WebAsyncTask, Publisher, Optional or another @ o.s.w.m.HandlerMethod$ReturnValueMethodParameter#getParameterType
+    because the value fixture.handlers.ResponsesController#objectView() returns decides whether it is the body, and of what type @ f.h.ResponsesController#objectView
 ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#optional() | ["/responses/optional"] | ["GET"] | FALSE | GET,HEAD /responses/optional (PATH_PATTERN) | TRUE | fixture.handlers.Item
     because java.util.Optional<fixture.handlers.Item> is a Optional: OPTIONAL (AbstractMessageConverterMethodProcessor unwraps it) @ o.s.w.s.m.m.a.AbstractMessageConverterMethodProcessor#writeWithMessageConverters
     because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ f.h.ResponsesController#optional
 ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#plain() | ["/responses/plain"] | ["GET"] | FALSE | GET,HEAD /responses/plain (PATH_PATTERN) | TRUE | fixture.handlers.Item
     because ResponsesController has @ResponseBody (through @RestController): the return value is the body @ f.h.ResponsesController#plain
+ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#reason() | ["/responses/reason"] | ["POST"] | FALSE | POST /responses/reason (PATH_PATTERN) | FALSE | UNKNOWN  [UNKNOWN]
+    because fixture.handlers.ResponsesController#reason() has @ResponseStatus(reason = "made"): ServletInvocableHandlerMethod sends the status and reason as an error, and no return value handler writes the body @ f.h.ResponsesController#reason
 ANNOTATED | SERVLET | fixture.handlers.ResponsesController | fixture.handlers.ResponsesController#wildcard() | ["/responses/wildcard"] | ["GET"] | FALSE | GET,HEAD /responses/wildcard (PATH_PATTERN) | TRUE | UNKNOWN  [UNKNOWN]
     because org.springframework.http.ResponseEntity<?> is a HttpEntity: ENTITY (HttpEntityMethodProcessor: MVC's return value handlers, before RequestResponseBodyMethodProcessor (6.0)) @ o.s.w.s.m.m.a.RequestMappingHandlerAdapter#getDefaultReturnValueHandlers
     because fixture.handlers.ResponsesController#wildcard()'s body is declared ?: Spring picks the converter from the value's class at runtime @ f.h.ResponsesController#wildcard
@@ -97,6 +113,8 @@ ANNOTATED | SERVLET | fixture.handlers.SecuredPathsController | fixture.handlers
     because SecuredPathsController has @ResponseBody (through @RestController): the return value is the body @ f.h.SecuredPathsController#reset
 ANNOTATED | SERVLET | fixture.handlers.SecuredPathsController | fixture.handlers.SecuredPathsController#status() | ["/status"] | ["GET"] | FALSE | GET,HEAD /status (PATH_PATTERN) | TRUE | java.lang.String
     because SecuredPathsController has @ResponseBody (through @RestController): the return value is the body @ f.h.SecuredPathsController#status
+ANNOTATED | SERVLET | fixture.handlers.SubmitController | fixture.handlers.SubmitBase#submit(java.lang.String) | ["/submit"] | ["POST"] | FALSE | POST /submit (PATH_PATTERN) | TRUE | java.lang.String
+    because SubmitController has @ResponseBody (through @RestController): the return value is the body @ f.h.SubmitBase#submit
 ANNOTATED | SERVLET | fixture.handlers.TrailingSlashController | fixture.handlers.TrailingSlashController#withSlash() | ["/slash/a/"] | ["GET"] | FALSE | GET,HEAD /slash/a/ (PATH_PATTERN) | TRUE | java.lang.String
     because TrailingSlashController has @ResponseBody (through @RestController): the return value is the body @ f.h.TrailingSlashController#withSlash
 ANNOTATED | SERVLET | fixture.handlers.TrailingSlashController | fixture.handlers.TrailingSlashController#withoutSlash() | ["/slash/a"] | ["GET"] | FALSE | GET,HEAD /slash/a (PATH_PATTERN) | TRUE | java.lang.String
@@ -146,6 +164,21 @@ FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandl
 FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | ["/public/routes/{id}"] | ["GET"] | FALSE | GET /public/routes/{id} (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ f.r.RouterConfig#staticRoutes:45
     because fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.r.OrderHandler#get
+FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | ["/chained/built"] | ["GET"] | FALSE | GET /chained/built (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because BUILDER.GET("/chained/built", fn OrderHandler#list(p0(orders))) => Route(GET("/chained/built"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:59
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.r.OrderHandler#list
+FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | ["/chained/and-route"] | ["GET"] | FALSE | GET /chained/and-route (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-route"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:61
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.r.OrderHandler#list
+FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | ["/chained/and"] | ["GET"] | FALSE | GET /chained/and (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:62
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.r.OrderHandler#list
+FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | ["/chained/nest/inner"] | ["GET"] | FALSE | GET /chained/nest/inner (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))) => Route(GET("/inner"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:63
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.r.OrderHandler#list
+FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | ["/chained/and-other"] | ["GET"] | FALSE | GET /chained/and-other (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-other"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:64
+    because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.r.OrderHandler#list
 FUNCTIONAL | SERVLET | fixture.routers.OrderHandler | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | ["/orders"] | ["GET"] | FALSE | GET /orders (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ f.r.RouterConfig#lambda$orderRoutes$0:35
     because fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) is a handler function: the ServerResponse it builds decides the body when it runs @ f.r.OrderHandler#list
@@ -179,9 +212,19 @@ from handler h
 where h.kind == "FUNCTIONAL"
 select h.method, h.request, h.definedIn
 orderedBy h.source
--- 11 rows, complete: h.method | h.request | h.definedIn
+-- 16 rows, complete: h.method | h.request | h.definedIn
 fixture.routedcalls.RoutedOrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | POST /routed/orders/{id} (PATH_PATTERN) | fixture.routedcalls.RoutedOrderRoutes#routedOrders(fixture.routedcalls.RoutedOrderHandler)
     because ROUTER <- route(RequestPredicates#POST("/routed/orders/{id}"), fn RoutedOrderHandler#create(p0(handler))) => Route(POST("/routed/orders/{id}"), RoutedOrderHandler::create) @ f.r.RoutedOrderRoutes#routedOrders:16
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/built (PATH_PATTERN) | fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler)
+    because BUILDER.GET("/chained/built", fn OrderHandler#list(p0(orders))) => Route(GET("/chained/built"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:59
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-route (PATH_PATTERN) | fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler)
+    because ROUTER.andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-route"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:61
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and (PATH_PATTERN) | fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler)
+    because ROUTER <- route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:62
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/nest/inner (PATH_PATTERN) | fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler)
+    because ROUTER <- route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))) => Route(GET("/inner"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:63
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-other (PATH_PATTERN) | fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler)
+    because ROUTER <- route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-other"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:64
 fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | GET /orders/{id} (PATH_PATTERN) | fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler)
     because BUILDER.GET("/{id}", fn OrderHandler#get(p0(orders))) => Route(GET("/{id}"), OrderHandler::get) @ f.r.RouterConfig#lambda$orderRoutes$0:33
 fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | POST /orders/** (PATH_PATTERN) | fixture.routers.RouterConfig#orderRoutes(fixture.routers.OrderHandler)
@@ -207,11 +250,13 @@ from handler h, h.method.parameters p
 where binding(p) == "REQUEST_BODY"
 select h.method, h.request, p.index, p.type
 orderedBy h.method, p.index
--- 17 rows, complete: h.method | h.request | p.index | p.type
+-- 23 rows, complete: h.method | h.request | p.index | p.type
 fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) | POST /bindings (PATH_PATTERN) | 0 | fixture.handlers.Item
     because fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) param 0 has @RequestBody: REQUEST_BODY @ f.h.BindingController#body
 fixture.handlers.CatalogController#add(fixture.handlers.Item) | POST /catalog/items (PATH_PATTERN) | 0 | fixture.handlers.Item
     because fixture.handlers.CatalogController#add(fixture.handlers.Item) param 0 has @RequestBody (inherited from fixture.handlers.CatalogApi#add(fixture.handlers.Item)): REQUEST_BODY @ f.h.CatalogController#add
+fixture.handlers.SubmitBase#submit(java.lang.String) | POST /submit (PATH_PATTERN) | 0 | java.lang.String
+    because fixture.handlers.SubmitBase#submit(java.lang.String) param 0 has @RequestBody (inherited from fixture.handlers.SubmitApi#submit(java.lang.Object)): REQUEST_BODY @ f.h.SubmitBase#submit
 fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) | PUT /warehouse/{id} (PATH_PATTERN) | 1 | fixture.handlers.Item
     because fixture.handlers.WarehouseController#replace(java.lang.String, fixture.handlers.Item) param 1 has @RequestBody (inherited from fixture.handlers.AbstractListController#replace(java.lang.String, java.lang.Object)): REQUEST_BODY @ f.h.WarehouseController#replace
 fixture.handlers.WarehouseController#save(fixture.handlers.Item) | POST /warehouse (PATH_PATTERN) | 0 | fixture.handlers.Item
@@ -233,6 +278,21 @@ fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.Server
 fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | GET /public/routes/{id} (PATH_PATTERN) | 0 | org.springframework.web.servlet.function.ServerRequest  [UNKNOWN]
     because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ f.r.RouterConfig#staticRoutes:45
     because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#get
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/built (PATH_PATTERN) | 0 | org.springframework.web.servlet.function.ServerRequest  [UNKNOWN]
+    because BUILDER.GET("/chained/built", fn OrderHandler#list(p0(orders))) => Route(GET("/chained/built"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:59
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-route (PATH_PATTERN) | 0 | org.springframework.web.servlet.function.ServerRequest  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-route"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:61
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and (PATH_PATTERN) | 0 | org.springframework.web.servlet.function.ServerRequest  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:62
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/nest/inner (PATH_PATTERN) | 0 | org.springframework.web.servlet.function.ServerRequest  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))) => Route(GET("/inner"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:63
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /chained/and-other (PATH_PATTERN) | 0 | org.springframework.web.servlet.function.ServerRequest  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-other"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:64
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
 fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | GET /orders (PATH_PATTERN) | 0 | org.springframework.web.servlet.function.ServerRequest  [UNKNOWN]
     because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ f.r.RouterConfig#lambda$orderRoutes$0:35
     because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
@@ -257,7 +317,7 @@ fixture.web.GreetingController#create(fixture.web.Greeting) | POST /greetings (P
 from handler h, h.method.parameters p
 select h.method, p.index, p.name, p.type, p.nameSource, binding(p)
 orderedBy h.method, p.index
--- 50 rows, complete: h.method | p.index | p.name | p.type | p.nameSource | binding(p)
+-- 60 rows, complete: h.method | p.index | p.name | p.type | p.nameSource | binding(p)
 fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | 0 | "a" | java.lang.String | METHOD_PARAMETERS | REQUEST_ATTRIBUTE
     because fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 0 has @RequestAttribute: REQUEST_ATTRIBUTE @ f.h.BindingController#attributes
 fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | 1 | "s" | java.lang.String | METHOD_PARAMETERS | SESSION_ATTRIBUTE
@@ -304,10 +364,22 @@ fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java
     because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) param 11 is a HttpServletRequest: REQUEST (ServletRequestMethodArgumentResolver) @ f.h.BindingController#read
 fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | 12 | "response" | jakarta.servlet.http.HttpServletResponse | METHOD_PARAMETERS | RESPONSE
     because fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) param 12 is a HttpServletResponse: RESPONSE (ServletResponseMethodArgumentResolver) @ f.h.BindingController#read
+fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | 0 | "offset" | java.time.ZoneOffset | METHOD_PARAMETERS | REQUEST_PARAM
+    because ZoneOffset is a simple value type: ClassUtils.isSimpleValueType lists it from 6.1.0 (not in 6.0.23's BeanUtils) @ o.s.u.ClassUtils#isSimpleValueType
+    because fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) param 0 is a ZoneOffset, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ f.h.BindingController#zones
+fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | 1 | "timeZone" | java.util.SimpleTimeZone | METHOD_PARAMETERS | REQUEST_PARAM
+    because SimpleTimeZone is a simple value type: ClassUtils.isSimpleValueType lists it from 6.1.0 (not in 6.0.23's BeanUtils) @ o.s.u.ClassUtils#isSimpleValueType
+    because fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) param 1 is a SimpleTimeZone, a simple value type: a request parameter (RequestParamMethodArgumentResolver's default resolution) @ f.h.BindingController#zones
+fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | 2 | "zone" | java.time.ZoneId | METHOD_PARAMETERS | REQUEST
+    because fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) param 2 is a ZoneId: REQUEST (ServletRequestMethodArgumentResolver) @ f.h.BindingController#zones
 fixture.handlers.CatalogController#add(fixture.handlers.Item) | 0 | "item" | fixture.handlers.Item | METHOD_PARAMETERS | REQUEST_BODY
     because fixture.handlers.CatalogController#add(fixture.handlers.Item) param 0 has @RequestBody (inherited from fixture.handlers.CatalogApi#add(fixture.handlers.Item)): REQUEST_BODY @ f.h.CatalogController#add
 fixture.handlers.CatalogController#item(java.lang.String) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
     because fixture.handlers.CatalogController#item(java.lang.String) param 0 has @PathVariable (inherited from fixture.handlers.CatalogApi#item(java.lang.String)): PATH_VARIABLE @ f.h.CatalogController#item
+fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
+    because fixture.handlers.HiddenBase#hiddenItem(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ f.h.HiddenBase#hiddenItem
+fixture.handlers.SubmitBase#submit(java.lang.String) | 0 | "body" | java.lang.String | METHOD_PARAMETERS | REQUEST_BODY
+    because fixture.handlers.SubmitBase#submit(java.lang.String) param 0 has @RequestBody (inherited from fixture.handlers.SubmitApi#submit(java.lang.Object)): REQUEST_BODY @ f.h.SubmitBase#submit
 fixture.handlers.VariableRoutesController#byId(java.lang.String) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
     because fixture.handlers.VariableRoutesController#byId(java.lang.String) param 0 has @PathVariable: PATH_VARIABLE @ f.h.VariableRoutesController#byId
 fixture.handlers.VariableRoutesController#detail(java.lang.String) | 0 | "id" | java.lang.String | METHOD_PARAMETERS | PATH_VARIABLE
@@ -345,6 +417,21 @@ fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.Server
 fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) | 0 | "request" | org.springframework.web.servlet.function.ServerRequest | METHOD_PARAMETERS | UNKNOWN  [UNKNOWN]
     because ROUTER <- route(RequestPredicates#GET("/public/routes/{id}"), fn OrderHandler#get(p0(orders))) => Route(GET("/public/routes/{id}"), OrderHandler::get) @ f.r.RouterConfig#staticRoutes:45
     because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#get(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#get
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | 0 | "request" | org.springframework.web.servlet.function.ServerRequest | METHOD_PARAMETERS | UNKNOWN  [UNKNOWN]
+    because BUILDER.GET("/chained/built", fn OrderHandler#list(p0(orders))) => Route(GET("/chained/built"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:59
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | 0 | "request" | org.springframework.web.servlet.function.ServerRequest | METHOD_PARAMETERS | UNKNOWN  [UNKNOWN]
+    because ROUTER.andRoute(RequestPredicates#GET("/chained/and-route"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-route"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:61
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | 0 | "request" | org.springframework.web.servlet.function.ServerRequest | METHOD_PARAMETERS | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/chained/and"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:62
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | 0 | "request" | org.springframework.web.servlet.function.ServerRequest | METHOD_PARAMETERS | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/inner"), fn OrderHandler#list(p0(orders))) => Route(GET("/inner"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:63
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
+fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | 0 | "request" | org.springframework.web.servlet.function.ServerRequest | METHOD_PARAMETERS | UNKNOWN  [UNKNOWN]
+    because ROUTER <- route(RequestPredicates#GET("/chained/and-other"), fn OrderHandler#list(p0(orders))) => Route(GET("/chained/and-other"), OrderHandler::list) @ f.r.RouterConfig#chainedRoutes:64
+    because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
 fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | 0 | "request" | org.springframework.web.servlet.function.ServerRequest | METHOD_PARAMETERS | UNKNOWN  [UNKNOWN]
     because BUILDER.GET("", RequestPredicates#accept(MediaType[]{0: MediaType.APPLICATION_JSON}), fn OrderHandler#list(p0(orders))) => Route(GET("").and(accept(MediaType.APPLICATION_JSON)), OrderHandler::list) @ f.r.RouterConfig#lambda$orderRoutes$0:35
     because a functional handler isn't invoked through argument resolvers: fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) handles a route, and Spring passes it the request as it is @ f.r.OrderHandler#list
@@ -435,25 +522,29 @@ from handler h, h.method.calls c
 where c.target.owner.origin == "APPLICATION" and c.receiver != "THIS" and not proxied(c)
 select "DIRECT", h.method, c.target, c.receiver, targets(c), proxied(c)
 orderedBy h.method, c.location
--- 16 rows, complete: "DIRECT" | h.method | c.target | c.receiver | targets(c) | proxied(c)
+-- 18 rows, complete: "DIRECT" | h.method | c.target | c.receiver | targets(c) | proxied(c)
 "DIRECT" | fixture.handlers.BindingController#body(fixture.handlers.Item, fixture.handlers.Filter) | fixture.handlers.Item#getName() | PARAM | [fixture.handlers.Item#getName()] | FALSE
-    because no advisor applies to Item, so no Spring proxy is in the way @ f.h.BindingController#body:45
+    because no advisor applies to Item, so no Spring proxy is in the way @ f.h.BindingController#body:48
 "DIRECT" | fixture.handlers.CatalogController#item(java.lang.String) | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
     because a constructor: never through a proxy @ f.h.CatalogController#item:10
 "DIRECT" | fixture.handlers.CatalogController#item(java.lang.String) | fixture.handlers.Item#setId(java.lang.String) | NEW | [fixture.handlers.Item#setId(java.lang.String)] | FALSE
     because a call on a Item made here with new: not a bean @ f.h.CatalogController#item:11
 "DIRECT" | fixture.handlers.ResponsesController#callable() | fixture.handlers.Item#new() | STATIC | [fixture.handlers.Item#new()] | FALSE
-    because a lambda or method reference: the function object is made here, and its body runs where it is called @ f.h.ResponsesController#callable:47
+    because a lambda or method reference: the function object is made here, and its body runs where it is called @ f.h.ResponsesController#callable:51
+"DIRECT" | fixture.handlers.ResponsesController#created() | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
+    because a constructor: never through a proxy @ f.h.ResponsesController#created:92
 "DIRECT" | fixture.handlers.ResponsesController#entity() | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
-    because a constructor: never through a proxy @ f.h.ResponsesController#entity:27
+    because a constructor: never through a proxy @ f.h.ResponsesController#entity:31
 "DIRECT" | fixture.handlers.ResponsesController#flux() | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
-    because a constructor: never through a proxy @ f.h.ResponsesController#flux:67
+    because a constructor: never through a proxy @ f.h.ResponsesController#flux:71
 "DIRECT" | fixture.handlers.ResponsesController#future() | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
-    because a constructor: never through a proxy @ f.h.ResponsesController#future:57
+    because a constructor: never through a proxy @ f.h.ResponsesController#future:61
 "DIRECT" | fixture.handlers.ResponsesController#mono() | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
-    because a constructor: never through a proxy @ f.h.ResponsesController#mono:62
+    because a constructor: never through a proxy @ f.h.ResponsesController#mono:66
 "DIRECT" | fixture.handlers.ResponsesController#plain() | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
-    because a constructor: never through a proxy @ f.h.ResponsesController#plain:22
+    because a constructor: never through a proxy @ f.h.ResponsesController#plain:26
+"DIRECT" | fixture.handlers.ResponsesController#reason() | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
+    because a constructor: never through a proxy @ f.h.ResponsesController#reason:85
 "DIRECT" | fixture.handlers.WarehouseController#one(java.lang.String) | fixture.handlers.Item#new() | NEW | [fixture.handlers.Item#new()] | FALSE
     because a constructor: never through a proxy @ f.h.WarehouseController#one:12
 "DIRECT" | fixture.handlers.WarehouseController#one(java.lang.String) | fixture.handlers.Item#setId(java.lang.String) | NEW | [fixture.handlers.Item#setId(java.lang.String)] | FALSE
@@ -521,7 +612,7 @@ from handler a, handler b
 where a.stack == b.stack and a.source != b.source and overlaps(a.request, b.request)
 select a.method, a.request, b.method, b.request, covers(a.request, b.request), moreSpecific(a.request, b.request)
 orderedBy a.method, b.method
--- 66 rows, complete: a.method | a.request | b.method | b.request | covers(a.request, b.request) | moreSpecific(a.request, b.request)
+-- 72 rows, complete: a.method | a.request | b.method | b.request | covers(a.request, b.request) | moreSpecific(a.request, b.request)
 fixture.handlers.AbstractListController#list() | GET,HEAD /warehouse/list (PATH_PATTERN) | fixture.handlers.WarehouseController#one(java.lang.String) | GET,HEAD /warehouse/{id} (PATH_PATTERN) | FALSE | TRUE
 fixture.handlers.AnyMethodController#any() | /any (PATH_PATTERN) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest) | DELETE? /<?> (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because ROUTER.andRoute(RequestPredicates#path("/internal/**").RequestPredicate#negate().RequestPredicate#and(RequestPredicates#method(HttpMethod.DELETE)), fn RouterConfig#lambda$staticRoutes$0) => Route(path("/internal/**").negate().and(method(DELETE)), lambda RouterConfig#lambda$staticRoutes$0) @ f.r.RouterConfig#staticRoutes:47
@@ -533,6 +624,7 @@ fixture.handlers.AnyMethodController#any() | /any (PATH_PATTERN) | fixture.route
     because path("/internal/**").negate() isn't known, so whether Spring prefers /any (PATH_PATTERN) to DELETE? /<?> (PATH_PATTERN) isn't known @ -
 fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | GET,HEAD /bindings/attributes (PATH_PATTERN) | fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | GET,HEAD /bindings/{id} (PATH_PATTERN) | FALSE | TRUE
 fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | GET,HEAD /bindings/{id} (PATH_PATTERN) | fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) | GET,HEAD /bindings/attributes (PATH_PATTERN) | TRUE | FALSE
+fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | GET,HEAD /bindings/{id} (PATH_PATTERN) | fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | GET,HEAD /bindings/zones (PATH_PATTERN) | TRUE | FALSE
 fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | GET,HEAD /bindings/{id} (PATH_PATTERN) | fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD /bindings/{id} (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether some request matches both GET,HEAD /bindings/{id} (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
@@ -544,6 +636,7 @@ fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD /bindings/{id} (PATH_PATTERN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/items (PATH_PATTERN) matches, GET,HEAD /bindings/{id} (PATH_PATTERN) matches too isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD /bindings/{id} (PATH_PATTERN) to GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
+fixture.handlers.BindingController#zones(java.time.ZoneOffset, java.util.SimpleTimeZone, java.time.ZoneId) | GET,HEAD /bindings/zones (PATH_PATTERN) | fixture.handlers.BindingController#read(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, java.util.Optional, java.util.UUID, fixture.handlers.Filter, java.util.Locale, java.security.Principal, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse) | GET,HEAD /bindings/{id} (PATH_PATTERN) | FALSE | TRUE
 fixture.handlers.CatalogController#item(java.lang.String) | GET,HEAD /catalog/items/{id} (PATH_PATTERN) | fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD /catalog/items/{id} (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether some request matches both GET,HEAD /catalog/items/{id} (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
@@ -557,6 +650,17 @@ fixture.handlers.CatalogController#item(java.lang.String) | GET,HEAD /catalog/it
     because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD /catalog/items/{id} (PATH_PATTERN) to GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
 fixture.handlers.HeadController#head() | HEAD /head/page (PATH_PATTERN) | fixture.handlers.HeadController#page() | GET,HEAD /head/page (PATH_PATTERN) | FALSE | FALSE
 fixture.handlers.HeadController#page() | GET,HEAD /head/page (PATH_PATTERN) | fixture.handlers.HeadController#head() | HEAD /head/page (PATH_PATTERN) | TRUE | FALSE
+fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | GET,HEAD /hidden/{id} (PATH_PATTERN) | fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD /hidden/{id} (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.feature} isn't known, so whether some request matches both GET,HEAD /hidden/{id} (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN) matches, GET,HEAD /hidden/{id} (PATH_PATTERN) matches too isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.feature} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN) matches, GET,HEAD /hidden/{id} (PATH_PATTERN) matches too isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD /hidden/{id} (PATH_PATTERN) to GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.feature} isn't known, so whether Spring prefers GET,HEAD /hidden/{id} (PATH_PATTERN) to GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | GET,HEAD /hidden/{id} (PATH_PATTERN) | fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
+    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD /hidden/{id} (PATH_PATTERN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
+    because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/items (PATH_PATTERN) matches, GET,HEAD /hidden/{id} (PATH_PATTERN) matches too isn't known @ f.h.PlaceholderController#items
+    because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD /hidden/{id} (PATH_PATTERN) to GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
 fixture.handlers.MappingFormsController#post() | POST /forms (PATH_PATTERN) | fixture.handlers.MappingFormsController#root() | /forms, /forms/ (PATH_PATTERN) | FALSE | FALSE
 fixture.handlers.MappingFormsController#root() | /forms, /forms/ (PATH_PATTERN) | fixture.handlers.MappingFormsController#post() | POST /forms (PATH_PATTERN) | TRUE | FALSE
 fixture.handlers.MappingFormsController#root() | /forms, /forms/ (PATH_PATTERN) | fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servlet.function.ServerRequest) | DELETE? /<?> (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
@@ -577,6 +681,11 @@ fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PA
     because ${fixture.feature} isn't known, so whether some request matches both GET,HEAD <?>/features/<?> (PATH_PATTERN) and GET,HEAD /catalog/items/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD <?>/features/<?> (PATH_PATTERN) to GET,HEAD /catalog/items/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether Spring prefers GET,HEAD <?>/features/<?> (PATH_PATTERN) to GET,HEAD /catalog/items/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN) | fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | GET,HEAD /hidden/{id} (PATH_PATTERN) | FALSE | UNKNOWN  [UNKNOWN]
+    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD <?>/features/<?> (PATH_PATTERN) and GET,HEAD /hidden/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.feature} isn't known, so whether some request matches both GET,HEAD <?>/features/<?> (PATH_PATTERN) and GET,HEAD /hidden/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD <?>/features/<?> (PATH_PATTERN) to GET,HEAD /hidden/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.feature} isn't known, so whether Spring prefers GET,HEAD <?>/features/<?> (PATH_PATTERN) to GET,HEAD /hidden/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
 fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN) | fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD <?>/features/<?> (PATH_PATTERN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether some request matches both GET,HEAD <?>/features/<?> (PATH_PATTERN) and GET,HEAD <?>/items (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature
@@ -635,6 +744,9 @@ fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTER
 fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTERN) | fixture.handlers.CatalogController#item(java.lang.String) | GET,HEAD /catalog/items/{id} (PATH_PATTERN) | FALSE | UNKNOWN  [UNKNOWN]
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD <?>/items (PATH_PATTERN) and GET,HEAD /catalog/items/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD <?>/items (PATH_PATTERN) to GET,HEAD /catalog/items/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
+fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTERN) | fixture.handlers.HiddenBase#hiddenItem(java.lang.String) | GET,HEAD /hidden/{id} (PATH_PATTERN) | FALSE | UNKNOWN  [UNKNOWN]
+    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD <?>/items (PATH_PATTERN) and GET,HEAD /hidden/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
+    because ${fixture.handlers.base:/ph} isn't known, so whether Spring prefers GET,HEAD <?>/items (PATH_PATTERN) to GET,HEAD /hidden/{id} (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
 fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTERN) | fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PATH_PATTERN) | UNKNOWN | UNKNOWN  [UNKNOWN]
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD <?>/items (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both GET,HEAD <?>/items (PATH_PATTERN) and GET,HEAD <?>/features/<?> (PATH_PATTERN) isn't known @ f.h.PlaceholderController#feature

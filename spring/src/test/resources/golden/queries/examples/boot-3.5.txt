@@ -10,7 +10,7 @@ diagnostic INFO STOPPED_AT_MATCH: exists stopped at its first TRUE row: the rows
 from bean b
 where b.class has @Controller
 select b.name, b.source
--- 20 rows, complete: b.name | b.source
+-- 23 rows, complete: b.name | b.source
 "anyMethodController" | fixture.handlers.AnyMethodController
 "bindingController" | fixture.handlers.BindingController
 "catalogController" | fixture.handlers.CatalogController
@@ -19,14 +19,17 @@ select b.name, b.source
 "greetingApiController" | fixture.web.GreetingApiController
 "greetingController" | fixture.web.GreetingController
 "headController" | fixture.handlers.HeadController
+"hiddenBaseController" | fixture.handlers.HiddenBaseController
 "ignoredUnionController" | fixture.security.ignoredunion.IgnoredUnionController
 "internalController" | fixture.handlers.internal.InternalController
 "mappingFormsController" | fixture.handlers.MappingFormsController
 "named" | fixture.web.NamedController
+"objectResponsesController" | fixture.handlers.ObjectResponsesController
 "orderController" | fixture.proxies.OrderController
 "placeholderController" | fixture.handlers.PlaceholderController
 "responsesController" | fixture.handlers.ResponsesController
 "securedPathsController" | fixture.handlers.SecuredPathsController
+"submitController" | fixture.handlers.SubmitController
 "trailingSlashController" | fixture.handlers.TrailingSlashController
 "variableRoutesController" | fixture.handlers.VariableRoutesController
 "versionedController" | fixture.handlers.VersionedController
@@ -36,7 +39,7 @@ from annotatedWith(@RestController) c
 where enabled(c)
 select c.name
 assuming profiles("prod"), config closed
--- 19 rows, complete: c.name
+-- 21 rows, complete: c.name
 "anyMethodController"
 "bindingController"
 "catalogController"
@@ -45,6 +48,7 @@ assuming profiles("prod"), config closed
 "greetingApiController"
 "greetingController"
 "headController"
+"hiddenBaseController"
 "ignoredUnionController"
 "internalController"
 "named"
@@ -52,6 +56,7 @@ assuming profiles("prod"), config closed
 "placeholderController"
 "responsesController"
 "securedPathsController"
+"submitController"
 "trailingSlashController"
 "variableRoutesController"
 "versionedController"
@@ -154,7 +159,7 @@ diagnostic ERROR REJECTED_ACTIVATION_KEY: spring.profiles in a configuration doc
 from bean b
 where b.class has @org.springframework.context.annotation.Configuration and b.kind == "COMPONENT"
 select b.name
--- 35 rows, complete: b.name
+-- 39 rows, complete: b.name
 "auditConfig"
 "authChainsConfig"
 "chainedSecurityConfig"
@@ -167,11 +172,13 @@ select b.name
 "featureConfig"
 "filterChainSecurityConfig"
 "fixtureApplication"
+"gadgetConfig"
 "handlerPathConfig"
 "ignoredUnionConfig"
 "ignoringConfig"
 "legacyAutoConfiguration"
 "matcherObjectsConfig"
+"meterConfig"
 "methodSecurityConfig"
 "ncConfig"
 "negatedSecurityConfig"
@@ -184,8 +191,10 @@ select b.name
 "reactiveMethodSecurityConfig"
 "reactiveOpenChainConfig"
 "reactiveSecurityConfig"
+"reportConfig"
 "routedOrderRoutes"
 "routerConfig"
+"stageConfig"
 "stagingOnlyConfig"
 "templateConfig"
 "tieConfig"
