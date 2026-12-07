@@ -109,7 +109,7 @@ Without them, the engine reads the configuration files this way:
 - What the files leave unsaid is the runtime's.
   A property they don't set, read with no default, is UNKNOWN; so are profiles they don't activate, since deployments usually set them (`SPRING_PROFILES_ACTIVE`).
 - SpEL follows the same rule: Spring resolves the placeholders first, so an expression's value carries the labels of the properties it read.
-- `config closed` makes the files the whole configuration: a missing property is missing, and with no profiles activated `default` is active.
+- `config closed` makes the files the whole configuration: a missing property is missing, and with no profiles activated the default profiles apply (`spring.profiles.default`, else `default`).
   `profiles(...)` sets the active profiles outright.
 
 The [writing queries](writing-queries.md) guide covers assumptions in practice.

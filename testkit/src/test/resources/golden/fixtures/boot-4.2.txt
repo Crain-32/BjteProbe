@@ -326,6 +326,39 @@ sourceSet route
   org.springframework:spring-web:7.1.0
   org.springframework:spring-webmvc:7.1.0
   tools.jackson.core:jackson-databind:3.1.8
+sourceSet profiles
+  release 21, -parameters true, 21 jars
+  org.springframework.boot:spring-boot-autoconfigure:4.2.0
+  org.springframework.boot:spring-boot-starter-logging:4.2.0
+  org.springframework.boot:spring-boot-starter:4.2.0
+  org.springframework.boot:spring-boot:4.2.0
+  org.springframework:spring-aop:7.1.0
+  org.springframework:spring-beans:7.1.0
+  org.springframework:spring-context:7.1.0
+  org.springframework:spring-core:7.1.0
+  org.springframework:spring-expression:7.1.0
+sourceSet fallbackprofiles
+  release 21, -parameters true, 21 jars
+  org.springframework.boot:spring-boot-autoconfigure:4.2.0
+  org.springframework.boot:spring-boot-starter-logging:4.2.0
+  org.springframework.boot:spring-boot-starter:4.2.0
+  org.springframework.boot:spring-boot:4.2.0
+  org.springframework:spring-aop:7.1.0
+  org.springframework:spring-beans:7.1.0
+  org.springframework:spring-context:7.1.0
+  org.springframework:spring-core:7.1.0
+  org.springframework:spring-expression:7.1.0
+sourceSet configfiles
+  release 21, -parameters true, 21 jars
+  org.springframework.boot:spring-boot-autoconfigure:4.2.0
+  org.springframework.boot:spring-boot-starter-logging:4.2.0
+  org.springframework.boot:spring-boot-starter:4.2.0
+  org.springframework.boot:spring-boot:4.2.0
+  org.springframework:spring-aop:7.1.0
+  org.springframework:spring-beans:7.1.0
+  org.springframework:spring-context:7.1.0
+  org.springframework:spring-core:7.1.0
+  org.springframework:spring-expression:7.1.0
 sourceSet deep
   release 21, -parameters true, 40 jars
   org.springframework.boot:spring-boot-autoconfigure:4.2.0

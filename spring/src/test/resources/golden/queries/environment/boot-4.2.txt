@@ -9,6 +9,11 @@ select s.unclosed, s.escape
 -- 1 row, complete: s.unclosed | s.escape
 "PREFIX_AS_TEXT" | "\\"
 
+from profileExpressionSyntax s
+select s.reading
+-- 1 row, complete: s.reading
+"STRICT"
+
 from spelSyntax s
 select s.names, s.dottedIndex, s.unsupportedCharacter, s.maxLength
 -- 1 row, complete: s.names | s.dottedIndex | s.unsupportedCharacter | s.maxLength

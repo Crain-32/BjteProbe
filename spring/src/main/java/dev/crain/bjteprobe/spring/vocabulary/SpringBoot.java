@@ -51,6 +51,11 @@ public final class SpringBoot {
      * (REACTIVE) or either (ANY) web context, which the web application type decides ({@link #WEB_APPLICATION_TYPE}).
      */
     public static final TypeSym CONDITIONAL_ON_WEB_APPLICATION = stable("autoconfigure.condition.ConditionalOnWebApplication");
+    public static final TypeSym CONDITIONAL_ON_NOT_WEB_APPLICATION = stable("autoconfigure.condition.ConditionalOnNotWebApplication");
+    // Boot 3.5 made @ConditionalOnProperty repeatable and added @ConditionalOnBooleanProperty: absent from
+    // spring-boot-autoconfigure 3.4.0, present in 3.5.0, 3.5.16 and 4.2.0.
+    public static final TypeSym CONDITIONAL_ON_BOOLEAN_PROPERTY = type("autoconfigure.condition.ConditionalOnBooleanProperty",
+            since("org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty", SPRING_BOOT, "3.5"));
 
     // The web application type: SpringApplication deduces it from the classpath, and spring.main.web-application-type
     // overrides it. javap of spring-boot 2.7.18, every 3.x minor's .0 and latest patch, 4.0.0 to 4.0.10, 4.1.0 and
@@ -212,6 +217,7 @@ public final class SpringBoot {
     public static List<Symbol> symbols() {
         return List.of(SPRING_BOOT_APPLICATION, ENABLE_AUTO_CONFIGURATION, AUTO_CONFIGURATION, CONDITIONAL_ON_PROPERTY,
                 CONDITIONAL_ON_CLASS, CONDITIONAL_ON_BEAN, CONDITIONAL_ON_MISSING_BEAN, CONDITIONAL_ON_EXPRESSION, CONDITIONAL_ON_WEB_APPLICATION,
+                CONDITIONAL_ON_NOT_WEB_APPLICATION, CONDITIONAL_ON_BOOLEAN_PROPERTY,
                 WEB_APPLICATION_TYPE, WEB_APPLICATION_TYPE_PROPERTY, SERVLET_INDICATOR, JERSEY_INDICATOR, REACTOR_INDICATOR, WEB_MVC_TYPE_DEDUCER,
                 WEB_FLUX_TYPE_DEDUCER, CONFIGURATION_PROPERTIES,
                 CONFIGURATION_PROPERTIES_SCAN, FILTER_REGISTRATION_BEAN, SERVLET_REGISTRATION_BEAN, DEFAULT_SECURITY_FILTER_CHAIN_CONFIGURATION,

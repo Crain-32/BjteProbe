@@ -178,7 +178,7 @@ The table lists the relations and functions; it is the full set the installed sc
 |---|---|---|---|
 | `spring.platform` | `component`, `webApplicationType` | | |
 | `spring.annotations` | `annotation`, `annotationSemantics` | `has` (behind `t has @X`) | the `annotation` navigation of `Type`, `Method`, `Field` and `Parameter`: merged annotations, meta-annotations and `@AliasFor` |
-| `spring.environment` | `property`, `configDocument`, `activationKey`, `placeholderSyntax` | `propertyValue`, `resolve`, `effective` | assumptions `profiles(..)`, `config closed`, `autoconfigured(..)`, `notAutoconfigured(..)`; type `PropertyName`; navigation `i.placeholders` |
+| `spring.environment` | `property`, `configDocument`, `activationKey`, `placeholderSyntax`, `profileExpressionSyntax` | `propertyValue`, `resolve`, `effective` | assumptions `profiles(..)`, `config closed`, `autoconfigured(..)`, `notAutoconfigured(..)`; type `PropertyName`; navigation `i.placeholders` |
 | `spring.spel` | `spelSyntax` | `evaluate` | |
 | `spring.autoconfig` | `registration` | | |
 | `spring.beans` | `bean`, `injection`, `condition`, `componentScan`, `libraryImport`, `defaultOrder`, `builtObject`, `autowireRule` | `enabled`, `holds`, `getOrder`, `priorityOrdered`, `order`, `objectClass`, `registered`, `candidates` | the `Beans` word for `scope` |
@@ -387,6 +387,8 @@ The code is the method Spring invokes on the configuration class's instance: whe
 
 **Web application type.** `webApplicationType` (`spring.platform`) has `type` (`NONE`, `SERVLET` or `REACTIVE`), `reason`, `overrideKey` and `source`: Boot's deduction from the classpath, one UNKNOWN row per possible type where the classpath doesn't decide.
 `@ConditionalOnWebApplication` reads `spring.main.web-application-type` where the config files set it, else the deduction; `type = ANY` matches `SERVLET` or `REACTIVE`.
+`@ConditionalOnNotWebApplication` reads the same type and holds for `NONE`.
+`@ConditionalOnProperty` written several times (Boot 3.5 made it repeatable) is a condition each time, and `@ConditionalOnBooleanProperty` (Boot 3.5) compares the property with its boolean `havingValue` (`true` unless written), ignoring case.
 
 ### Calls through Spring and `flow`
 
@@ -449,6 +451,35 @@ Not read: `@Aspect` pointcuts, `@Validated` and `@Repository` proxies, AspectJ m
 It is partial (`CUSTOMIZER_UNREAD`, info) where `m` matched no bean and some customizer bean's object can't be read, so an `exists` over it is UNKNOWN, never FALSE.
 An `Ignore` step's `request` reads it under the statement's assumptions: a customizer that surely runs is in both readings, one that may run in the upper reading only.
 
+### Active profiles
+
+`@Profile` (`enabled(b)`, `holds(c)`) and the profile-specific documents that `propertyValue`, `resolve` and `effective` read follow the active profiles: those `profiles(..)` names, else those the config files activate, else, under `config closed`, the default profiles.
+The files activate profiles as Boot binds them, from the documents that apply whatever the profiles (`spring.profiles.active`, `spring.profiles.include`).
+A placeholder there is resolved against those documents: `spring.profiles.active=${app.profile:dev}` activates `dev`, and the evidence says the default was used.
+Each name is trimmed and blank ones are dropped, so `spring.profiles.active=` activates none and the default profiles apply.
+Boot puts the included profiles before the active ones, so with `spring.profiles.active=act` and `spring.profiles.include=inc` the profiles are `[inc, act]`, and `act`'s documents win over `inc`'s.
+A profile group (`spring.profiles.group.prod=db`) adds its members right after the profile, depth first, as Boot expands it: `[prod, db]`, so `@Profile("db")` matches and `@Profile("!db")` doesn't.
+While none is active, the default profiles apply, as Spring falls back to them: those `spring.profiles.default` names, else `default`.
+One that only the runtime could fill (`${app.profile}` with no default and no file setting it) leaves the profiles UNKNOWN, even under `config closed`.
+Spring doesn't resolve placeholders in `@Profile` itself, so `@Profile("${app.profile:dev}")` names that text as a profile.
+A profile expression (`@Profile`, `spring.config.activate.on-profile`) is read as the scanned Framework's `ProfilesParser` reads it, from the `profileExpressionSyntax` fact.
+Before 7.1 (`LENIENT`) Spring guesses at what 7.1 (`STRICT`) refuses: adjacent operands are or-ed (`(a)(b)` is `a | b`), a name may hold a space, a dangling operator is dropped, and `!!a & b` means `!b`, where 7.1 reads `a & b`.
+An expression the scanned Framework refuses is UNKNOWN with `MALFORMED_PROFILE_EXPRESSION`; where the version is open and the readings differ, UNKNOWN with each reading.
+
+### Config files
+
+The spring domain reads the application's config files as Boot does: `application` and `application-<profile>` files in `classpath:/` and `classpath:/config/`.
+A `.properties` file is read as ISO-8859-1, as Boot reads it, so UTF-8 bytes in one become other characters (`café` written in UTF-8 is `cafÃ©`); a `\u00e9` escape is the same character either way.
+YAML files are read as UTF-8.
+In each location the formats go, lowest precedence first, `.yaml`, `.yml`, XML properties (`.xml`, read as `Properties.loadFromXML` reads it), then `.properties`, as Boot's loaders order them: `application.yml` wins over `application.yaml`.
+YAML scalars are what Boot loads, YAML 1.1 numbers included: `0x1F` is `31`, `0123` is `83`, `0b101` is `5`, `1:30` is `90`, `1_000` is `1000`, `3.10` is `3.1`, `1.5e+3` is `1500.0` and `.inf` is `Infinity`, so `@ConditionalOnProperty(havingValue = "3.10")` doesn't match `3.10` written in YAML; a date stays as written.
+An empty YAML sequence (`key: []`) sets the key to an empty value, as Framework's `YamlProcessor` does on every supported version.
+A `.properties` file splits into documents at a line `#---` or `!---` (nothing before it, only whitespace after), unless the line before is a comment with the same prefix; a comment right after the separator joins the two documents again, as Boot's loader does.
+A document activated on a cloud platform (`spring.config.activate.on-cloud-platform`) applies only where the application runs there: what it sets is UNKNOWN, with the platform as the reason, unless the files name the platform (`spring.main.cloud-platform`) or, under `config closed`, none is active (Boot detects one from environment variables, which `config closed` rules out).
+A file an application class names with `@PropertySource` (a `classpath:` location, read as Spring's default factory reads it: one document, ISO-8859-1 unless `encoding` says otherwise) comes below every config file.
+What only such a file sets is UNKNOWN, with its value and the class as the reason: Spring adds the file once it processes that class, which the config files don't decide.
+A location this doesn't read (a placeholder, `file:`, a factory of its own) is the warning `PROPERTY_SOURCE_UNREAD`.
+
 ### Property names
 
 A `property`'s `name` (and a placeholder's, `k.name` from `i.placeholders`) is a `PropertyName`: the key as Boot's relaxed binding compares it, each element in lower case without dashes or underscores, indices as written.
@@ -471,6 +502,7 @@ with domain spring {
 ```
 
 The environment-variable form (`FIXTURE_RETRY_MAXATTEMPTS`) isn't a name here, since no file writes it.
+A name the code looks up (`@Value`, `@ConditionalOnProperty`, `propertyValue`, `resolve`) is relaxed only in Boot's canonical form, lower case with dashes (`fixture.retry.max-attempts`); any other (`maxAttempts`, `max_attempts`, upper case) matches only a key written exactly so, as Spring looks it up.
 A key that a library's configuration metadata marks deprecated is the info `PROPERTY_DEPRECATED`, or the warning `PROPERTY_REMOVED` where Boot no longer reads it, each naming the replacement.
 
 ### `autoconfigured` and the other assumptions
@@ -505,6 +537,7 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `UNREADABLE_ANNOTATIONS` | warning | An annotation's class is missing |
 | `MALFORMED_SPEL`, `IGNORED_SPEL` | warning | SpEL Spring rejects, or a part of it Spring ignores |
 | `REJECTED_ACTIVATION_KEY` | error, or warning where it depends on what is assumed | A configuration document uses an activation key that stops this Boot from starting |
+| `PROPERTY_SOURCE_UNREAD` | warning | A `@PropertySource` location that isn't read (a placeholder, `file:`, an encoding or factory of its own), so what it sets isn't known |
 | `PROPERTY_DEPRECATED`, `PROPERTY_REMOVED` | info, warning | A config file sets a key that configuration metadata marks deprecated, or one Boot no longer reads |
 | `MALFORMED_PROFILE_EXPRESSION` | error, in a row's evidence | A `@Profile` expression Spring can't parse ("Missing )"); the condition is UNKNOWN with this as its reason |
 | `UNCLOSED_PLACEHOLDER` | warning, not shown | A `${` with no `}`, kept as written; resolution records it, but no answer cites it ([limitations](limitations.md)) |

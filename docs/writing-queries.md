@@ -606,7 +606,7 @@ bprobe --sources build/boot-4.2.classpath --with 'domain spring' --assume 'confi
 
 - `profiles("a", "b")`: exactly these profiles are active.
 - `config closed`: the scanned config files are the whole configuration.
-  A property they don't set is missing, and if they activate no profile, `default` is active.
+  A property they don't set is missing, and if they activate no profile, the default profiles apply (`spring.profiles.default`, else `default`).
 - `autoconfigured("X")` / `notAutoconfigured("X")`: Boot applies, or doesn't apply, the auto-configuration `X`.
 - `version("spring-boot", "3.0.0")`: read the scan as if that version ran.
   Strategies change; the classes stay the scanned ones, and the result warns `HYPOTHETICAL_VERSION`.

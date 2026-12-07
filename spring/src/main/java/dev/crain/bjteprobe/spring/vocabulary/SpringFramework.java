@@ -32,6 +32,8 @@ public final class SpringFramework {
     public static final TypeSym BEAN = stable("context.annotation.Bean");
     public static final TypeSym LAZY = stable("context.annotation.Lazy");
     public static final TypeSym IMPORT = stable("context.annotation.Import");
+    /** Repeatable: javac writes several into {@code @PropertySources}, which the merged annotations unpack. */
+    public static final TypeSym PROPERTY_SOURCE = stable("context.annotation.PropertySource");
     public static final TypeSym COMPONENT_SCAN = stable("context.annotation.ComponentScan");
     public static final TypeSym PROFILE = stable("context.annotation.Profile");
     public static final TypeSym CONDITIONAL = stable("context.annotation.Conditional");
@@ -536,7 +538,7 @@ public final class SpringFramework {
     }
 
     public static List<Symbol> symbols() {
-        List<Symbol> symbols = new ArrayList<>(List.of(COMPONENT, SERVICE, REPOSITORY, CONTROLLER, CONFIGURATION, BEAN, IMPORT, COMPONENT_SCAN, PROFILE, CONDITIONAL, PRIMARY,
+        List<Symbol> symbols = new ArrayList<>(List.of(COMPONENT, SERVICE, REPOSITORY, CONTROLLER, CONFIGURATION, BEAN, IMPORT, PROPERTY_SOURCE, COMPONENT_SCAN, PROFILE, CONDITIONAL, PRIMARY,
                 QUALIFIER, AUTOWIRED, VALUE, ALIAS_FOR, REST_CONTROLLER, REQUEST_MAPPING, GET_MAPPING, POST_MAPPING, PUT_MAPPING,
                 DELETE_MAPPING, PATCH_MAPPING, PATH_VARIABLE, REQUEST_PARAM, REQUEST_BODY, REQUEST_HEADER, COOKIE_VALUE, MATRIX_VARIABLE,
                 REQUEST_PART, MODEL_ATTRIBUTE, REQUEST_ATTRIBUTE, SESSION_ATTRIBUTE, RESPONSE_BODY, RESPONSE_STATUS, HTTP_METHOD,
