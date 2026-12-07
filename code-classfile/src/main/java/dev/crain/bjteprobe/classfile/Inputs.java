@@ -31,9 +31,10 @@ import java.util.zip.ZipFile;
  *
  * <ul>
  *   <li>{@link #builder()}: class directories and jars given one by one, as a build tool sees them.</li>
- *   <li>{@link #archive(Path)}: a built artifact. A Spring Boot jar or war is unpacked into its application classes
- *       and its libraries, in {@code classpath.idx} order; any other jar is application classes only.</li>
- *   <li>{@link #war(Path)}: a war for a servlet container (no {@code classpath.idx}): {@code WEB-INF/classes} and
+ *   <li>{@link #archive(Path)}: a built artifact. An executable jar or war that nests its classes and libraries
+ *       (under {@code BOOT-INF/} or {@code WEB-INF/}) is unpacked into its application classes and its libraries, in
+ *       {@code classpath.idx} order; any other jar is application classes only.</li>
+ *   <li>{@link #war(Path)}: a war for a web container (no {@code classpath.idx}): {@code WEB-INF/classes} and
  *       {@code WEB-INF/lib}, with the libraries incomplete, since the container brings its own.</li>
  * </ul>
  */
@@ -47,7 +48,7 @@ public final class Inputs {
         return new Builder();
     }
 
-    /** Opens a Spring Boot jar or war, or a plain jar of application classes. */
+    /** Opens an executable jar or war that nests its libraries, or a plain jar of application classes. */
     public static Input archive(Path path) {
         return archive(path, Path.of(System.getProperty("java.io.tmpdir")));
     }
@@ -80,18 +81,19 @@ public final class Inputs {
     }
 
     /**
-     * Opens a war deployed to a servlet container, which has no {@code WEB-INF/classpath.idx}: the application classes
-     * and resources under {@code WEB-INF/classes/}, then each {@code WEB-INF/lib/*.jar}, in name order (the servlet
-     * spec gives no order). The libraries are <b>incomplete</b>: the container brings its own jars (the servlet API, and
-     * whatever else it provides), which the war doesn't hold, so answers they would decide are UNKNOWN.
+     * Opens a war deployed to a web container, which has no {@code WEB-INF/classpath.idx}: the application classes
+     * and resources under {@code WEB-INF/classes/}, then each {@code WEB-INF/lib/*.jar}, in name order (the container's
+     * specification gives no order). The libraries are <b>incomplete</b>: the container brings its own jars (the API
+     * it implements, and whatever else it provides), which the war doesn't hold, so answers they would decide are
+     * UNKNOWN.
      *
      * <p>Only entries directly under {@code WEB-INF/lib/} ending in {@code .jar} are libraries, as a container reads
-     * them; anything else there (another file, a subdirectory) is skipped. A {@code WEB-INF/lib-provided/} (a Boot
+     * them; anything else there (another file, a subdirectory) is skipped. A {@code WEB-INF/lib-provided/} (an
      * executable war's container jars, which a container ignores) is not read, and an {@code info} diagnostic
      * {@code PROVIDED_LIBRARIES_SKIPPED} says so: deployed, the container's own jars take their place, at versions the
-     * war doesn't say ({@link #archive}, for a Boot war with its index, reads them as libraries after
+     * war doesn't say ({@link #archive}, for an executable war with its index, reads them as libraries after
      * {@code WEB-INF/lib}). The outer manifest is kept as the launcher manifest when it has {@code Spring-Boot-}
-     * attributes (a Boot war from before Boot 2.3, which had no index).
+     * attributes (an executable war from a launcher version that wrote no index).
      */
     public static Input war(Path path) {
         return war(path, Path.of(System.getProperty("java.io.tmpdir")));
@@ -140,7 +142,7 @@ public final class Inputs {
         }
     }
 
-    /** The nested library jars of a Boot archive, in classpath order. */
+    /** The nested library jars of an executable archive, in classpath order. */
     private static List<String> nestedJars(ZipFile zip, SortedMap<String, String> manifest, Layout layout,
             List<Diagnostic> diagnostics) {
         List<String> directories = new ArrayList<>();
@@ -165,7 +167,7 @@ public final class Inputs {
                 Matcher matcher = INDEX_LINE.matcher(line);
                 if (matcher.matches()) {
                     String entry = matcher.group(1);
-                    // Boot 2.x indexes list bare file names; later ones list the path in the archive.
+                    // Older launchers' indexes list bare file names; later ones list the path in the archive.
                     String resolved = entry.contains("/") ? entry : manifest.getOrDefault("Spring-Boot-Lib", layout.lib) + entry;
                     if (present.contains(resolved)) {
                         ordered.add(resolved);
@@ -212,7 +214,7 @@ public final class Inputs {
         }
     }
 
-    /** Where a Boot archive keeps its parts. */
+    /** Where an executable archive keeps its parts. */
     private enum Layout {
         JAR("BOOT-INF/classes/", "BOOT-INF/lib/", null, "BOOT-INF/classpath.idx"),
         WAR("WEB-INF/classes/", "WEB-INF/lib/", "WEB-INF/lib-provided/", "WEB-INF/classpath.idx");

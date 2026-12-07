@@ -15,8 +15,8 @@ import java.util.Optional;
  * Entry points of the Java DSL, meant for static import:
  *
  * <pre>
- * Var&lt;Bean&gt; b = BEAN.as("b");
- * Query&lt;Tri&gt; q = exists(from(b).where(b.get(NAME).eq("userService")));
+ * Var&lt;Item&gt; i = ITEM.as("i");
+ * Query&lt;Tri&gt; q = exists(from(i).where(i.get(NAME).eq("orders")));
  * </pre>
  */
 public final class Dsl {
@@ -91,9 +91,9 @@ public final class Dsl {
 
     /**
      * {@code left < right}: between {@code Int}s, UNKNOWN when either has no value; or between two values of a type with a
-     * partial order (one that declares a {@code PartialOrder} with {@code EntityType.ordered}: the spring domain's
-     * {@code BeanRegistration} and {@code Role}), TRUE or FALSE where the order decides and UNKNOWN where it leaves them
-     * undetermined ({@code registered(x) < registered(y)}). javac checks both sides have one type; a type that is
+     * partial order (one that declares a {@code PartialOrder} with {@code EntityType.ordered}, as a domain's type
+     * may), TRUE or FALSE where the order decides and UNKNOWN where it leaves them
+     * undetermined ({@code rank(x) < rank(y)}). javac checks both sides have one type; a type that is
      * neither is rejected here, as the checker would reject the text.
      */
     public static <V> Term<Tri> lt(Term<V> left, Term<V> right) {
@@ -123,7 +123,7 @@ public final class Dsl {
     }
 
     /**
-     * {@code type(x)}: the name of the type of x's value ({@code "Int"}, {@code "Spel"}), for a value of any type.
+     * {@code type(x)}: the name of the type of x's value ({@code "Int"}, {@code "Bool"}), for a value of any type.
      * Text also passes it an attribute whose union members declare different types; Java reads such an attribute
      * qualified, so its type is one.
      */
@@ -133,7 +133,7 @@ public final class Dsl {
 
     /**
      * {@code exists(x)}: whether x has a value. TRUE where it has one; FALSE where it doesn't exist (a call with no
-     * value, {@code priorityOrdered(b)} of a bean that isn't {@code PriorityOrdered}; an element past the end); UNKNOWN
+     * value, {@code sizeOf(i.class)} of a class that isn't {@code Sized}; an element past the end); UNKNOWN
      * where it is undetermined. As a column it shows FALSE rather than dropping the row.
      */
     public static Term<Tri> exists(Term<?> value) {
@@ -142,7 +142,7 @@ public final class Dsl {
 
     /**
      * {@code size(list)}: how many elements the list has; no value where the list is undetermined, and none, dropping
-     * the row, where it doesn't exist. {@code size(h.get(HTTP_METHODS)).eq(0L)} is "any method".
+     * the row, where it doesn't exist. {@code size(i.get(TAGS)).eq(0L)} is "no tags".
      */
     public static Term<Long> size(Term<? extends List<?>> list) {
         return Term.call(Builtins.Function.SIZE.written(), Prim.INT, List.of(list));
@@ -200,7 +200,7 @@ public final class Dsl {
         return Term.call(function.written(), Prim.BOOL, List.of(s, argument));
     }
 
-    /** A variable over the rows of a one-column query: {@code from (from bean b select b.name) n ...}. */
+    /** A variable over the rows of a one-column query: {@code from (from item i select i.name) n ...}. */
     @SuppressWarnings("unchecked")
     public static <T> Var<T> subquery(Query<Row1<T>> query, String name) {
         return Var.bind(name, new QueryNode.Subquery(query.node()), (dev.crain.bjteprobe.query.schema.QType<T>) query.columns().getFirst(),

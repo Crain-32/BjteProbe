@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 /**
  * Where part of a value came from: a parameter, a field path, a call's result, an allocation. A value's sources
  * survive every approximation (widening, too many alternatives, depth limits), so even an {@link Val.Opaque} value
- * still says which inputs fed it. That is what field lineage is built on.
+ * still says which inputs fed it. That is what telling which inputs feed a field is built on.
  */
 public sealed interface Source extends Comparable<Source> {
     /** Field paths longer than this are cut, so the set of sources a method can produce stays finite. */

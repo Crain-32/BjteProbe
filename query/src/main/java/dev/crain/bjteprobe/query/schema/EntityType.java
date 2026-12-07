@@ -13,13 +13,13 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
- * A record-like type with named attributes: a fact ({@code Bean}, {@code Property}) or a code entity ({@code Type},
+ * A record-like type with named attributes: a fact ({@code Item}, {@code Order}) or a code entity ({@code Type},
  * {@code Annotation}). Attributes are declared as constants next to the Java class, which the Java DSL uses
  * directly:
  *
  * <pre>
- * public static final EntityType&lt;Bean&gt; TYPE = EntityType.of("Bean", Bean.class, Bean::name);
- * public static final Attr&lt;Bean, String&gt; NAME = TYPE.attr("name", Prim.STRING, Bean::name);
+ * public static final EntityType&lt;Item&gt; TYPE = EntityType.of("Item", Item.class, Item::name);
+ * public static final Attr&lt;Item, String&gt; NAME = TYPE.attr("name", Prim.STRING, Item::name);
  * </pre>
  */
 public final class EntityType<T> implements QType<T> {
@@ -102,8 +102,8 @@ public final class EntityType<T> implements QType<T> {
     /**
      * Declares a multi-valued attribute: rows of {@code element} a query binds a variable to
      * ({@code from method m, m.annotation a}). It shares a name space with the single-valued attributes. Call it from
-     * static initialisers only, before the type is used; another module may declare one on this type (the spring
-     * module gives the code types their annotations).
+     * static initialisers only, before the type is used; another module may declare one on this type (a domain may
+     * give the code types their annotations).
      */
     public <E> MultiAttr<T, E> many(String attribute, QType<E> element, MultiAttr.Getter<T, E> getter) {
         MultiAttr<T, E> declared = new MultiAttr<>(this, attribute, element, getter);
@@ -132,8 +132,8 @@ public final class EntityType<T> implements QType<T> {
 
     /**
      * Says which attribute tells this type's rows apart: its value names the {@link Variant} a row is
-     * ({@code grammar}, whose {@code "httpSecurity"} picks that grammar's trace steps). A where clause that compares it
-     * with a string literal ({@code s.grammar == "httpSecurity"}) narrows the variable to that variant, so its
+     * ({@code format}, whose {@code "a"} picks the {@code a} steps). A where clause that compares it
+     * with a string literal ({@code s.format == "a"}) narrows the variable to that variant, so its
      * attributes can be read. Once per type, an attribute of its own that needs nothing but the row; call it from
      * static initialisers only. Every row's value names a declared variant, so a string that names none is a mistake
      * the checker reports.
@@ -156,7 +156,7 @@ public final class EntityType<T> implements QType<T> {
     /**
      * Declares the variant of rows whose discriminator is {@code value}, of {@code kind}: it belongs to each family
      * whose kind {@code kind} extends or implements. {@code U} is the variant's rows as Java sees them, a subtype of
-     * {@code T} ({@code TraceStep<SecurityEffect>}). Call it from static initialisers only.
+     * {@code T} ({@code Step<AKind>}). Call it from static initialisers only.
      */
     public synchronized <U extends T> Variant<U> variant(String value, Class<?> kind) {
         if (discriminator == null) {
@@ -194,7 +194,7 @@ public final class EntityType<T> implements QType<T> {
 
     /**
      * Declares the family of every variant whose kind extends or implements {@code kind}, named {@code family} in
-     * messages. {@code U} is a member's rows as Java sees them ({@code TraceStep<? extends WebSecurityEffect>}). Call it
+     * messages. {@code U} is a member's rows as Java sees them ({@code Step<? extends BaseKind>}). Call it
      * from static initialisers only.
      */
     public synchronized <U extends T> Family<U> family(String family, Class<?> kind) {

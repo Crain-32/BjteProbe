@@ -35,17 +35,17 @@ import java.util.Set;
 
 /**
  * The application's code an entry point may reach, for {@code ignoreDeadCode}: with the setting on, a domain may leave
- * out what no entry point reaches (the spring domain's {@code ignoring()} in code no customizer bean is known to run,
- * and its {@code new O(..)} in code no entry point reaches). A domain extends it ({@link LiveCodeContributor}), and the
+ * out what no entry point reaches (a builder call in a callback no object is known to run, a {@code new O(..)} in
+ * code no entry point reaches). A domain extends it ({@link LiveCodeContributor}), and the
  * engine's core knows no library.
  *
  * <p><b>The core knows plain Java only</b>: what a library calls by reflection is the library's domain's rule, not a
  * core heuristic. Its entry points are a {@code static main(String[])}, every static initializer, and every class the
  * application lists in {@code META-INF/services} (the JDK's {@code ServiceLoader} makes it by that name: every method
- * of it is reached). Everything a library starts, a domain in scope contributes: spring's provider every bean, the
- * classes Spring makes by name, the data binder's and the Boot binder's objects; jackson's the types Jackson reads and
- * writes; servlet's, validation's, jpa's and springData's theirs. A domain brings in the domains it declares
- * ({@code Schema.Area#includes}), so {@code with domain spring} runs those contributors too ({@link #active}).
+ * of it is reached). Everything a library starts, a domain in scope contributes: a framework's domain the objects
+ * the framework manages, the classes it makes by name and the objects its binders make; a serialization library's
+ * the types it reads and writes; each other library's domain its own. A domain brings in the domains it declares
+ * ({@code Schema.Area#includes}), so {@code with domain acme} runs those contributors too ({@link #active}).
  *
  * <p><b>What reaches</b>, from code reached, over code-query's call sites ({@link CodeUses#of}):
  * <ul>
@@ -56,8 +56,8 @@ import java.util.Set;
  *       (default methods too): the object may be given to a library that calls any of them back;</li>
  *   <li>a lambda or method reference whose functional interface is an application interface reaches that interface's
  *       default methods, and those of its application superinterfaces: the function object is an object of the
- *       interface, and Java dispatches a default method to it (the ignores fixture's {@code lambdaDefault}:
- *       {@code Hook h = () -> {}} returned as a {@code SmartInitializingSingleton}).</li>
+ *       interface, and Java dispatches a default method to it ({@code Hook h = () -> {}}, with {@code Hook} an
+ *       application interface, returned as the library interface it extends).</li>
  * </ul>
  * The core has no rule that an object a library makes counts as made, that a reached instance method reaches its
  * class's constructors, or that a reached method's parameter types and a made class's field types are made. Which
@@ -140,10 +140,10 @@ public final class LiveCode {
 
     /**
      * The contributors a statement with {@code inScope} runs: those whose domain a domain in scope brings in, or is an
-     * area of ({@code with domain spring.web} runs a {@code spring} contributor, as the area is part of the namespace);
+     * area of ({@code with domain acme.web} runs an {@code acme} contributor, as the area is part of the namespace);
      * and those whose domain one of these brings in, as {@code schema}'s registrations declare it, transitively
-     * ({@code schema.domain("spring").includes("jackson", "servlet")}: {@code with domain spring} runs jackson's and
-     * servlet's too, {@code with domain jackson} jackson's only).
+     * ({@code schema.domain("acme").includes("other", "third")}: {@code with domain acme} runs other's and
+     * third's too, {@code with domain other} other's only).
      */
     public static List<LiveCodeContributor> active(List<LiveCodeContributor> contributors, Domains inScope, Schema schema) {
         return active(contributors, LiveCodeContributor::domain, inScope, schema);
@@ -437,8 +437,8 @@ public final class LiveCode {
 
         /**
          * Every method of {@code type} and of its application supertypes, superclasses and interfaces (a default method
-         * is a method of the object too, which a framework or the JDK may call back: {@code InitializingBean}'s
-         * {@code afterPropertiesSet}, {@code Runnable}'s {@code run}): an object of it may be called back.
+         * is a method of the object too, which a framework or the JDK may call back: {@code AutoCloseable}'s
+         * {@code close}, {@code Runnable}'s {@code run}): an object of it may be called back.
          */
         void instantiated(TypeName type) {
             if (index.origin(type) != Origin.APPLICATION || !made.add(type)) {

@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * A multi-valued attribute of an entity type: rows, not a value. A query binds a variable to them after the variable
- * they belong to, {@code from method m, m.annotation a}, and Java writes {@code m.get(METHOD_ANNOTATIONS).as("a")}.
+ * they belong to, {@code from method m, m.annotation a}, and Java writes {@code m.get(ANNOTATIONS).as("a")}.
  * Its rows are facts, with their own labels, and say whether some may be missing, as a relation's do. Declared with
  * {@link EntityType#many}; compared by identity.
  *

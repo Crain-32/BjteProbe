@@ -43,15 +43,15 @@ public final class Plan {
     }
 
     /**
-     * An assumption configuration in force for a statement ({@code with assumptions noTx}), with those of its
-     * assumptions still in force there, one per intent: {@code noTx = notAutoconfigured("TransactionAutoConfiguration")}.
+     * An assumption configuration in force for a statement ({@code with assumptions strict}), with those of its
+     * assumptions still in force there, one per intent: {@code strict = absent("CacheConfig")}.
      */
     public record Configured(String name, List<Assumption> assumptions) {
         public Configured {
             assumptions = List.copyOf(assumptions);
         }
 
-        /** {@code noTx = notAutoconfigured("TransactionAutoConfiguration"), config closed}. */
+        /** {@code strict = absent("CacheConfig"), config closed}. */
         public String render() {
             return name + " = " + assumptions.stream().map(Assumption::render).collect(java.util.stream.Collectors.joining(", "));
         }
@@ -220,7 +220,7 @@ public final class Plan {
 
     /**
      * A binding's {@code source} that reads what the where clause narrows an earlier binding to
-     * ({@code from method m, m.annotation a, a.value* role where a == @Secured}), read only where {@code guard}, the
+     * ({@code from method m, m.annotation a, a.value* v where a == @Audited}), read only where {@code guard}, the
      * where clause's narrowing of those bindings, isn't FALSE. Every row the where clause keeps has the narrowing, so a
      * row it excludes is dropped anyway, and its source isn't read: it adds no diagnostics and leaves the result as
      * complete as it was.
@@ -281,7 +281,7 @@ public final class Plan {
     }
 
     /**
-     * A typed attribute of the symbol a narrowed variable is: {@code a.value} after {@code where a == @PreAuthorize}.
+     * A typed attribute of the symbol a narrowed variable is: {@code a.value} after {@code where a == @Audited}.
      * {@code attributes} holds the attribute of each symbol the where clause narrowed the variable to, in the order
      * it named them; {@code matcher} tells which one a row is, and reads it. {@code type} is the union of their types.
      */
@@ -292,8 +292,8 @@ public final class Plan {
     }
 
     /**
-     * An attribute of the variant a narrowed variable is: {@code s.matcherKind} after {@code where s.grammar ==
-     * "httpSecurity"}, or {@code s.*httpSecurity.matcherKind}. {@code attributes} holds, by variant (the
+     * An attribute of the variant a narrowed variable is: {@code s.mode} after {@code where s.format ==
+     * "a"}, or {@code s.*a.mode}. {@code attributes} holds, by variant (the
      * {@code discriminator}'s value), the attribute each variant the variable may be reads, its own or its family's; a
      * row of a variant not listed has no value. {@code type} is their type, a union only as a mixed-type argument.
      */
@@ -449,7 +449,7 @@ public final class Plan {
     }
 
     /**
-     * An entity compared with a symbol ({@code t == Repository}, {@code t === Repository}): the schema's matcher
+     * An entity compared with a symbol ({@code t == Runnable}, {@code t === Runnable}): the schema's matcher
      * decides, for the branch or the node.
      */
     public record Match(Matcher<?, ?> matcher, Value value, Value symbol, Matcher.Reach reach, boolean negated) implements Value {

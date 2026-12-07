@@ -286,7 +286,8 @@ diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads
 ```
 
 The result is partial because `trace` as a whole is: another chain in the scan reads past a call the grammar doesn't know.
-A query that narrows to one chain's steps (`s.root == c.root`) is as complete as that chain.
+A read narrowed to one chain's steps (`s.root == c.root`) is as complete as that chain, but `s` is read once for every row of `c`, including the rows the where clause drops, and each of those reads counts.
+So narrow `c` to the rows you want in its own source (a definition such as `chainRoots()` below, or a subquery), or narrow `s` by grammar too, as above; see [Partitions and completeness](query-language.md#partitions-and-completeness).
 
 ### Chains
 

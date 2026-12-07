@@ -4,7 +4,7 @@ import dev.crain.bjteprobe.core.Location;
 import java.util.function.Function;
 
 /**
- * An attribute of an entity type: {@code b.name} in text, {@code b.get(Bean.NAME)} in Java. Attributes are
+ * An attribute of an entity type: {@code i.name} in text, {@code i.get(Item.NAME)} in Java. Attributes are
  * singletons created by {@link EntityType#attr} or {@link EntityType#lookup}, compared by identity.
  */
 public final class Attr<T, V> {
@@ -69,7 +69,7 @@ public final class Attr<T, V> {
     }
 
     /**
-     * Where this attribute's value was read for {@code entity} ({@code i.value}: the {@code @Value} it came from), so
+     * Where this attribute's value was read for {@code entity} ({@code i.value}: the annotation it came from), so
      * a function given the value can cite it; {@link Location#NOWHERE} when the attribute doesn't say.
      */
     public Location origin(Object entity) {

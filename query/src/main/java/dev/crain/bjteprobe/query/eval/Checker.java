@@ -80,7 +80,7 @@ public final class Checker {
     private Problems problems = new Problems();
     private final Map<String, List<TypeSym>> imported = new HashMap<>();
     private final Map<String, Plan.Definition> definitions = new LinkedHashMap<>();
-    /** The assumption configurations declared so far ({@code assumptions noTx = ...}), by name. */
+    /** The assumption configurations declared so far ({@code assumptions strict = ...}), by name. */
     private final Map<String, Statement.Assumptions> configurations = new LinkedHashMap<>();
     /** The configurations a {@code with} has switched on, for {@code UNUSED_ASSUMPTIONS}. */
     private final Set<String> switched = new HashSet<>();
@@ -106,8 +106,8 @@ public final class Checker {
     private final SortedSet<Domain> used = new TreeSet<>();
     /**
      * The domains the statement or definition being checked names, with those of the definitions it calls: a
-     * statement runs with them in scope ({@link #withDomainsInScope}), so a spring definition called from a statement
-     * with no {@code with domain} still runs the spring domain's {@code ignoreDeadCode} contributor.
+     * statement runs with them in scope ({@link #withDomainsInScope}), so a domain's definition called from a statement
+     * with no {@code with domain} still runs that domain's {@code ignoreDeadCode} contributor.
      */
     private SortedSet<Domain> touched = new TreeSet<>();
     /** Domains that read a navigation the query makes their own way ({@link #implied}), noted while names are resolved. */
@@ -186,7 +186,7 @@ public final class Checker {
         document.imports().forEach(checker::importDeclaration);
         checker.statements(document.statements(), Map.of(), List.of());
         // A domain that reads a navigation its own way counts as used where its namespace is: the plain print's
-        // `with domain spring` brings it in, so the verbose print's list of areas must too, or the two read differently.
+        // `with domain acme` brings it in, so the verbose print's list of areas must too, or the two read differently.
         Set<String> bundles = new HashSet<>();
         checker.used.forEach(domain -> bundles.add(domain.bundle()));
         checker.implying.stream().filter(domain -> bundles.contains(domain.bundle())).forEach(checker.used::add);
@@ -221,7 +221,10 @@ public final class Checker {
         return true;
     }
 
-    /** How a message says where something is and how to bring it in: {@code is in domain spring (spring.beans): add 'with domain spring'}. */
+    /**
+     * How a message says where something is and how to bring it in:
+     * {@code is in domain acme (acme.items): add 'with domain acme'}.
+     */
     private static String bringIn(java.util.Collection<Domain> where) {
         SortedSet<String> bundles = new TreeSet<>();
         where.forEach(domain -> bundles.add(domain.bundle()));
@@ -237,7 +240,7 @@ public final class Checker {
         return areas.stream().map(domain -> domain.qualifier(areas) + "." + name).collect(Collectors.joining(" or "));
     }
 
-    /** The unqualified part of a name as written: {@code covers} of {@code web.covers}. */
+    /** The unqualified part of a name as written: {@code matches} of {@code paths.matches}. */
     private static String simple(String written) {
         return written.substring(written.lastIndexOf('.') + 1);
     }
@@ -398,7 +401,8 @@ public final class Checker {
                             inForce.stream().map(Made::assumption).toList(), configured(inForce), withDomainsInScope(settings)));
                 }
                 case Statement.With with -> {
-                    // A block's domains apply to its other settings too (with domain spring, scope Beans), and add to the ones around it.
+                    // A block's domains apply to its other settings too (with domain acme, scope Items), and add to the
+                    // ones around it.
                     Domains outer = domains;
                     domains = outer.plus(withDomains(with));
                     try {
@@ -463,8 +467,8 @@ public final class Checker {
 
     /**
      * The assumptions in force inside {@code with}: those around it, then those of the configurations its
-     * {@code assumptions} setting names, in turn, checked here, with the block's domains (as {@code with domain spring,
-     * scope Beans} reads {@code Beans}). Each overrides one before it with the same key, as a nested block's does, so
+     * {@code assumptions} setting names, in turn, checked here, with the block's domains (as {@code with domain acme,
+     * scope Items} reads {@code Items}). Each overrides one before it with the same key, as a nested block's does, so
      * {@code with assumptions [a, b]} means {@code with assumptions a { with assumptions b { ... } }}. Two of one
      * configuration with one key are {@code DUPLICATE_ASSUMPTION}.
      */
@@ -570,7 +574,7 @@ public final class Checker {
     }
 
     /**
-     * Whether each word of a setting's value that a domain predefines ({@code Beans} for {@code scope}) is in scope;
+     * Whether each word of a setting's value that a domain predefines ({@code Items} for {@code scope}) is in scope;
      * reports those that aren't.
      */
     private boolean wordsVisible(SettingDef<?> setting, Statement.SettingValue value) {
@@ -806,7 +810,7 @@ public final class Checker {
     /**
      * A binding's source, where the where clause's narrowing of the bindings before it ({@code earlier}) counts, as
      * Java's narrowing where it binds a variable does: every row the where clause keeps has it, so
-     * {@code from method m, m.annotation a, a.value* role where a == @Secured} reads {@code a.value} narrowed. A source
+     * {@code from method m, m.annotation a, a.value* v where a == @Audited} reads {@code a.value} narrowed. A source
      * that checks without the narrowing is read without it. One that needs it is read under it, and only where the
      * narrowing isn't FALSE ({@link Plan.Guarded}): a row it excludes is dropped by the where clause anyway, so reading
      * its source there could only add diagnostics, or make the result partial, for nothing.
@@ -824,7 +828,7 @@ public final class Checker {
 
     /**
      * The part of a where clause that may narrow the variables {@code earlier} names: its comparisons of one with an
-     * annotation ({@code a == @X}, {@code a === @X}) or of one's attribute with a string ({@code s.grammar == "g"}),
+     * annotation ({@code a == @X}, {@code a === @X}) or of one's attribute with a string ({@code s.format == "a"}),
      * through {@code and} (either side's, or both) and {@code or} (only where both sides have one). Wherever the where
      * clause isn't FALSE, neither is this.
      */
@@ -1186,7 +1190,7 @@ public final class Checker {
         };
     }
 
-    /** The relation {@code written} ({@code bean}, or qualified by its domain: {@code beans.bean}), at {@code at}. */
+    /** The relation {@code written} ({@code item}, or qualified by its domain: {@code items.item}), at {@code at}. */
     private Plan.Source relation(String written, Node at) {
         boolean isRelation = schema.lookup(written, this::inScope) instanceof Schema.Found found && found.name().def() instanceof RelationDef<?>;
         if (!isRelation && definitions.containsKey(written)) {
@@ -1205,7 +1209,7 @@ public final class Checker {
     }
 
     /**
-     * The dotted text of a name and the names read from it ({@code spring.web.endpoint}) when its first part is no
+     * The dotted text of a name and the names read from it ({@code acme.items.item}) when its first part is no
      * variable here: a relation qualified by its domain, or a type name.
      */
     private static Optional<String> dottedName(Expr expr, Scope scope) {
@@ -1218,7 +1222,7 @@ public final class Checker {
 
     /** {@code m.annotation}: a multi-valued attribute of an earlier variable's value, whose rows the new variable ranges over. */
     private Plan.Source navigate(QueryNode.Navigate navigate, Scope scope) {
-        // web.endpoint: a relation its domain qualifies, when the first part is no variable and some domain registers it.
+        // items.item: a relation its domain qualifies, when the first part is no variable and some domain registers it.
         Optional<String> qualified = dottedName(navigate.target(), scope).map(target -> target + "." + navigate.attribute());
         if (qualified.isPresent() && !(schema.lookup(qualified.get(), domain -> true) instanceof Schema.Missing)) {
             return relation(qualified.get(), navigate);
@@ -1252,9 +1256,9 @@ public final class Checker {
 
     /**
      * What a navigation means here: a domain in scope that reads it its own way ({@code m.callers} under
-     * {@code with domain spring} follows {@code targets(c)}), else the attribute itself. Only a domain the query brings
-     * in counts: not when names are read with every domain in scope (resolving a Java DSL query, checking a domain's
-     * definition), so a definition reads the same graph wherever it is called.
+     * {@code with domain acme} follows the call sites that domain resolves), else the attribute itself. Only a domain
+     * the query brings in counts: not when names are read with every domain in scope (resolving a Java DSL query,
+     * checking a domain's definition), so a definition reads the same graph wherever it is called.
      */
     private MultiAttr<?, ?> implied(MultiAttr<?, ?> attribute) {
         if (everyDomain) {
@@ -1440,7 +1444,7 @@ public final class Checker {
     }
 
     /**
-     * {@code a.@PreAuthorize.value}: the typed attribute of the annotation named, which the where clause must narrow
+     * {@code a.@Audited.value}: the typed attribute of the annotation named, which the where clause must narrow
      * {@code a} to (alone, or in a union). A row that is another annotation of the union has no value (the eager
      * reading): the plan reads only this annotation's attribute, so it is the plan of {@code a.value} where
      * {@code a} is narrowed to this annotation alone.
@@ -1481,8 +1485,8 @@ public final class Checker {
     }
 
     /**
-     * {@code s.matcherKind}: an attribute of the variant {@code s} is (the grammar whose trace step it is), which only a
-     * where clause can say ({@code s.grammar == "httpSecurity"}). Narrowed to several ({@code or}), the attribute is
+     * {@code s.mode}: an attribute of the variant {@code s} is (the format whose step it is), which only a
+     * where clause can say ({@code s.format == "a"}). Narrowed to several ({@code or}), the attribute is
      * aligned when each declares it, itself or through a family they share, with one type; each row reads its own
      * variant's. Empty when {@code s} isn't narrowed and no variant declares it: the type has no such attribute at all.
      */
@@ -1552,7 +1556,7 @@ public final class Checker {
     }
 
     /**
-     * {@code s.*httpSecurity.matcherKind}: the attribute of the variant named, at the point of use. The value narrows
+     * {@code s.*a.mode}: the attribute of the variant named, at the point of use. The value narrows
      * and the rows stay: a row of another variant has no value. It needs no where clause, which may narrow {@code s}
      * to several variants, one of them this.
      */
@@ -1614,12 +1618,12 @@ public final class Checker {
         return true;
     }
 
-    /** {@code s.grammar == "httpSecurity"}, as text writes the narrowing to {@code variant}. */
+    /** {@code s.format == "a"}, as text writes the narrowing to {@code variant}. */
     private static String discriminated(String variable, Attr<?, String> discriminator, Variant<?> variant) {
         return variable + "." + discriminator.name() + " == " + Printer.print((Expr) new Expr.Str(variant.name()));
     }
 
-    /** {@code s.*httpSecurity.matcherKind}, as text writes it. */
+    /** {@code s.*a.mode}, as text writes it. */
     private static String variantRead(String variable, Variant<?> variant, String attribute) {
         return Printer.print(new Expr.GrammarQualified(new Expr.Name(variable), variant.name(), attribute));
     }
@@ -1629,15 +1633,15 @@ public final class Checker {
         return names.isEmpty() ? "no attributes of its own" : String.join(", ", names);
     }
 
-    /** {@code the grammars are "httpSecurity", "httpClient"}. */
+    /** {@code the formats are "a", "b"}. */
     private static String variantNames(EntityType<?> entity) {
         return "the " + entity.discriminator().orElseThrow().name() + "s are " + entity.variants().stream()
                 .map(variant -> Printer.print((Expr) new Expr.Str(variant.name()))).collect(Collectors.joining(", "));
     }
 
     /**
-     * A comparison of a discriminator with a string literal ({@code s.grammar == "http-security"}) whose string names no
-     * variant: no row could ever match, so it is a mistake (a misspelt or renamed grammar).
+     * A comparison of a discriminator with a string literal ({@code s.format == "x"}) whose string names no
+     * variant: no row could ever match, so it is a mistake (a misspelt or renamed variant).
      */
     private void checkVariantLiteral(Plan.Value left, Plan.Value right, Node at) {
         for (Plan.Value[] sides : List.of(new Plan.Value[] {left, right}, new Plan.Value[] {right, left})) {
@@ -1672,9 +1676,9 @@ public final class Checker {
     }
 
     /**
-     * {@code a.@web.bind.annotation.RequestMapping.value}, written with dots only, parses as {@code a.@web.bind}
+     * {@code a.@acme.annotation.Audited.value}, written with dots only, parses as {@code a.@acme.annotation}
      * followed by attributes. When the first name is no symbol's simple name, this reads it as the qualifier at the
-     * longest symbol id its names start with ({@code a.@web.bind.annotation.RequestMapping:value}), the attributes
+     * longest symbol id its names start with ({@code a.@acme.annotation.Audited:value}), the attributes
      * after it read from that; empty when the expression is no such chain, or no id fits.
      */
     private Optional<Expr> longestQualifier(Expr.Get get) {
@@ -1732,12 +1736,12 @@ public final class Checker {
                 variable.name() + "." + VALUE + "." + name));
     }
 
-    /** {@code a.@PreAuthorize.value}, as text writes it. */
+    /** {@code a.@Audited.value}, as text writes it. */
     private String qualifiedRead(String variable, TypeSym symbol, String attribute) {
         return Printer.print(new Expr.Qualified(new Expr.Name(variable), schema.symbols().shortestName(symbol), attribute));
     }
 
-    /** An annotation symbol as text writes it: {@code @PreAuthorize}, or its id where the simple name is ambiguous. */
+    /** An annotation symbol as text writes it: {@code @Audited}, or its id where the simple name is ambiguous. */
     private String written(TypeSym symbol) {
         return "@" + schema.symbols().shortestName(symbol);
     }
@@ -1756,7 +1760,7 @@ public final class Checker {
 
     /**
      * What holds for variables wherever {@code value} is TRUE, as {@link #narrowing(Plan.Value)} for symbols: each
-     * variable whose discriminator is compared with a string literal ({@code s.grammar == "httpSecurity"}) is one of
+     * variable whose discriminator is compared with a string literal ({@code s.format == "a"}) is one of
      * the variants listed, combined by {@code and} and {@code or} alike. A string that names no variant narrows to none.
      */
     private static Map<String, List<Variant<?>>> variants(Plan.Value value) {
@@ -1804,7 +1808,7 @@ public final class Checker {
         };
     }
 
-    /** A variable, or else a type symbol ({@code Repository}); a relation's name gets a hint to bind it. */
+    /** A variable, or else a type symbol ({@code Runnable}); a relation's name gets a hint to bind it. */
     private Plan.Value name(Expr.Name name, Scope scope) {
         Optional<Plan.Value> alias = scope.alias(name.name());
         if (alias.isPresent()) {
@@ -2153,7 +2157,7 @@ public final class Checker {
         return new Plan.In(value, list);
     }
 
-    /** {@code "ANT"} compared with a {@code MatcherKind}: the constant it names. */
+    /** {@code "FAST"} compared with a {@code Mode}: the constant it names. */
     private Plan.Value constant(EnumType<?> constants, String name, Node at) {
         return constants.constant(name).<Plan.Value>map(constant -> new Plan.Literal(constant, constants)).orElseGet(() -> {
             error("UNKNOWN_CONSTANT", Printer.print((Expr) new Expr.Str(name)) + " is no " + constants.name() + "; a " + constants.name() + " is one of "
@@ -2176,7 +2180,7 @@ public final class Checker {
         }
         for (int i = 0; i < params.size(); i++) {
             // A string literal given to an enum-typed parameter is the constant it names, as a comparison reads one:
-            // matching("ANT").
+            // mode("FAST").
             if (params.get(i).type() instanceof EnumType<?> constants && values.get(i) instanceof Plan.Literal literal
                     && literal.value() instanceof String name) {
                 values.set(i, constant(constants, name, args.get(i)));

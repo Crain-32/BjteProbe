@@ -22,8 +22,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * The entries of a zip file under a prefix: a whole jar ({@code prefix} empty), or {@code BOOT-INF/classes/} of a
- * Boot jar. Does not own the zip file; {@link Inputs} closes it.
+ * The entries of a zip file under a prefix: a whole jar ({@code prefix} empty), or {@code BOOT-INF/classes/} of an
+ * executable jar. Does not own the zip file; {@link Inputs} closes it.
  */
 final class ZipSource implements ClassSource {
     private final ZipFile zip;

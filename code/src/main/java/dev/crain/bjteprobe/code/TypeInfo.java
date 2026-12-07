@@ -8,9 +8,9 @@ import java.util.Set;
 
 /**
  * A class, interface, enum, record or annotation type, read from its class file. Members are in class file order,
- * which is source order for javac; that matters to Spring for {@code @Bean} methods and some advice ordering.
+ * which is source order for javac; that matters to a framework that handles annotated methods in declaration order.
  *
- * @param source            the class source it came from ({@code spring-core-5.3.31.jar}, {@code BOOT-INF/classes})
+ * @param source            the class source it came from ({@code acme-lib-1.4.2.jar}, {@code BOOT-INF/classes})
  * @param classFileMajor    the class file major version: 52 is Java 8, 65 is Java 21
  * @param superclass        absent only for {@code java.lang.Object}; an interface's is {@code java.lang.Object}, as its
  *                          class file says

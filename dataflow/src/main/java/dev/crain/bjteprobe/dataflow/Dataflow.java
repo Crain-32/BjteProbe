@@ -438,8 +438,8 @@ public final class Dataflow {
     /**
      * Merges two values: the lattice's join, named {@code merge} so that "join" means only the query term. {@code null}
      * is "no value yet" (an unreached path). An approximation (widened, or too many alternatives) absorbs whatever is
-     * merged into it, so it can't grow back into a long list. Two values an area models ({@link Val.Domain}) are one
-     * when the area merges them ({@link DomainValue#merge}); otherwise they are alternatives, as other values are.
+     * merged into it, so it can't grow back into a long list. Two values a domain models ({@link Val.Domain}) are one
+     * when the domain merges them ({@link DomainValue#merge}); otherwise they are alternatives, as other values are.
      */
     public static Val merge(Val a, Val b) {
         if (a == null) {

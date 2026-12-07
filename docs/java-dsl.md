@@ -471,6 +471,7 @@ with domain spring {
 ```
 
 `TypeRef.named("com.acme.Foo")` names an application type by its binary name; `TypeRef.of(SYMBOL)` a vocabulary symbol; `TypeRef.of(Foo.class)` reads only the class's name, never loading anything from the scan.
+Only the symbols a domain registers can be named this way ([type names and symbols](query-language.md#type-names-and-symbols)): `TypeRef.of(SpringDataVocabulary.REPOSITORY)` prints `springData.Repository`, which the checker reads as a literal class name, as text does.
 
 ## Typed traces
 

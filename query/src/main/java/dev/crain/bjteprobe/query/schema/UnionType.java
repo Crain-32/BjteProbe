@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 /**
  * Values of one of several types: {@code Int | String}. A narrowed row's attribute has one when the annotations it may
  * be give the attribute different types ({@code a == @X or a == @Y}), and a function parameter may accept one
- * ({@code evaluate} takes a {@code String | Spel}). A union of one type is that type, so most unions never appear.
+ * ({@code f} may take an {@code Int | String}). A union of one type is that type, so most unions never appear.
  *
  * <ul>
  *   <li>A value of a member type, or of a union of members, is accepted where the union is expected.</li>

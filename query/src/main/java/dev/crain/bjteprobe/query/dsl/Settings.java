@@ -67,11 +67,11 @@ public final class Settings {
 
     /**
      * These settings, with {@code configurations} switched on as well: the Java side of
-     * {@code with assumptions noTx { ... }}. Each statement built here assumes what they state, after the
+     * {@code with assumptions strict { ... }}. Each statement built here assumes what they state, after the
      * configurations already on, in turn, one with the same intent key overriding (one key per intent:
      * {@link dev.crain.bjteprobe.query.schema.AssumptionDef#intents}) (the block lists them all,
      * {@code with assumptions [a, b]}, which reads them in that order); its own {@link Query#assuming} overrides them.
-     * Its document declares each ({@code assumptions noTx = ...}) before the block.
+     * Its document declares each ({@code assumptions strict = ...}) before the block.
      */
     public Settings assumptions(Assumptions... configurations) {
         SortedMap<String, Statement.Assumptions> more = new TreeMap<>(declared);
@@ -138,7 +138,7 @@ public final class Settings {
         return with(Schema.VERBOSITY, verbosity);
     }
 
-    /** These settings, with {@code domains} in scope as well: {@code Settings.inheritAndOverride().domain("spring")}. */
+    /** These settings, with {@code domains} in scope as well: {@code Settings.inheritAndOverride().domain("acme")}. */
     public Settings domain(String... domains) {
         return with(Schema.DOMAIN, Domains.of(domains));
     }

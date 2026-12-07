@@ -194,7 +194,7 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     }
 
     /**
-     * {@code source name}: {@code bean b}, {@code annotatedWith(@RestController) c}, {@code (from ...) f},
+     * {@code source name}: {@code item i}, {@code annotatedWith(@Audited) c}, {@code (from ...) f},
      * {@code m.annotation a}, {@code m.tags* t}.
      */
     record Binding(String name, Source source) implements Node {
@@ -218,11 +218,11 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     sealed interface Endpoint extends Node permits Expr.MethodRef, Invoke, Subquery {
     }
 
-    /** A fact relation, by name: {@code bean}. */
+    /** A fact relation, by name: {@code item}. */
     record Relation(String name) implements Source {
     }
 
-    /** A definition or function that returns rows: {@code annotatedWith(@RestController)}. */
+    /** A definition or function that returns rows: {@code annotatedWith(@Audited)}. */
     record Invoke(String function, List<Expr> args) implements Source, Endpoint {
         public Invoke {
             args = List.copyOf(args);
@@ -233,11 +233,11 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     record Subquery(QueryNode query) implements Source, Endpoint {
     }
 
-    /** An assumption as written: {@code profiles("prod")} or {@code config closed}. */
+    /** An assumption as written: {@code flags("prod")} or {@code config closed}. */
     sealed interface Assume extends Node permits AssumeCall, ConfigClosed {
     }
 
-    /** {@code name(args)}: {@code profiles("prod")}, {@code version("spring-boot", "3.2.0")}. */
+    /** {@code name(args)}: {@code flags("prod")}, {@code version("acme-lib", "3.2.0")}. */
     record AssumeCall(String name, List<Expr> args) implements Assume {
         public AssumeCall {
             args = List.copyOf(args);

@@ -6,9 +6,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * A method parameter. Where its name came from matters: Spring 6.1 and later read names only from the
- * {@code MethodParameters} attribute ({@code javac -parameters}); earlier versions also fell back to the local
- * variable table.
+ * A method parameter. Where its name came from matters: a framework may read names only from the
+ * {@code MethodParameters} attribute ({@code javac -parameters}), or also fall back to the local variable table,
+ * and which of the two it does can change between its versions.
  */
 public record ParamInfo(Optional<String> name, NameSource nameSource, JvmType type, Optional<GenericType> genericType,
         Set<AccessFlag> flags, List<AnnotationInfo> annotations) {

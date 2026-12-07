@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * A definition with no parameters that returns rows of {@code T}: {@code def restHandlers() = ...}. Its body is built
+ * A definition with no parameters that returns rows of {@code T}: {@code def activeItems() = ...}. Its body is built
  * when first needed, so a domain's provider can register it ({@code Schema.Area.definition}) before the schema its
  * handles consult exists.
  */

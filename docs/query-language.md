@@ -219,6 +219,34 @@ orderedBy m.params, m.name
 
 A vocabulary symbol stands for a class under every spelling it has across the supported library versions (a class that moved package is one symbol), so `@PreAuthorize` matches whichever class the scanned version has.
 
+The symbols a query can name are the type symbols a domain registers with the schema, and only the spring domain registers any: its vocabulary's (`spring/src/main/java/dev/crain/bjteprobe/spring/vocabulary/`), which covers Spring Framework, Boot and Security, the Jakarta classes Spring reads, and some of Jackson's classes (`jackson.ObjectMapper`).
+They can be named with or without `with domain spring`.
+The library domains' tables (`JacksonVocabulary`, `ServletVocabulary`, `ValidationVocabulary`, `JpaVocabulary`, `SpringDataVocabulary`) are read only by those domains' own code, so their ids aren't symbols: `springData.Repository` or `jackson.TypeReference` is read as a literal class name, with `LITERAL_CLASS_ABSENT`, and matches nothing.
+Name such a class by its binary name (`org.springframework.data.repository.Repository`), which is matched as written.
+On boot-4.2's `route` source set, whose application has two repositories:
+
+```
+from type t where t == springData.Repository select t
+
+from type t where t == org.springframework.data.repository.Repository select t
+```
+
+```
+sym.query:1:24: warning LITERAL_CLASS_ABSENT: springData.Repository is no vocabulary symbol, and the scan has no class springData.Repository
+
+from type t
+where t == springData.Repository
+select t
+-- 0 rows, complete, under scope App: t
+
+from type t
+where t == org.springframework.data.repository.Repository
+select t
+-- 2 rows, complete, under scope App: t
+fixture.route.OrderRepository
+fixture.route.OrderStore
+```
+
 **Imports** make vocabulary symbols visible by simple name: `import a.b.C` (one id), `import a.b.*` (every id directly in `a.b`), `import a.b.{C, D}`.
 An id no symbol has is `UNKNOWN_SYMBOL`.
 
@@ -1050,7 +1078,8 @@ The spring domain registers no settings of its own.
 **`scope`** is a condition over the classpath's classes, as `select * from <classes> where <condition>` would choose them:
 
 - `App` is the application's own classes; `All` every class on the classpath (not the JDK);
-- a string ending in `.*` is a package and its subpackages (`"com.acme.*"`); any other string a module, a jar named by its file name (`"spring-web-6.2.1.jar"`) or its artifact name (`"spring-web"`);
+- a string ending in `.*` is a package and its subpackages (`"com.acme.*"`); any other string a module, a jar named by its source's name or its artifact name (`"spring-web"`).
+  A jar given on its own (a `lib=` line) is named by its file name (`"spring-web-6.2.1.jar"`), but a library inside a Boot jar or a war by its path there (`"BOOT-INF/lib/spring-web-6.2.1.jar"`, `"WEB-INF/lib/spring-web-6.2.1.jar"`), so its bare file name matches nothing (`SCOPE_UNMATCHED`); the artifact name matches either way, and `t.module` shows the name;
 - `Beans`, a word the spring domain predefines, is the `class` of each `bean` row whose truth isn't FALSE, whatever its conditions (a scope chooses which classes to look at; `enabled(b)` asks about conditions).
   A `@Bean` method contributes its declared return type; the configuration class declaring it is a bean of its own.
   Under a partial `bean` relation, the code relations are partial too;
@@ -1173,6 +1202,31 @@ A relation may keep its completeness per value of a key (`trace`'s, per chain, b
 - A read of the whole relation is partial when any partition is.
   A binding's read is **restricted to one partition** when a top-level conjunct of the where clause equates its key with a value known before it is bound (`s.root == root`, a definition's parameter; `s.root == c.root`, an earlier binding), written with nothing but variables and attributes; it is then as complete as that partition.
   `!=`, `or` and functions don't restrict.
+- **A binding is read for every row before it.**
+  A source is read once for each row of the bindings before it, before the where clause is evaluated, so also for the rows the where clause then drops, and each of those reads counts towards the result's completeness.
+  So a join on the key can be partial where a narrowed read is complete: below, `s` is read restricted to the chain of every step `c`, not only of the `webMvcFn` roots the where clause keeps, and the partial chains of other grammars make the result partial.
+  Narrowing `s` by a shared attribute too (`s.grammar == "webMvcFn"`, next item) makes it complete, and so does binding the roots through a subquery or definition that gives only them (`from (from trace c where … select c.root) r, trace s where s.root == r`), since `s` is then read only for those rows.
+
+  ```
+  with domain spring {
+      from trace c, trace s
+      where c.outcome == "ROOT" and c.grammar == "webMvcFn" and s.root == c.root
+      select count()
+
+      from trace c, trace s
+      where c.outcome == "ROOT" and c.grammar == "webMvcFn" and s.root == c.root and s.grammar == "webMvcFn"
+      select count()
+  }
+  ```
+  ```
+  -- 1 row, partial: count()
+  29  [partial]
+  diagnostic WARNING TRACE_HANDED: httpClient: REST_TEMPLATE is written into Clients.restTemplate of this (p0(restTemplateBuilder).RestTemplateBuilder#rootUri("http://users-service").RestTemplateBuilder#build()), an object the method didn't allocate; the code that reads it there isn't traced, so what it does with the chain is not @ f.c.Clients#new:20
+  …
+
+  -- 1 row, complete: count()
+  29
+  ```
 - A relation may declare attributes its partitions' rows share (a chain's steps share its `grammar`) and the rows that head each partition (a chain's `ROOT` step, present however partial the rest of the chain is).
   A top-level conjunct that equates a shared attribute with known values, or an `or` of such equalities on one attribute (`s.grammar == "httpSecurity"`), makes the read as complete as the partitions whose rows have those values.
   A conjunct equating the head's attribute with its value (`c.outcome == "ROOT"`) makes the read as complete as the relation's strategies.
@@ -1186,7 +1240,7 @@ A relation may keep its completeness per value of a key (`trace`'s, per chain, b
 - A relation, function, attribute, navigation, matcher or `flow` that reads partitions besides the statement's own reads declares them where it is registered (`Schema.Area#reads`), and a statement shows those partitions' problems too: a statement comparing `role(..)`s lists the `authority` chains' problems.
   Only problem lists change, and only by gaining these.
 
-The rows, truths and completeness are the same however the read is planned.
+The rows and their truths are the same however the read is planned; the completeness, and the problems listed, depend on which reads the plan makes, as above.
 
 ### The code built-in
 
@@ -1436,7 +1490,7 @@ The engine's own:
 | `NO_BODY` | warning | A relation or function with no body for the scan's version of a library. |
 | `LIBRARY_ABSENT` | warning | A function whose library isn't on the classpath. |
 | `HYPOTHETICAL_VERSION` | warning | `assuming version(..)` contradicts the scanned version. |
-| `UNVERIFIED_VERSION` | info | The scan can't tell whether a relation's strategies apply to it. |
+| `UNVERIFIED_VERSION` | info | The scan can't tell whether a relation's strategies apply to it. The scan's vocabulary also records it, with the same code, when it can't tell which of a symbol's spellings the scanned versions have and so tries them all; that one stays on the symbol's resolution and is in no statement's diagnostics. |
 | `STOPPED_AT_MATCH` | info | An `exists` stopped at its first TRUE row. |
 | `TIMEOUT` | warning | The statement stopped at its `timeout`; the rows it finished are its result, partial (see [Settings](#settings)). |
 | `STACK_OVERFLOW` | warning | The statement ran out of Java stack; the rows it found before are its result, partial, and an `exists` with no TRUE row is `UNKNOWN`. Other statements are unaffected. |

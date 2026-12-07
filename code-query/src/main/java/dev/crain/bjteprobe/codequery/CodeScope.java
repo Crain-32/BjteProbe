@@ -30,8 +30,12 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@code App}, the default: the application's own classes.</li>
  *   <li>{@code All}: every class on the classpath, application and libraries (not the JDK).</li>
  *   <li>A string ending in {@code .*}: a package and its subpackages; any other string: a module, a jar named by its
- *       file name ({@code spring-web-6.2.1.jar}) or its artifact name ({@code spring-web}).</li>
- *   <li>A word another module predefines ({@link #define}): {@code Beans}, the classes Spring makes beans of.</li>
+ *       source's name ({@code acme-web-6.2.1.jar} for a jar given on its own, {@code
+ *       BOOT-INF/lib/acme-web-6.2.1.jar} for one inside an executable jar, {@code WEB-INF/lib/acme-web-6.2.1.jar}
+ *       inside a war) or by its artifact name ({@code acme-web}). A library inside an archive isn't matched by its bare
+ *       file name.</li>
+ *   <li>A word another module predefines ({@link #define}): {@code Items}, say, the classes a domain's framework
+ *       makes objects of.</li>
  *   <li>Conditions composed: {@code a and b} (both), {@code a or b} (either), and a list {@code [App, "com.acme.*"]},
  *       the union of its items (App, words, packages and modules). {@code and} binds tighter than {@code or};
  *       parentheses group.</li>
@@ -54,7 +58,7 @@ public record CodeScope(Condition condition) {
     public record Package(String prefix) implements Condition {
     }
 
-    /** A jar, by file or artifact name. */
+    /** A jar, by its source's name (for a jar inside an archive, its path there) or its artifact name. */
     public record Module(String name) implements Condition {
     }
 
@@ -94,7 +98,7 @@ public record CodeScope(Condition condition) {
 
     /**
      * Predefines the condition {@code word} (capitalised, as {@code App} is): the classes {@code members} gives. For a
-     * module whose knowledge the scope needs, such as which classes Spring makes beans of; call it from a static
+     * module whose knowledge the scope needs, such as which classes a framework makes objects of; call it from a static
      * initialiser its schema provider runs, before queries are checked, and register the word under the module's
      * domain ({@code Schema.Area#word}), so a query can write it only where that domain is in scope.
      */
@@ -188,7 +192,10 @@ public record CodeScope(Condition condition) {
         return unmatched;
     }
 
-    /** As a {@code with} block writes it: {@code App}, {@code All}, {@code [App, "com.acme.*", "spring-web"]}, {@code Beans and App}. */
+    /**
+     * As a {@code with} block writes it: {@code App}, {@code All}, {@code [App, "com.acme.*", "acme-web"]},
+     * {@code Items and App}.
+     */
     public String render() {
         return Printer.print(write());
     }
@@ -271,7 +278,7 @@ public record CodeScope(Condition condition) {
 
     /**
      * The tree a {@code with} block writes for this scope. A package or module alone is written as a list of one
-     * ({@code ["spring-web"]}), and so is a union of what a list can hold.
+     * ({@code ["acme-web"]}), and so is a union of what a list can hold.
      */
     Statement.SettingValue write() {
         return switch (condition) {

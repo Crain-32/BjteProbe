@@ -11,15 +11,15 @@ import java.util.function.Function;
 
 /**
  * Attributes shared by several variants of an entity type: every {@link Variant} whose {@link Variant#kind() kind}
- * extends or implements this family's kind. For traces, a family is a parent effect type: an attribute declared on
- * it reads on the steps of every grammar whose effects extend it. That is how a union of variants reads an attribute
- * without narrowing further: one the family declares is aligned across its members. Declared with
+ * extends or implements this family's kind. For a relation of steps, a family may be a parent kind: an attribute
+ * declared on it reads on the steps of every variant whose kind extends it. That is how a union of variants reads an
+ * attribute without narrowing further: one the family declares is aligned across its members. Declared with
  * {@link EntityType#family}.
  *
  * <p>The Java DSL ranges over a union of the family's variants with {@link #union}, typed by the family, so javac
  * lets a query read only what every member has: the base type's attributes and the family's.
  *
- * @param <U> the rows of any member, as Java sees them: {@code TraceStep<? extends WebSecurityEffect>}
+ * @param <U> the rows of any member, as Java sees them: {@code Step<? extends BaseKind>}
  */
 public final class Family<U> {
     private final EntityType<?> base;
@@ -37,7 +37,7 @@ public final class Family<U> {
         return base;
     }
 
-    /** As messages name it: {@code WebSecurityEffect}. */
+    /** As messages name it: {@code BaseKind}. */
     public String name() {
         return name;
     }
@@ -78,7 +78,7 @@ public final class Family<U> {
 
     /**
      * Declares an attribute of every member's rows looked up in the scan rather than held by the row, as
-     * {@link EntityType#lookup} does for a type: a security matcher step's {@code request}, whose dialect the version
+     * {@link EntityType#lookup} does for a type: a step's {@code pattern}, whose syntax the version
      * facts give. On another variant's row it has no value (null). As {@link #attr}, its name is unique, and it is
      * declared from static initialisers only; the class declaring it may be another area's than the family's, and is
      * then initialised before the family is registered.
@@ -113,8 +113,8 @@ public final class Family<U> {
     }
 
     /**
-     * A source over the rows of several members, typed by this family: {@code TRACE.of(WEB.union(A, B))} ranges over
-     * both grammars' steps and prints {@code where (s.grammar == "a" or s.grammar == "b")}. Each part is a member or a
+     * A source over the rows of several members, typed by this family: {@code STEP.of(BASE.union(A, B))} ranges over
+     * both variants' steps and prints {@code where (s.format == "a" or s.format == "b")}. Each part is a member or a
      * union of members.
      */
     @SafeVarargs

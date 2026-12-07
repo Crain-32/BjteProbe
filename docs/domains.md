@@ -156,6 +156,7 @@ Under a domain it can register:
 Each is visible only where its domain is in scope.
 A setting's, assumption's or type's name is unique across domains; a relation's, function's or definition's may be shared.
 Vocabulary symbols, and what `==` means between two types, belong to no domain.
+The symbols a query can name are those the spring domain registers; the library domains' own vocabularies (`JacksonVocabulary`, `ServletVocabulary`, …) aren't registered, so their ids can't be named in a query ([type names and symbols](query-language.md#type-names-and-symbols)).
 
 ### Versions bind late
 
@@ -547,6 +548,9 @@ Besides the language's own codes ([query-language.md](query-language.md)), state
 | `PROPERTY_DEPRECATED`, `PROPERTY_REMOVED` | info, warning | A config file sets a key that configuration metadata marks deprecated, or one Boot no longer reads |
 | `MALFORMED_PROFILE_EXPRESSION` | error, in a row's evidence | A `@Profile` expression Spring can't parse ("Missing )"); the condition is UNKNOWN with this as its reason |
 | `UNCLOSED_PLACEHOLDER` | warning, not shown | A `${` with no `}`, kept as written; resolution records it, but no answer cites it ([limitations](limitations.md)) |
+| `CIRCULAR_PLACEHOLDER` | error, not shown | A placeholder whose keys lead back to it, which Spring refuses; resolution stops and records it, and the value is UNKNOWN with evidence naming the cycle, but no answer cites the code |
+| `PLACEHOLDER_TOO_DEEP` | error, or warning for nesting inside one text, not shown | Keys followed through each other's values more than 32 deep (resolution stops there, and the value depends on the key it stopped at), or placeholders nested more than 64 deep in one text (the deepest is read as a plain key); resolution records it, but no answer cites it ([limitations](limitations.md)) |
+| `PLACEHOLDER_TOO_LONG` | error, not shown | A resolved value longer than 65,536 characters; resolution stops, the value depends on the key it stopped at, and resolution records the code, but no answer cites it ([limitations](limitations.md)) |
 | `IGNORED_REGISTRATION` | warning | An auto-configuration registered in `spring.factories`, which Boot 3.0 and later don't read |
 | `MISSING_AUTO_CONFIGURATION`, `BEAN_NAME_CONFLICT` | warning | A registered auto-configuration isn't on the classpath; two definitions share a bean name |
 | `MIXED_VERSIONS`, `DUPLICATE_ARTIFACT`, `CONFLICTING_REFERENCES`, `COMPILED_AGAINST_OTHER_VERSION` | warning | Platform detection found an inconsistent classpath |

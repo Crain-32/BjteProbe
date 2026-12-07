@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /**
  * A function's answer for one entity, memoised for the scan ({@link FactAccess#memo}) under the statement's assumptions,
- * so a later statement doesn't compute it again ({@code binding(p)}, {@code writesBody(h)} and {@code responseType(h)},
+ * so a later statement doesn't compute it again ({@code active(i)} and {@code rank(i)},
  * say).
  *
  * <p>What the answer read is part of it. The first computation records, in order, every relation's rows it read (by

@@ -79,14 +79,17 @@ public final class Parser {
     }
 
     /**
-     * {@code domain spring, flowDepth 32}: settings as a {@code with} writes them before its block, and nothing else, so
+     * {@code domain acme, flowDepth 32}: settings as a {@code with} writes them before its block, and nothing else, so
      * text that would close a block or add a statement is an error ({@code EXPECTED_EOF}).
      */
     public static Fragment<List<Statement.Setting>> settings(SourceText source) {
         return fragment(source, parser -> parser.settingList(true), "after the settings");
     }
 
-    /** {@code profiles("prod"), config closed}: assumptions as an {@code assumptions} declaration lists them, and nothing else. */
+    /**
+     * {@code flags("prod"), config closed}: assumptions as an {@code assumptions} declaration lists them, and nothing
+     * else.
+     */
     public static Fragment<List<QueryNode.Assume>> assumptions(SourceText source) {
         return fragment(source, Parser::assumptionList, "after the assumptions");
     }
@@ -253,7 +256,7 @@ public final class Parser {
 
     /**
      * Setting values composed with {@code and} and {@code or}, {@code and} binding tighter, both associating left:
-     * {@code App and Beans or "com.acme.*"}. Parentheses group.
+     * {@code App and Items or "com.acme.*"}. Parentheses group.
      */
     private Statement.SettingValue settingCondition(Expr.Op loosest) {
         Token<Kind> start = peek();
@@ -290,7 +293,7 @@ public final class Parser {
             return node(new Statement.Items(items), token);
         }
         if (token.is(Kind.IDENT) && !isWord(token, "true") && !isWord(token, "false")) {
-            // A word, or a dotted one: a domain's area (spring.beans).
+            // A word, or a dotted one: a domain's area (acme.items).
             return node(new Statement.Word(dottedName("a setting value")), token);
         }
         if (!token.is(Kind.STRING) && !token.is(Kind.INT) && !token.is(Kind.IDENT)) {
@@ -584,7 +587,7 @@ public final class Parser {
             attribute = advance().text();
         }
         if (peek().is(Kind.LPAREN)) {
-            // web.handlers(x): a definition its domain qualifies.
+            // items.activeItems(x): a definition its domain qualifies.
             return node(new QueryNode.Invoke(dotted(target).orElseThrow() + "." + attribute, arguments()), start);
         }
         return node(new QueryNode.Navigate(target, attribute), start);
@@ -699,7 +702,7 @@ public final class Parser {
 
     /**
      * Whether the binding's source starting here is a spread: an expression up to a {@code *} that follows no dot
-     * ({@code m.tags* t}, {@code s.*httpSecurity.patterns* p}, {@code f(x)* t}), before anything that ends the source.
+     * ({@code m.tags* t}, {@code s.*a.patterns* p}, {@code f(x)* t}), before anything that ends the source.
      */
     private boolean spreadAhead() {
         int depth = 0;
@@ -774,8 +777,8 @@ public final class Parser {
                 if (qualifier.isEmpty()) {
                     throw attributeCall(expr, attribute.text());
                 }
-                // web.covers(p, q): a call its domain qualifies. Whether web is a domain or a variable (a.value(@X),
-                // an attribute with arguments) is the type checker's to say.
+                // paths.matches(p, q): a call its domain qualifies. Whether paths is a domain or a variable
+                // (a.value(@X), an attribute with arguments) is the type checker's to say.
                 expr = node(new Expr.Call(qualifier.get() + "." + attribute.text(), arguments()), start);
                 continue;
             }
@@ -802,11 +805,11 @@ public final class Parser {
     }
 
     /**
-     * After {@code target.}: {@code @PreAuthorize.value}, the typed attribute {@code value} of the annotation
-     * {@code @PreAuthorize}. After a fully qualified id, {@code :} marks where the attribute starts
-     * ({@code @web.bind.annotation.RequestMapping:value}); after a simple or imported name, {@code .} and {@code :}
+     * After {@code target.}: {@code @Audited.value}, the typed attribute {@code value} of the annotation
+     * {@code @Audited}. After a fully qualified id, {@code :} marks where the attribute starts
+     * ({@code @acme.annotation.Audited:value}); after a simple or imported name, {@code .} and {@code :}
      * both do. Without a {@code :}, the first name is the annotation and the next its attribute: the type checker
-     * reads a fully qualified id written with dots only ({@code @web.bind.annotation.RequestMapping.value}) at the
+     * reads a fully qualified id written with dots only ({@code @acme.annotation.Audited.value}) at the
      * longest symbol id it knows.
      */
     private Expr qualified(Expr target, Token<Kind> start) {
@@ -837,7 +840,7 @@ public final class Parser {
         return node(new Expr.Qualified(target, annotation.toString(), attribute.text()), start);
     }
 
-    /** After {@code target.}: {@code *httpSecurity.matcherKind}, an attribute the grammar {@code httpSecurity} declares. */
+    /** After {@code target.}: {@code *a.mode}, an attribute the variant {@code a} declares. */
     private Expr grammarQualified(Expr target, Token<Kind> start) {
         expect(Kind.STAR, "before the grammar");
         String grammar = name("a grammar name");

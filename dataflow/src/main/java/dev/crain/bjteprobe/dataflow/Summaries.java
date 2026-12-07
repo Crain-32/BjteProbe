@@ -194,8 +194,8 @@ public final class Summaries implements Calls, MethodModel.Context {
     /**
      * The generic return type of the method a call names, where a class file declares one ({@code List<Order>}): found
      * up the hierarchy from the class the call names, with the declaring class's type variables bound as that class
-     * binds them (a Spring Data repository's {@code findAll()}, declared {@code List<T>} in {@code CrudRepository}, is a
-     * {@code List<Order>} called on an {@code OrderRepository extends CrudRepository<Order, Long>}).
+     * binds them (a {@code findAll()} declared {@code List<T>} in an interface {@code Store<T, K>} is a
+     * {@code List<Order>} called on an {@code OrderStore extends Store<Order, Long>}).
      *
      * <p>Memoised per method for this instance's life: it depends only on the method and the class index, and a flow
      * walk asks it for every call value it visits.
@@ -814,18 +814,18 @@ public final class Summaries implements Calls, MethodModel.Context {
      *   <li>Any other receiver may be any class the call's owner admits. The application's are the class hierarchy's
      *       ({@link #applicationOverrides}); a library class may be it wherever the owner is a library type, or an
      *       application class there inherits a library method. Where the resolver narrowed the call to fewer methods
-     *       than the hierarchy (Spring's choice of injected bean, a proxy's handler), it knows what runs, and its
-     *       targets are taken as they are.</li>
+     *       than the hierarchy (the one object a field is known to hold, a proxy's handler), it knows what runs, and
+     *       its targets are taken as they are.</li>
      * </ul>
      *
      * A library method an application class inherits while overriding another of the library type's methods may call
      * back into that override, so no model answers for it ({@link #callsBack}); a lambda may be the receiver of an
-     * application functional interface, except through a field of {@code this}, which the bean model narrows.
+     * application functional interface, except through a field of {@code this}, which a resolver narrows.
      *
      * <p>The possible classes are found from the class hierarchy, application classes only, from the type the call
      * names; a resolver that narrows is trusted. Not used: the receiver's static type where the dataflow knows it (a
      * parameter's, a field's declared type), which would be narrower for a {@code HashMap} parameter. A resolver can't
-     * say its targets are exhaustive, so a bean resolver's narrowed set is still compared with the hierarchy's.
+     * say its targets are exhaustive, so a resolver's narrowed set is still compared with the hierarchy's.
      */
     private Runs runs(Invocation invocation) {
         boolean dynamic = invocation.kind() == Expr.InvokeKind.VIRTUAL || invocation.kind() == Expr.InvokeKind.INTERFACE;
@@ -858,7 +858,7 @@ public final class Summaries implements Calls, MethodModel.Context {
         }
         Runs hierarchy = applicationOverrides(invocation.method());
         if (hierarchy.withoutLambdas() != null && invocation.receiver().get() instanceof Val.Field field && field.base() instanceof Val.This) {
-            // A field of this: the bean model narrows it where Spring sets it, and a lambda there is a bean it lists.
+            // A field of this: a resolver narrows it where it knows what is set, and a lambda there is one it lists.
             hierarchy = hierarchy.withoutLambdas();
         }
         List<MethodRef> resolved = named.stream().filter(summarize).toList();
@@ -1123,8 +1123,11 @@ public final class Summaries implements Calls, MethodModel.Context {
 
     /**
      * Whether code given {@code fn} may write into what it applies it to (a model applying it, {@code Stream.peek(h ->
-     * h.path = "/b/**")}): its summary writes a field of, or lets escape, a parameter it is passed, not one it
-     * captured. A library method reference, or one whose code can't be read, may.
+     * h.name = "b")}): its summary writes a field of, or lets escape, a parameter it is passed, not one it
+     * captured. A library method reference, or one whose code can't be read, may. A constructor reference
+     * ({@code Foo::new}) never does, whatever its constructor's code: a constructor's writes to objects other than the
+     * one it makes aren't read, so after {@code list.stream().map(Holder::new).toList()} the list's elements read as
+     * they were before, even where {@code Holder}'s constructor writes a field of what it is given.
      */
     @Override
     public boolean writesParameters(Val.Fn fn) {

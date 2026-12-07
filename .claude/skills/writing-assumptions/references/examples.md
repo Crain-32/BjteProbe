@@ -1,24 +1,15 @@
 # Worked examples
 
-Every result here comes from a `bprobe` run on the scan it names: a fixture's `.classpath` file
-(`fixtures/boot-2.7`, `boot-3.5`, `boot-4.2`; see `docs/writing-queries.md` for how to make one), or the transaction
-probe below. `because` lines are shortened with `…` where they are long, and left out where they add nothing. Rows are
-from boot-3.5 unless marked.
+Every result here comes from a `bprobe` run on the scan it names: a fixture's `.classpath` file (`fixtures/boot-2.7`, `boot-3.5`, `boot-4.2`; see `docs/writing-queries.md` for how to make one), or the transaction probe below.
+`because` lines are shortened with `…` where they are long, and left out where they add nothing.
+Rows are from boot-3.5 unless marked.
 
 ## 1. Transactions with no `@EnableTransactionManagement`
 
-The probe is five small classes compiled against a fixture's main libraries (the same classes
-`AutoconfiguredTest.probe` builds): a `@Service Svc` with a `@Transactional public void save()`, a `@Component Caller`
-whose `run()` calls `svc.save()` through a field, a `TxProbeConfig` with
-`@Bean @ConditionalOnClass(name = "<TransactionAutoConfiguration's binary name>") Object onTx()`, an application
-auto-configuration `probeauto.ProbeAutoConfiguration` declaring `@Bean Object probeBean()` (registered in both
-`META-INF/spring.factories` and `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`),
-and a `@SpringBootApplication ProbeApplication`. To scan it, compile them with `javac -parameters -g --release 17`
-against the `lib=` jars of the fixture's `.classpath` file, and write a `.classpath` file with the probe's `classes=`
-and `resources=` and the same `lib=` lines.
+The probe is five small classes compiled against a fixture's main libraries (the same classes `AutoconfiguredTest.probe` builds): a `@Service Svc` with a `@Transactional public void save()`, a `@Component Caller` whose `run()` calls `svc.save()` through a field, a `TxProbeConfig` with `@Bean @ConditionalOnClass(name = "<TransactionAutoConfiguration's binary name>") Object onTx()`, an application auto-configuration `probeauto.ProbeAutoConfiguration` declaring `@Bean Object probeBean()` (registered in both `META-INF/spring.factories` and `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`), and a `@SpringBootApplication ProbeApplication`.
+To scan it, compile them with `javac -parameters -g --release 17` against the `lib=` jars of the fixture's `.classpath` file, and write a `.classpath` file with the probe's `classes=` and `resources=` and the same `lib=` lines.
 
-Nothing has `@EnableTransactionManagement`, so only Boot's `TransactionAutoConfiguration` could enable transactions,
-and only if the deployment applies it with a `TransactionManager` bean.
+Nothing has `@EnableTransactionManagement`, so only Boot's `TransactionAutoConfiguration` could enable transactions, and only if the deployment applies it with a `TransactionManager` bean.
 
 ```
 from method m, m.calls c where m == probe.Caller#run(..) select c.target.name, proxied(c), advice(c)
@@ -30,12 +21,10 @@ from method m, m.calls c where m == probe.Caller#run(..) select c.target.name, p
 | `with domain spring, assumptions noTx` | `"save" \| FALSE \| []` | `"save" \| FALSE \| []` |
 | `… assuming autoconfigured("TransactionAutoConfiguration")` | `"save" \| TRUE \| [@Transactional REQUIRED]  assuming autoconfigured("TransactionAutoConfiguration")` | same as 3.5 |
 
-The columns are `c.target.name`, `proxied(c)` and `advice(c)`. With nothing stated, the call may go through a proxy
-(`UNKNOWN`) and the advice it would get is `[@Transactional REQUIRED]`, so the row is `[UNKNOWN]`. boot-4.2's fixture
-has no `spring-boot-transaction` jar, so with nothing stated the scan finds no `TransactionAutoConfiguration` and
-answers FALSE, which is right: the complete classpath decides it. `autoconfigured(..)` still makes it TRUE there,
-because the deployment may ship the class; on 4.2 the checker also warns UNKNOWN_AUTOCONFIGURATION for the name,
-since the scan's classpath has no such auto-configuration:
+The columns are `c.target.name`, `proxied(c)` and `advice(c)`.
+With nothing stated, the call may go through a proxy (`UNKNOWN`) and the advice it would get is `[@Transactional REQUIRED]`, so the row is `[UNKNOWN]`.
+boot-4.2's fixture has no `spring-boot-transaction` jar, so with nothing stated the scan finds no `TransactionAutoConfiguration` and answers FALSE, which is right: the complete classpath decides it.
+`autoconfigured(..)` still makes it TRUE there, because the deployment may ship the class; on 4.2 the checker also warns UNKNOWN_AUTOCONFIGURATION for the name, since the scan's classpath has no such auto-configuration:
 
 ```
 q.query:1:132: warning UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named TransactionAutoConfiguration; the assumption still stands for the deployment, which may add it, but check the name
@@ -58,8 +47,11 @@ A configuration switched on for the block (text, then the Java that prints the s
 
 ```
 assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")
+
 with domain spring, assumptions noTx {
-    from method m, m.calls c where m == probe.Caller#run(..) select c.target.name, proxied(c), advice(c)
+    from method m, m.calls c
+    where m == probe.Caller#run(..)
+    select c.target.name, proxied(c), advice(c)
 }
 ```
 ```java
@@ -72,8 +64,9 @@ Query<?> java = Settings.inheritAndOverride().assumptions(noTx).call(() -> from(
 // AutoconfiguredTest asserts java.document() equals the parsed text, and that both render alike.
 ```
 
-Its result. The `--` line names the configuration and what it holds. The FALSE row carries no label: the header is
-where the premise shows.
+Its result.
+The `--` line names the configuration and what it holds.
+The FALSE row carries no label: the header is where the premise shows.
 
 ```
 from method m, m.calls c
@@ -84,8 +77,7 @@ select c.target.name, proxied(c), advice(c)
     because no advisor applies to any method of Svc, so Spring doesn't proxy bean svc (Svc) @ p.Caller#run:7
 ```
 
-The statement's own assumption, which is printed in the statement's text and on the row (the `--` line names only
-configurations, so it doesn't repeat it):
+The statement's own assumption, which is printed in the statement's text and on the row (the `--` line names only configurations, so it doesn't repeat it):
 
 ```
 from method m, m.calls c
@@ -99,17 +91,14 @@ assuming autoconfigured("TransactionAutoConfiguration")
     because no @EnableTransactionManagement; Boot's TransactionAutoConfiguration is applied, as assumed, its nested configuration's TransactionManager condition included, and enables it @ o.s.t.a.ProxyTransactionManagementConfiguration#transactionAdvisor
 ```
 
-In Java the statement's own assumption is `.assuming(ConfigAssumptions.autoconfigured("TransactionAutoConfiguration"))`
-on the built query. Inside `Settings…assumptions(noTx).call(..)` it prints as the last line of the statement in the
-`with domain spring, assumptions noTx { … }` block.
+In Java the statement's own assumption is `.assuming(ConfigAssumptions.autoconfigured("TransactionAutoConfiguration"))` on the built query.
+Inside `Settings…assumptions(noTx).call(..)` it prints as the last line of the statement in the `with domain spring, assumptions noTx { … }` block.
 
 ## 2. The nearest wins, keys, lists and nesting
 
-The same probe query `Q` (above), with the declarations
-`assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")`,
-`assumptions txOn = autoconfigured("TransactionAutoConfiguration")` and
-`assumptions neither = notAutoconfigured("TransactionAutoConfiguration", "DataSourceAutoConfiguration")`. boot-3.5
-rows. On boot-4.2, every row this table gives as UNKNOWN is `"save" | FALSE | []` instead.
+The same probe query `Q` (above), with the declarations `assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")`, `assumptions txOn = autoconfigured("TransactionAutoConfiguration")` and `assumptions neither = notAutoconfigured("TransactionAutoConfiguration", "DataSourceAutoConfiguration")`.
+boot-3.5 rows.
+On boot-4.2, every row this table gives as UNKNOWN is `"save" | FALSE | []` instead.
 
 | Written | Row | Why |
 |---|---|---|
@@ -125,9 +114,18 @@ rows. On boot-4.2, every row this table gives as UNKNOWN is `"save" | FALSE | []
 | `with domain spring { Q assuming notAutoconfigured("TransactionAutoConfig") }` | UNKNOWN as with nothing stated, with warning `UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named TransactionAutoConfig; did you mean TransactionAutoConfiguration?` (4.2: no "did you mean", the scan has no such class) | misspelt: names nothing |
 | `with domain spring { Q assuming notAutoconfigured("org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration") }` | `"save" \| FALSE \| []` | the binary name names it too |
 
-On boot-4.2 every statement here that names `TransactionAutoConfiguration` also warns `UNKNOWN_AUTOCONFIGURATION: No
-auto-configuration on the scan's classpath is named TransactionAutoConfiguration; the assumption still stands for the
-deployment, which may add it, but check the name`.
+On boot-4.2 the scan's classpath has neither `TransactionAutoConfiguration` nor `DataSourceAutoConfiguration`, so every name an assumption here gives warns `UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named <the name as written>; the assumption still stands for the deployment, which may add it, but check the name`.
+That is `TransactionAutoConfiguration`, `DataSourceAutoConfiguration`, boot-3.5's binary name `org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration` and the misspelt `TransactionAutoConfig` alike.
+It warns once per name, at each declaration a `with` switches on and at the statement's own `assuming`; a declaration no `with` switches on isn't checked.
+The warnings change no row: the rows are the table's, with boot-4.2's FALSE for its UNKNOWN.
+On boot-3.5 only the misspelt name warns.
+With the declaration `noTx` and the statement's own `assuming autoconfigured("TransactionAutoConfiguration", "DataSourceAutoConfiguration")` (the sixth row), boot-4.2 gives:
+
+```
+q.query:1:20: warning UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named TransactionAutoConfiguration; the assumption still stands for the deployment, which may add it, but check the name
+q.query:2:150: warning UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named TransactionAutoConfiguration; the assumption still stands for the deployment, which may add it, but check the name
+q.query:2:150: warning UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named DataSourceAutoConfiguration; the assumption still stands for the deployment, which may add it, but check the name
+```
 
 Java nesting writes one list, outer first (asserted by `AutoconfiguredTest`):
 
@@ -138,7 +136,8 @@ Query<?> nested = Settings.inheritAndOverride().assumptions(noTx).call(() ->
 // nested.toText() contains: with domain spring, assumptions [noTx, noDataSource] {
 ```
 
-The same in text. The list keeps the order the blocks switched the configurations on, and so does the header:
+The same in text.
+The list keeps the order the blocks switched the configurations on, and so does the header:
 
 ```
 assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")
@@ -160,11 +159,9 @@ On the probe, `from bean b where b.name == "probeBean" or b.name == "onTx" selec
 | `assuming autoconfigured("<tx binary name>", "probeauto.ProbeAutoConfiguration")` | `"onTx" \| TRUE  assuming autoconfigured("<tx binary name>")`, `"probeBean" \| TRUE` |
 | `assuming autoconfigured("TransactionAutoConfiguration")` | 3.5: `"onTx" \| TRUE  assuming autoconfigured("TransactionAutoConfiguration")`; 4.2: `"onTx" \| UNKNOWN` (a simple name matches only a class the scan has); `"probeBean" \| TRUE` |
 
-`<tx binary name>` is `org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration` on boot-3.5
-and `org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration` on boot-4.2.
+`<tx binary name>` is `org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration` on boot-3.5 and `org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration` on boot-4.2.
 
-With the auto-configuration class's own bean too
-(`… or b.class.package == "probeauto" select b.name, b.kind, enabled(b) orderedBy b.name`):
+With the auto-configuration class's own bean too (`… or b.class.package == "probeauto" select b.name, b.kind, enabled(b) orderedBy b.name`):
 
 ```
 -- assuming notAutoconfigured("ProbeAutoConfiguration")
@@ -192,12 +189,9 @@ With the auto-configuration class's own bean too
 
 ## 4. The main fixture: `@EnableTransactionManagement` decides it
 
-`fixture.proxies.ProxyConfig` has `@EnableTransactionManagement`, so transactions are on whatever is assumed about
-`TransactionAutoConfiguration`.
-`from method m, m.calls c where m == fixture.proxies.OrderService#place(..) select c.target, proxied(c), advice(c)`
-gives the same three rows on boot-2.7, boot-3.5 and boot-4.2, with nothing stated, under `with … assumptions noTx`,
-and with `assuming autoconfigured("TransactionAutoConfiguration")`. None of them has an `assuming` label; under `noTx`
-the header still names it (`assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")`):
+`fixture.proxies.ProxyConfig` has `@EnableTransactionManagement`, so transactions are on whatever is assumed about `TransactionAutoConfiguration`.
+`from method m, m.calls c where m == fixture.proxies.OrderService#place(..) select c.target, proxied(c), advice(c)` gives the same three rows on boot-2.7, boot-3.5 and boot-4.2, with nothing stated, under `with … assumptions noTx`, and with `assuming autoconfigured("TransactionAutoConfiguration")`.
+None of them has an `assuming` label; under `noTx` the header still names it (`assumptions noTx = notAutoconfigured("TransactionAutoConfiguration")`):
 
 ```
 fixture.proxies.AuditPort#record(java.lang.String) | TRUE | []
@@ -208,8 +202,7 @@ fixture.proxies.PaymentService#charge(fixture.proxies.Order) | TRUE | [@Transact
 fixture.proxies.OrderService#validate(fixture.proxies.Order) | FALSE | []
 ```
 
-An assumption about something the application already decides changes nothing and shows nowhere in the rows, only in
-the header or the statement's text.
+An assumption about something the application already decides changes nothing and shows nowhere in the rows, only in the header or the statement's text.
 
 ## 5. Profiles and `config closed`
 
@@ -253,8 +246,7 @@ assuming config closed
 -- 0 rows, complete: propertyValue("fixture.audit.enabled")
 ```
 
-The last result has no rows: under `config closed` the property is missing, and a column whose value doesn't exist
-drops its row.
+The last result has no rows: under `config closed` the property is missing, and a column whose value doesn't exist drops its row.
 
 The same premises as configurations:
 
@@ -281,11 +273,10 @@ with domain spring, assumptions prod { with assumptions staging { from bean b wh
 -- "stagingBanner" | TRUE  assuming profiles("staging")   (the inner profiles replaces prod's; config closed stays)
 ```
 
-On the command line, `bprobe --assume 'profiles("staging")'` switches on a configuration named `<cli>` for every
-statement: the header reads `assumptions <cli> = profiles("staging")`.
+On the command line, `bprobe --assume 'profiles("staging")'` switches on a configuration named `<cli>` for every statement: the header reads `assumptions <cli> = profiles("staging")`.
 
-A profile also narrows call targets. With nothing stated, `OrderService#announce`'s call `Channel#send` has two
-targets, and the row is labelled `[AMBIGUOUS]` (either may run, read as a branch):
+A profile also narrows call targets.
+With nothing stated, `OrderService#announce`'s call `Channel#send` has two targets, and the row is labelled `[AMBIGUOUS]` (either may run, read as a branch):
 
 ```
 from method m, m.calls c where m == fixture.proxies.OrderService#announce(..) select c.target, targets(c), proxied(c)
@@ -301,14 +292,13 @@ With `assuming profiles("mail")`:
 fixture.proxies.Channel#send(java.lang.String) | [fixture.proxies.MailChannel#send(java.lang.String)] | FALSE
 ```
 
-This row has no `assuming profiles("mail")` label, so the premise shows in the statement's text. Under
-`with … assumptions mail` the header shows it:
-`-- 1 row, complete, under scope App, assumptions mail = profiles("mail"): c.target | targets(c) | proxied(c)`.
+This row has no `assuming profiles("mail")` label, so the premise shows in the statement's text.
+Under `with … assumptions mail` the header shows it: `-- 1 row, complete, under scope App, assumptions mail = profiles("mail"): c.target | targets(c) | proxied(c)`.
 
 ## 6. Versions
 
-`version(..)` reads the scan as if another version ran. On boot-2.7, the application's auto-configuration
-registrations, then read as Boot 3.0 would:
+`version(..)` reads the scan as if another version ran.
+On boot-2.7, the application's auto-configuration registrations, then read as Boot 3.0 would:
 
 ```
 from registration r
@@ -330,11 +320,8 @@ diagnostic WARNING IGNORED_REGISTRATION: fixture.autoconfig.LegacyAutoConfigurat
 
 Java: `.assuming(Assumed.version(SpringComponents.SPRING_BOOT, "3.0.0"))`.
 
-When the scan can't tell a library's version (a class directory scanned without its jars, say), a strategy that
-applies only in some range still runs: its rows are UNKNOWN and labelled `assuming version(..)` with the range they
-need, and the result says so with UNVERIFIED_VERSION. On boot-4.2's classes alone (`bprobe --sources
-fixtures/boot-4.2/build/classes/java/main`), the handler strategies can't be confirmed, and here no handler row is
-found at all:
+When the scan can't tell a library's version (a class directory scanned without its jars, say), a strategy that applies only in some range still runs: its rows are UNKNOWN and labelled `assuming version(..)` with the range they need, and the result says so with UNVERIFIED_VERSION.
+On boot-4.2's classes alone (`bprobe --sources fixtures/boot-4.2/build/classes/java/main`), the handler strategies can't be confirmed, and here no handler row is found at all:
 
 ```
 from handler h
@@ -369,10 +356,8 @@ with domain spring, assumptions both { exists type t }
 q.query:1:68: error DUPLICATE_ASSUMPTION: autoconfiguration of TransactionAutoConfiguration is assumed twice
 ```
 
-The key is one per class, so `autoconfigured("TransactionAutoConfiguration", "DataSourceAutoConfiguration"),
-notAutoconfigured("DataSourceAutoConfiguration", "TransactionAutoConfiguration")` gives two, at the second:
-`autoconfiguration of DataSourceAutoConfiguration is assumed twice` and
-`autoconfiguration of TransactionAutoConfiguration is assumed twice`. One class by both names in one assumption:
+The key is one per class, so `autoconfigured("TransactionAutoConfiguration", "DataSourceAutoConfiguration"), notAutoconfigured("DataSourceAutoConfiguration", "TransactionAutoConfiguration")` gives two, at the second: `autoconfiguration of DataSourceAutoConfiguration is assumed twice` and `autoconfiguration of TransactionAutoConfiguration is assumed twice`.
+One class by both names in one assumption:
 
 ```
 … assuming autoconfigured("TransactionAutoConfiguration", "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration")
@@ -389,8 +374,7 @@ with domain spring { exists type t }
 q.query:1:1: warning UNUSED_ASSUMPTIONS: The assumption configuration bad is declared but no 'with' switches it on, so it is never checked or used: with assumptions bad { ... }
 ```
 
-Switched on (`with domain spring, assumptions bad { … }`), it is checked:
-`error UNKNOWN_ASSUMPTION: There is no assumption named notAutoconfigurd`.
+Switched on (`with domain spring, assumptions bad { … }`), it is checked: `error UNKNOWN_ASSUMPTION: There is no assumption named notAutoconfigurd`.
 
 Others, each from a one-statement run:
 

@@ -360,8 +360,8 @@ public sealed interface Val extends Comparable<Val> {
     }
 
     /**
-     * A value an area models itself ({@link DomainValue}): dataflow carries it, merges two where paths meet when the
-     * area can ({@link DomainValue#merge}) and substitutes the values it holds ({@link DomainValue#substitute}), but
+     * A value a domain models itself ({@link DomainValue}): dataflow carries it, merges two where paths meet when the
+     * domain can ({@link DomainValue#merge}) and substitutes the values it holds ({@link DomainValue#substitute}), but
      * never reads it.
      */
     record Domain(DomainValue value) implements Val {

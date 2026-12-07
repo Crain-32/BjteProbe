@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * A typed attribute of an annotation symbol: {@code @PreAuthorize}'s {@code value}. A query reads it from a row the
- * where clause has narrowed to the symbol: {@code a.value} in text after {@code where a == @PreAuthorize}, and
- * {@code a.get(PreAuthorize.VALUE)} in Java. A schema registers its symbols' attributes
+ * A typed attribute of an annotation symbol: {@code @Audited}'s {@code value}. A query reads it from a row the
+ * where clause has narrowed to the symbol: {@code a.value} in text after {@code where a == @Audited}, and
+ * {@code a.get(Audited.VALUE)} in Java. A schema registers its symbols' attributes
  * ({@link Schema.Builder#attributes}), and a {@link Matcher#narrowing narrowing matcher} reads them from rows.
  *
  * <p>Its spellings are a vocabulary method symbol, since an annotation's attributes are its methods: the scanned jars

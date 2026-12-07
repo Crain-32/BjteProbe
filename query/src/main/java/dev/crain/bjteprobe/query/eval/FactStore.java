@@ -32,7 +32,7 @@ import java.util.function.Supplier;
 
 /**
  * The facts of one scan in one version context: the scan's platform, narrowed by the versions a statement assumes
- * ({@code version("spring-boot", "3.2.0")}). Each strategy runs at most once here for each value of the settings it
+ * ({@code version("acme-lib", "3.2.0")}). Each strategy runs at most once here for each value of the settings it
  * depends on ({@link FactStrategy#settings()}), and each relation is assembled once per value of its strategies'
  * settings.
  *
@@ -218,7 +218,10 @@ public final class FactStore {
         return rows;
     }
 
-    /** A relation or function as diagnostics name it: qualified by the domain that registers it, {@code spring.beans.defaultOrder}. */
+    /**
+     * A relation or function as diagnostics name it: qualified by the domain that registers it,
+     * {@code acme.items.defaultOrder}.
+     */
     String qualified(Object handle) {
         String name = switch (handle) {
             case RelationDef<?> relation -> relation.name();

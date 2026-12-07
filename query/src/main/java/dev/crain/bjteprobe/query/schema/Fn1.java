@@ -33,8 +33,8 @@ public final class Fn1<A, R> {
     }
 
     /**
-     * As {@link #of}, for a function whose evidence cites where its argument was read: {@code resolve(i.value)}
-     * cites the {@code @Value} the text came from, {@code resolve("${a}")} nothing.
+     * As {@link #of}, for a function whose evidence cites where its argument was read: {@code trim(i.value)}
+     * cites the annotation the text came from, {@code trim(" a ")} nothing.
      */
     public static <A, R> Fn1<A, R> located(String name, QType<R> result, String param, QType<A> type, Located<A, R> body) {
         return new Fn1<>(new FunctionDef(name, List.of(new FunctionDef.ParamDef(param, type)), result,

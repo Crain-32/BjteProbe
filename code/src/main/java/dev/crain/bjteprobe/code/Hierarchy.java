@@ -55,9 +55,9 @@ public interface Hierarchy {
 
     /**
      * The type arguments {@code type} gives to its generic supertype {@code generic}, following type variables
-     * through intermediate supertypes: for {@code class UserRepo extends Base<User>} and
-     * {@code class Base<T> implements CrudRepository<T, Long>}, {@code typeArguments(UserRepo, CrudRepository)} is
-     * {@code [User, Long]}. Empty when {@code generic} is not a supertype, or is reached only raw.
+     * through intermediate supertypes: for {@code class Scores extends Base<String>} and
+     * {@code class Base<K> implements Map<K, Integer>}, {@code typeArguments(Scores, Map)} is
+     * {@code [String, Integer]}. Empty when {@code generic} is not a supertype, or is reached only raw.
      */
     Optional<List<GenericType>> typeArguments(TypeName type, TypeName generic);
 

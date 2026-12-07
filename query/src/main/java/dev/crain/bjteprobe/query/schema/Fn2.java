@@ -31,9 +31,9 @@ public final class Fn2<A, B, R> {
     }
 
     /**
-     * This function with a coarse key per argument, for joins: {@code COVERS.keyed(pattern -> firstSegment(pattern),
+     * This function with a coarse key per argument, for joins: {@code MATCHES.keyed(pattern -> firstSegment(pattern),
      * path -> firstSegment(path))}. A where clause whose conjunct calls it on two bindings' values
-     * ({@code covers(m.pattern, h.path)}) is evaluated only for pairs whose buckets match, or where either is
+     * ({@code matches(r.pattern, f.path)}) is evaluated only for pairs whose buckets match, or where either is
      * {@link CoarseKey#ANY}: the evaluator buckets the later binding's rows once and looks up the earlier one's bucket.
      *
      * <p>The function must be a {@code Bool} one that is FALSE for two values whose buckets differ (neither ANY), with

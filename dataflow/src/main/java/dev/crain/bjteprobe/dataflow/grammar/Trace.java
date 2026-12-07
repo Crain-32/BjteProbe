@@ -18,8 +18,8 @@ import java.util.stream.Collectors;
  * didn't recognise.
  *
  * @param entered the helpers and lambdas the trace was followed into, other than {@code method}: those with steps in
- *                it, and a helper that only passes the builder on to another ({@code outer(http)} calling
- *                {@code configure(http, ..)}), which has none
+ *                it, and a helper that only passes the builder on to another ({@code outer(b)} calling
+ *                {@code configure(b, ..)}), which has none
  */
 public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<Step<S, E>> steps, Set<MethodRef> entered) {
     public Trace {
@@ -61,8 +61,8 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
         CUT,
         /**
          * A traced value is given to code the tracer doesn't follow: passed to a library method
-         * ({@code OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(http)}), to an interface method
-         * ({@code customizer.customize(http)}), or to any call while held in another value (a lambda capturing it, an
+         * ({@code Defaults.apply(b)}), to an interface method
+         * ({@code consumer.accept(b)}), or to any call while held in another value (a lambda capturing it, an
          * object made with it). What that code does with the value is not traced, so its chain is partial in every
          * kind. The step's {@link Step#receiver} is the step whose result the handed value is; {@link Step#args} are the
          * call's.
@@ -75,11 +75,11 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
      *
      * @param index  its position in the trace
      * @param root   the index of the {@link Outcome#ROOT ROOT} step its value descends from (a root's is its own)
-     * @param receiver the index of the step whose result the call was made on: {@code requestMatchers(..)} for the
-     *                 {@code hasRole(..)} after it, {@code not()} for a negated rule, the customizing call
-     *                 ({@code authorizeHttpRequests(..)}) for the calls on its lambda's parameter, the {@code ROOT}
+     * @param receiver the index of the step whose result the call was made on: {@code include(..)} for the
+     *                 {@code allow(..)} after it, {@code not()} for a negated rule, the customizing call
+     *                 ({@code rules(..)}) for the calls on its lambda's parameter, the {@code ROOT}
      *                 step for a call on a value entering the grammar. It follows the value, not the order of the
-     *                 calls: {@code r.anyRequest()} on a registry {@code r} points at the call that made {@code r},
+     *                 calls: {@code r.all()} on a registry {@code r} points at the call that made {@code r},
      *                 whatever came between. -1 for a {@code ROOT} step
      * @param depth  0 in the traced method, one more for each helper or customizer it was followed into
      * @param states the receiver's state: one, or the candidates of an opaque receiver. For a root, the state entered;
@@ -97,19 +97,19 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
      *                the generic signatures ({@link dev.crain.bjteprobe.dataflow.StaticType})
      * @param unfixed where the effect holds an argument the code doesn't fix that the grammar's readings read
      *                ({@link Grammar#reads}): a static field that isn't {@code static final}, isn't set to constants by
-     *                its class initialiser, or whose array is used other than read ({@code SecurityConfig.ADMIN_PATHS
-     *                not fixed: ...}), or a parameter its callers don't fix ({@code p0(paths) not fixed: ...}), with why.
+     *                its class initialiser, or whose array is used other than read ({@code Config.NAMES not
+     *                fixed: ...}), or a parameter its callers don't fix ({@code p0(names) not fixed: ...}), with why.
      *                The effect keeps the field read or parameter, a reading of it has no value, and the chain is partial
      *                ({@link #partialChains()}). Empty where every such argument is fixed, or read by nothing
      *                ({@link dev.crain.bjteprobe.dataflow.Arguments})
      * @param called  the method the call names, as compiled: its owner is the static type of the receiver, its
      *                descriptor the parameters it declares. Kept for a call the grammar doesn't recognise, so a
-     *                consumer can tell what the call could have done (which library methods can set a chain's request
-     *                matcher, say); empty for a {@code ROOT} and a {@code CUT}. A method reference applied to a
-     *                customized value ({@code AbstractHttpConfigurer::disable}) names the method it refers to
+     *                consumer can tell what the call could have done (which library methods can set some part of a
+     *                chain, say); empty for a {@code ROOT} and a {@code CUT}. A method reference applied to a
+     *                customized value ({@code Spec::off}) names the method it refers to
      * @param followed the arguments of a call the grammar doesn't recognise that the trace followed into (for a grammar
      *                 that {@link Grammar#searchesFunctions searches} them): an application function whose parameter
-     *                 the library may give a value of the chain ({@code requiresChannel(c -> ..)}, kept). Its calls are
+     *                 the library may give a value of the chain ({@code section(s -> ..)}, kept). Its calls are
      *                 this chain's steps, one level deeper, so a consumer needn't treat the argument as code that may
      *                 do anything with the chain. Empty for every other step
      * @param holder   for a {@link Outcome#HANDED HANDED} step at a call, the call's receiver where it holds the handed
@@ -175,7 +175,7 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
             return args.stream().map(Val::render).collect(Collectors.joining(", "));
         }
 
-        /** The methods of the {@link #skipped} calls, in order: {@code not, servletPath}. */
+        /** The methods of the {@link #skipped} calls, in order: {@code not, prefix}. */
         public String renderSkipped() {
             return skipped.stream().map(Step::method).collect(Collectors.joining(", "));
         }
@@ -200,12 +200,12 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
             if (!erased.isEmpty()) {
                 what = (what.isEmpty() ? "" : what + "; ") + String.join(", ", erased);
             }
-            // Where the effect holds an argument the code doesn't fix: (SecurityConfig.ADMIN_PATHS not fixed: ...).
+            // Where the effect holds an argument the code doesn't fix: (Config.NAMES not fixed: ...).
             if (!unfixed.isEmpty()) {
                 what = (what.isEmpty() ? "" : what + "; ") + String.join("; ", unfixed);
             }
             if (outcome == Outcome.HANDED && called.isEmpty() && !args.isEmpty()) {
-                // A write into an object the method didn't allocate: HTTP: p1(holder).http = p0(http) (handed).
+                // A write into an object the method didn't allocate: BUILDER: p1(holder).b = p0(b) (handed).
                 String into = args.size() < 2 ? method : method.equals("[]") ? args.getFirst().render() + "[]"
                         : args.getFirst().render() + "." + method.substring(method.lastIndexOf('.') + 1);
                 return indent + state() + ": " + into + " = " + args.getLast().render() + " (" + what + ")";
@@ -250,8 +250,8 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
      * an argument the code doesn't fix ({@link Step#unfixed}). A call left opaque that nothing is called on afterwards
      * loses nothing that follows, and doesn't count; nor does a searched function's {@link Outcome#RETURNED RETURNED}
      * step whose result nothing is called on ({@link #unusedReturns}), which a consumer judges on its own. Counting it
-     * would make a reactive chain like the {@code webChain} fixture on 3.5 and 4.2 read as partial in every kind but
-     * {@code SecurityMatcher}, its rules UNKNOWN [partial].
+     * would make every chain whose searched functions end in such a call read as partial, and every answer resting
+     * on it UNKNOWN [partial].
      */
     public java.util.SortedMap<Integer, List<Step<S, E>>> partialChains() {
         java.util.SortedMap<Integer, List<Step<S, E>>> chains = new java.util.TreeMap<>();
@@ -271,9 +271,9 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
      * The {@link Outcome#RETURNED RETURNED} steps of a searched function ({@link Grammar#searchesFunctions}: one of the
      * calls they read past followed a function) whose result nothing is called on afterwards. Nothing that follows
      * rests on the calls they read past, so {@link #partialChains} leaves them out; but the calls themselves may still
-     * have done anything, so a consumer that judges unread calls (the security grammars' {@code ReadPast}) asks about
-     * them on its own: {@code headers(h -> h.frameOptions(f -> f.disable()))}, whose {@code f.disable()} returns the
-     * headers spec to no one.
+     * have done anything, so a consumer that judges unread calls asks about
+     * them on its own: {@code outer(o -> o.inner(i -> i.off()))}, whose {@code i.off()} returns the
+     * {@code outer} spec to no one.
      */
     public List<Step<S, E>> unusedReturns() {
         Set<Integer> used = new java.util.HashSet<>();
@@ -291,7 +291,7 @@ public record Trace<S extends Enum<S>, E extends Effect>(MethodRef method, List<
      * was followed into are left out. One that only traces left out were followed into (a helper past the nesting bound
      * of its outer caller, or methods that only call each other) keeps its own, so no step is lost. A helper that only
      * passes the builder on to another has no steps of its own, but its trace has the other's, so it is left out too.
-     * Whether a Spring bean method calls a helper plays no part: the tracer knows no beans.
+     * Who calls the outer method plays no part: the tracer reads only the methods' code.
      */
     public static <S extends Enum<S>, E extends Effect> List<Trace<S, E>> outermost(List<Trace<S, E>> traces) {
         java.util.Map<MethodRef, Set<MethodRef>> inside = new java.util.HashMap<>();

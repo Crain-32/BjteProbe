@@ -5,14 +5,17 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-/** Annotations with Spring's merging semantics: meta-annotations, {@code @AliasFor}, repeatable containers, defaults. */
+/**
+ * Annotations with a framework's merging semantics: meta-annotations, {@code @AliasFor}, repeatable containers,
+ * defaults.
+ */
 public interface MergedAnnotations {
     /** Where {@link #all} looks for annotations. */
     enum Search {
         /** Only annotations written on the element and their meta-annotations. */
         DIRECT,
         /**
-         * Also supertypes, overridden methods and their parameters, in Spring's order: the type, its interfaces,
+         * Also supertypes, overridden methods and their parameters, in the framework's order: the type, its interfaces,
          * then its superclass (each recursively).
          */
         TYPE_HIERARCHY
@@ -24,7 +27,7 @@ public interface MergedAnnotations {
      */
     List<Merged> all(Annotated element, Search search);
 
-    /** The nearest annotation of {@code type}, as Spring's {@code MergedAnnotations.get} chooses it. */
+    /** The nearest annotation of {@code type}: the first of {@link #all} with that type. */
     default Optional<Merged> find(Annotated element, TypeName type, Search search) {
         return all(element, search).stream().filter(merged -> merged.type().equals(type)).findFirst();
     }
