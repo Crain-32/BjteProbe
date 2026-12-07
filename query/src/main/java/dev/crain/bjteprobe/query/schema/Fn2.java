@@ -10,6 +10,7 @@ public final class Fn2<A, B, R> {
     private final FunctionDef def;
     private final QType<R> result;
 
+    /** The function's Java body: its value for two arguments, as a fact ({@link FunctionDef}). */
     @FunctionalInterface
     public interface Body<A, B, R> {
         Fact<R> apply(A first, B second, FunctionContext context);

@@ -18,7 +18,7 @@ real    0m2.257s
 $ head -3 targets.out
 from method m, m.calls c
 select targets(c)
--- 798 rows, complete, under scope App: targets(c)
+-- 883 rows, complete, under scope App: targets(c)
 ```
 
 That run was one fixture generation's main source set.
@@ -49,7 +49,7 @@ You run it through one task:
   - `small`, a few pure-Java files compiled when the harness starts;
   - `synthetic:N`, N generated classes, to show how cost grows with size.
 
-  The fixtures' other source sets are projects too (`fixture:boot-4.2-handoff`, `fixture:boot-4.2-reactive`, …).
+  The fixtures' other source sets are projects too (`fixture:boot-4.2-handoff`, `fixture:boot-4.2-reactive`, …) for the other entry points below; the main benchmark's `--projects=` only narrows the projects above.
 
   `-PperfAudit.corpus=<dir>` adds an external corpus: a directory of `.classpath` files in `bprobe`'s format (`classes=`, `resources=` and `lib=` lines).
   A relative path is resolved from the repository root.
@@ -160,7 +160,7 @@ What keeps this cheap:
 
 - **Cheap rows.** Binding a row adds one `Env` frame (a name, a value, and a link to the frames before it) instead of copying a map.
   `Fact.and` returns the fact unchanged when the other side is plain (TRUE, complete, no evidence, no assumptions), which most rows are.
-  It shares one side's evidence or assumptions when only that side has any, and copies only when both do.
+  It shares one side's evidence or assumptions when only that side has any (the other side's evidence only when it is one item), and copies otherwise.
 - **Hash joins and coarse keys at the last binding** (`Levels`).
   Two kinds of top-level conjunct bucket the last binding's rows once per statement:
   - an equality `x == y` between two values, bucketed by `hashCode()`;

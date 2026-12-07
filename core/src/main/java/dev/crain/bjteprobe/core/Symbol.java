@@ -3,9 +3,9 @@ package dev.crain.bjteprobe.core;
 import java.util.List;
 
 /**
- * A logical name for something Spring code uses, independent of version: "the servlet Filter type", "HttpSecurity's
- * authorizeRequests method", "the auto-configuration registration file". Questions and strategies refer to symbols;
- * a {@link Vocabulary} turns them into the spellings that apply to one scanned service.
+ * A logical name for something a framework or library defines, independent of version: "the servlet Filter type",
+ * "HttpSecurity's authorizeRequests method", "the auto-configuration registration file". Questions and strategies refer
+ * to symbols; a {@link Vocabulary} turns them into the spellings that apply to one scanned service.
  */
 public sealed interface Symbol permits Symbol.TypeSym, Symbol.MethodSym, Symbol.PropertySym, Symbol.ResourceSym {
     String id();

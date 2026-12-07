@@ -7,7 +7,7 @@ import dev.crain.bjteprobe.core.Platform;
 import java.util.Optional;
 
 /**
- * The Spring domain's {@link PlatformDetector}, registered in {@code META-INF/services}: {@link SpringPlatform#detect}.
+ * The spring domain's {@link PlatformDetector}, registered in {@code META-INF/services}: {@link SpringPlatform#detect}.
  * It recognises every input, Spring or not, as {@code SpringPlatform.detect} always gives a platform (with no Spring
  * component when there is none), so a scan loaded through the SPI is the scan the engine's tests build.
  */

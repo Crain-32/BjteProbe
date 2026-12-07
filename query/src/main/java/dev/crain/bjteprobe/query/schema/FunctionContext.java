@@ -15,7 +15,10 @@ public interface FunctionContext extends FactAccess {
         return Domains.NONE;
     }
 
-    /** The statement's assumptions, as its {@code assuming} clause wrote them. */
+    /**
+     * The statement's assumptions in force, one per intent: its own {@code assuming} and those of every {@code with}
+     * configuration in force.
+     */
     @Override
     List<Assumption> assumptions();
 

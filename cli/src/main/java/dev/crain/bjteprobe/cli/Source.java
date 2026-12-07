@@ -14,7 +14,7 @@ import java.util.zip.ZipFile;
 
 /**
  * One {@code --sources} path, which is one scan, named by the path's stem ({@code employee-service.jar} →
- * {@code employee-service}, {@code boot-4.2.classpath} → {@code boot-4.2}). Its kind:
+ * {@code employee-service}, {@code boot-4.2.classpath} → {@code boot-4.2}; a directory by its whole name). Its kind:
  *
  * <ul>
  *   <li>{@link Kind#BOOT_ARCHIVE}: a Spring Boot jar (it has {@code BOOT-INF/}) or war (it has {@code WEB-INF/lib/}
@@ -28,6 +28,7 @@ import java.util.zip.ZipFile;
  * </ul>
  */
 public record Source(Path path, String name, Kind kind, java.util.Optional<ClasspathFile> classpath) {
+    /** What a source path is, and so how it is read: see the list above. */
     public enum Kind { BOOT_ARCHIVE, WAR, CLASSPATH_FILE, CLASSES }
 
     /** What {@code argument} names, resolved against {@code workingDirectory}; a missing or unreadable path is a usage error. */

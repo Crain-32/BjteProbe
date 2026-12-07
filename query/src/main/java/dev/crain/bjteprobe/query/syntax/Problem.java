@@ -3,8 +3,9 @@ package dev.crain.bjteprobe.query.syntax;
 import dev.crain.bjteprobe.core.Diagnostic.Severity;
 
 /**
- * Something wrong with a piece of text in one of the engine's little languages: a syntax error, a type error, a
- * name that resolves to two things. {@code code} is stable ({@code UNEXPECTED_TOKEN}); {@code message} is for people.
+ * Something wrong with a piece of text in one of the little languages this package serves: a syntax error, a type
+ * error, a name that resolves to two things. {@code code} is stable ({@code EXPECTED_EXPRESSION}); {@code message}
+ * is for people.
  */
 public record Problem(Severity severity, String code, String message, Span span) {
     public static Problem error(String code, String message, Span span) {

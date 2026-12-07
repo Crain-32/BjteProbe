@@ -19,7 +19,8 @@ import java.util.Optional;
  *                 reference
  * @param receiver what the call is made on
  * @param field    for a {@link Receiver#FIELD} receiver, the field it was read from, as the instruction names it
- * @param param    for a {@link Receiver#PARAM} receiver, the parameter's index ({@link Parameter#index}); else -1
+ * @param param    for a {@link Receiver#PARAM} receiver, the parameter's position in the descriptor from 0
+ *                 ({@code this} isn't one), as code-query's {@code Parameter.index} counts it; else -1
  * @param location the instruction: {@code method}, its line and bytecode offset
  */
 public record CallSite(MethodRef method, int index, CallKind kind, MethodRef target, Receiver receiver, Optional<FieldRef> field,

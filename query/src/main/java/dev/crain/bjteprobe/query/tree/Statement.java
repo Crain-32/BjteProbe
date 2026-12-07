@@ -39,6 +39,7 @@ public sealed interface Statement extends Node permits Statement.Definition, Sta
     record Param(String name, String type) implements Node {
     }
 
+    /** {@code name value} in a {@code with} block: {@code flowDepth 32}, {@code domain spring}. */
     record Setting(String name, SettingValue value) implements Node {
     }
 

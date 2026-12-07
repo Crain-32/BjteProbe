@@ -12,7 +12,7 @@ The grammar of the language is in [query-language.md](query-language.md); how to
 These are in scope in every query, with no `with domain`:
 
 - **The language:** `from`, `where`, `select`, `def`, `exists`, `flow`, `with`, `assuming`, the operators, `groupedBy`, `orderedBy` and `count()`.
-- **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`, and the setting `timeout`.
+- **The language's own built-ins:** the value types `Annotation`, `TypeRef`, `MethodRef`, `FieldRef` and `Location`, the functions `type(x)`, `str(x)`, `startsWith`, `endsWith`, `contains`, `matches`, `exists(x)` and `size(list)`, the settings `timeout` and `verbosity`, and the assumption `version(..)`.
 - **The code built-in** (`code-query`, `CodeSchema`): the relations `type`, `method` and `field`, their attributes and navigations (`m.parameters`, `m.calls`, `m.callers`, `f.reads`, …), what `==` and `===` mean against type, method and field references, the function `reaches(a, b)`, and the settings `scope`, `flowDepth` and `ignoreDeadCode`.
   It reads class files only and knows no library.
 
@@ -128,9 +128,10 @@ with domain spring {
 ```console
 $ bprobe --sources boot-4.2.classpath --query-file main.query
 …
--- 36 rows, complete, under scope App: b.name | m.name
+-- 38 rows, complete, under scope App: b.name | m.name
 "anyMethodController" | "root"
 "bindingController" | "read"
+"bindingController" | "zones"
 "bindingController" | "attributes"
 …
 "greetingController" | "greet"
@@ -185,7 +186,7 @@ The table lists the relations and functions; it is the full set the installed sc
 | `spring.grammar` | `trace`, `matcherWriter`, `chainlessCallback` | | the grammars of `trace`'s rows (`httpSecurity`, `serverHttpSecurity`, `authority`, `webMvcFn`, `webFluxFn`, `httpClient`) and the families `WebSecurityEffect` and `RouterEffect` |
 | `spring.security` | `requestMatcherDefault`, `authorizationDispatcherTypes`, `methodSecurityDefault`, `methodSecurityTemplates`, `reactiveMethodSecurityDefault`, `rolePrefix`, `bootDefaultChain`, `jwtAuthorityDefault`, `resourceServerProperty`, `adapterChainConflict`, `chainValidation`, `mvcMatcherFallback`, `unmatchedRequest` | `role`, `authority` | navigations `s.edge` (role hierarchy steps) and `m.customizerBean` |
 | `spring.web` | `handler`, `handlerDetection`, `pathPrefix`, `mvcPathMatching`, `antPathMatching`, `webfluxPathMatching`, `routerFunctionsMatchable`, `parameterAnnotationInheritance`, `parameterNameDiscovery`, `simpleValueType`, `responseWrapper` | `covers`, `overlaps`, `moreSpecific`, `isHandler`, `resolvePlaceholders`, `binding`, `writesBody`, `responseType` | types `RequestPattern`, `PathDialect`, `Handler` |
-| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | what `flow` means; under this area the engine's call graph (`reaches`, `m.callers`) follows `targets(c)` |
+| `spring.dataflow` | `proxyingDefault`, `adviceDefault`, `methodSecurityAdvice` | `targets`, `proxied`, `advice` | type `Advice`; what `flow` means; under this area the engine's call graph (`reaches`, `m.callers`) follows `targets(c)` |
 
 Many relations in `spring.security`, `spring.web` and `spring.dataflow` are **version facts**: what Spring decides by default at the scan's versions, with the Spring class and member that decide it as evidence.
 The query files under `spring/src/test/resources/queries/` use every area; [writing-queries.md](writing-queries.md) walks through them.
@@ -301,7 +302,7 @@ The security version facts, each with the Spring class that decides it as eviden
 | `jwtAuthorityDefault` | `type`, `setter`, `value`, `settable` | A default of `JwtGrantedAuthoritiesConverter` or `JwtAuthenticationConverter` (claim names `scope, scp`, prefix `SCOPE_`, delimiter, principal claim `sub`); `settable` is FALSE where this version has no setter for it. |
 | `resourceServerProperty` | `key`, `target`, `setter`, `type`, `triggers`, `applies`, `source` | A `spring.security.oauth2.resourceserver.jwt.*` key Boot binds onto the `JwtDecoder` or `JwtAuthenticationConverter` it makes; `triggers` where setting it makes Boot create the converter; `applies` is FALSE where the application declares that bean itself. |
 
-`basis` (on `requestMatcherDefault`, `rolePrefix` and `methodSecurityTemplates`) says what a row rests on: `DEFAULT` (the version's default, nothing declared could change it), `ASSUMED` (the default, assumed because what decides it, the servlet registrations at startup, isn't modelled), `DECLARED` (the application's code or config), `CLASSPATH` (what is on the classpath) or `VERSION` (the only behaviour this version has).
+`basis` (on `requestMatcherDefault`, `rolePrefix`, `methodSecurityTemplates` and `reactiveMethodSecurityDefault`) says what a row rests on: `DEFAULT` (the version's default, nothing declared could change it), `ASSUMED` (the default, assumed because what decides it, the servlet registrations at startup, isn't modelled), `DECLARED` (the application's code or config), `CLASSPATH` (what is on the classpath) or `VERSION` (the only behaviour this version has).
 
 ### Request patterns
 
@@ -426,7 +427,7 @@ Outside the domain a call on an injected interface runs every implementation the
 Where `targets(c)`'s class hierarchy gives up (more than 4 application implementations), or where `targets(c)` names an application method with no code (an interface's, for an object whose class isn't known), the spring domain answers nothing for that call and the engine's class hierarchy, which lists every implementation, answers: a domain only narrows what a call runs, so `reaches` is never less sure under it than outside it.
 `flow` resolves calls from the same answers, narrowed per calling context, so every call it follows is a step of this graph.
 A start's reach is kept per scan and per what `targets(c)` is kept under (the assumptions, the live code under `ignoreDeadCode`), and a result read through it names no setting beyond what those say.
-On the Boot 4.2 fixture's reach application:
+On the Boot 4.2 fixture's reach application (its `reach` source set: make its `.classpath` file with the recipe in [writing-queries.md](writing-queries.md#running-the-examples) with `s=reach`):
 
 ```
 with domain spring {
@@ -610,6 +611,8 @@ and a spring name inside it is out of scope:
 $ echo 'with domain jackson { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }' \
     | bprobe --sources boot-4.2-ignores.classpath
 <stdin>:1:103: error UNKNOWN_FUNCTION: There is no function or definition named targets here: targets is in domain spring (spring.dataflow): add 'with domain spring'
+  with domain jackson { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }
+                                                                                                        ^^^^^^^^^^
 ```
 
 ## Live code and `ignoreDeadCode`
@@ -661,6 +664,7 @@ with domain spring { from method m, m.calls c where m == fixture.ignores.domains
 ```
 -- 1 row, complete, under scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.DeadChainPort#go(), fixture.ignores.domains.DeadPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
+    …
 ```
 
 ```
@@ -669,6 +673,7 @@ with domain spring, ignoreDeadCode { from method m, m.calls c where m == fixture
 ```
 -- 1 row, complete, under ignoreDeadCode, scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), …]
+    …
     because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ f.i.d.Target#run:15
     …
 ```

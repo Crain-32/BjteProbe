@@ -14,6 +14,10 @@ import java.util.List;
  * @param members the symbols' simple names for {@code SOME}; the definitions' names for {@code DEFINITIONS}
  */
 public record Import(String path, Kind kind, List<String> members) implements Node {
+    /**
+     * Which form of {@code import} this is: one symbol, a package's, some of a package's, or another file's
+     * definitions.
+     */
     public enum Kind { ONE, ALL, SOME, DEFINITIONS }
 
     public Import {

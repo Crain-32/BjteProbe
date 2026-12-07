@@ -63,6 +63,7 @@ public sealed interface JvmType permits JvmType.Primitive, JvmType.Reference, Jv
         };
     }
 
+    /** A primitive type or {@code void}, by its descriptor character ({@code I}, {@code V}). */
     record Primitive(char code) implements JvmType {
         @Override
         public String descriptor() {
@@ -86,6 +87,7 @@ public sealed interface JvmType permits JvmType.Primitive, JvmType.Reference, Jv
         }
     }
 
+    /** A class or interface type. */
     record Reference(TypeName name) implements JvmType {
         @Override
         public String descriptor() {
@@ -98,6 +100,7 @@ public sealed interface JvmType permits JvmType.Primitive, JvmType.Reference, Jv
         }
     }
 
+    /** An array type, by its component type. */
     record Array(JvmType component) implements JvmType {
         @Override
         public String descriptor() {

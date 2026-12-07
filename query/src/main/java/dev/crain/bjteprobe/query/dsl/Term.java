@@ -63,7 +63,10 @@ public non-sealed class Term<V> implements OrderKey {
         return new Term<>(new Expr.Name(name), type, List.of());
     }
 
-    /** A literal: a string, a number, a boolean, or a type symbol (written {@code @Name}). */
+    /**
+     * A literal: a string, a number, a boolean, an enum constant (written as its name), or a type symbol (written
+     * {@code @Name}, or by name where {@code type} is {@link Builtins#TYPE_REF}).
+     */
     public static <V> Term<V> literal(V value, QType<V> type) {
         return new Term<>(type == Builtins.TYPE_REF ? TypeRef.node(Schema.installed().symbols().shortestName((TypeSym) value))
                 : literalNode(value), type, List.of());

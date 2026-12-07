@@ -244,6 +244,7 @@ public final class SpringFramework {
         }
     }
 
+    /** {@code @PostMapping}'s typed attributes, as {@link GetMapping}'s. */
     public static final class PostMapping {
         public static final AttrSym<List<String>> PATH = strings(POST_MAPPING, "path", always("path", SPRING_FRAMEWORK));
         public static final AttrSym<List<String>> VALUE = strings(POST_MAPPING, "value", always("value", SPRING_FRAMEWORK));
@@ -262,6 +263,7 @@ public final class SpringFramework {
         }
     }
 
+    /** {@code @PutMapping}'s typed attributes, as {@link GetMapping}'s. */
     public static final class PutMapping {
         public static final AttrSym<List<String>> PATH = strings(PUT_MAPPING, "path", always("path", SPRING_FRAMEWORK));
         public static final AttrSym<List<String>> VALUE = strings(PUT_MAPPING, "value", always("value", SPRING_FRAMEWORK));
@@ -280,6 +282,7 @@ public final class SpringFramework {
         }
     }
 
+    /** {@code @DeleteMapping}'s typed attributes, as {@link GetMapping}'s. */
     public static final class DeleteMapping {
         public static final AttrSym<List<String>> PATH = strings(DELETE_MAPPING, "path", always("path", SPRING_FRAMEWORK));
         public static final AttrSym<List<String>> VALUE = strings(DELETE_MAPPING, "value", always("value", SPRING_FRAMEWORK));
@@ -298,6 +301,7 @@ public final class SpringFramework {
         }
     }
 
+    /** {@code @PatchMapping}'s typed attributes, as {@link GetMapping}'s. */
     public static final class PatchMapping {
         public static final AttrSym<List<String>> PATH = strings(PATCH_MAPPING, "path", always("path", SPRING_FRAMEWORK));
         public static final AttrSym<List<String>> VALUE = strings(PATCH_MAPPING, "value", always("value", SPRING_FRAMEWORK));

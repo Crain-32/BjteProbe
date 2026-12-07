@@ -37,6 +37,7 @@ import java.util.concurrent.locks.LockSupport;
  * statement's cancellation: that interrupts the statement's thread, never the prime's.
  */
 public final class Prime {
+    /** Where the prime is: not started, running, or finished as done, cancelled or failed ({@link #failure()}). */
     public enum State { WAITING, RUNNING, DONE, CANCELLED, FAILED }
 
     /** Where the warming is. */

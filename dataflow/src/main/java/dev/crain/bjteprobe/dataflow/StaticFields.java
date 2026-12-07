@@ -138,6 +138,9 @@ public final class StaticFields {
     private Map<List<Object>, List<Use>> uses;
 
     /**
+     * Reads the static fields of {@code index}'s classes, following the calls an array is passed to with
+     * {@code summaries}.
+     *
      * @param reads the calls a grammar models whose arguments it reads ({@code requestMatchers(..)}): an array given to
      *              one stays as it is
      */

@@ -23,6 +23,7 @@ public interface MethodModel {
         Val call(Val function, List<Val> args, Site site);
     }
 
+    /** The body of a model made by {@link #of}: its {@link #apply} for the calls the model matches. */
     @FunctionalInterface
     interface Handler {
         Optional<CallEffect> apply(Invocation invocation, Context context);

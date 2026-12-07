@@ -74,7 +74,10 @@ public sealed interface Result permits Result.Table, Result.Truth {
     /** The same result, shown at {@code verbosity}: a front end's own option overriding the statement's setting. */
     Result withVerbosity(Rendering.Verbosity verbosity);
 
-    /** A {@code select}'s rows, in the order the relations hold them. */
+    /**
+     * A {@code select}'s rows: in the order its {@code orderedBy} keys give, else in the order the relations hold them
+     * (a grouped select's, in the order its groups first appear).
+     */
     record Table(String query, List<String> columns, List<QType<?>> types, List<Fact<List<Object>>> rows, Completeness completeness,
             List<Diagnostic> diagnostics, SortedMap<String, String> settings, List<Plan.Configured> configurations,
             Rendering.Verbosity verbosity) implements Result {

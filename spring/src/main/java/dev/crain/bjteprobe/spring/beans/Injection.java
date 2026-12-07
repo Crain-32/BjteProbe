@@ -22,6 +22,7 @@ import java.util.Optional;
  */
 public record Injection(StableId id, Bean bean, Kind kind, String member, int index, GenericType type, Optional<String> qualifier,
         boolean required, Optional<String> value, Location source) {
+    /** Where the injected value goes: a constructor's parameter, a method's parameter, or a field. */
     public enum Kind { CONSTRUCTOR_PARAMETER, METHOD_PARAMETER, FIELD }
 
     public static final EntityType<Injection> TYPE = EntityType.of("Injection", Injection.class,

@@ -145,7 +145,7 @@ from configBeans() b where enabled(b) select b.name assuming profiles("legacy"),
 ```
 ```java
 Query<Row1<String>> q = from(c).where(enabled(c)).select(c.get(Bean.NAME))
-        .assuming(profiles("prod"), configClosed());            // static imports from ConfigAssumptions
+        .assuming(profiles("legacy"), configClosed());          // static imports from ConfigAssumptions
 ```
 
 Only a top-level statement takes `assuming`. In a subquery it is ASSUMING_NOT_TOP_LEVEL and in a definition

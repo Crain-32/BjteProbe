@@ -2,7 +2,8 @@ package dev.crain.bjteprobe.codequery;
 
 /**
  * A domain's extension of {@code ignoreDeadCode}'s entry points, found with a {@link java.util.ServiceLoader}. The
- * engine's own entry points are only {@code main(String[])} and static initializers ({@link LiveCode}); everything a
+ * engine's own entry points are only {@code main(String[])}, static initializers and the classes the application
+ * lists in {@code META-INF/services} ({@link LiveCode}); everything a
  * framework starts (Spring's beans, the classes Spring makes by name) a domain contributes here.
  *
  * <p><b>Java only.</b> An implementation is a Java class, listed in

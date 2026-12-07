@@ -102,7 +102,7 @@ import java.util.TreeMap;
  * <p>Besides {@link #writes}, a slot of an object or array that escapes into a lambda, or into a call that may write
  * it, is not fixed (the dataflow's heap, {@link dev.crain.bjteprobe.dataflow.Escapes}), so a step given
  * {@code paths[0]} after {@code () -> paths[0] = "/b/**"} reads no pattern, and says why ({@link Arguments}).
-  */
+ */
 public final class Tracer<S extends Enum<S>, E extends Effect> {
     /** Helpers and lambdas nested deeper than this aren't followed; the trace records a {@link Outcome#CUT CUT} step. */
     public static final int MAX_NESTING = 6;
@@ -207,11 +207,16 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
      */
     private final Map<Map<Val, Frame<S>>, SortedMap<Site, SortedMap<String, Val>>> heaps = new IdentityHashMap<>();
 
+    /** A tracer for {@code grammar}, following helpers and customizers up to {@link #MAX_NESTING} deep. */
     public Tracer(Grammar<S, E> grammar, Vocabulary vocabulary, CodeIndex index, Summaries summaries) {
         this(grammar, vocabulary, index, summaries, MAX_NESTING);
     }
 
-    /** @param maxNesting how deep into helpers and customizers to follow; {@link #MAX_NESTING} unless testing the bound */
+    /**
+     * A tracer for {@code grammar}, following helpers and customizers up to {@code maxNesting} deep.
+     *
+     * @param maxNesting how deep into helpers and customizers to follow; {@link #MAX_NESTING} unless testing the bound
+     */
     public Tracer(Grammar<S, E> grammar, Vocabulary vocabulary, CodeIndex index, Summaries summaries, int maxNesting) {
         this.grammar = grammar;
         this.vocabulary = vocabulary;
@@ -225,6 +230,7 @@ public final class Tracer<S extends Enum<S>, E extends Effect> {
         return grammar;
     }
 
+    /** The grammar's trace of {@code method}'s calls, from its own code; empty where it has no code. */
     public Trace<S, E> trace(MethodRef method) {
         List<Trace.Step<S, E>> steps = new ArrayList<>();
         Path path = new Path(method);

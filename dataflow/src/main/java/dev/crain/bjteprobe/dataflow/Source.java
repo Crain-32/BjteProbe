@@ -24,6 +24,7 @@ public sealed interface Source extends Comparable<Source> {
         return byText != 0 ? byText : toString().compareTo(other.toString());
     }
 
+    /** The method's parameter {@code index} (from 0, not counting {@code this}), named where the class file says. */
     record Param(int index, Optional<String> name) implements Source {
         @Override
         public String render() {
@@ -31,6 +32,7 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
+    /** The method's receiver, {@code this}. */
     record This() implements Source {
         @Override
         public String render() {
@@ -38,6 +40,7 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
+    /** A static field's value. */
     record Static(FieldRef field) implements Source {
         @Override
         public String render() {
@@ -61,6 +64,7 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
+    /** An object or array allocated at {@code site} ({@code type} is {@code Object} for an array). */
     record Alloc(TypeName type, Site site) implements Source {
         @Override
         public String render() {
@@ -68,6 +72,7 @@ public sealed interface Source extends Comparable<Source> {
         }
     }
 
+    /** An exception caught by the handler at {@code site}. */
     record Caught(Site site) implements Source {
         @Override
         public String render() {

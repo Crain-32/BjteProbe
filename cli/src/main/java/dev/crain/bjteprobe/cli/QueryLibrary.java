@@ -27,6 +27,7 @@ public final class QueryLibrary implements Library {
     private final Path queryDirectory;
     private final List<Path> paths;
 
+    /** Imports resolved from {@code queryDirectory}, then each of {@code paths}. */
     public QueryLibrary(Path queryDirectory, List<Path> paths) {
         this.queryDirectory = queryDirectory;
         this.paths = List.copyOf(paths);
@@ -47,7 +48,8 @@ public final class QueryLibrary implements Library {
 
     /**
      * The file an import of {@code file} names when the file with id {@code importer} writes it (empty for the query
-     * itself): the first that exists in the importer's directory, then each {@code --path}. Absolute and normalised.
+     * itself): the first that exists in the importer's directory, then each {@code --path}. Absolute, and normalised
+     * where that names the same file.
      */
     public Optional<Path> resolve(String file, Optional<String> importer) {
         List<Path> directories = new ArrayList<>();

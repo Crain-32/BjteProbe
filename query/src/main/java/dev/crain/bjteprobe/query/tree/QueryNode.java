@@ -55,6 +55,7 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
         }
     }
 
+    /** {@code exists from ... where ...}, with its own {@code assuming}: a {@code Bool} answer. */
     record Exists(From from, List<Assume> assuming) implements Comprehension {
         public Exists {
             assuming = List.copyOf(assuming);
@@ -199,6 +200,7 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     record Binding(String name, Source source) implements Node {
     }
 
+    /** What a binding ranges over: a relation, a call, a subquery, a navigation or a spread. */
     sealed interface Source extends Node permits Relation, Invoke, Subquery, Navigate, Expr.Spread {
     }
 
@@ -210,8 +212,8 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     }
 
     /**
-     * The methods a flow starts or ends at: a method reference ({@code A#x(..)}), a definition call returning
-     * methods, or a subquery selecting them.
+     * What a flow starts at, passes through or ends at: a method reference ({@code A#x(..)}), a definition call
+     * returning methods (or parameters, or call sites), or a subquery selecting them.
      */
     sealed interface Endpoint extends Node permits Expr.MethodRef, Invoke, Subquery {
     }
@@ -227,6 +229,7 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
         }
     }
 
+    /** {@code (from ... select x)}: a query in parentheses, whose rows a binding or a flow's endpoint reads. */
     record Subquery(QueryNode query) implements Source, Endpoint {
     }
 
@@ -234,6 +237,7 @@ public sealed interface QueryNode extends Node permits QueryNode.Comprehension, 
     sealed interface Assume extends Node permits AssumeCall, ConfigClosed {
     }
 
+    /** {@code name(args)}: {@code profiles("prod")}, {@code version("spring-boot", "3.2.0")}. */
     record AssumeCall(String name, List<Expr> args) implements Assume {
         public AssumeCall {
             args = List.copyOf(args);

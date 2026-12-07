@@ -31,7 +31,8 @@ import java.util.function.Function;
 public final class Parser {
     /**
      * Words that can never be a name. {@code config}, {@code closed}, {@code source}, {@code sink}, {@code param},
-     * {@code groupedBy} and {@code orderedBy} only mean something in place.
+     * {@code return}, {@code through}, {@code as}, {@code groupedBy}, {@code orderedBy}, {@code then} and
+     * {@code assumptions} only mean something in place.
      */
     static final Set<String> RESERVED = Set.of("import", "def", "with", "from", "where", "select", "exists", "flow", "assuming",
             "and", "or", "not", "has", "in", "true", "false");

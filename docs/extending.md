@@ -328,7 +328,7 @@ $ ./gradlew :spring:test --tests 'dev.crain.bjteprobe.spring.flow.LiveCodeContri
 
 ### 8. Using it in a query
 
-On the Boot 4.2 fixture's `ignores` source set (make its `.classpath` file with the recipe from [Running the examples](writing-queries.md#running-the-examples), `s=ignores`; it is written to `build/boot-4.2-ignores.classpath`), `Target#run()` calls `port.go()` on a field set by hand-made objects.
+On the Boot 4.2 fixture's `ignores` source set (make its `.classpath` file with the recipe from [Running the examples](writing-queries.md#running-the-examples), `s=ignores` and the file named `build/boot-4.2-ignores.classpath`), `Target#run()` calls `port.go()` on a field set by hand-made objects.
 Under `with domain spring, ignoreDeadCode`, the ports made only in dead code drop, and `JsonComponentPort`, made only in a `@JacksonComponent`'s nested serializer that Jackson's rule makes live, stays:
 
 ```console
@@ -339,6 +339,7 @@ where m == fixture.ignores.domains.Target#run()
 select targets(c)
 -- 1 row, complete, under ignoreDeadCode, scope App: targets(c)
 [fixture.ignores.domains.BeanPort#go(), fixture.ignores.domains.ConfigImportPort#go(), fixture.ignores.domains.FormSetterPort#go(), fixture.ignores.domains.JsonComponentPort#go(), fixture.ignores.domains.JsonCreatorPort#go(), …]
+    …
     because Target.port is assigned a new JsonComponentPort in fixture.ignores.domains.Makes#jsonComponent(), which makes a Target itself, with new: an object made with new, not a bean, so never proxied @ f.i.d.Target#run:15
     …
 ```
@@ -349,6 +350,8 @@ select targets(c)
 $ echo 'with domain jackson, ignoreDeadCode { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }' \
     | bprobe --sources build/boot-4.2-ignores.classpath
 <stdin>:1:119: error UNKNOWN_FUNCTION: There is no function or definition named targets here: targets is in domain spring (spring.dataflow): add 'with domain spring'
+  with domain jackson, ignoreDeadCode { from method m, m.calls c where m == fixture.ignores.domains.Target#run() select targets(c) }
+                                                                                                                        ^^^^^^^^^^
 ```
 
 ## Where Spring knowledge belongs

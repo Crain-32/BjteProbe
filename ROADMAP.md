@@ -23,7 +23,6 @@ Prerequisites in the engine: its JDK method models treat `Stream.collect` as pro
 
 Where a field of a request or response body comes from, and where it goes:
 
-- `flow` with a `route`: the calls between a value's origin and where it lands, not only that it gets there;
 - sanitisers: a value that passes through one counts as clean for a sink;
 - in the `jackson` domain, Jackson's property model per version (Jackson 2 and 3), so JSON property names map to fields and accessors;
 - in the engine's dataflow, access-path summaries, generic binding, and models of collections and reactive types.

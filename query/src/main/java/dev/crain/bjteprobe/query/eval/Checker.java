@@ -59,7 +59,7 @@ import java.util.stream.Collectors;
  * Resolves and types a document against a schema, before anything runs. It reports every problem it can find,
  * standing in {@link Plan.Invalid} for what failed so that one mistake isn't reported again downstream.
  *
- * <p>Definitions are visible to the statements after them. Recursion is not supported yet: a definition can't
+ * <p>Definitions are visible to the statements after them. Recursion is not supported: a definition can't
  * call itself or a later one.
  *
  * <p>Names resolve from the built-ins and the domains in scope, which {@code with domain} blocks bring in around a

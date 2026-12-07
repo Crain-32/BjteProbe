@@ -36,7 +36,8 @@ public interface Hierarchy {
      * one, or beside a package-private one of another package, is passed over.
      * Where the scan can't resolve the call (its class is missing), the first method that isn't private or static is
      * taken, as for a public method.
-     * Empty if what runs is abstract, or a type the selection needs is missing.
+     * Empty if what runs is abstract, several default methods are equally specific, or a type the selection needs is
+     * missing.
      */
     Optional<MethodInfo> dispatch(TypeName runtimeType, MethodRef named);
 

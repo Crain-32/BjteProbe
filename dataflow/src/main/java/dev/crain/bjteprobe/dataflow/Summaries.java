@@ -40,8 +40,10 @@ import java.util.function.Predicate;
  * summary changes. After {@link #WIDEN_AFTER} rounds a call inside the cycle answers with what the callee's summary
  * returns made {@link Val.Opaque}, keeping its sources, so the values stop growing; a cycle that still hasn't settled
  * after {@link #MAX_ROUNDS} rounds leaves the calls inside it unanswered ({@link Gap}s), with a {@code SUMMARY_CYCLE}
- * diagnostic. A summary is then the same whichever method was asked first, and there is no depth bound: how long a
- * statement may take is its {@code timeout}'s to say.
+ * diagnostic. A summary is then the same whichever method was asked first. A chain of calls of any length is read
+ * through: {@link #MAX_NESTING} bounds only how many summaries are computed one inside another on the stack, and a
+ * recursion cycle longer than that leaves its calls past the bound unanswered, with a {@code SUMMARY_DEPTH}
+ * diagnostic. How long a statement may take is its {@code timeout}'s to say.
  *
  * <p><b>The cache.</b> A summary is kept under a {@link Key} (the method and a {@link Context}) once its cycle is
  * solved, and reused everywhere.
@@ -334,7 +336,10 @@ public final class Summaries implements Calls, MethodModel.Context {
         }
     }
 
-    /** Diagnostics from every summary computed so far (SUMMARY_CYCLE), in the order they arose. */
+    /**
+     * Diagnostics from every summary computed so far ({@code SUMMARY_CYCLE}, {@code SUMMARY_DEPTH}), in the order they
+     * arose.
+     */
     public List<Diagnostic> diagnostics() {
         return List.copyOf(diagnostics);
     }

@@ -30,9 +30,11 @@ public final class FunctionDef {
     private final List<CoarseKey<Object>> keys;
     private final List<Applicability.InRange> covers;
 
+    /** A parameter: its name, as messages and the Java DSL write it, and its type. */
     public record ParamDef(String name, QType<?> type) {
     }
 
+    /** The function's body: its value for {@code args}, each read at the matching {@code origins} entry. */
     @FunctionalInterface
     public interface Impl {
         Fact<?> apply(List<Object> args, List<Location> origins, FunctionContext context);

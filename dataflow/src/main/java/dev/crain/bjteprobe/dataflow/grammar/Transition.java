@@ -21,6 +21,7 @@ import java.util.function.Function;
  */
 public record Transition<S extends Enum<S>, E extends Effect>(Optional<S> from, Symbol.MethodSym method, S to, Scope scope,
         Optional<Function<Call, ? extends E>> effect, OptionalInt customize) {
+    /** Where a transition puts the call's result, as the list above says. */
     public enum Scope { OPEN, STAY, CLOSE, END }
 
     public Transition {
