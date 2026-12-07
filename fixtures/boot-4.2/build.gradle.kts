@@ -33,6 +33,14 @@ fixture {
     // A call chain of 1000 methods, longer than summaries nest on one Java stack, beside one of 3 (fixture.deep): its own
     // scan, read by DeepChainFlowTest and the executable's test only. Chain.java is generated (ChainSourcesTask).
     sourceSet("deep", release = 21, standalone = true)
+    // Method security under @EnableMethodSecurity (fixture.methodadvice): its own scan, read by ProxiesTest only, so the
+    // main application's answers don't move.
+    sourceSet("methodadvice", release = 21, standalone = true)
+    // Security chains built without HttpSecurity, and what chains do with requests no rule matches (fixture.chains): its own
+    // scan, read by EndpointQueriesTest, so the main application's answers don't move.
+    sourceSet("chains", release = 21, standalone = true)
+    // Security beans whose conditions are off (fixture.conditionaldefaults): its own scan, read by SecurityDefaultsTest.
+    sourceSet("conditionaldefaults", release = 21, standalone = true)
 }
 
 dependencies {
@@ -79,6 +87,14 @@ dependencies {
     // The deep application (fixture.deep): MVC, Spring Data Commons for Repository.
     "deepImplementation"("org.springframework.boot:spring-boot-starter-webmvc")
     "deepImplementation"("org.springframework.data:spring-data-commons")
+    // The method security application (fixture.methodadvice): Security only.
+    "methodadviceImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The chains application (fixture.chains): MVC and Security only.
+    "chainsImplementation"("org.springframework.boot:spring-boot-starter-webmvc")
+    "chainsImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The conditional defaults application (fixture.conditionaldefaults): MVC and Security only.
+    "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-webmvc")
+    "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-security")
 }
 
 // fixture.deep's Chain: 1000 calls one inside another, generated rather than written out.

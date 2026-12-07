@@ -504,7 +504,7 @@ The last column is TRUE when that rule decides every request of the endpoint; an
 The controller's third endpoint, `GET /status`, has no row: `ignoring()` takes it.
 Conditions go first in the `where` clause where they are cheap and drop most rows; `and` stops at its first FALSE.
 
-The file has the other endpoint questions as ready-made statements: endpoints `ignoring()` reaches, endpoints no chain handles, endpoints only `permitAll` reaches, and rules no endpoint reaches.
+The file has the other endpoint questions as ready-made statements: endpoints `ignoring()` reaches, endpoints no chain handles, endpoints open to anonymous requests (every deciding rule `permitAll`, and requests no rule matches let through, which `unmatchedRequest` decides by version), and rules no endpoint reaches.
 Where a request can't be settled, the answer says why.
 An endpoint whose path has a placeholder the files don't fix:
 

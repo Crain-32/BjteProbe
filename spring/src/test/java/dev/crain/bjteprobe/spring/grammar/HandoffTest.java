@@ -88,7 +88,8 @@ class HandoffTest {
             List<String> handed = trace.diagnostics().stream().filter(diagnostic -> diagnostic.code().equals("TRACE_HANDED")
                             && !diagnostic.at().render().startsWith("fixture.handoff.held.")
                             && !diagnostic.at().render().startsWith("fixture.handoff.escapes.")
-                            && !diagnostic.at().render().startsWith("fixture.handoff.shapes."))
+                            && !diagnostic.at().render().startsWith("fixture.handoff.shapes.")
+                            && !diagnostic.at().render().startsWith("fixture.handoff.fielded."))
                     .map(Diagnostic::message).sorted().toList();
             List<String> wanted = new java.util.ArrayList<>(List.of(
                     "httpSecurity: HTTP.customize(p0(http)) hands a value of the chain to fixture.handoff.ChainCustomizer#customize, which the tracer "
@@ -163,5 +164,23 @@ class HandoffTest {
     private static String rows(String rendered) {
         return rendered.lines().filter(line -> line.startsWith("-- ") || line.startsWith("\""))
                 .map(line -> line.startsWith("-- ") ? line.replaceFirst(":.*", "") : line).collect(Collectors.joining("\n"));
+    }
+
+    /**
+     * A chain's rules in a customizer held in a static field: the tracer follows the customizing call into a lambda or
+     * method reference written there, not a field's value, so the chain is handed to the customizer, partial, and
+     * TRACE_HANDED names the customizer and why, not the call (which the tracer does follow).
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void aCustomizerInAStaticFieldIsNamed(Fixture fixture) {
+        try (FixtureScan scan = FixtureScan.of(fixture, "handoff")) {
+            List<String> handed = scan.relation(GrammarFacts.TRACE).diagnostics().stream()
+                    .filter(diagnostic -> diagnostic.code().equals("TRACE_HANDED") && diagnostic.at().render().startsWith("fixture.handoff.fielded."))
+                    .map(Diagnostic::message).distinct().toList();
+            assertThat(handed).containsExactly("httpSecurity: HTTP.authorizeHttpRequests(FieldedRulesConfig.RULES) hands the chain to the customizer it "
+                    + "is given, FieldedRulesConfig.RULES, a static field's value, which the tracer doesn't follow (it follows a lambda or method "
+                    + "reference written there); what the customizer does with the chain is not traced");
+        }
     }
 }

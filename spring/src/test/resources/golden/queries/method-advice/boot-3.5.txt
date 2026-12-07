@@ -1,0 +1,11 @@
+from method m, m.calls c
+where m.owner.simpleName == "Caller" and m.name != "new"
+select m.owner, m.name, c.target, proxied(c), advice(c)
+orderedBy m.owner, m.name
+-- 0 rows, complete, under scope App: m.owner | m.name | c.target | proxied(c) | advice(c)
+
+from method m, m.calls c, advice(c)* a
+where m.owner.simpleName == "Caller" and a.fails
+select m.name, a.annotation, a.attributes, a.method
+orderedBy m.name, a.attributes
+-- 0 rows, complete, under scope App: m.name | a.annotation | a.attributes | a.method

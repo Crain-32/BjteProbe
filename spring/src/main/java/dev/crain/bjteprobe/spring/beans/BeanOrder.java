@@ -125,7 +125,7 @@ public final class BeanOrder {
      * {@link #priorityOrdered} orders. Where it isn't known whether the object is {@code PriorityOrdered}, the order
      * keeps its value, UNKNOWN, saying why.
      */
-    static Fact<Long> order(Bean bean, FactAccess facts) {
+    public static Fact<Long> order(Bean bean, FactAccess facts) {
         Fact<Tri> priority = isPriorityOrdered(bean, facts);
         return switch (priority.value()) {
             case TRUE -> priority.<Long>withValue(null).withTruth(Tri.FALSE);

@@ -12,6 +12,10 @@ import dev.crain.bjteprobe.dataflow.grammar.Effect;
 import dev.crain.bjteprobe.dataflow.grammar.Grammar;
 import dev.crain.bjteprobe.dataflow.grammar.Trace;
 import dev.crain.bjteprobe.dataflow.grammar.Tracer;
+import dev.crain.bjteprobe.dataflow.grammar.Transition;
+import dev.crain.bjteprobe.dataflow.Val;
+import dev.crain.bjteprobe.core.Symbol;
+import java.util.function.Function;
 import dev.crain.bjteprobe.query.schema.Extraction;
 import dev.crain.bjteprobe.query.schema.FactStrategy;
 import dev.crain.bjteprobe.query.schema.Reads;
@@ -135,6 +139,7 @@ public final class GrammarFacts {
                 extraction.rows(MatcherWriters.MATCHER_WRITER).stream().filter(row -> row.truth() != Tri.FALSE).map(Fact::value).toList(),
                 extraction.rows(MatcherWriters.CHAINLESS_CALLBACK).stream().filter(row -> row.truth() == Tri.TRUE).map(Fact::value).toList())
                 : null;
+        Function<Symbol.MethodSym, Set<String>> names = method -> extraction.scan().vocabulary().resolve(method).names();
         for (Trace<S, E> trace : traces) {
             List<TraceStep<E>> rows = TraceStep.rows(extraction.scan(), grammar, trace);
             for (int at = 0; at < rows.size(); at++) {
@@ -177,7 +182,8 @@ public final class GrammarFacts {
                 // Each says why this chain may be missing steps: it is about the chain, so a statement shows it only where it
                 // reads the chain's grammar.
                 for (Trace.Step<S, E> lost : why) {
-                    diagnostics(grammar, lost, readPast == null ? Optional.empty() : Optional.of(unscoped)).forEach(diagnostic -> extraction.diagnose(TRACE, at, diagnostic));
+                    diagnostics(grammar, lost, readPast == null ? Optional.empty() : Optional.of(unscoped), names).forEach(diagnostic -> extraction.diagnose(TRACE, at,
+                            diagnostic));
                 }
                 for (Trace.Step<S, E> writer : unread.getOrDefault(root, List.of())) {
                     extraction.diagnose(TRACE, at, Diagnostic.warning("TRACE_UNREAD_MATCHER", grammar.name() + ": " + writer.state() + "." + writer.method()
@@ -189,11 +195,46 @@ public final class GrammarFacts {
     }
 
     /**
+     * The customizer a handed step's call was given, where the call is one the grammar follows into its customizer
+     * (a transition from the step's state that customizes an argument) and that argument isn't a function the tracer
+     * reads: {@code authorizeHttpRequests(RULES)}, with the customizer in a field.
+     */
+    private static <S extends Enum<S>, E extends Effect> Optional<Val> customizer(Grammar<S, E> grammar, Trace.Step<S, E> lost,
+            Function<Symbol.MethodSym, Set<String>> names) {
+        if (lost.called().isEmpty()) {
+            return Optional.empty();
+        }
+        String called = lost.called().get().name();
+        for (Transition<S, E> transition : grammar.transitions()) {
+            if (transition.from().isEmpty() || !lost.states().contains(transition.from().get()) || transition.customize().isEmpty()) {
+                continue;
+            }
+            int argument = transition.customize().getAsInt();
+            boolean named = names.apply(transition.method()).stream().anyMatch(name -> name.equals(called) || name.startsWith(called + "("));
+            if (named && argument < lost.args().size() && !(lost.args().get(argument) instanceof Val.Fn)) {
+                return Optional.of(lost.args().get(argument));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** What kind of value a customizer the tracer can't follow is, by how the method got it. */
+    private static String kind(Val given) {
+        return switch (given) {
+            case Val.Static ignored -> "a static field's value";
+            case Val.Field ignored -> "a field's value";
+            case Val.Param ignored -> "a parameter";
+            case Val.Call ignored -> "a method's result";
+            default -> "an object";
+        };
+    }
+
+    /**
      * Why {@code lost}'s chain may be missing something: it was cut or dropped, it read past calls the grammar doesn't
      * recognise, or it is given a value the code doesn't fix.
      */
     private static <S extends Enum<S>, E extends Effect> List<Diagnostic> diagnostics(Grammar<S, E> grammar, Trace.Step<S, E> lost,
-            Optional<Optional<String>> scope) {
+            Optional<Optional<String>> scope, Function<Symbol.MethodSym, Set<String>> names) {
         String step = grammar.name() + ": " + lost.state() + "." + lost.method();
         List<Diagnostic> all = new ArrayList<>();
         if (lost.outcome() == Trace.Outcome.HANDED && lost.called().isEmpty() && lost.method().equals(Tracer.THROW)) {
@@ -213,6 +254,13 @@ public final class GrammarFacts {
                     + lost.holder().get().render() + "." + lost.method() + "(" + lost.renderArgs() + ") hands it to "
                     + lost.called().map(called -> called.owner().binaryName() + "#" + called.name()).orElse(lost.method())
                     + ", which the tracer doesn't follow; what it does with the chain is not traced", TraceStep.location(lost.site())));
+        } else if (lost.outcome() == Trace.Outcome.HANDED && customizer(grammar, lost, names).isPresent()) {
+            // The grammar follows the call into its customizer, but the customizer given isn't a lambda or method reference
+            // the tracer can read: the library calls it with the chain, so name it, not the call.
+            Val given = customizer(grammar, lost, names).get();
+            all.add(Diagnostic.warning("TRACE_HANDED", step + "(" + lost.renderArgs() + ") hands the chain to the customizer it is given, "
+                    + given.render() + ", " + kind(given) + ", which the tracer doesn't follow (it follows a lambda or method reference written "
+                    + "there); what the customizer does with the chain is not traced", TraceStep.location(lost.site())));
         } else if (lost.outcome() == Trace.Outcome.HANDED) {
             // A value of the chain given to code the tracer doesn't follow, partial in every kind.
             all.add(Diagnostic.warning("TRACE_HANDED", step + "(" + lost.renderArgs() + ") hands a value of the chain to "

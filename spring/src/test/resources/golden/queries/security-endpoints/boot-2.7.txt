@@ -3891,7 +3891,7 @@ diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:30
 
 from handler h
-where decidedBy(h, true) and not decidedBy(h, false)
+where (decidedBy(h, true) or unmatchedOpen(h, true)) and not decidedBy(h, false) and not unmatchedOpen(h, false)
 select h.method, h.request
 orderedBy h.method
 -- 72 rows, partial: h.method | h.request
@@ -3985,6 +3985,8 @@ fixture.handlers.PlaceholderController#feature() | GET,HEAD <?>/features/<?> (PA
     because ${fixture.feature} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/items/** (PATH_PATTERN, trailing slash) else unmapped /legacy-api/items/** (ANT, legacy **) matches too isn't known @ f.h.PlaceholderController#feature
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether every request GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /secure/** (ANT, legacy **) and GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#feature
+    because ${fixture.feature} isn't known, so whether some request matches both /secure/** (ANT, legacy **) and GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /api/** (ANT, legacy **); GET /v2/** (ANT, legacy **) and GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.feature} isn't known, so whether some request matches both /api/** (ANT, legacy **); GET /v2/** (ANT, legacy **) and GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#feature
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /web/** (ANT, legacy **) and GET,HEAD <?>/features/<?> (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#feature
@@ -4073,6 +4075,7 @@ fixture.handlers.PlaceholderController#items() | GET,HEAD <?>/items (PATH_PATTER
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both <?> (UNKNOWN) and GET,HEAD <?>/items (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/items (PATH_PATTERN, trailing slash) matches, /legacy-api/items/** (PATH_PATTERN, trailing slash) else unmapped /legacy-api/items/** (ANT, legacy **) matches too isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether every request GET,HEAD <?>/items (PATH_PATTERN, trailing slash) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ f.h.PlaceholderController#items
+    because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /secure/** (ANT, legacy **) and GET,HEAD <?>/items (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /api/** (ANT, legacy **); GET /v2/** (ANT, legacy **) and GET,HEAD <?>/items (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /web/** (ANT, legacy **) and GET,HEAD <?>/items (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#items
     because ${fixture.handlers.base:/ph} isn't known, so whether some request matches both /dispatch/admin/** (ANT, legacy **) and GET,HEAD <?>/items (PATH_PATTERN, trailing slash) isn't known @ f.h.PlaceholderController#items
@@ -4207,6 +4210,8 @@ fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servl
     because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/items/** (PATH_PATTERN, trailing slash) else unmapped /legacy-api/items/** (ANT, legacy **) matches too isn't known @ -
     because path("/internal/**").negate() may narrow the HTTP methods, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ -
     because path("/internal/**").negate() isn't known, so whether every request DELETE? /<?> (PATH_PATTERN, trailing slash) matches, /legacy-api/v[0-9]+/.* (REGEX) matches too isn't known @ -
+    because path("/internal/**").negate() may narrow the HTTP methods, so whether some request matches both /secure/** (ANT, legacy **) and DELETE? /<?> (PATH_PATTERN, trailing slash) isn't known @ -
+    because path("/internal/**").negate() isn't known, so whether some request matches both /secure/** (ANT, legacy **) and DELETE? /<?> (PATH_PATTERN, trailing slash) isn't known @ -
     because path("/internal/**").negate() may narrow the HTTP methods, so whether some request matches both /api/** (ANT, legacy **); GET /v2/** (ANT, legacy **) and DELETE? /<?> (PATH_PATTERN, trailing slash) isn't known @ -
     because path("/internal/**").negate() isn't known, so whether some request matches both /api/** (ANT, legacy **); GET /v2/** (ANT, legacy **) and DELETE? /<?> (PATH_PATTERN, trailing slash) isn't known @ -
     because path("/internal/**").negate() may narrow the HTTP methods, so whether some request matches both /web/** (ANT, legacy **) and DELETE? /<?> (PATH_PATTERN, trailing slash) isn't known @ -
@@ -4265,6 +4270,7 @@ diagnostic INFO STOPPED_AT_MATCH: decidedBy's exists stopped at its first TRUE r
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: ruleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: serverHttpSecurity: SPEC.and reads past hsts, includeSubdomains, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.r.ReactiveSecurityConfig#webChain:65
 diagnostic INFO TRACE_READ_PAST: serverHttpSecurity: SPEC.disable reads past frameOptions, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.r.ReactiveSecurityConfig#webChain:65
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:22

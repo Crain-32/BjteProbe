@@ -1,0 +1,62 @@
+from method m, m.calls c
+where m.owner.simpleName == "Caller" and m.name != "new"
+select m.owner, m.name, c.target, proxied(c), advice(c)
+orderedBy m.owner, m.name
+-- 8 rows, complete, under scope App: m.owner | m.name | c.target | proxied(c) | advice(c)
+fixture.methodadvice.Caller | "inheritedUnderMarkedClass" | fixture.methodadvice.MarkedOperations#status() | TRUE | []
+    because bean markedOperations (MarkedOperations) is proxied (@PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ f.m.Caller#inheritedUnderMarkedClass:53
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+fixture.methodadvice.Caller | "inheritedUnderPreAuthorize" | fixture.methodadvice.AdminOperations#status() | TRUE | []
+    because bean adminOperations (AdminOperations) is proxied (@PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ f.m.Caller#inheritedUnderPreAuthorize:37
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+fixture.methodadvice.Caller | "inheritedUnderSecured" | fixture.methodadvice.SecuredOperations#status() | TRUE | []
+    because bean securedOperations (SecuredOperations) is proxied (@Secured [ROLE_ADMIN] on its methods), a CGLIB proxy @ f.m.Caller#inheritedUnderSecured:45
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+fixture.methodadvice.Caller | "interfaceAndImplementation" | fixture.methodadvice.LedgerService#post() | TRUE | [@PreAuthorize hasRole('OTHER')]
+    because bean ledgerService (LedgerService) is proxied (@PreAuthorize hasRole('OTHER') on its methods), a CGLIB proxy @ f.m.Caller#interfaceAndImplementation:33
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+fixture.methodadvice.Caller | "interfaceAndSuperclass" | fixture.methodadvice.ReportService#export() | TRUE | [@PreAuthorize hasRole('OTHER'), @PreAuthorize hasRole('ADMIN')]  [UNKNOWN]
+    because bean reportService (ReportService) is proxied (@PreAuthorize hasRole('OTHER'), @PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ f.m.Caller#interfaceAndSuperclass:29
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+    because Security throws AnnotationConfigurationException on every call of fixture.methodadvice.ReportService#export(): it finds 2 @PreAuthorize on fixture.methodadvice.ReportService#export() (hasRole('OTHER') on ReportBase#export, hasRole('ADMIN') on ReportApi#export) where it allows one (FAIL_CLOSEST) @ f.m.ReportService#export
+fixture.methodadvice.Caller | "ownUnderPreAuthorize" | fixture.methodadvice.AdminOperations#restart() | TRUE | [@PreAuthorize hasRole('ADMIN')]
+    because bean adminOperations (AdminOperations) is proxied (@PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ f.m.Caller#ownUnderPreAuthorize:41
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+fixture.methodadvice.Caller | "ownUnderSecured" | fixture.methodadvice.SecuredOperations#rotate() | TRUE | [@Secured [ROLE_ADMIN]]
+    because bean securedOperations (SecuredOperations) is proxied (@Secured [ROLE_ADMIN] on its methods), a CGLIB proxy @ f.m.Caller#ownUnderSecured:49
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+fixture.methodadvice.Caller | "twoComposed" | fixture.methodadvice.MetaService#meta() | TRUE | [@PreAuthorize hasRole('ADMIN'), @PreAuthorize hasRole('OTHER')]  [UNKNOWN]
+    because bean metaService (MetaService) is proxied (@PreAuthorize hasRole('ADMIN'), @PreAuthorize hasRole('OTHER') on its methods), a CGLIB proxy @ f.m.Caller#twoComposed:25
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+    because Security throws AnnotationConfigurationException on every call of fixture.methodadvice.MetaService#meta(): it finds 2 @PreAuthorize on fixture.methodadvice.MetaService#meta() (hasRole('ADMIN') on MetaService#meta through @IsAdmin, hasRole('OTHER') on MetaService#meta through @IsOther) where it allows one (FAIL_CLOSEST) @ f.m.MetaService#meta
+
+from method m, m.calls c, advice(c)* a
+where m.owner.simpleName == "Caller" and a.fails
+select m.name, a.annotation, a.attributes, a.method
+orderedBy m.name, a.attributes
+-- 4 rows, complete, under scope App: m.name | a.annotation | a.attributes | a.method
+"interfaceAndSuperclass" | org.springframework.security.access.prepost.PreAuthorize | "hasRole('ADMIN')" | fixture.methodadvice.ReportService#export()  [UNKNOWN]
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+    because Security throws AnnotationConfigurationException on every call of fixture.methodadvice.ReportService#export(): it finds 2 @PreAuthorize on fixture.methodadvice.ReportService#export() (hasRole('OTHER') on ReportBase#export, hasRole('ADMIN') on ReportApi#export) where it allows one (FAIL_CLOSEST) @ f.m.ReportService#export
+    because bean reportService (ReportService) is proxied (@PreAuthorize hasRole('OTHER'), @PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ f.m.Caller#interfaceAndSuperclass:29
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+"interfaceAndSuperclass" | org.springframework.security.access.prepost.PreAuthorize | "hasRole('OTHER')" | fixture.methodadvice.ReportService#export()  [UNKNOWN]
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+    because Security throws AnnotationConfigurationException on every call of fixture.methodadvice.ReportService#export(): it finds 2 @PreAuthorize on fixture.methodadvice.ReportService#export() (hasRole('OTHER') on ReportBase#export, hasRole('ADMIN') on ReportApi#export) where it allows one (FAIL_CLOSEST) @ f.m.ReportService#export
+    because bean reportService (ReportService) is proxied (@PreAuthorize hasRole('OTHER'), @PreAuthorize hasRole('ADMIN') on its methods), a CGLIB proxy @ f.m.Caller#interfaceAndSuperclass:29
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+"twoComposed" | org.springframework.security.access.prepost.PreAuthorize | "hasRole('ADMIN')" | fixture.methodadvice.MetaService#meta()  [UNKNOWN]
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+    because Security throws AnnotationConfigurationException on every call of fixture.methodadvice.MetaService#meta(): it finds 2 @PreAuthorize on fixture.methodadvice.MetaService#meta() (hasRole('ADMIN') on MetaService#meta through @IsAdmin, hasRole('OTHER') on MetaService#meta through @IsOther) where it allows one (FAIL_CLOSEST) @ f.m.MetaService#meta
+    because bean metaService (MetaService) is proxied (@PreAuthorize hasRole('ADMIN'), @PreAuthorize hasRole('OTHER') on its methods), a CGLIB proxy @ f.m.Caller#twoComposed:25
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new
+"twoComposed" | org.springframework.security.access.prepost.PreAuthorize | "hasRole('OTHER')" | fixture.methodadvice.MetaService#meta()  [UNKNOWN]
+    because @EnableMethodSecurity on MethodAdviceConfig: AuthorizationInterceptorsOrder (6.3, plus @EnableMethodSecurity's offset) @ o.s.s.a.m.AuthorizationInterceptorsOrder#<clinit>
+    because Security throws AnnotationConfigurationException on every call of fixture.methodadvice.MetaService#meta(): it finds 2 @PreAuthorize on fixture.methodadvice.MetaService#meta() (hasRole('ADMIN') on MetaService#meta through @IsAdmin, hasRole('OTHER') on MetaService#meta through @IsOther) where it allows one (FAIL_CLOSEST) @ f.m.MetaService#meta
+    because bean metaService (MetaService) is proxied (@PreAuthorize hasRole('ADMIN'), @PreAuthorize hasRole('OTHER') on its methods), a CGLIB proxy @ f.m.Caller#twoComposed:25
+    because AopAutoConfiguration's ClassProxyingConfiguration (or CglibAutoProxyConfiguration with AspectJ) matches when spring.aop.proxy-target-class is true or missing, and forces the auto-proxy creator to proxy classes (Boot 2.7.18, 3.5.16, 4.2.0) @ o.s.b.a.a.AopAutoConfiguration$ClassProxyingConfiguration#new

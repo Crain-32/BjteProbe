@@ -1,0 +1,37 @@
+fixture.conditionaldefaults.ConditionalDefaultsApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.conditionaldefaults.ConditionalDefaultsApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.conditionaldefaults.ConditionalDefaultsApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.conditionaldefaults.ConditionalSecurityConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.conditionaldefaults.ConditionalSecurityConfig#chain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeRequests()Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry; on v1()
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry#anyRequest()Ljava/lang/Object; on v2()
+    v4 = (org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer$AuthorizedUrl) v3
+    v5 = virtual org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry; on v4()
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v7 = (org.springframework.security.web.SecurityFilterChain) v6
+    return v7
+
+fixture.conditionaldefaults.ConditionalSecurityConfig#gad()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+  params
+  b0:
+    v0 = "MY_"
+    v1 = new org.springframework.security.config.core.GrantedAuthorityDefaults(Ljava/lang/String;)V(v0)
+    return v1
+

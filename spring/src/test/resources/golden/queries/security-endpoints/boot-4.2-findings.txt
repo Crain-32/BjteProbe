@@ -88,7 +88,7 @@ diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h
-where decidedBy(h, true) and not decidedBy(h, false)
+where (decidedBy(h, true) or unmatchedOpen(h, true)) and not decidedBy(h, false) and not unmatchedOpen(h, false)
 select h.method, h.request
 orderedBy h.method
 -- 0 rows, complete: h.method | h.request
@@ -97,7 +97,9 @@ diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: ruleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace m, trace r
 where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (m.kind == "Match" or m.kind == "AnyRequest") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.root == m.root and r.matcher == m.index and (r.kind == "Access" or r.kind == "Not") and enabled(b) and not someHandlerMeets(c, b, m, m.request)

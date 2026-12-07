@@ -1,0 +1,19 @@
+fixture.conditionaldefaults.ConditionalDefaultsApplication#<init>()V
+  call L8 this.Object#<init>()
+
+fixture.conditionaldefaults.ConditionalDefaultsApplication#main([Ljava/lang/String;)V
+  call L10 SpringApplication#run(ConditionalDefaultsApplication.class, p0(args))
+
+fixture.conditionaldefaults.ConditionalSecurityConfig#<init>()V
+  call L12 this.Object#<init>()
+
+fixture.conditionaldefaults.ConditionalSecurityConfig#chain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L16 p0(http).HttpSecurity#authorizeRequests()
+  call L16 p0(http).HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#anyRequest()
+  call L16 p0(http).HttpSecurity#authorizeRequests().ExpressionInterceptUrlRegistry#anyRequest().AuthorizedUrl#permitAll()
+  call L17 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.conditionaldefaults.ConditionalSecurityConfig#gad()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+  returns new GrantedAuthorityDefaults("MY_")
+
