@@ -36,6 +36,21 @@ exists inReach("ReachController") m, inReach("Gateway") call
 where m.name == "local" and call.name == "call" and reaches(m, call)
 -- FALSE, complete, under scope App
 
+from method m, m.overridden o
+where startsWith(m.owner.package, "fixture.reach.access")
+select m, o
+-- 0 rows, complete, under scope App: m | o
+
+from accessRuns() m, inAccess("Stamp") s
+where m.owner.simpleName == "Poster" and (s.name == "ledger" or s.name == "auditedLedger") or m.owner.simpleName == "TariffDesk" and (s.name == "tariff" or s.name == "foreignTariff") or m.owner.simpleName == "FeeDesk" and (s.name == "fee" or s.name == "localFee") or m.owner.simpleName == "TollDesk" and (s.name == "toll" or s.name == "openToll" or s.name == "cityToll")
+select m, s, reaches(m, s)
+-- 0 rows, complete, under scope App: m | s | reaches(m, s)
+
+from method m, m.callers k
+where startsWith(m.owner.package, "fixture.reach.access") and (m.name == "post" or m.name == "rate" or m.name == "charge" or m.name == "levy")
+select m, k
+-- 0 rows, complete, under scope App: m | k
+
 from handler h
 where h.type.package == "fixture.reach"
 select h.method, reaches(h.method, RestTemplate#getForObject(..)), reaches(h.method, RestClient#get(..))
@@ -71,3 +86,17 @@ from method m, m.calls c
 where m.owner.package == "fixture.reach.shown" and m.name == "copied"
 select c
 -- 0 rows, complete, under scope App: c
+
+from accessRuns() m, m.calls c
+select m, c.target, targets(c)
+-- 0 rows, complete, under scope App: m | c.target | targets(c)
+
+from accessRuns() m, inAccess("Stamp") s
+where m.owner.simpleName == "Poster" and (s.name == "ledger" or s.name == "auditedLedger") or m.owner.simpleName == "TariffDesk" and (s.name == "tariff" or s.name == "foreignTariff") or m.owner.simpleName == "FeeDesk" and (s.name == "fee" or s.name == "localFee") or m.owner.simpleName == "TollDesk" and (s.name == "toll" or s.name == "openToll" or s.name == "cityToll")
+select m, s, reaches(m, s)
+-- 0 rows, complete, under scope App: m | s | reaches(m, s)
+
+from method m, m.callers k
+where startsWith(m.owner.package, "fixture.reach.access") and (m.name == "post" or m.name == "rate" or m.name == "charge" or m.name == "levy")
+select m, k
+-- 0 rows, complete, under scope App: m | k

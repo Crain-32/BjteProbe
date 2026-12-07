@@ -12,6 +12,7 @@ import dev.crain.bjteprobe.code.ir.Expr;
 import dev.crain.bjteprobe.code.ir.FieldRef;
 import dev.crain.bjteprobe.core.Diagnostic;
 import dev.crain.bjteprobe.core.Location;
+import dev.crain.bjteprobe.core.Tri;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -833,7 +834,7 @@ public final class Summaries implements Calls, MethodModel.Context {
             boolean unmodelled = false;
             for (TypeName type : classes.get()) {
                 Optional<MethodRef> runs = type == JDK || type == LAMBDA ? Optional.empty()
-                        : index.hierarchy().dispatch(type, invocation.method().key()).filter(MethodInfo::hasCode).map(MethodInfo::ref).filter(summarize);
+                        : index.hierarchy().dispatch(type, invocation.method()).filter(MethodInfo::hasCode).map(MethodInfo::ref).filter(summarize);
                 if (runs.isPresent()) {
                     if (!overrides.contains(runs.get())) {
                         overrides.add(runs.get());
@@ -935,7 +936,7 @@ public final class Summaries implements Calls, MethodModel.Context {
             if (type.get().isInterface() || type.get().is(java.lang.reflect.AccessFlag.ABSTRACT)) {
                 continue;
             }
-            Optional<MethodRef> runs = index.hierarchy().dispatch(candidate, method.key()).filter(MethodInfo::hasCode).map(MethodInfo::ref);
+            Optional<MethodRef> runs = index.hierarchy().dispatch(candidate, method).filter(MethodInfo::hasCode).map(MethodInfo::ref);
             if (runs.isPresent() && summarize.test(runs.get())) {
                 found.add(runs.get());
             } else {
@@ -978,7 +979,8 @@ public final class Summaries implements Calls, MethodModel.Context {
                 if (declared.isStatic() || declared.is(java.lang.reflect.AccessFlag.PRIVATE) || declared.ref().name().startsWith("<")) {
                     continue;
                 }
-                if (library.stream().anyMatch(supertype -> supertype.method(declared.ref().key()).isPresent())) {
+                if (library.stream().flatMap(supertype -> supertype.method(declared.ref().key()).stream())
+                        .anyMatch(inherited -> index.hierarchy().overrides(declared, inherited) != Tri.FALSE)) {
                     found.add(declared.ref().key());
                 }
             }

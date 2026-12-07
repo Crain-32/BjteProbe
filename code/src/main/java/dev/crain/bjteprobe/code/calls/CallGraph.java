@@ -246,7 +246,7 @@ public final class CallGraph implements Reachability.Graph {
             if (info.get().isInterface() || info.get().is(AccessFlag.ABSTRACT)) {
                 continue;
             }
-            Optional<MethodInfo> runs = index.hierarchy().dispatch(type, named.key());
+            Optional<MethodInfo> runs = index.hierarchy().dispatch(type, named);
             if (runs.isEmpty()) {
                 if (index.origin(type) == Origin.APPLICATION && !index.hierarchy().supertypes(type).stream().allMatch(each -> index.type(each).isPresent())) {
                     open.add(new Evidence("a supertype of " + type.binaryName() + " can't be read, so what " + Calls.render(named)
@@ -305,7 +305,7 @@ public final class CallGraph implements Reachability.Graph {
     private List<MethodRef> overrides(MethodRef method) {
         Set<MethodRef> found = new TreeSet<>();
         for (TypeName subtype : index.hierarchy().applicationSubtypes(method.owner())) {
-            index.hierarchy().dispatch(subtype, method.key()).filter(MethodInfo::hasCode).map(MethodInfo::ref)
+            index.hierarchy().dispatch(subtype, method).filter(MethodInfo::hasCode).map(MethodInfo::ref)
                     .filter(ref -> !ref.equals(method) && index.origin(ref.owner()) == Origin.APPLICATION).ifPresent(found::add);
         }
         return List.copyOf(found);
@@ -358,7 +358,7 @@ public final class CallGraph implements Reachability.Graph {
                 if (index.origin(type) != Origin.APPLICATION) {
                     continue;
                 }
-                Optional<MethodInfo> runs = index.hierarchy().dispatch(type, method.key());
+                Optional<MethodInfo> runs = index.hierarchy().dispatch(type, method);
                 if (runs.isEmpty() || index.origin(runs.get().ref().owner()) == Origin.APPLICATION) {
                     continue;
                 }
@@ -424,7 +424,7 @@ public final class CallGraph implements Reachability.Graph {
             Set<MethodRef> found = new TreeSet<>();
             for (TypeName subtype : index.hierarchy().applicationSubtypes(key)) {
                 for (MethodKey method : keys) {
-                    index.hierarchy().dispatch(subtype, method).filter(MethodInfo::hasCode).map(MethodInfo::ref)
+                    index.hierarchy().dispatch(subtype, new MethodRef(key, method)).filter(MethodInfo::hasCode).map(MethodInfo::ref)
                             .filter(ref -> index.origin(ref.owner()) == Origin.APPLICATION).ifPresent(found::add);
                 }
             }
@@ -444,7 +444,8 @@ public final class CallGraph implements Reachability.Graph {
                 if (declared.isStatic() || declared.is(AccessFlag.PRIVATE) || declared.name().startsWith("<") || !declared.hasCode()) {
                     continue;
                 }
-                if (library.stream().anyMatch(supertype -> supertype.method(declared.key()).isPresent())) {
+                if (library.stream().flatMap(supertype -> supertype.method(declared.key()).stream())
+                        .anyMatch(inherited -> index.hierarchy().overrides(declared, inherited) != Tri.FALSE)) {
                     found.add(declared.ref());
                 }
             }

@@ -229,6 +229,7 @@ The answer for a chain doesn't change; a cycle longer than such a lowered bound 
 An overflow anywhere else in a statement ends only that statement, partial, with the warning `STACK_OVERFLOW`.
 
 Call resolution starts from class hierarchy analysis (`ChaResolver`): static, special and constructor calls run what they name; a virtual call on an object allocated in view runs that class's method; any other runs the implementations the receiver's type and its application subtypes provide, up to a limit.
+Which method a class runs for a call is `Hierarchy.dispatch`, the JVM's selection (JVMS 5.4.6) over `Hierarchy.overrides` (JVMS 5.4.5); every dispatch in the engine and the domains, and `m.overridden`, goes through those two.
 The spring domain narrows it with the bean model.
 A call on a bean's field runs the method of each bean Spring could inject there (`enabled(b)` not FALSE under the statement's assumptions); a field assigned `new X(..)` runs `X`'s method; a bean a `@Bean` method builds with `Proxy.newProxyInstance` runs its `InvocationHandler`.
 Where several beans could serve a call, the call is a branch with an `AMBIGUOUS` note.

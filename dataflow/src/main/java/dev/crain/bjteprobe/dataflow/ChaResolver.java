@@ -47,7 +47,7 @@ public final class ChaResolver implements CallResolver {
         }
         Optional<Val> receiver = invocation.receiver();
         if (receiver.isPresent() && receiver.get() instanceof Val.Obj allocated) {
-            return listed(withCode(index.hierarchy().dispatch(allocated.type(), method.key())).stream().toList());
+            return listed(withCode(index.hierarchy().dispatch(allocated.type(), method)).stream().toList());
         }
         TreeSet<MethodRef> targets = new TreeSet<>();
         for (TypeName candidate : candidates(method)) {
@@ -73,7 +73,7 @@ public final class ChaResolver implements CallResolver {
         if (type.isEmpty() || type.get().isInterface() || type.get().is(AccessFlag.ABSTRACT)) {
             return Optional.empty();
         }
-        return withCode(index.hierarchy().dispatch(candidate, method.key()));
+        return withCode(index.hierarchy().dispatch(candidate, method));
     }
 
     /** Every implementation a call of {@code method} may run, which the resolution doesn't list: built once per method. */

@@ -370,6 +370,7 @@ Under `with domain spring`, three functions of a call site say what a call runs:
 
 - `targets(c)`: the methods the call may run.
   A call on a bean's injected field runs the method of each bean `candidates(i)` allows; several make it TRUE with an `AMBIGUOUS` note.
+  The method a bean's class runs is the one the JVM selects (JVMS 5.4.6): a private method the call names runs itself, and a subclass's method that doesn't override it (beside a private method, or a package-private one of another package) never does, even where that subclass is the only bean.
   How the field is set is read from the constructor Spring calls and injection after it: `new X(..)` there is exactly `X`; a field written elsewhere gives the class hierarchy's list, UNKNOWN.
   Objects the application makes itself with `new O(..)` add paths (only those in live code under `ignoreDeadCode`); reflective creation (`createBean`, `Constructor.newInstance`, …) makes the field UNKNOWN.
   Where the class hierarchy has more than 4 application implementations, the answer is UNKNOWN.
