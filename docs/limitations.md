@@ -124,6 +124,7 @@ The common causes:
 - A property the config files don't set, unless `config closed` is assumed or a default written in the code decides it.
   What the runtime adds (environment variables, command-line arguments, a config server) isn't seen, so it may set or override any property; `config closed` assumes it doesn't.
 - Active profiles, unless the files or an assumption (`profiles(..)`) set them.
+- What a document activated by `spring.config.activate.on-cloud-platform` sets, unless the files set `spring.main.cloud-platform` or `config closed` is assumed: Boot detects the platform from the environment it runs in.
 - A composed condition, even when a property condition sits underneath it.
 - Assumptions decide most of these; see [writing queries](writing-queries.md).
 
@@ -191,8 +192,7 @@ Where these could change an answer, the answer is `UNKNOWN` or says what it didn
 - **Web configuration in application code:** `WebMvcConfigurer#configurePathMatch`, `WebFluxConfigurer#configurePathMatching` and `@EnableWebMvc` (which turns Boot's configuration off) aren't read; path-matching rows give the default unless such code says otherwise.
 - **Bean order:** a class that is `Ordered` and annotated with a different order is undetermined; Framework 6.2's programmatic `ORDER_ATTRIBUTE` isn't read.
   Beans of equal order from different classes are `UNKNOWN` relative to each other, since Spring's registration order decides between them.
-- **Conditions and profiles:** a repeated `@ConditionalOnProperty` (Boot 3.5 and later), `@ConditionalOnBooleanProperty` and `@ConditionalOnNotWebApplication` are `UNKNOWN`, "decided by the running application", although the config files decide them; the second of two repeated `@ConditionalOnProperty` isn't read at all.
-  Framework 5.3's and 6.2's lenient reading of profile expressions isn't modelled: an expression they accept and Framework 7 rejects (`a b`, `(a)(b)`, `a &`, `a !b`) is `UNKNOWN` with `MALFORMED_PROFILE_EXPRESSION`, and so is `a & & b`, which Framework 7 reads as `a & b`.
+- **`@PropertySource` files:** what only such a file sets is `UNKNOWN`, with its value, because whether Spring processes the class that names it isn't decided; a location with a placeholder, a `file:` location, or one with its own encoding or factory isn't read, with a `PROPERTY_SOURCE_UNREAD` warning.
 - **Placeholders:** up to Framework 6.1, Spring resolves the whole `key:default` text before it splits it, so it resolves a default even when the key is set, and a `:` that a nested key resolves to can become the separator; the model doesn't.
   Framework 6.2.7's `spring.placeholder.escapeCharacter.default` system property isn't read.
   An unclosed `${` is a warning that no answer cites.
@@ -365,35 +365,8 @@ Each is a bug.
 
 - `spring.config.import` isn't followed when resolving properties.
 - `binding(p)` over a partial `handler` stays complete and hides `ROUTER_UNREAD`; the same holds for the readers behind `ignoreDeadCode`.
-- **`@PropertySource` files aren't read.**
-  A property only a `@PropertySource("classpath:extra.properties")` file sets reads as unset: under `config closed`, a `@ConditionalOnProperty` on it reads `FALSE`, and a `@Value("${ext.k:none}")` resolves to `"none"`, `TRUE`, even without `config closed`.
-- **A placeholder in `spring.profiles.active` is taken as the literal profile name.**
-  With `spring.profiles.active=${app.profile:dev}`, `@Profile("dev")` beans read `FALSE`, complete, against active profiles `[${app.profile:dev}]`, and `application-dev.properties` isn't applied.
-- **`spring.profiles.active` isn't trimmed or emptied as Boot binds it.**
-  A blank `spring.profiles.active=` counts as one empty profile, so `@Profile("default")` beans read `FALSE`, and a trailing space (`a, b `) stays in the last name, so `@Profile("b")` beans read `FALSE`, complete.
-- **`spring.profiles.default` in the config files is ignored.**
-  With `spring.profiles.default=dev` and no active profile, under `config closed`, `@Profile("default")` beans read `TRUE` and `@Profile("dev")` beans `FALSE`, and `application-dev.properties` isn't applied.
-- **Profiles from `spring.profiles.include` are applied after the active ones.**
-  With `spring.profiles.active=act` and `spring.profiles.include=inc`, a key both profile files set takes `application-inc.properties`'s value, complete, where Boot applies `inc` first, so `application-act.properties` wins.
-- **Profile groups aren't read, and the answer still says complete.**
-  With `spring.profiles.active=prod` and `spring.profiles.group.prod=db`, `@Profile("db")` beans read `FALSE` and `@Profile("!db")` beans `TRUE`, complete, against active profiles `[prod]`, and `application-db.properties` isn't applied.
-- **`@Profile` expressions with `!!` follow Framework 7 on every version.**
-  On Framework 5.3 and 6.2, `@Profile("!!a & b")` means `!b`, but it is read as `a & b`, so with profile `a` active the bean reads `FALSE`, complete.
-- **YAML scalars are kept as written, not as Boot loads them.**
-  `0x1F`, `0123`, `0b101`, `+12`, `3.10`, `1:30`, `1_000`, `1.5e+3` and `.inf` are read as that text, complete, so `propertyValue` and `@ConditionalOnProperty(havingValue = ..)` compare against the text rather than `31`, `83`, `5`, `12`, `3.1`, `90`, `1000`, `1500.0` and `Infinity`.
-- **An empty YAML sequence reads as unset.**
-  Boot sets `ye.list: []` to an empty value, but it reads as not set, so `@ConditionalOnProperty("ye.list")` reads `FALSE`, complete.
-- **A `#---` separator next to a comment line still splits a `.properties` file.**
-  Boot doesn't split there, so an activation property after the separator applies to the whole file, but the file is read as two documents, so a key before the separator reads as set without that activation, complete.
-- **`.properties` config files are read as UTF-8, where Boot reads ISO-8859-1.**
-  `u.word=café` written in UTF-8 is `café`, and `@ConditionalOnProperty(havingValue = "café")` reads `TRUE`, complete; Boot sees `cafÃ©`.
-- **`application.yml` and `application.yaml` are applied in the wrong order, and `application.xml` isn't read.**
-  Where both YAML files set a key, `application.yaml`'s value wins, where Boot's `application.yml` value does.
-  A property only an XML properties file `application.xml` sets reads as unset, complete.
-- **A config document activated by `spring.config.activate.on-cloud-platform` applies unconditionally.**
-  Its properties read as set, `TRUE`, complete, with no assumption, although the platform the application runs on decides them.
-- **A property name in code that isn't in canonical form is matched relaxed, where Spring matches it only exactly.**
-  `@Value("${r.dashKey:MISSING}")`, `${r.dash_key}`, `${R.DASH-KEY}`, `@ConditionalOnProperty(prefix = "r", name = "dashKey")` and `name = "a.t "` find a file's `r.dash-key` or `a.t`, complete.
+- **On Boot 4.2, an empty YAML map reads as unset.**
+  Boot 4.2 sets `ye.obj: {}` to an empty value, but it reads as not set, so `@ConditionalOnProperty("ye.obj")` reads `FALSE`, complete.
 
 ### Under `ignoreDeadCode` only
 

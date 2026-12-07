@@ -340,20 +340,25 @@ public final class AnnotationConfigStrategy implements FactStrategy {
 
         /**
          * The conditions on {@code element}, as written there: each annotation meta-annotated with {@code @Conditional},
-         * and a bare {@code @Conditional(X.class)}, whose condition class only the running application evaluates.
+         * and a bare {@code @Conditional(X.class)}, whose condition class only the running application evaluates. A
+         * repeated annotation is a condition each time it is written; the container javac writes for it isn't one of
+         * its own, since what it holds is.
          */
         private List<Condition> conditions(Annotated element) {
             List<Merged> all = annotations.all(element, Search.DIRECT);
-            Map<TypeName, Merged> roots = new HashMap<>();
-            all.stream().filter(merged -> merged.distance() == 0).forEach(merged -> roots.putIfAbsent(merged.type(), merged));
-            List<Condition> conditions = new ArrayList<>();
-            Set<TypeName> seen = new LinkedHashSet<>();
+            Set<TypeName> conditionalRoots = new LinkedHashSet<>();
             for (Merged merged : all) {
-                if (conditional.contains(merged.type().binaryName()) && seen.add(merged.metaPath().getFirst())) {
-                    Merged root = roots.get(merged.metaPath().getFirst());
-                    if (root != null) {
-                        conditions.add(new Condition(root.type(), root.values()));
-                    }
+                if (conditional.contains(merged.type().binaryName())) {
+                    conditionalRoots.add(merged.metaPath().getFirst());
+                }
+            }
+            List<Merged> roots = all.stream().filter(merged -> merged.distance() == 0).toList();
+            Set<TypeName> rootTypes = new HashSet<>();
+            roots.forEach(root -> rootTypes.add(root.type()));
+            List<Condition> conditions = new ArrayList<>();
+            for (Merged root : roots) {
+                if (conditionalRoots.contains(root.type()) && !container(root, rootTypes)) {
+                    conditions.add(new Condition(root.type(), root.values()));
                 }
             }
             return conditions;
@@ -413,6 +418,13 @@ public final class AnnotationConfigStrategy implements FactStrategy {
                 }
             }
             return returned.size() == 1 ? Optional.of(returned.iterator().next()) : Optional.empty();
+        }
+
+        /** Whether {@code root} is a repeatable annotation's container whose annotations are roots of their own. */
+        private static boolean container(Merged root, Set<TypeName> rootTypes) {
+            return root.values().get("value") instanceof AnnotationValue.Arr array && !array.values().isEmpty()
+                    && array.values().stream().allMatch(value -> value instanceof AnnotationValue.Nested nested
+                            && rootTypes.contains(nested.annotation().type()));
         }
 
         private List<Injection> classInjection(Bean owner, TypeInfo type) {

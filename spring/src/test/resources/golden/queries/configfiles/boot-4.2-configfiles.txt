@@ -1,0 +1,154 @@
+from bean b
+where startsWith(b.declaredBy.name, "fixture.configfiles.")
+select b.name, enabled(b)
+-- 20 rows, complete: b.name | enabled(b)
+"asLoadedBean" | TRUE
+    because fixture.scalars.ver=3.1, as required @ f.c.ConfigFileBeans#asLoadedBean
+"asWrittenBean" | FALSE
+    because fixture.scalars.ver=3.1, not 3.10 @ f.c.ConfigFileBeans#asWrittenBean
+"booleanBean" | TRUE
+    because fixture.flags.enabled=true, as required @ f.c.PropertyConditionBeans#booleanBean
+"booleanFalseBean" | TRUE
+    because fixture.flags.disabled=FALSE, as required @ f.c.PropertyConditionBeans#booleanFalseBean
+"booleanWordBean" | FALSE
+    because fixture.flags.word=no, not true @ f.c.PropertyConditionBeans#booleanWordBean
+"bothFlagsBean" | FALSE
+    because fixture.flags.disabled=FALSE @ f.c.PropertyConditionBeans#bothFlagsBean
+"camelNameBean" | FALSE
+    because fixture.relaxed.dashKey is not set in the config files, and matchIfMissing is false @ f.c.RelaxedNames#camelNameBean
+"configFileBeans" | TRUE
+"configFilesApplication" | TRUE
+"emptyListBean" | TRUE
+    because fixture.empty= @ f.c.ConfigFileBeans#emptyListBean
+"enabledAndWordBean" | TRUE
+    because fixture.flags.enabled=true @ f.c.PropertyConditionBeans#enabledAndWordBean
+    because fixture.flags.word=no @ f.c.PropertyConditionBeans#enabledAndWordBean
+"escapedBean" | TRUE
+    because fixture.escaped=café, as required @ f.c.ConfigFileBeans#escapedBean
+"extraBean" | UNKNOWN
+    because fixture.extra reads fixture.extra from fixture-extra.properties (@PropertySource on fixture.configfiles.ExtraSourceConfig), which Spring adds only once it processes that class; the config files don't set it @ f.c.ExtraSourceConfig#extraBean
+"extraSourceConfig" | TRUE
+"notWebBean" | TRUE
+    because Boot deduces NONE from the classpath (Servlet absent, ConfigurableWebApplicationContext absent, WebMvcWebApplicationTypeDeducer absent, DispatcherServlet absent, WebFluxWebApplicationTypeDeducer absent, DispatcherHandler absent) @ o.s.b.WebApplicationType#deduce
+    because @ConditionalOnNotWebApplication: spring.main.web-application-type is not set in the config files, so Boot's deduction decides: NONE @ f.c.ConfigFileBeans#notWebBean
+"propertyConditionBeans" | TRUE
+"relaxedBean" | TRUE
+    because fixture.relaxed.under-key=under @ f.c.RelaxedNames#relaxedBean
+"relaxedNames" | TRUE
+"trailingSpaceBean" | FALSE
+    because fixture.relaxed.dash-key  is not set in the config files, and matchIfMissing is false @ f.c.RelaxedNames#trailingSpaceBean
+"wordBean" | FALSE
+    because fixture.word=cafÃ©, not café @ f.c.ConfigFileBeans#wordBean
+
+from boot() c
+select propertyValue("fixture.ext"), propertyValue("fixture.order"), propertyValue("fixture.xml")
+-- 1 row, complete: propertyValue("fixture.ext") | propertyValue("fixture.order") | propertyValue("fixture.xml")
+"yml" | "xml" | "fromxml"
+
+from boot() c
+select propertyValue("fixture.scalars.hex"), propertyValue("fixture.scalars.oct"), propertyValue("fixture.scalars.bin"), propertyValue("fixture.scalars.plus"), propertyValue("fixture.scalars.ver"), propertyValue("fixture.scalars.sexa"), propertyValue("fixture.scalars.under"), propertyValue("fixture.scalars.exp"), propertyValue("fixture.scalars.inf"), propertyValue("fixture.scalars.big"), propertyValue("fixture.scalars.date")
+-- 1 row, complete: propertyValue("fixture.scalars.hex") | propertyValue("fixture.scalars.oct") | propertyValue("fixture.scalars.bin") | propertyValue("fixture.scalars.plus") | propertyValue("fixture.scalars.ver") | propertyValue("fixture.scalars.sexa") | propertyValue("fixture.scalars.under") | propertyValue("fixture.scalars.exp") | propertyValue("fixture.scalars.inf") | propertyValue("fixture.scalars.big") | propertyValue("fixture.scalars.date")
+"31" | "83" | "5" | "12" | "3.1" | "90" | "1000" | "1500.0" | "Infinity" | "12345678901234567890" | "2024-01-01"
+
+from boot() c
+select propertyValue("fixture.separated"), propertyValue("fixture.separated-on-x")
+-- 1 row, complete: propertyValue("fixture.separated") | propertyValue("fixture.separated-on-x")
+UNKNOWN | UNKNOWN  [UNKNOWN]
+    because fixture.separated is set by a profile-specific document, and the runtime decides which profiles are active @ -
+    because fixture.separated-on-x is set by a profile-specific document, and the runtime decides which profiles are active @ -
+
+from boot() c
+select propertyValue("fixture.separated"), propertyValue("fixture.separated-on-x")
+assuming config closed
+-- 0 rows, complete: propertyValue("fixture.separated") | propertyValue("fixture.separated-on-x")
+
+from boot() c
+select propertyValue("fixture.separated"), propertyValue("fixture.separated-on-x")
+assuming profiles("x")
+-- 1 row, complete: propertyValue("fixture.separated") | propertyValue("fixture.separated-on-x")
+"before" | "after"  assuming profiles("x")
+
+from boot() c
+select propertyValue("fixture.cloud"), resolve("${fixture.cloud}")
+-- 1 row, complete: propertyValue("fixture.cloud") | resolve("${fixture.cloud}")
+"base" | "base"  [UNKNOWN]
+    because fixture.cloud is set by a document activated on a cloud platform (spring.config.activate.on-cloud-platform), and the platform the application runs on decides whether it applies @ build/resources/configfiles!/application.properties:15
+    because ${fixture.cloud} is set by a document activated on a cloud platform (spring.config.activate.on-cloud-platform), and the platform the application runs on decides whether it applies @ -
+
+from boot() c
+select propertyValue("fixture.cloud"), resolve("${fixture.cloud}")
+assuming config closed
+-- 1 row, complete: propertyValue("fixture.cloud") | resolve("${fixture.cloud}")
+"base" | "base"  assuming config closed
+
+from configDocument d
+where d.onCloudPlatform != ""
+select d.file, d.index, d.onCloudPlatform
+-- 1 row, complete: d.file | d.index | d.onCloudPlatform
+"application.properties" | 1 | "kubernetes"
+
+from configDocument d
+where d.propertySource != ""
+select d.file, d.propertySource
+-- 1 row, complete: d.file | d.propertySource
+"fixture-extra.properties" | "fixture.configfiles.ExtraSourceConfig"
+
+from injection i
+where startsWith(i.bean.class.name, "fixture.configfiles.")
+select i.member, resolve(i.value)
+-- 8 rows, complete: i.member | resolve(i.value)
+"extra" | "v"  [UNKNOWN]
+    because ${fixture.extra:none} reads fixture.extra from fixture-extra.properties (@PropertySource on fixture.configfiles.ExtraSourceConfig), which Spring adds only once it processes that class; the config files don't set it @ f.c.ExtraSourceConfig#extra
+"shared" | "fromapp"
+"canonical" | "dash"
+"canonicalUnder" | "under"
+"camel" | "MISSING"
+    because ${fixture.relaxed.dashKey:MISSING} uses the default for fixture.relaxed.dashKey, which the config files don't set @ f.c.RelaxedNames#camel
+"underscore" | "MISSING"
+    because ${fixture.relaxed.dash_key:MISSING} uses the default for fixture.relaxed.dash_key, which the config files don't set @ f.c.RelaxedNames#underscore
+"upper" | "MISSING"
+    because ${FIXTURE.RELAXED.DASH-KEY:MISSING} uses the default for FIXTURE.RELAXED.DASH-KEY, which the config files don't set @ f.c.RelaxedNames#upper
+"asWritten" | "camel"
+
+from property p
+where startsWith(p.key, "fixture.")
+select p.key, p.value, p.source, effective(p)
+-- 33 rows, complete: p.key | p.value | p.source | effective(p)
+"fixture.extra" | "v" | build/resources/configfiles!/fixture-extra.properties:2 | UNKNOWN
+    because This value of fixture.extra wins if Spring processes fixture.configfiles.ExtraSourceConfig, whose @PropertySource names fixture-extra.properties @ build/resources/configfiles!/fixture-extra.properties:2
+"fixture.shared" | "fromextra" | build/resources/configfiles!/fixture-extra.properties:3 | FALSE
+"fixture.ext" | "yaml" | build/resources/configfiles!/application.yaml:3 | FALSE
+"fixture.order" | "yaml" | build/resources/configfiles!/application.yaml:4 | FALSE
+"fixture.empty" | "" | build/resources/configfiles!/application.yml:19 | TRUE
+"fixture.ext" | "yml" | build/resources/configfiles!/application.yml:3 | TRUE
+"fixture.order" | "yml" | build/resources/configfiles!/application.yml:4 | FALSE
+"fixture.scalars.big" | "12345678901234567890" | build/resources/configfiles!/application.yml:16 | TRUE
+"fixture.scalars.bin" | "5" | build/resources/configfiles!/application.yml:9 | TRUE
+"fixture.scalars.date" | "2024-01-01" | build/resources/configfiles!/application.yml:17 | TRUE
+"fixture.scalars.exp" | "1500.0" | build/resources/configfiles!/application.yml:14 | TRUE
+"fixture.scalars.hex" | "31" | build/resources/configfiles!/application.yml:7 | TRUE
+"fixture.scalars.inf" | "Infinity" | build/resources/configfiles!/application.yml:15 | TRUE
+"fixture.scalars.oct" | "83" | build/resources/configfiles!/application.yml:8 | TRUE
+"fixture.scalars.plus" | "12" | build/resources/configfiles!/application.yml:10 | TRUE
+"fixture.scalars.sexa" | "90" | build/resources/configfiles!/application.yml:12 | TRUE
+"fixture.scalars.under" | "1000" | build/resources/configfiles!/application.yml:13 | TRUE
+"fixture.scalars.ver" | "3.1" | build/resources/configfiles!/application.yml:11 | TRUE
+"fixture.order" | "xml" | build/resources/configfiles!/application.xml:5 | TRUE
+"fixture.xml" | "fromxml" | build/resources/configfiles!/application.xml:6 | TRUE
+"fixture.cloud" | "base" | build/resources/configfiles!/application.properties:15 | UNKNOWN
+    because Which value of fixture.cloud wins depends on the cloud platform the application runs on @ build/resources/configfiles!/application.properties:15
+"fixture.escaped" | "café" | build/resources/configfiles!/application.properties:3 | TRUE
+"fixture.flags.disabled" | "FALSE" | build/resources/configfiles!/application.properties:10 | TRUE
+"fixture.flags.enabled" | "true" | build/resources/configfiles!/application.properties:9 | TRUE
+"fixture.flags.word" | "no" | build/resources/configfiles!/application.properties:11 | TRUE
+"fixture.relaxed.camelKey" | "camel" | build/resources/configfiles!/application.properties:7 | TRUE
+"fixture.relaxed.dash-key" | "dash" | build/resources/configfiles!/application.properties:5 | TRUE
+"fixture.relaxed.under_key" | "under" | build/resources/configfiles!/application.properties:6 | TRUE
+"fixture.shared" | "fromapp" | build/resources/configfiles!/application.properties:13 | TRUE
+"fixture.word" | "cafÃ©" | build/resources/configfiles!/application.properties:2 | TRUE
+"fixture.cloud" | "k8s" | build/resources/configfiles!/application.properties:18 | UNKNOWN
+    because Which value of fixture.cloud wins depends on the cloud platform the application runs on @ build/resources/configfiles!/application.properties:18
+"fixture.separated" | "before" | build/resources/configfiles!/config/application.properties:1 | UNKNOWN
+    because Which value of fixture.separated wins depends on the active profiles, which the runtime decides @ build/resources/configfiles!/config/application.properties:1
+"fixture.separated-on-x" | "after" | build/resources/configfiles!/config/application.properties:5 | UNKNOWN
+    because Which value of fixture.separated-on-x wins depends on the active profiles, which the runtime decides @ build/resources/configfiles!/config/application.properties:5

@@ -24,6 +24,7 @@ import dev.crain.bjteprobe.spring.environment.ConfigFacts;
 import dev.crain.bjteprobe.spring.environment.ConfigFilesStrategy;
 import dev.crain.bjteprobe.spring.environment.PlaceholderKey;
 import dev.crain.bjteprobe.spring.environment.PlaceholderSyntaxStrategies;
+import dev.crain.bjteprobe.spring.environment.ProfileExpressionStrategies;
 import dev.crain.bjteprobe.spring.environment.ProfileActivationStrategies;
 import dev.crain.bjteprobe.spring.environment.PropertyName;
 import dev.crain.bjteprobe.spring.flow.Advice;
@@ -152,12 +153,14 @@ public final class SpringSchema implements SchemaProvider {
 
         // Configuration
         schema.domain("spring.environment").relation(ConfigFacts.ACTIVATION_KEY).relation(ConfigFacts.CONFIG_DOCUMENT)
-                .relation(ConfigFacts.PROPERTY).relation(ConfigFacts.PLACEHOLDER_SYNTAX)
+                .relation(ConfigFacts.PROPERTY).relation(ConfigFacts.PLACEHOLDER_SYNTAX).relation(ConfigFacts.PROFILE_EXPRESSION_SYNTAX)
                 .strategy(ProfileActivationStrategies.WITH_LEGACY_KEY)
                 .strategy(ProfileActivationStrategies.ON_PROFILE_ONLY)
                 .strategy(new ConfigFilesStrategy())
                 .strategy(PlaceholderSyntaxStrategies.PROPERTY_PLACEHOLDER_HELPER)
                 .strategy(PlaceholderSyntaxStrategies.PLACEHOLDER_PARSER)
+                .strategy(ProfileExpressionStrategies.LENIENT)
+                .strategy(ProfileExpressionStrategies.STRICT)
                 .function(ConfigFacts.PROPERTY_VALUE)
                 .function(ConfigFacts.RESOLVE)
                 .function(ConfigFacts.EFFECTIVE)

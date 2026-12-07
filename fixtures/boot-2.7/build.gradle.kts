@@ -32,6 +32,13 @@ fixture {
     // Flow paths from endpoints to a repository through a cache (fixture.route): its own scan, so the main
     // application's answers don't move.
     sourceSet("route", release = 11, standalone = true)
+    // The profiles the config files activate, as Boot binds them (fixture.profiles): its own scan, read by
+    // EnvironmentTest only, so the main application's profiles don't move.
+    sourceSet("profiles", release = 11, standalone = true)
+    // An application whose config files activate no profile (fixture.profiles.fallback), so the fallback applies.
+    sourceSet("fallbackprofiles", release = 11, standalone = true)
+    // Config files read as Boot reads them (fixture.configfiles): encodings, file types and orders, YAML scalars.
+    sourceSet("configfiles", release = 11, standalone = true)
     // A call chain of 1000 methods, longer than summaries nest on one Java stack, beside one of 3 (fixture.deep): its own
     // scan, read by DeepChainFlowTest and the executable's test only. Chain.java is generated (ChainSourcesTask).
     sourceSet("deep", release = 11, standalone = true)
@@ -97,6 +104,10 @@ dependencies {
     // The route application (fixture.route): MVC, Spring Data Commons for Repository; caching is in spring-context.
     "routeImplementation"("org.springframework.boot:spring-boot-starter-web")
     "routeImplementation"("org.springframework.data:spring-data-commons")
+    // The profiles application (fixture.profiles): Boot's config data and nothing else.
+    "profilesImplementation"("org.springframework.boot:spring-boot-starter")
+    "fallbackprofilesImplementation"("org.springframework.boot:spring-boot-starter")
+    "configfilesImplementation"("org.springframework.boot:spring-boot-starter")
     // The deep application (fixture.deep): MVC, Spring Data Commons for Repository.
     "deepImplementation"("org.springframework.boot:spring-boot-starter-web")
     "deepImplementation"("org.springframework.data:spring-data-commons")

@@ -17,6 +17,9 @@ public final class ConfigFacts {
     public static final RelationDef<Property> PROPERTY = RelationDef.of("property", Property.TYPE);
     /** How this Framework parses {@code ${...}} placeholders, where versions differ: one row per version context. */
     public static final RelationDef<PlaceholderSyntax> PLACEHOLDER_SYNTAX = RelationDef.of("placeholderSyntax", PlaceholderSyntax.TYPE);
+    /** How this Framework reads profile expressions, where versions differ: one row per version context. */
+    public static final RelationDef<ProfileExpressionSyntax> PROFILE_EXPRESSION_SYNTAX = RelationDef.of("profileExpressionSyntax",
+            ProfileExpressionSyntax.TYPE);
 
     /**
      * {@code propertyValue("app.x")}: the value, placeholders resolved, as {@link ConfigView} decides it. A property

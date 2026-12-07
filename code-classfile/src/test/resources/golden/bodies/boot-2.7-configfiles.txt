@@ -1,0 +1,91 @@
+fixture.configfiles.ConfigFileBeans#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.configfiles.ConfigFileBeans#wordBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "word"
+    return v1
+
+fixture.configfiles.ConfigFileBeans#escapedBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "escaped"
+    return v1
+
+fixture.configfiles.ConfigFileBeans#asWrittenBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "3.10"
+    return v1
+
+fixture.configfiles.ConfigFileBeans#asLoadedBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "3.1"
+    return v1
+
+fixture.configfiles.ConfigFileBeans#emptyListBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "empty"
+    return v1
+
+fixture.configfiles.ConfigFileBeans#notWebBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "not web"
+    return v1
+
+fixture.configfiles.ConfigFilesApplication#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.configfiles.ConfigFilesApplication#main([Ljava/lang/String;)V
+  params v0(args)
+  b0:
+    v1 = fixture.configfiles.ConfigFilesApplication.class
+    v2 = static org.springframework.boot.SpringApplication#run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;(v1, v0)
+    return
+
+fixture.configfiles.ExtraSourceConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.configfiles.ExtraSourceConfig#extraBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "extra"
+    return v1
+
+fixture.configfiles.RelaxedNames#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.configfiles.RelaxedNames#relaxedBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "relaxed"
+    return v1
+
+fixture.configfiles.RelaxedNames#camelNameBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "camel"
+    return v1
+
+fixture.configfiles.RelaxedNames#trailingSpaceBean()Ljava/lang/String;
+  params v0(this)
+  b0:
+    v1 = "space"
+    return v1
+
