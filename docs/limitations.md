@@ -182,10 +182,12 @@ See [Spring versions](spring-versions.md).
 Where these could change an answer, the answer is `UNKNOWN` or says what it didn't read.
 
 - **Handlers:** custom argument resolvers (Security's `@AuthenticationPrincipal`, say) and return-value handlers; `PushBuilder`; Kotlin's `Continuation` and names; the reactive wrappers of WebFlux's type-based arguments other than `Mono`; the request's `Accept` header, and `headers` conditions naming `Accept` or `Content-Type`; the mapping-lookup change in Framework 6.1.4 that takes the first annotated method rather than the nearest annotation.
+  `writesBody(h)` and `responseType(h)` of a handler declared to return `Object` (on the servlet stack, any type a response wrapper extends) are `UNKNOWN`: Spring decides from the returned value's class, which isn't read.
 - **Proxies:** `@Validated`; `@Repository` exception translation; `@EnableReactiveMethodSecurity`; AspectJ mode and `@Aspect` pointcuts; EJB's `@Asynchronous` and `TransactionAttribute`; scoped proxies, `@Lazy` injection points and user `Advisor` beans; the exclusion of `Aware` methods from transactions and caching in Framework 6.2.13 and later; generic type-variable receivers.
   `AopUtils.isReasonableProxyInterface` is mirrored loosely.
 - **Bean model:** an application `ImportSelector` or registrar becomes a bean itself; `@ComponentScan` counts on any application class, whether or not Spring processes it; scan exclude and include filters are ignored; `@Bean` methods declared on interfaces aren't followed; a `@Named` class isn't scanned as a component.
 - **Injection:** the candidates at an injection point are the application's beans only; library beans aren't read, so a point only a library bean could fill is `UNKNOWN` rather than an error.
+  The order Spring creates beans in isn't modelled, so a `@Bean` bean declared as an interface or another supertype of the point's type, whose object is of that type, is an `UNKNOWN` candidate: Spring matches it only once it has created it.
 - **Web configuration in application code:** `WebMvcConfigurer#configurePathMatch`, `WebFluxConfigurer#configurePathMatching` and `@EnableWebMvc` (which turns Boot's configuration off) aren't read; path-matching rows give the default unless such code says otherwise.
 - **Bean order:** a class that is `Ordered` and annotated with a different order is undetermined; Framework 6.2's programmatic `ORDER_ATTRIBUTE` isn't read.
   Beans of equal order from different classes are `UNKNOWN` relative to each other, since Spring's registration order decides between them.
@@ -284,21 +286,11 @@ Each is a bug.
   Spring names it after the method.
 - **A nested component class whose binary name contains `$$` gets a mangled name.**
   `@Component public static class $Dollar` inside `Outer` is named `outer..Dollar`, where Framework 6.2 and 7 name it by its fully qualified binary name, `Outer$$Dollar` with its package.
-- **A `FactoryBean`'s product isn't an injection candidate.**
-  A `@Component` implementing `FactoryBean<Foo>`, or a `@Bean` method returning one, isn't counted as a `Foo`, so a `List<Foo>` or `Map<String, Foo>` point leaves out the product, `TRUE`, complete.
-  A single `Foo` point only the product fills is `UNKNOWN`, with a reason saying Spring fails to start.
-- **A `@Bean` method declared as an interface type counts only as that type.**
-  With `@Bean Step declared() { return new Impl(); }` beside `@Bean Impl concrete()`, an `Impl` injection point gets `[concrete]`, `TRUE`, complete, although whether Spring finds one candidate or two (and fails to start) depends on the order it creates the beans.
-- **A superclass's `@Autowired` setter overridden without `@Autowired` still reads as an injection point.**
-  The subclass bean gets an `injection` row for it, with candidates, `TRUE`, complete, although Spring never calls the overriding setter.
-- **With several `@Autowired(required = false)` constructors, the first one declared is read.**
-  Spring uses the greediest one it can satisfy, but the `injection` rows are the first constructor's, with `i.required` `TRUE`, and a parameter no bean fills is `UNKNOWN`, with a reason saying Spring fails to start.
-- **An inherited `@Bean` method overridden without `@Bean` is read from the superclass.**
-  When a `@Configuration` subclass overrides a superclass's `@Bean` method and doesn't repeat `@Bean`, `objectClass(b)` gives the class the superclass body returns, complete.
-- **`@Autowired` members of the object a `@Bean` method returns aren't injection points.**
-  `@Bean Foo foo() { return new Foo(); }` with `class Foo { @Autowired Dep dep; }` gives no `injection` row for `dep`, complete, though Spring injects it.
-- **An `@Autowired` interface default method isn't an injection point.**
-  A component implementing `interface NeedsDep { @Autowired default void setDep(Dep d) {…} }` has no `injection` row for it, complete, though Spring calls it.
+- **A `FactoryBean`'s product is matched only by the `T` its `FactoryBean<T>` declares, and the product's class isn't read.**
+  Where only `getObjectType()` gives the type, or the point has type arguments, the product is an `UNKNOWN` candidate.
+  `objectClass(b)` of the factory bean is the factory's class, and a call on a field injected with the product lists the class hierarchy's methods rather than the product class's, since the object `getObject()` returns isn't read.
+- **`@Autowired` members of a `@Bean` method's object are missing where the code doesn't say the object's class.**
+  A `@Bean` method that returns a call's result, declared as an interface, gives no `injection` row for the object's `@Autowired` fields and methods, complete, though Spring injects them.
 
 ### Calls and `flow`
 
@@ -362,22 +354,6 @@ Each is a bug.
 - **Under `@EnableGlobalMethodSecurity`, a pre/post annotation on the method hides the class's other pre/post annotations.**
   Spring's pre/post source looks each of its four annotations up on its own, so a class-level `@PreAuthorize` still applies to a method with only `@PostAuthorize`, but `advice(c)` lists only the `@PostAuthorize`, complete.
 
-### Web
-
-- **A handler method inherited from a package-private superclass is missing.**
-  A public controller extending a package-private class whose public methods carry the mappings has no `handler` rows for them, servlet or WebFlux, and the result says complete; `binding(p)` has no rows for their parameters either.
-- **A generic interface mapping implemented by an inherited method is missing.**
-  `@RestController class Ctl2 extends Base2 implements Api2<String>`, where `Api2<T>` declares `@PostMapping("/ib2") String s(@RequestBody T t)` and `Base2` declares `s(String)`, has no `handler` row, complete, though Spring maps `POST /ib2`.
-- **`binding(p)` reads a `ZoneOffset` or `SimpleTimeZone` parameter as `REQUEST`.**
-  It is `REQUEST`, complete, on servlet and WebFlux, where Spring binds it as a model attribute on Framework 5.3 and as a request parameter on 6.1 and later.
-- **`writesBody(h)` is `TRUE` for a servlet handler with `@ResponseStatus(reason = …)`.**
-  Spring sends the status and reason as an error and writes no body, but a `@RestController` method with it reads `TRUE`, complete.
-- **`writesBody(h)` is decided from a declared `Object` return type.**
-  A `@RestController` method declared `Object` that returns a `ModelAndView` reads `TRUE`, and a `@Controller` method declared `Object` that returns a `ResponseEntity` reads `FALSE`, complete, though Spring decides from the returned value (here a redirect with no body, and a body).
-- **A route chained onto a built router is listed twice.**
-  In `route()...build().andRoute(..)`, `.and(..)` or `.andOther(..)`, every route added after `build()` has two identical `handler` rows, and the result says complete.
-  An `.andNest(..)` after `build()` has its row once, but adds a `ROUTER_UNREAD` warning, and the result is partial.
-
 ### Library domains and dead code
 
 - The library domains (`jackson`, `servlet`, `validation`, `jpa`, `springData`) register no relations or functions yet: `with domain jackson` alone changes nothing a text query can see.
@@ -430,8 +406,6 @@ The answer is right; the `because` line is not.
 - `TRACE_HANDED` names the chain as the receiver when a chain is handed on as an argument.
 - Some `UNKNOWN` rows have no reason, and an anonymous class can be rendered as `2#add`.
 - A query file that imports itself is reported as `IMPORTED_ERRORS` around `IMPORT_CYCLE`, one level late.
-- **An `@Lazy` injection point no application bean fills says Spring fails to start unless a library's bean fits.**
-  It is `UNKNOWN`, as a `@Lazy` point is, but Spring injects a lazy-resolution proxy and starts.
 
 ### Applications that don't start
 
@@ -537,7 +511,6 @@ Details and figures are in [performance](performance.md).
 - A `@Bean` method's generic return type that reaches the injection point's type through its own supertypes isn't followed, so the generic match is `UNKNOWN`.
 - Bounds of a `@Bean` method's own type variables aren't read, so its strict generic match is `UNKNOWN`.
 - A bounded wildcard's own type arguments aren't compared: a match within the bound is `UNKNOWN` where the bound has arguments.
-- A field whose type is a superclass's type variable (`@Autowired T dep` in `Base<T>`) is `UNKNOWN` with no candidates, even where the bean's class fixes it (`Child extends Base<Foo>`).
 
 ### Bean fields
 

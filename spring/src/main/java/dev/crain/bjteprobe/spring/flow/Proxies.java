@@ -292,7 +292,7 @@ public final class Proxies {
             if (bean.factoryMethod().isEmpty()) {
                 return Optional.empty();
             }
-            Optional<Val> returned = search.summaries().summary(bean.factoryMethod().get()).flatMap(Summary::returned);
+            Optional<Val> returned = search.summaries().summary(bean.factoryCode(index.hierarchy()).orElseThrow()).flatMap(Summary::returned);
             return returned.filter(this::isProxyCreation).map(Val.Call.class::cast);
         }
 

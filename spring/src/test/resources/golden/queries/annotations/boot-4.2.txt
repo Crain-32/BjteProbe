@@ -222,7 +222,7 @@ diagnostic WARNING MALFORMED_SPEL: @PreAuthorize("hasRole('ADMIN'") is malformed
 from annotation a
 where a.kind == "FIELD" or a.kind == "PARAMETER"
 select a.element, a.annotation
--- 84 rows, complete, under scope App: a.element | a.annotation
+-- 100 rows, complete, under scope App: a.element | a.annotation
 "fixture.beanfields.Shipments#wired" | org.springframework.beans.factory.annotation.Autowired
 "fixture.beanrules.CoUser#list" | org.springframework.beans.factory.annotation.Autowired
 "fixture.beanrules.CoUser#iterable" | org.springframework.beans.factory.annotation.Autowired
@@ -281,9 +281,25 @@ select a.element, a.annotation
 "fixture.handlers.BindingController#attributes(java.lang.String, java.lang.String, java.lang.String, org.springframework.ui.Model) param 2" | org.springframework.beans.factory.annotation.Value
 "fixture.handlers.CatalogApi#item(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
 "fixture.handlers.CatalogApi#add(fixture.handlers.Item) param 0" | org.springframework.web.bind.annotation.RequestBody
+"fixture.handlers.HiddenBase#hiddenItem(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.handlers.SubmitApi#submit(java.lang.Object) param 0" | org.springframework.web.bind.annotation.RequestBody
 "fixture.handlers.VariableRoutesController#byId(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
 "fixture.handlers.VariableRoutesController#detail(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
 "fixture.handlers.VariableRoutesController#rest(java.lang.String) param 0" | org.springframework.web.bind.annotation.PathVariable
+"fixture.injection.GadgetUser#gadgets" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.GadgetUser#gadgetsByName" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.GadgetUser#made" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.GadgetUser#made" | org.springframework.beans.factory.annotation.Qualifier
+"fixture.injection.GadgetUser#factory" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.Holder#held" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.LazyUser#absentLater" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.LazyUser#absentLater" | org.springframework.context.annotation.Lazy
+"fixture.injection.LazyUser#tallyLater" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.LazyUser#tallyLater" | org.springframework.context.annotation.Lazy
+"fixture.injection.StageUser#stages" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.StageUser#fast" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.TallyReport#tally" | org.springframework.beans.factory.annotation.Autowired
+"fixture.injection.TallyReport#absent" | org.springframework.beans.factory.annotation.Autowired
 "fixture.notify.Escalation#new(fixture.notify.Pager) param 0" | org.springframework.beans.factory.annotation.Qualifier
 "fixture.proxies.OrderController#search(java.lang.String) param 0" | org.springframework.web.bind.annotation.RequestParam
 "fixture.proxies.OrderController#place(fixture.proxies.Order) param 0" | org.springframework.web.bind.annotation.RequestBody
@@ -333,7 +349,7 @@ fixture.reactive.ReactiveReportService#report(java.lang.String) | TRUE | "hasRol
 
 from field f, f.annotation a
 select f, a.annotation, a.direct
--- 44 rows, complete, under scope App: f | a.annotation | a.direct
+-- 58 rows, complete, under scope App: f | a.annotation | a.direct
 fixture.beanfields.Shipments#wired | org.springframework.beans.factory.annotation.Autowired | TRUE
 fixture.beanrules.CoUser#list | org.springframework.beans.factory.annotation.Autowired | TRUE
 fixture.beanrules.CoUser#iterable | org.springframework.beans.factory.annotation.Autowired | TRUE
@@ -372,6 +388,20 @@ fixture.flowdispatch.EresUser#p | org.springframework.beans.factory.annotation.Q
 fixture.flowdispatch.EwildUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
 fixture.flowdispatch.NbUser#b | org.springframework.beans.factory.annotation.Autowired | TRUE
 fixture.flowdispatch.NcUser#p | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.GadgetUser#gadgets | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.GadgetUser#gadgetsByName | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.GadgetUser#made | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.GadgetUser#made | org.springframework.beans.factory.annotation.Qualifier | TRUE
+fixture.injection.GadgetUser#factory | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.Holder#held | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.LazyUser#absentLater | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.LazyUser#absentLater | org.springframework.context.annotation.Lazy | TRUE
+fixture.injection.LazyUser#tallyLater | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.LazyUser#tallyLater | org.springframework.context.annotation.Lazy | TRUE
+fixture.injection.StageUser#stages | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.StageUser#fast | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.TallyReport#tally | org.springframework.beans.factory.annotation.Autowired | TRUE
+fixture.injection.TallyReport#absent | org.springframework.beans.factory.annotation.Autowired | TRUE
 fixture.qualified.Well#pump | org.springframework.beans.factory.annotation.Autowired | TRUE
 fixture.qualified.Well#pump | org.springframework.beans.factory.annotation.Qualifier | TRUE
 fixture.web.Greeting#message | com.fasterxml.jackson.annotation.JsonProperty | TRUE
@@ -390,7 +420,7 @@ org.springframework.stereotype.Indexed | FALSE | org.springframework.stereotype.
 from bean b, b.class.annotation a
 where a === @Configuration
 select b.name, a.source
--- 34 rows, complete: b.name | a.source
+-- 38 rows, complete: b.name | a.source
 "auditConfig" | fixture.config.AuditConfig
 "authChainsConfig" | fixture.security.auth.AuthChainsConfig
 "courierConfig" | fixture.beanfields.CourierConfig
@@ -401,11 +431,13 @@ select b.name, a.source
 "expressionConfig" | fixture.config.ExpressionConfig
 "featureConfig" | fixture.config.FeatureConfig
 "filterChainSecurityConfig" | fixture.security.chain.FilterChainSecurityConfig
+"gadgetConfig" | fixture.injection.GadgetConfig
 "handlerPathConfig" | fixture.handlers.HandlerPathConfig
 "ignoredUnionConfig" | fixture.security.ignoredunion.IgnoredUnionConfig
 "ignoringConfig" | fixture.security.ignoring.IgnoringConfig
 "legacyAutoConfiguration" | fixture.autoconfig.LegacyAutoConfiguration
 "matcherObjectsConfig" | fixture.security.matchers.MatcherObjectsConfig
+"meterConfig" | fixture.injection.MeterConfig
 "methodSecurityConfig" | fixture.methodsecurity.MethodSecurityConfig
 "ncConfig" | fixture.flowdispatch.NcConfig
 "negatedSecurityConfig" | fixture.security.negated.NegatedSecurityConfig
@@ -419,8 +451,10 @@ select b.name, a.source
 "reactiveMethodSecurityConfig" | fixture.reactive.ReactiveMethodSecurityConfig
 "reactiveOpenChainConfig" | fixture.reactive.findings.ReactiveOpenChainConfig
 "reactiveSecurityConfig" | fixture.reactive.ReactiveSecurityConfig
+"reportConfig" | fixture.injection.ReportConfig
 "routedOrderRoutes" | fixture.routedcalls.RoutedOrderRoutes
 "routerConfig" | fixture.routers.RouterConfig
+"stageConfig" | fixture.injection.StageConfig
 "stagingOnlyConfig" | fixture.config.StagingOnlyConfig
 "templateConfig" | fixture.methodsecurity.templates.TemplateConfig
 "tieConfig" | fixture.beanrules.TieConfig
@@ -434,7 +468,7 @@ from method m, m.annotation a
 select a.annotation, count()
 groupedBy a.annotation
 orderedBy count(), a.annotation
--- 37 rows, complete, under scope App: a.annotation | count()
+-- 38 rows, complete, under scope App: a.annotation | count()
 com.fasterxml.jackson.annotation.JacksonAnnotation | 1
 com.fasterxml.jackson.annotation.JsonProperty | 1
 fixture.handlers.JsonGet | 1
@@ -460,15 +494,16 @@ org.springframework.cache.annotation.Cacheable | 2
 org.springframework.scheduling.annotation.Async | 2
 org.springframework.security.access.prepost.PostAuthorize | 2
 org.springframework.web.bind.annotation.DeleteMapping | 2
-org.springframework.beans.factory.annotation.Autowired | 3
+org.springframework.web.bind.annotation.ResponseStatus | 2
 org.springframework.context.annotation.Conditional | 5
+org.springframework.beans.factory.annotation.Autowired | 7
 org.springframework.web.bind.annotation.ResponseBody | 7
 org.springframework.security.access.prepost.PreAuthorize | 8
 org.springframework.transaction.annotation.Transactional | 8
-org.springframework.web.bind.annotation.PostMapping | 11
+org.springframework.web.bind.annotation.PostMapping | 14
 org.springframework.core.annotation.Order | 15
-org.springframework.web.bind.annotation.GetMapping | 46
-org.springframework.context.annotation.Bean | 49
-org.springframework.web.bind.annotation.Mapping | 67
-org.springframework.web.bind.annotation.RequestMapping | 67
-org.springframework.aot.hint.annotation.Reflective | 78
+org.springframework.web.bind.annotation.GetMapping | 51
+org.springframework.context.annotation.Bean | 55
+org.springframework.web.bind.annotation.Mapping | 75
+org.springframework.web.bind.annotation.RequestMapping | 75
+org.springframework.aot.hint.annotation.Reflective | 86

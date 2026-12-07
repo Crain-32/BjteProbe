@@ -326,10 +326,12 @@ The application's own `configurePathMatch` and `@EnableWebMvc` aren't read.
 `handler` (`spring.web`) has one row per method Spring's annotated handler mappings map, for every bean whose type passes `isHandler` (`handlerDetection`: `@Controller` or `@RequestMapping` on Framework 5.3, `@Controller` only from 6.0), plus a `FUNCTIONAL` row per route of each `RouterFunction` bean.
 A row has `kind`, `bean`, `method`, `type`, `stack` (`SERVLET` or `REACTIVE`), `patterns` (class and method patterns combined by this version's rules, after any `addPathPrefix` prefix), `httpMethods`, `request`, `consumes`, `produces`, `params`, `headers`, `version`, `mappingMethod`, `source` and `definedIn`.
 A GET mapping also answers HEAD; a functional `GET` doesn't.
+A mapped method a controller inherits through a javac bridge is a row of the method the bridge calls, as `MethodIntrospector` maps the bridge and invokes its bridged method: a public method of a package-private superclass (a visibility bridge), or a superclass method implementing a generic interface's mapping (`class Ctl extends Base implements Api<String>`), whose parameters then take the interface method's binding annotations.
 Where the stack, dialect, servlet path or a conditional prefix isn't known, there is a row per reading, each UNKNOWN.
 
 Routes are read from the router grammars' traces of the value the `@Bean` method returns.
 A nest's predicate prefixes its routes; `accept(..)` is `produces`, `contentType(..)` `consumes`, `or` a row's alternatives.
+A call chained onto a built router (`route()…build().andRoute(..)`, `.and(..)`, `.andNest(..)`, `.andOther(..)`) adds its routes once, as the router it returns, not as the builder's.
 What a predicate can't say exactly (a negated path, `pathExtension(..)`, an unread predicate) is read as what it may match at most, so `covers` answers UNKNOWN rather than a wrong FALSE.
 A router value the trace can't read makes the relation partial (`ROUTER_UNREAD`); so does a configurer that hands its `PathMatchConfigurer` on (`PATH_PREFIX_UNREAD`).
 
@@ -339,8 +341,11 @@ A request path excludes the context path and the query string, and `spring.webfl
 
 - `resolvePlaceholders(r)` fills each placeholder hole the configuration decides under the statement's assumptions.
 - `binding(p)` says what Spring binds a handler parameter from (`PATH_VARIABLE`, `REQUEST_PARAM`, `REQUEST_BODY`, `MODEL_ATTRIBUTE`, …), in the argument resolvers' order for this version, using the version facts `simpleValueType`, `parameterNameDiscovery` and `parameterAnnotationInheritance`.
+  The request's own resolvers take `Locale`, `TimeZone` and `ZoneId` only as they are, as Spring compares them by identity: a `ZoneOffset` or `SimpleTimeZone` parameter falls to the catch-alls (a model attribute on Framework 5.3, a request parameter from 6.1, where they are simple value types).
   A functional handler's parameter is UNKNOWN.
 - `writesBody(h)` and `responseType(h)` say whether the return value is the response body and its type, unwrapped (`responseWrapper` lists `HttpEntity`, async and reactive wrappers by version).
+  On the servlet stack a `@ResponseStatus` with a `reason` (on the method, else on the class) writes none: MVC sends the status and reason as an error before any return value handler; WebFlux reads the status alone.
+  A handler declared to return a type some wrapper extends (`Object`, or on MVC also a type such as `Serializable`) is UNKNOWN for both: Spring picks the return value handler from the returned value's class, so an `Object` that is a `ModelAndView` is a view and one that is a `ResponseEntity` a body, whatever the annotations.
   UNKNOWN for functional rows.
 
 ### Beans, injection and bean order
@@ -356,18 +361,27 @@ Only the application's beans are candidates: a library's bean is invisible.
 
 Edge rules of `candidates(i)`:
 
+- A point a superclass or interface declares is typed as the bean's class sees it: `@Autowired T dep` in `Base<T>` is a `Foo` point in `Child extends Base<Foo>`.
+- A `@Bean` method declared as a type the point's isn't, whose object is of the point's type (`@Bean Step declared() { return new Impl(); }` for an `Impl` point), may be a candidate: Spring matches it by its object's class only once it has created it, so the choice is UNKNOWN, as it depends on the order Spring creates the beans in.
+- A `FactoryBean` bean is a candidate as its product too, under its own name: a point of the type its `FactoryBean<T>` (the class's, or a `@Bean` method's declared one) makes takes it, as `getBeanNamesForType` does; where the product's type isn't in the generics (Spring reads `getObjectType()` at runtime), whether it is a candidate is UNKNOWN.
 - `@Resource` is looked up by its name first; only a default name no bean has falls back to the type.
   Which spelling counts depends on the Framework version: `javax.annotation.Resource` before 6.0 and again from 6.0.11 until 7.0, `jakarta.annotation.Resource` from 6.0; `@Inject` is javax before 7.0, jakarta from 6.0.
   An annotation of a family the version doesn't process makes no injection point.
 - A required collection, map or array with nothing to collect is `[]`, UNKNOWN (Spring fails to start unless a library's bean fits), except a parameter of the only constructor or of a `@Bean` method, where Spring injects an empty one.
 - A `SortedSet` or `NavigableSet` of beans that aren't `Comparable` fails to start (Spring makes a `TreeSet`); a `Deque`, `Queue` or another interface Spring's `CollectionFactory` doesn't make is UNKNOWN.
+- A `@Lazy` point no application bean fits is `[]`, UNKNOWN, saying Spring starts with a lazy-resolution proxy whose first use fails, not that Spring fails to start.
 - A `@Value` point is `[]`, UNKNOWN: Spring injects the expression's value (read it with `resolve(i.value)` or `evaluate(i.value)`).
   A static field is UNKNOWN: Spring doesn't inject it (a static `@Resource` fails to start).
+- A `@Bean` method's bean has the injection points of the object it returns, its fields and methods (not its constructor, which the method calls), where the code says its class: the class of the new object every `return` of its code returns, as written there, else its declared type when that is a concrete application class.
+- Of several `@Autowired(required = false)` constructors, each one's parameters are points, not required, and only those of the constructor Spring uses get beans: the first it can satisfy, public ones first, then those with more parameters (`ConstructorResolver.autowireConstructor`); UNKNOWN where whether it can satisfy one isn't known, or two it may satisfy take as many parameters.
+- An `@Autowired` default method of an interface the bean's class implements is an injection point, as Spring offers interface default methods with the class's own (`ReflectionUtils.doWithLocalMethods`).
+- An `@Autowired` or `@Resource` method a subclass overrides is no injection point, with the annotation on the override or without: Spring injects a method only where it is the one the bean's class runs (`ClassUtils.getMostSpecificMethod`), and an override without the annotation isn't injected at all.
 - An `@Autowired(required = false)` method is called only when every parameter gets a value, so where one gets no bean the others get nothing either (from Framework 6.1 a `@Nullable` parameter's `null` doesn't stop the call).
 
 **Bean order.** `priorityOrdered(b)` is the order of a bean whose object is `PriorityOrdered`, `order(b)` that of any other, each with no value where the other applies; Spring's order for an injected collection is `orderedBy priorityOrdered(b) then order(b)`.
 They read the `@Bean` method's `@Order`/`@Priority`, then the object's `getOrder()` (through dataflow; `getOrder(t)`), then its class's annotations, then `defaultOrder`.
 The object's class is `objectClass(b)` (from the `@Bean` method's code, or `builtObject` for a library builder).
+The code is the method Spring invokes on the configuration class's instance: where that class overrides an inherited `@Bean` method without repeating `@Bean`, the override's, which `order(b)`, a bean's fields and proxies read too.
 `registered(b)` breaks ties in Spring's registration order; across classes that order isn't known, so such a tie is `[UNKNOWN]`.
 `defaultOrder` (`Ordered.LOWEST_PRECEDENCE`) applies only where nothing declares an order; an order that can't be read (a `getOrder()` that isn't a constant, a class or annotation that can't be read, a `getOrder()` that disagrees with the class's annotation) is undetermined, never defaulted.
 

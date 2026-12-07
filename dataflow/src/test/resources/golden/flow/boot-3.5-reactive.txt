@@ -21,30 +21,58 @@ fixture.webflux.ReactiveApplication#main([Ljava/lang/String;)V
   call L9 SpringApplication#run(ReactiveApplication.class, p0(args))
 
 fixture.webflux.ReactiveGreetingController#<init>()V
-  call L20 this.Object#<init>()
+  call L24 this.Object#<init>()
 
 fixture.webflux.ReactiveGreetingController#greet(Ljava/lang/String;)Lreactor/core/publisher/Mono;
-  call L23 Mono#just(new Greeting(concat("Hello, ", p0(name))))
+  call L27 Mono#just(new Greeting(concat("Hello, ", p0(name))))
   returns Mono#just(new Greeting(concat("Hello, ", p0(name))))
 
 fixture.webflux.ReactiveGreetingController#all()Lreactor/core/publisher/Flux;
-  call L28 Flux#just(Greeting[]{0: new Greeting("Hello"), 1: new Greeting("Hi")})
+  call L32 Flux#just(Greeting[]{0: new Greeting("Hello"), 1: new Greeting("Hi")})
   returns Flux#just(Greeting[]{0: new Greeting("Hello"), 1: new Greeting("Hi")})
 
 fixture.webflux.ReactiveGreetingController#create(Lreactor/core/publisher/Mono;)Lreactor/core/publisher/Mono;
-  call L33 p0(body).Mono#map(fn ResponseEntity#ok)
+  call L37 p0(body).Mono#map(fn ResponseEntity#ok)
   returns p0(body).Mono#map(fn ResponseEntity#ok)
 
 fixture.webflux.ReactiveGreetingController#trace(Lorg/springframework/web/server/ServerWebExchange;Ljava/lang/String;Ljava/lang/String;)Lreactor/core/publisher/Mono;
-  call L39 p0(exchange).ServerWebExchange#getRequest()
-  call L39 p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getPath()
-  call L39 String#valueOf(p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getPath())
-  call L39 Mono#just(concat(String#valueOf(p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getPath()), " ", p1(trace), " ", p2(session)))
+  call L43 p0(exchange).ServerWebExchange#getRequest()
+  call L43 p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getPath()
+  call L43 String#valueOf(p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getPath())
+  call L43 Mono#just(concat(String#valueOf(p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getPath()), " ", p1(trace), " ", p2(session)))
   returns Mono#just(concat(String#valueOf(p0(exchange).ServerWebExchange#getRequest().ServerHttpRequest#getPath()), " ", p1(trace), " ", p2(session)))
 
+fixture.webflux.ReactiveGreetingController#zones(Ljava/time/ZoneOffset;Ljava/time/ZoneId;)Lreactor/core/publisher/Mono;
+  call L49 String#valueOf(p0(offset))
+  call L49 Mono#just(String#valueOf(p0(offset)))
+  returns Mono#just(String#valueOf(p0(offset)))
+
+fixture.webflux.ReactiveGreetingController#reason()Lreactor/core/publisher/Mono;
+  call L56 Mono#just(new Greeting("made"))
+  returns Mono#just(new Greeting("made"))
+
+fixture.webflux.ReactiveGreetingController#object()Ljava/lang/Object;
+  call L62 ResponseEntity#accepted()
+  call L62 ResponseEntity#accepted().BodyBuilder#body("accepted")
+  returns ResponseEntity#accepted().BodyBuilder#body("accepted")
+
 fixture.webflux.ReactiveGreetingController#delete(Ljava/lang/String;)Lreactor/core/publisher/Mono;
-  call L44 Mono#empty()
+  call L67 Mono#empty()
   returns Mono#empty()
+
+fixture.webflux.ReactiveHiddenBase#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.webflux.ReactiveHiddenBase#hidden()Lreactor/core/publisher/Mono;
+  call L10 Mono#just("hidden")
+  returns Mono#just("hidden")
+
+fixture.webflux.ReactiveHiddenController#<init>()V
+  call L7 this.ReactiveHiddenBase#<init>()
+
+fixture.webflux.ReactiveHiddenController#hidden()Lreactor/core/publisher/Mono;
+  call L6 this.ReactiveHiddenBase#hidden()
+  returns this.ReactiveHiddenBase#hidden()
 
 fixture.webflux.ReactivePageController#<init>()V
   call L10 this.Object#<init>()
@@ -133,6 +161,21 @@ fixture.webflux.routers.ReactiveRouterConfig#reactiveStaticRoutes(Lfixture/webfl
   call L40 Objects#requireNonNull(p0(orders))
   call L40 RouterFunctions#nest(RequestPredicates#path("/rx-static"), RouterFunctions#route(RequestPredicates#GET("/items"), fn ReactiveOrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders)))).RouterFunction#andRoute(RequestPredicates#DELETE("/rx-items/{id}").RequestPredicate#and(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}).RequestPredicate#negate()), fn ReactiveOrderHandler#create(p0(orders)))
   returns RouterFunctions#nest(RequestPredicates#path("/rx-static"), RouterFunctions#route(RequestPredicates#GET("/items"), fn ReactiveOrderHandler#list(p0(orders))).RouterFunction#andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders)))).RouterFunction#andRoute(RequestPredicates#DELETE("/rx-items/{id}").RequestPredicate#and(RequestPredicates#accept(MediaType[]{0: MediaType.TEXT_PLAIN}).RequestPredicate#negate()), fn ReactiveOrderHandler#create(p0(orders)))
+
+fixture.webflux.routers.ReactiveRouterConfig#reactiveChainedRoutes(Lfixture/webflux/routers/ReactiveOrderHandler;)Lorg/springframework/web/reactive/function/server/RouterFunction;
+  call L46 RouterFunctions#route()
+  call L47 Objects#requireNonNull(p0(orders))
+  call L47 RouterFunctions#route().Builder#GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders)))
+  call L48 RouterFunctions#route().Builder#GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))).Builder#build()
+  call L49 RequestPredicates#GET("/rx-chained/and-route")
+  call L49 Objects#requireNonNull(p0(orders))
+  call L49 RouterFunctions#route().Builder#GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders)))
+  call L50 RequestPredicates#path("/rx-chained/nest")
+  call L50 RequestPredicates#GET("/{*rest}")
+  call L50 Objects#requireNonNull(p0(orders))
+  call L50 RouterFunctions#route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders)))
+  call L50 RouterFunctions#route().Builder#GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))).RouterFunction#andNest(RequestPredicates#path("/rx-chained/nest"), RouterFunctions#route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))))
+  returns RouterFunctions#route().Builder#GET("/rx-chained/built", fn ReactiveOrderHandler#list(p0(orders))).Builder#build().RouterFunction#andRoute(RequestPredicates#GET("/rx-chained/and-route"), fn ReactiveOrderHandler#list(p0(orders))).RouterFunction#andNest(RequestPredicates#path("/rx-chained/nest"), RouterFunctions#route(RequestPredicates#GET("/{*rest}"), fn ReactiveOrderHandler#list(p0(orders))))
 
 fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(Lorg/springframework/web/reactive/function/server/ServerRequest;)Lreactor/core/publisher/Mono;
   call L32 ServerResponse#ok()

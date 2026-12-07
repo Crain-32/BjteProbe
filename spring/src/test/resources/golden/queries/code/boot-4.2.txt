@@ -134,7 +134,8 @@ diagnostic WARNING SCOPE_UNMATCHED: The scope names fixture.nope.*, but the clas
 from type t
 where t.origin != "APPLICATION"
 select t, t.module
--- 10 rows, complete, under scope Beans: t | t.module
+-- 11 rows, complete, under scope Beans: t | t.module
+org.springframework.beans.factory.FactoryBean | "spring-beans-7.1.0.jar"
 org.springframework.security.access.hierarchicalroles.RoleHierarchy | "spring-security-core-7.2.0.jar"
 org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer | "spring-security-config-7.2.0.jar"
 org.springframework.security.config.core.GrantedAuthorityDefaults | "spring-security-config-7.2.0.jar"
@@ -353,7 +354,7 @@ fixture.security.ignoring.IgnoringConfig#lambda$ignoreStatic$0(org.springframewo
 from method m, m.calls c
 where c.kind == "REFERENCE"
 select m, c.target, c.receiver
--- 11 rows, complete, under scope App: m | c.target | c.receiver
+-- 16 rows, complete, under scope App: m | c.target | c.receiver
 fixture.flowdispatch.NcConfig#ncSupplier() | fixture.flowdispatch.NcImpl#new() | STATIC
 fixture.handlers.ResponsesController#callable() | fixture.handlers.Item#new() | STATIC
 fixture.lineage.Ledger#entries(java.util.List) | fixture.lineage.LedgerRecord#of(fixture.lineage.PayEntry) | STATIC
@@ -365,6 +366,11 @@ fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixtur
 fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#create(org.springframework.web.servlet.function.ServerRequest) | PARAM
 fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
 fixture.routers.RouterConfig#staticRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
+fixture.routers.RouterConfig#chainedRoutes(fixture.routers.OrderHandler) | fixture.routers.OrderHandler#list(org.springframework.web.servlet.function.ServerRequest) | PARAM
 
 from method m, m.calls l, l.target.calls c
 where l.kind == "LAMBDA" and c.kind == "REFERENCE"

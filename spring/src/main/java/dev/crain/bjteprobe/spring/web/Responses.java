@@ -30,11 +30,13 @@ import dev.crain.bjteprobe.query.schema.Fn1;
 import dev.crain.bjteprobe.query.schema.Prim;
 import dev.crain.bjteprobe.query.schema.RelationDef;
 import dev.crain.bjteprobe.spring.annotations.AnnotationFacts;
+import dev.crain.bjteprobe.spring.annotations.MergedAnnotation;
 import dev.crain.bjteprobe.spring.annotations.SpringAnnotations;
 import dev.crain.bjteprobe.spring.platform.SpringComponents;
 import dev.crain.bjteprobe.spring.vocabulary.SpringFramework;
 import dev.crain.bjteprobe.spring.vocabulary.SpringWeb;
 import dev.crain.bjteprobe.spring.web.Handler.Stack;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -246,11 +248,21 @@ public final class Responses {
             Fact<Tri> unread = Fact.of(Tri.UNKNOWN, new Evidence(method + " can't be read", at)).partial();
             return new Body(unread, unread.<TypeName>undetermined());
         }
+        if (handler.stack() == Stack.SERVLET) {
+            Optional<Body> error = statusReason(handler, facts, at, method);
+            if (error.isPresent()) {
+                return error.get();
+            }
+        }
         GenericType type = info.get().genericReturnType().orElseGet(() -> raw(info.get().returnType()));
         type = resolve(type, handler, facts);
         List<Fact<ResponseWrapper>> wrappers = facts.rows(RESPONSE_WRAPPER).stream()
                 .filter(row -> row.truth() != Tri.FALSE && row.value().stack() == handler.stack()).toList();
         CodeIndex index = facts.scan().facet(CodeIndex.class).orElse(null);
+        Optional<Body> runtime = byValue(type, handler, wrappers, index, at, method);
+        if (runtime.isPresent()) {
+            return runtime.get();
+        }
         Fact<Tri> label = Fact.of(Tri.TRUE);
         boolean entity = false;
         // MVC's ReactiveTypeHandler streams a multi-value Publisher whatever the annotations: as text for CharSequence
@@ -321,6 +333,73 @@ public final class Responses {
         }
         Fact<TypeName> written = writes.withValue(erased);
         return new Body(writes, writes.value() == Tri.UNKNOWN ? written.withTruth(Tri.UNKNOWN) : written);
+    }
+
+    /**
+     * A return type whose value's class picks the return value handler: MVC asks its handlers with the returned value's
+     * class ({@code HandlerMethod.ReturnValueMethodParameter.getParameterType}), so a type some wrapper extends (an
+     * {@code Object}, a {@code Serializable}) may be a view, an entity or a body, whatever it is declared; WebFlux's
+     * {@code ResponseEntityResultHandler} does the same for a declared {@code Object}. UNKNOWN, with the wrappers it may
+     * be; empty for any other type.
+     */
+    private static Optional<Body> byValue(GenericType type, Handler handler, List<Fact<ResponseWrapper>> wrappers, CodeIndex index, Location at,
+            String method) {
+        if (!(type instanceof GenericType.Declared declared)) {
+            return Optional.empty();
+        }
+        TypeName name = declared.name();
+        List<String> may = new ArrayList<>();
+        for (Fact<ResponseWrapper> row : wrappers) {
+            TypeName wrapper = row.value().type();
+            boolean wider = name.equals(TypeName.OBJECT) || handler.stack() == Stack.SERVLET && !wrapper.equals(name) && index != null
+                    && index.hierarchy().isSubtype(wrapper, name) == Tri.TRUE;
+            if (wider && !may.contains(wrapper.simpleName())) {
+                may.add(wrapper.simpleName());
+            }
+        }
+        if (may.isEmpty()) {
+            return Optional.empty();
+        }
+        Location where = handler.stack() == Stack.SERVLET ? Location.member("org.springframework.web.method.HandlerMethod$ReturnValueMethodParameter",
+                "getParameterType") : WEBFLUX_ENTITY;
+        Fact<Tri> writes = Fact.of(Tri.UNKNOWN, new Evidence(method + " is declared to return " + name.simpleName() + ": Spring picks the "
+                + "return value handler from the returned value's class, which may be " + String.join(", ", may) + " or another", where))
+                .because(new Evidence("the value " + method + " returns decides whether it is the body, and of what type", at));
+        return Optional.of(new Body(writes, writes.<TypeName>undetermined()));
+    }
+
+    /**
+     * MVC's {@code @ResponseStatus} with a {@code reason}: {@code ServletInvocableHandlerMethod.invokeAndHandle} sends
+     * the status and reason as an error ({@code response.sendError}) and returns before any return value handler, so
+     * nothing writes the return value. {@code HandlerMethod} reads the annotation on the method, else on the bean's
+     * class, merged through their type hierarchies. Empty where it doesn't apply; UNKNOWN where it can't be read.
+     * WebFlux reads the status alone and writes the body.
+     */
+    private static Optional<Body> statusReason(Handler handler, FactAccess facts, Location at, String method) {
+        Set<String> names = AnnotationFacts.names(SpringFramework.RESPONSE_STATUS, facts.scan());
+        if (names.isEmpty()) {
+            return Optional.empty();
+        }
+        MergedAnnotations annotations = SpringAnnotations.of(facts);
+        Optional<Merged> status = annotations.findAny(new Annotated.OnMethod(handler.method()), names, MergedAnnotations.Search.TYPE_HIERARCHY)
+                .or(() -> annotations.findAny(new Annotated.OnType(handler.type()), names, MergedAnnotations.Search.TYPE_HIERARCHY));
+        if (status.isEmpty()) {
+            return Optional.empty();
+        }
+        Location invoke = Location.member("org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod", "invokeAndHandle");
+        Optional<String> reason = status.get().complete() ? status.get().string("reason") : Optional.empty();
+        if (reason.isEmpty()) {
+            Fact<Tri> unread = Fact.of(Tri.UNKNOWN, new Evidence("whether " + method + "'s @ResponseStatus has a reason isn't known: it can't "
+                    + "be read; with one, Spring sends it as an error and writes no body", invoke)).partial();
+            return Optional.of(new Body(unread, unread.<TypeName>undetermined()));
+        }
+        if (reason.get().isEmpty()) {
+            return Optional.empty();
+        }
+        Location written = MergedAnnotation.location(status.get().declaredOn());
+        return Optional.of(Body.none(Fact.of(Tri.TRUE, new Evidence(method + " has @ResponseStatus(reason = \"" + reason.get() + "\"): "
+                + "ServletInvocableHandlerMethod sends the status and reason as an error, and no return value handler writes the body",
+                written))));
     }
 
     /**
