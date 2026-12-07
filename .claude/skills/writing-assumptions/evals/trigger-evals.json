@@ -1,0 +1,82 @@
+[
+  {
+    "query": "bprobe says stagingBanner is UNKNOWN \"because @Profile(\"staging & !legacy\"): the config files activate no profiles, so the runtime decides which are active\". Our prod cluster always runs with the prod and eu profiles. How do I tell the query that?",
+    "should_trigger": true
+  },
+  {
+    "query": "I wrote `assuming profiles(\"a\"), profiles(\"b\")` at the end of my statement and the checker says DUPLICATE_ASSUMPTION: profiles is assumed twice. What am I doing wrong?",
+    "should_trigger": true
+  },
+  {
+    "query": "What's the Java DSL version of `assumptions noTx = notAutoconfigured(\"TransactionAutoConfiguration\")` switched on for a block? I'm moving our bprobe checks into a JUnit test.",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you review this before I add it to our shared query file? `assumptions prod = profiles(\"prod\"), config closed` and `assumptions staging = profiles(\"staging\")`, then `with domain spring, assumptions [prod, staging] { from bean b where enabled(b) select b.name }`. Which profile ends up active?",
+    "should_trigger": true
+  },
+  {
+    "query": "On our Boot 4 service I get `warning UNKNOWN_AUTOCONFIGURATION: No auto-configuration on the scan's classpath is named TransactionAutoConfiguration` even though that's the right class name. Is my notAutoconfigured being ignored?",
+    "should_trigger": true
+  },
+  {
+    "query": "The result header says `assumptions neither = notAutoconfigured(\"DataSourceAutoConfiguration\")` but I declared neither with both TransactionAutoConfiguration and DataSourceAutoConfiguration. Where did the transaction one go?",
+    "should_trigger": true
+  },
+  {
+    "query": "advice(c) on our checkout call comes back UNKNOWN: \"no @EnableTransactionManagement, but Boot's TransactionAutoConfiguration enables it when there is a TransactionManager bean, which isn't read\". We definitely ship a JpaTransactionManager. How do I get a definite answer out of bprobe?",
+    "should_trigger": true
+  },
+  {
+    "query": "One of our beans is UNKNOWN \"because @ConditionalOnMissingBean is decided by the running application\". Should I add an assumption to get rid of that UNKNOWN before we wire this into CI?",
+    "should_trigger": true
+  },
+  {
+    "query": "Ops confirmed nothing overrides application.yml at runtime: no env vars, no -D flags, no config server. Can bprobe treat the yml as the whole configuration, so fixture.audit.enabled stops coming back UNKNOWN?",
+    "should_trigger": true
+  },
+  {
+    "query": "I put `assumptions closedFiles = config closed` at the top of my .query file, but none of the results changed and I get an UNUSED_ASSUMPTIONS warning. What's missing?",
+    "should_trigger": true
+  },
+  {
+    "query": "How do I write a bprobe query that lists every @Transactional method in our service, together with the class it's declared on?",
+    "should_trigger": false
+  },
+  {
+    "query": "What does `with domain spring, scope Beans` change compared to the default `scope App`? When would I want it?",
+    "should_trigger": false
+  },
+  {
+    "query": "My query fails with `error UNKNOWN_RELATION: There is no relation named bean here: bean is in domain spring (spring.beans): add 'with domain spring'`. Where does that go in the file?",
+    "should_trigger": false
+  },
+  {
+    "query": "How do I activate the staging profile when I run our Spring Boot app locally with `./gradlew bootRun`?",
+    "should_trigger": false
+  },
+  {
+    "query": "In Spring Boot, what's the difference between spring.profiles.active and spring.profiles.include, and which one wins if both are set?",
+    "should_trigger": false
+  },
+  {
+    "query": "What does the flowDepth setting do in a bprobe query, and when would I raise it above 16?",
+    "should_trigger": false
+  },
+  {
+    "query": "Our bprobe query stops with a TIMEOUT warning after 60 seconds. How do I give that one statement more time in the query file?",
+    "should_trigger": false
+  },
+  {
+    "query": "Our service has no database, but Spring Boot keeps trying to configure a DataSource at startup. How do I exclude DataSourceAutoConfiguration in the application itself?",
+    "should_trigger": false
+  },
+  {
+    "query": "In a bprobe query, what's the difference between `==` and `===` when I compare a method to a method reference?",
+    "should_trigger": false
+  },
+  {
+    "query": "bprobe says proxied(c) is TRUE for a call I'm sure isn't proxied, and limitations.md doesn't mention it. Can you help me write up a bug report for the maintainers?",
+    "should_trigger": false
+  }
+]
