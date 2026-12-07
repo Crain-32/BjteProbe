@@ -189,7 +189,8 @@ Where these could change an answer, the answer is `UNKNOWN` or says what it didn
 - **Web configuration in application code:** `WebMvcConfigurer#configurePathMatch`, `WebFluxConfigurer#configurePathMatching` and `@EnableWebMvc` (which turns Boot's configuration off) aren't read; path-matching rows give the default unless such code says otherwise.
 - **Bean order:** a class that is `Ordered` and annotated with a different order is undetermined; Framework 6.2's programmatic `ORDER_ATTRIBUTE` isn't read.
   Beans of equal order from different classes are `UNKNOWN` relative to each other, since Spring's registration order decides between them.
-- **Conditions and profiles:** `spring.profiles.group` isn't read.
+- **Conditions and profiles:** a repeated `@ConditionalOnProperty` (Boot 3.5 and later), `@ConditionalOnBooleanProperty` and `@ConditionalOnNotWebApplication` are `UNKNOWN`, "decided by the running application", although the config files decide them; the second of two repeated `@ConditionalOnProperty` isn't read at all.
+  Framework 5.3's and 6.2's lenient reading of profile expressions isn't modelled: an expression they accept and Framework 7 rejects (`a b`, `(a)(b)`, `a &`, `a !b`) is `UNKNOWN` with `MALFORMED_PROFILE_EXPRESSION`, and so is `a & & b`, which Framework 7 reads as `a & b`.
 - **Placeholders:** up to Framework 6.1, Spring resolves the whole `key:default` text before it splits it, so it resolves a default even when the key is set, and a `:` that a nested key resolves to can become the separator; the model doesn't.
   Framework 6.2.7's `spring.placeholder.escapeCharacter.default` system property isn't read.
   An unclosed `${` is a warning that no answer cites.
@@ -246,6 +247,58 @@ Each is a bug.
 - A `@Bean` method declared as a concrete class that returns a subclass narrows to the declared class's method, so an override in the subclass is missed.
 - A `@Bean` method returning a lambda.
 - Third-party jars named `spring-boot-*` (such as spring-boot-admin) give false `MIXED_VERSIONS` warnings.
+- **Member classes Spring registers through their enclosing class are missing.**
+  A nested class of an imported or auto-configured class (a `@Component`, a `@Configuration`, or a class with only `@Bean` methods), a nested class with only `@Bean` methods inside a scanned configuration class, and a non-static inner `@Component` aren't beans, and neither are their `@Bean` methods, so `exists bean` is `FALSE, complete`.
+  An injection point only they fill is `[]`, `UNKNOWN`, with a reason saying Spring fails to start, or `[]` with no `UNKNOWN` when it is optional.
+- **A `@SpringBootApplication` class outside its own scan base packages isn't a bean.**
+  When `scanBasePackages` or `scanBasePackageClasses` don't cover the class's own package, the class and its `@Bean` methods are missing, so `exists bean` is `FALSE, complete`, and an injection point they fill is `UNKNOWN`, with a reason saying Spring fails to start.
+- **`@ComponentScan` base packages are read as written.**
+  A value listing several packages separated by commas, semicolons or whitespace, an Ant pattern such as `com.acme.*`, or a `${..}` placeholder matches no package, so the components Spring finds there are missing, `FALSE, complete`.
+- **Of two `@ComponentScan` annotations on one class, only the first is read.**
+  The components only the second one reaches are missing, and `bean` says complete.
+- **A class reached only through `@Import` ignores its importer's conditions.**
+  When the importing configuration is skipped by a property or profile condition, or is an auto-configuration whose condition fails or that `notAutoconfigured(..)` excludes, the imported class and its `@Bean` methods still read `enabled(b)` `TRUE`, complete.
+- **Auto-configuration exclusions are ignored.**
+  An application auto-configuration excluded by `@SpringBootApplication(exclude = …)`, `excludeName` or `spring.autoconfigure.exclude`, or registered in an application without `@EnableAutoConfiguration`, is a bean, and so are its `@Bean` methods, with `enabled(b)` `TRUE`, complete.
+- **Beans that `@EnableConfigurationProperties` and `@ConfigurationPropertiesScan` register are missing.**
+  The properties classes they name or find aren't beans, complete, and an injection point they fill is `UNKNOWN`, with a reason saying Spring fails to start.
+- **A custom stereotype's own `value` doesn't name the bean.**
+  A class annotated `@ConvName("convBean")`, where `@ConvName` is meta-annotated with `@Component` and declares `String value()` without `@AliasFor`, gets its default name, complete, where Spring names it `convBean`.
+- **On Framework 5.3, an `@AliasFor` to a stereotype's `value` names the bean, though 5.3 ignores it.**
+  `@AliasName(name = "aliasBean")`, whose `name` is `@AliasFor(annotation = Service.class, attribute = "value")`, gives a bean named `aliasBean`, where Spring 5.3 uses the default name.
+- **An `@Import`ed class with an explicit stereotype name is named by its class.**
+  `@Import(Named.class)` with `@Component("custom") class Named` gives a bean named by the fully qualified class name, complete, where Spring names it `custom`; `@Configuration("cfgName")` does the same.
+- **An abstract `@Component` with a `@Lookup` method isn't a bean.**
+  Spring registers it (as a subclass it generates), but `bean` has no row for it, complete, and an injection point it fills is `UNKNOWN`, with a reason saying Spring fails to start.
+- **A `@ManagedBean` class isn't scanned as a component.**
+  On Framework 5.3 and 6.2, a `javax` or `jakarta` `@ManagedBean` class in a scanned package isn't a bean, so an optional injection point it fills is `[]`, `TRUE`, complete.
+- **`spring.main.allow-bean-definition-overriding=true` is ignored.**
+  Two definitions with one name both stay beans, with a `BEAN_NAME_CONFLICT` warning that Boot refuses to start, and an injection point still gets the overridden definition as a candidate, complete.
+- **On Framework 5.3, overloaded `@Bean` methods of one name give two beans.**
+  `@Bean Svc svc()` and `@Bean Svc svc(Dep d)` in one configuration give two `svc` rows and a `BEAN_NAME_CONFLICT` warning, where Spring 5.3 starts with one bean `svc`.
+- **Beans from `@ImportResource` XML or an application `BeanDefinitionRegistryPostProcessor` are missing, and `bean` says complete.**
+  An injection point they fill is `UNKNOWN`, with a reason saying Spring fails to start.
+- **A scoped proxy's target definition is missing.**
+  A component with `@Scope(proxyMode = ScopedProxyMode.TARGET_CLASS)` has its `proto` row but no `scopedTarget.proto` row, and `bean` says complete.
+- **On Framework 7, `@Bean("")` names the bean `""`.**
+  Spring names it after the method.
+- **A nested component class whose binary name contains `$$` gets a mangled name.**
+  `@Component public static class $Dollar` inside `Outer` is named `outer..Dollar`, where Framework 6.2 and 7 name it by its fully qualified binary name, `Outer$$Dollar` with its package.
+- **A `FactoryBean`'s product isn't an injection candidate.**
+  A `@Component` implementing `FactoryBean<Foo>`, or a `@Bean` method returning one, isn't counted as a `Foo`, so a `List<Foo>` or `Map<String, Foo>` point leaves out the product, `TRUE`, complete.
+  A single `Foo` point only the product fills is `UNKNOWN`, with a reason saying Spring fails to start.
+- **A `@Bean` method declared as an interface type counts only as that type.**
+  With `@Bean Step declared() { return new Impl(); }` beside `@Bean Impl concrete()`, an `Impl` injection point gets `[concrete]`, `TRUE`, complete, although whether Spring finds one candidate or two (and fails to start) depends on the order it creates the beans.
+- **A superclass's `@Autowired` setter overridden without `@Autowired` still reads as an injection point.**
+  The subclass bean gets an `injection` row for it, with candidates, `TRUE`, complete, although Spring never calls the overriding setter.
+- **With several `@Autowired(required = false)` constructors, the first one declared is read.**
+  Spring uses the greediest one it can satisfy, but the `injection` rows are the first constructor's, with `i.required` `TRUE`, and a parameter no bean fills is `UNKNOWN`, with a reason saying Spring fails to start.
+- **An inherited `@Bean` method overridden without `@Bean` is read from the superclass.**
+  When a `@Configuration` subclass overrides a superclass's `@Bean` method and doesn't repeat `@Bean`, `objectClass(b)` gives the class the superclass body returns, complete.
+- **`@Autowired` members of the object a `@Bean` method returns aren't injection points.**
+  `@Bean Foo foo() { return new Foo(); }` with `class Foo { @Autowired Dep dep; }` gives no `injection` row for `dep`, complete, though Spring injects it.
+- **An `@Autowired` interface default method isn't an injection point.**
+  A component implementing `interface NeedsDep { @Autowired default void setDep(Dep d) {…} }` has no `injection` row for it, complete, though Spring calls it.
 
 ### Calls and `flow`
 
@@ -279,6 +332,18 @@ Each is a bug.
   This holds for every grammar: a trace doesn't follow branches.
 
 - A functional (router) handler's request data isn't a `flow` source through `binding(p)`: its parameter is `UNKNOWN`.
+- **Under `with domain spring`, a call on `this`, a parameter, a static field or an enum constant runs every method the class hierarchy lists, `TRUE`.**
+  A template method's `this.hook()` lists the hook of a subclass no one makes, and `reaches` to it is `TRUE`, where outside the domain it is `UNKNOWN`.
+  `m.callers` lists such calls, complete, also under `ignoreDeadCode`, and `flow` gives a complete row through the subclass no one makes.
+- **A value handed directly to a JDK method no model covers is lost, and `flow` says complete.**
+  `append` on a `StringBuilder` held in a variable, `StringJoiner.add`, `ArrayDeque.push`, `StringWriter.write`, `Map.merge`, a `computeIfAbsent` function and a library exception's constructor, each read back in the same method and written to a sink, give no row and no `FLOW_UNMODELLED`.
+- **A value carried by a thrown exception is lost, and `flow` says complete.**
+  `throw new CarrierEx(secret)`, in the same method or in a callee, then `catch (CarrierEx e) { audit.write(e.payload); }` gives no row and no diagnostic.
+- **A value stored in a static field or a field of `this` and read back in the same method is lost, and `flow` says complete.**
+  `STATIC = secret; audit.write(STATIC);` or `this.last = secret; audit.write(this.last);` in one handler gives no row, while the same store into a local `new Holder()` gives one.
+- **A value through a call that gave up gets the path where it sat in that call's argument.**
+  `audit.write(String.format("%s!", secret))` and `audit.write(String.join(",", List.of(secret)))` give `at` `arg0[]`, as if the subject were an element of the `String` argument, rather than `arg0`.
+  Any call no model covers that is given an array or container holding the subject does the same.
 
 ### Security traces
 
@@ -289,6 +354,43 @@ Each is a bug.
 - A read of `trace` narrowed to a kind of step that isn't known to be complete stays partial, even when no step of that kind exists.
 - Kotlin `$default` methods aren't excluded from traces (unchecked: there is no Kotlin fixture).
 - Two security chains of equal order declared in different classes have an `UNKNOWN` place in the chain order.
+- **A Security 5.7 `WebSecurityConfigurerAdapter` that doesn't override `configure(HttpSecurity)` has no chain.**
+  The chain its inherited `configure(HttpSecurity)` builds (any request authenticated, form login, basic) isn't read, so its requests are reported as decided by a later chain, or by none, and `bootDefaultChain`'s `applies` is `FALSE`, complete.
+- **A `SecurityFilterChain` bean built without `HttpSecurity` (`new DefaultSecurityFilterChain(matcher)`) has no trace and no chain root, and nothing says it is missing.**
+  Requests it matches are reported as decided by a later chain, complete, although Spring sends them through this chain first.
+- **`bootDefaultChain`, `role(..)` and `requestMatcherDefault` count beans whose conditions are off.**
+  A `SecurityFilterChain` bean whose condition is `FALSE` still makes `bootDefaultChain`'s `applies` `FALSE`, a `GrantedAuthorityDefaults("MY_")` bean whose condition is `FALSE` still makes `role("ADMIN")` `MY_ADMIN`, and on Security 6.5 a disabled `PathPatternRequestMatcher.Builder` bean still makes `requestMatcherDefault` `PATH_PATTERN`, complete.
+- **On Security 7, a `Customizer<HttpSecurity>` or `Customizer<ServerHttpSecurity>` bean isn't applied to the chains.**
+  Spring applies it to every chain before the chain's own code, but its steps are a root no chain owns, so a rule it adds (`requestMatchers("/a/**").denyAll()`) is missing, and a later `anyRequest().permitAll()` is reported as deciding `/a/x`, complete.
+- **What Security does with a request no `authorizeHttpRequests` rule matches isn't modelled, though it differs by version.**
+  With `requestMatchers(HttpMethod.GET, "/a").permitAll()` and no `anyRequest()`, Security 5.7 lets every other request through and Security 6 and later deny it.
+  The shipped `security-endpoints.query`'s "Endpoints only permitAll reaches" gives the same rows on every version: on 5.7 it leaves out `/b`, which is open, and on 6 and later it lists `/a`, although `POST /a` is denied there.
+
+### Proxies and advice
+
+- **Under `@EnableGlobalMethodSecurity`, `advice(c)` lists every method-security annotation it finds, though Spring applies only the first source that has one (pre/post, then `@Secured`, then JSR-250).**
+  A method with `@PreAuthorize` and `@Secured`, or with `@Secured` and `@RolesAllowed`, lists both, complete.
+  A class-level `@PreAuthorize` with a method-level `@Secured` lists only `@Secured`, although only the `@PreAuthorize` applies.
+- **Two different `@PreAuthorize` reaching one method under `@EnableMethodSecurity` give one entry, where Security 6 and 7 throw on every call.**
+  Two meta-annotations on the method carrying different `@PreAuthorize`, or one on an interface method and another on the abstract superclass method the class inherits, make `advice(c)` list one `@PreAuthorize`, complete, although each call fails with `AnnotationConfigurationException`.
+- **A class-level `@PreAuthorize` or `@Secured` on a subclass is listed by `advice(c)` for a method the subclass inherits from an unannotated superclass, complete.**
+  Spring runs that inherited method unchecked.
+
+### Web
+
+- **A handler method inherited from a package-private superclass is missing.**
+  A public controller extending a package-private class whose public methods carry the mappings has no `handler` rows for them, servlet or WebFlux, and the result says complete; `binding(p)` has no rows for their parameters either.
+- **A generic interface mapping implemented by an inherited method is missing.**
+  `@RestController class Ctl2 extends Base2 implements Api2<String>`, where `Api2<T>` declares `@PostMapping("/ib2") String s(@RequestBody T t)` and `Base2` declares `s(String)`, has no `handler` row, complete, though Spring maps `POST /ib2`.
+- **`binding(p)` reads a `ZoneOffset` or `SimpleTimeZone` parameter as `REQUEST`.**
+  It is `REQUEST`, complete, on servlet and WebFlux, where Spring binds it as a model attribute on Framework 5.3 and as a request parameter on 6.1 and later.
+- **`writesBody(h)` is `TRUE` for a servlet handler with `@ResponseStatus(reason = …)`.**
+  Spring sends the status and reason as an error and writes no body, but a `@RestController` method with it reads `TRUE`, complete.
+- **`writesBody(h)` is decided from a declared `Object` return type.**
+  A `@RestController` method declared `Object` that returns a `ModelAndView` reads `TRUE`, and a `@Controller` method declared `Object` that returns a `ResponseEntity` reads `FALSE`, complete, though Spring decides from the returned value (here a redirect with no body, and a body).
+- **A route chained onto a built router is listed twice.**
+  In `route()...build().andRoute(..)`, `.and(..)` or `.andOther(..)`, every route added after `build()` has two identical `handler` rows, and the result says complete.
+  An `.andNest(..)` after `build()` has its row once, but adds a `ROUTER_UNREAD` warning, and the result is partial.
 
 ### Library domains and dead code
 
@@ -301,6 +403,35 @@ Each is a bug.
 
 - `spring.config.import` isn't followed when resolving properties.
 - `binding(p)` over a partial `handler` stays complete and hides `ROUTER_UNREAD`; the same holds for the readers behind `ignoreDeadCode`.
+- **`@PropertySource` files aren't read.**
+  A property only a `@PropertySource("classpath:extra.properties")` file sets reads as unset: under `config closed`, a `@ConditionalOnProperty` on it reads `FALSE`, and a `@Value("${ext.k:none}")` resolves to `"none"`, `TRUE`, even without `config closed`.
+- **A placeholder in `spring.profiles.active` is taken as the literal profile name.**
+  With `spring.profiles.active=${app.profile:dev}`, `@Profile("dev")` beans read `FALSE`, complete, against active profiles `[${app.profile:dev}]`, and `application-dev.properties` isn't applied.
+- **`spring.profiles.active` isn't trimmed or emptied as Boot binds it.**
+  A blank `spring.profiles.active=` counts as one empty profile, so `@Profile("default")` beans read `FALSE`, and a trailing space (`a, b `) stays in the last name, so `@Profile("b")` beans read `FALSE`, complete.
+- **`spring.profiles.default` in the config files is ignored.**
+  With `spring.profiles.default=dev` and no active profile, under `config closed`, `@Profile("default")` beans read `TRUE` and `@Profile("dev")` beans `FALSE`, and `application-dev.properties` isn't applied.
+- **Profiles from `spring.profiles.include` are applied after the active ones.**
+  With `spring.profiles.active=act` and `spring.profiles.include=inc`, a key both profile files set takes `application-inc.properties`'s value, complete, where Boot applies `inc` first, so `application-act.properties` wins.
+- **Profile groups aren't read, and the answer still says complete.**
+  With `spring.profiles.active=prod` and `spring.profiles.group.prod=db`, `@Profile("db")` beans read `FALSE` and `@Profile("!db")` beans `TRUE`, complete, against active profiles `[prod]`, and `application-db.properties` isn't applied.
+- **`@Profile` expressions with `!!` follow Framework 7 on every version.**
+  On Framework 5.3 and 6.2, `@Profile("!!a & b")` means `!b`, but it is read as `a & b`, so with profile `a` active the bean reads `FALSE`, complete.
+- **YAML scalars are kept as written, not as Boot loads them.**
+  `0x1F`, `0123`, `0b101`, `+12`, `3.10`, `1:30`, `1_000`, `1.5e+3` and `.inf` are read as that text, complete, so `propertyValue` and `@ConditionalOnProperty(havingValue = ..)` compare against the text rather than `31`, `83`, `5`, `12`, `3.1`, `90`, `1000`, `1500.0` and `Infinity`.
+- **An empty YAML sequence reads as unset.**
+  Boot sets `ye.list: []` to an empty value, but it reads as not set, so `@ConditionalOnProperty("ye.list")` reads `FALSE`, complete.
+- **A `#---` separator next to a comment line still splits a `.properties` file.**
+  Boot doesn't split there, so an activation property after the separator applies to the whole file, but the file is read as two documents, so a key before the separator reads as set without that activation, complete.
+- **`.properties` config files are read as UTF-8, where Boot reads ISO-8859-1.**
+  `u.word=café` written in UTF-8 is `café`, and `@ConditionalOnProperty(havingValue = "café")` reads `TRUE`, complete; Boot sees `cafÃ©`.
+- **`application.yml` and `application.yaml` are applied in the wrong order, and `application.xml` isn't read.**
+  Where both YAML files set a key, `application.yaml`'s value wins, where Boot's `application.yml` value does.
+  A property only an XML properties file `application.xml` sets reads as unset, complete.
+- **A config document activated by `spring.config.activate.on-cloud-platform` applies unconditionally.**
+  Its properties read as set, `TRUE`, complete, with no assumption, although the platform the application runs on decides them.
+- **A property name in code that isn't in canonical form is matched relaxed, where Spring matches it only exactly.**
+  `@Value("${r.dashKey:MISSING}")`, `${r.dash_key}`, `${R.DASH-KEY}`, `@ConditionalOnProperty(prefix = "r", name = "dashKey")` and `name = "a.t "` find a file's `r.dash-key` or `a.t`, complete.
 
 ### Under `ignoreDeadCode` only
 
@@ -313,6 +444,30 @@ The answer is right; the `because` line is not.
 - `TRACE_HANDED` names the chain as the receiver when a chain is handed on as an argument.
 - Some `UNKNOWN` rows have no reason, and an anonymous class can be rendered as `2#add`.
 - A query file that imports itself is reported as `IMPORTED_ERRORS` around `IMPORT_CYCLE`, one level late.
+- **A customizer lambda held in a `static final` field and passed to `authorizeHttpRequests(..)` is blamed on the call.**
+  The chain is partial, with `TRACE_HANDED` saying the tracer doesn't follow `authorizeHttpRequests`; what it can't read is the field.
+- **An `@Lazy` injection point no application bean fills says Spring fails to start unless a library's bean fits.**
+  It is `UNKNOWN`, as a `@Lazy` point is, but Spring injects a lazy-resolution proxy and starts.
+
+### Applications that don't start
+
+Spring refuses to start these applications, but the answers read them as if they ran, with no diagnostic.
+
+- **A mapping or path setting that stops the application is read as a working handler.**
+  `**` or `{*rest}` before the end of a pattern (`/a/**/b`, `/r/{*rest}/x`) gives `handler` rows, complete.
+  So do a class-level `/cls/**` with a method-level path on Framework 5.3, `spring.mvc.pathmatch.matching-strategy=ant_path_matcher` on Boot 4, and `spring.mvc.servlet.path` set to `sv`, `/sv/*` or (Boot 4) `/sv/`; with `sv`, the request reads `GET,HEAD sv/x`.
+- **`@Profile({})` reads `FALSE`.**
+  Spring requires at least one profile expression.
+- **On Framework 6.2 and 7, overloaded `@Bean` methods of one name give two beans, and the warning names another cause.**
+  `bean` has two rows of the name with `BEAN_NAME_CONFLICT`, which says Boot refuses to override bean definitions; Spring refuses the overloaded methods themselves.
+- **On Framework 5.3 and 6.2, `@Bean("")` is a bean named `""`.**
+  Spring refuses an empty bean name.
+- **On Framework 5.3, a nested component class named `$Dollar` inside a component `Outer` is a bean named `outer..Dollar`.**
+  Spring 5.3 names it `outer`, the same as its outer class, and refuses the clash.
+- **Method security on a `final` class reads as a CGLIB proxy.**
+  `advice(c)` on a `@PreAuthorize` method of a `final` component lists the advice and says the bean is proxied by CGLIB, complete, also when the class implements an interface it is injected as.
+- **A security chain the configurer refuses gets rule rows.**
+  Rules after `anyRequest()` (`anyRequest().authenticated().requestMatchers("/a/**").permitAll()`), `authorizeRequests` and `authorizeHttpRequests` in one chain, and `hasRole("ROLE_ADMIN")` in the DSL give `trace` rows and rule answers as usual, complete.
 
 ### Output of `bprobe`
 
@@ -398,11 +553,13 @@ Details and figures are in [performance](performance.md).
 - A `@Bean` method's generic return type that reaches the injection point's type through its own supertypes isn't followed, so the generic match is `UNKNOWN`.
 - Bounds of a `@Bean` method's own type variables aren't read, so its strict generic match is `UNKNOWN`.
 - A bounded wildcard's own type arguments aren't compared: a match within the bound is `UNKNOWN` where the bound has arguments.
+- A field whose type is a superclass's type variable (`@Autowired T dep` in `Base<T>`) is `UNKNOWN` with no candidates, even where the bean's class fixes it (`Child extends Base<Foo>`).
 
 ### Bean fields
 
 - A bean field stored with two different values in one constructor is unknown, since the heap is flow-insensitive.
-- A bean field written outside construction and injection, or by code the scan can't read, is unknown.
+- A bean field written outside a constructor's own body and injection, or by code the scan can't read, is unknown.
+  That includes a write in a private helper only the constructor calls (`this.port = p` in `init(p)`), so `targets(c)` on the field is the class hierarchy's list, `UNKNOWN`.
 - A field injected with `@Value`, an injection setter the application also calls, a `@Bean` method writing the field, and a full configuration's call of another `@Bean` method all leave the field unknown.
 - The object a `@Bean` method returns for a bean declared as another type is unknown, since Spring's injection into it as that type isn't read.
 - An object made through a constructor reference (`Dispatch::new`) is unknown, since what it is given isn't read.
