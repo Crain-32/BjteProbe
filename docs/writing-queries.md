@@ -405,7 +405,7 @@ diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRU
 …
 ```
 
-Rules after `anyRequest()`, which never decide anything:
+Rules after `anyRequest()`, which Security refuses at startup in every version ("Can't configure requestMatchers after anyRequest"), so the chain's `trace` has a `STARTUP_REFUSED` error too:
 
 ```
 from chainRoots() c, chainOf(c.method) b, trace a, trace m
@@ -418,6 +418,7 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 ```
 -- 1 row, complete: c.grammar | b.name | enabled(b) | m.matcherKind | m.httpMethod | m.patterns | m.request
 "httpSecurity" | "openChain" | TRUE | REQUEST | UNKNOWN | ["/open/admin/**"] | /open/admin/** (PATH_PATTERN)
+diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: …
 diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: …
 ```
 

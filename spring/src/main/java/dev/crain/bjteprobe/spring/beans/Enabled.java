@@ -54,6 +54,7 @@ import java.util.TreeSet;
  *       scan has the class; UNKNOWN otherwise, as any other.</li>
  *   <li>Any other condition, a bare {@code @Conditional(X.class)} included, depends on the running application:
  *       UNKNOWN.</li>
+ *   <li>An annotation that can't be read through ({@link Condition#readable()} false) may be a condition: UNKNOWN.</li>
  * </ul>
  *
  * A bean of one of the application's auto-configurations (the class Boot registers, or a {@code @Bean} method it
@@ -87,10 +88,18 @@ public final class Enabled {
         ConfigView view = ConfigView.of(facts, assumptions);
         String type = condition.annotation().binaryName();
         String name = "@" + condition.annotation().simpleName();
+        if (!condition.readable()) {
+            return Fact.of(Tri.UNKNOWN, new Evidence(name + " can't be read through: its class isn't in the scan, whose libraries are "
+                    + "incomplete, so it may be a condition", at));
+        }
         if (names(facts.scan(), SpringFramework.PROFILE).contains(type)) {
             List<String> expressions = strings(condition.attributes(), "value");
             String written = name + expressions.stream().map(expression -> '"' + expression + '"')
                     .collect(java.util.stream.Collectors.joining(", ", "(", ")"));
+            if (expressions.isEmpty()) {
+                // Profiles.of refuses it: the application doesn't start (StartupRefused), so the bean is never defined.
+                return Fact.of(Tri.FALSE, new Evidence(written + " names no profile expression, which Spring refuses at startup", at));
+            }
             return view.profilesMatch(expressions, written, at);
         }
         if (names(facts.scan(), SpringBoot.CONDITIONAL_ON_PROPERTY).contains(type)) {
@@ -269,7 +278,7 @@ public final class Enabled {
         };
     }
 
-    private static List<String> strings(Map<String, AnnotationValue> attributes, String attribute) {
+    static List<String> strings(Map<String, AnnotationValue> attributes, String attribute) {
         AnnotationValue value = attributes.get(attribute);
         List<AnnotationValue> values = value instanceof AnnotationValue.Arr array ? array.values() : value == null ? List.of() : List.of(value);
         return values.stream().filter(AnnotationValue.Str.class::isInstance).map(item -> ((AnnotationValue.Str) item).value()).toList();

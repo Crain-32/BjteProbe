@@ -17,6 +17,7 @@ import dev.crain.bjteprobe.spring.beans.AnnotationConfigStrategy;
 import dev.crain.bjteprobe.spring.beans.AutowireRules;
 import dev.crain.bjteprobe.spring.beans.Autowiring;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
+import dev.crain.bjteprobe.spring.beans.BeanNameChecks;
 import dev.crain.bjteprobe.spring.beans.BeanOrder;
 import dev.crain.bjteprobe.spring.beans.BuiltObjects;
 import dev.crain.bjteprobe.spring.environment.ConfigAssumptions;
@@ -87,7 +88,7 @@ import java.util.List;
  *   <li>{@code spring.autoconfig}: {@code registration};</li>
  *   <li>{@code spring.beans}: the bean model, {@code enabled}, {@code holds}, bean order ({@code defaultOrder},
  *       {@code getOrder}, {@code priorityOrdered}, {@code order}, {@code objectClass}, {@code registered}, and
- *       {@code builtObject}, the version fact {@code objectClass} reads for a library builder) and the
+ *       {@code builtObject}, the version fact {@code objectClass} reads for a library builder), {@code beanNameCheck} and the
  *       {@code Beans} scope;</li>
  *   <li>{@code spring.grammar}: {@code trace}, each grammar's steps (a variant of {@code trace}'s rows, told apart
  *       by {@code grammar}) and the attributes and types it declares, and the families of grammars, with the web-security
@@ -189,6 +190,8 @@ public final class SpringSchema implements SchemaProvider {
                 .function(BeanFacts.HOLDS)
                 .word(CodeScope.SETTING, BeanFacts.BEANS.render())
                 .relation(BeanFacts.DEFAULT_ORDER).strategy(BeanOrder.DEFAULT_ORDER)
+                .relation(BeanFacts.BEAN_NAME_CHECK).strategy(BeanNameChecks.FIVE).strategy(BeanNameChecks.SIX_TWO)
+                .strategy(BeanNameChecks.SEVEN)
                 .relation(BeanFacts.BUILT_OBJECT)
                 .function(BeanFacts.GET_ORDER)
                 .function(BeanFacts.PRIORITY_ORDERED)

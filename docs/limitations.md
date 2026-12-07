@@ -215,8 +215,6 @@ Each is a bug.
 
 ### Inputs and `bprobe`
 
-- **A classes-only scan answers `FALSE`, complete, for beans that exist.** On a class directory, a plain jar or a `.classpath` with no `lib=` lines, `exists bean b where b.name == "greetingController"` is `FALSE, complete`, and `from bean b` gives no rows; it should be `UNKNOWN` and partial.
-  The same scan finds no `handler` rows either: the result has 0 rows and only an `UNVERIFIED_VERSION` info line, not `UNKNOWN` rows.
 - **Type lookups ignore missing libraries.** `exists type t where t.name == "jakarta.servlet.Filter"` under `scope All` is `FALSE, complete` on a scan whose libraries are incomplete.
 - **`bprobe` doesn't print a scan's own input diagnostics** (text, jsonl or the TUI).
   So these pass silently and the scan stays "complete":
@@ -382,23 +380,10 @@ The answer is right; the `because` line is not.
 
 ### Applications that don't start
 
-Spring refuses to start these applications, but the answers read them as if they ran, with no diagnostic.
+Where Spring refuses to start an application, the answers still read the code as written, and a `STARTUP_REFUSED` diagnostic says it doesn't start (for `proxied(c)` and `advice(c)`, which carry no diagnostics, evidence and a partial answer).
 
-- **A mapping or path setting that stops the application is read as a working handler.**
-  `**` or `{*rest}` before the end of a pattern (`/a/**/b`, `/r/{*rest}/x`) gives `handler` rows, complete.
-  So do a class-level `/cls/**` with a method-level path on Framework 5.3, `spring.mvc.pathmatch.matching-strategy=ant_path_matcher` on Boot 4, and `spring.mvc.servlet.path` set to `sv`, `/sv/*` or (Boot 4) `/sv/`; with `sv`, the request reads `GET,HEAD sv/x`.
-- **`@Profile({})` reads `FALSE`.**
-  Spring requires at least one profile expression.
-- **On Framework 6.2 and 7, overloaded `@Bean` methods of one name give two beans, and the warning names another cause.**
-  `bean` has two rows of the name with `BEAN_NAME_CONFLICT`, which says Boot refuses to override bean definitions; Spring refuses the overloaded methods themselves.
-- **On Framework 5.3 and 6.2, `@Bean("")` is a bean named `""`.**
-  Spring refuses an empty bean name.
-- **On Framework 5.3, a nested component class named `$Dollar` inside a component `Outer` is a bean named `outer..Dollar`.**
-  Spring 5.3 names it `outer`, the same as its outer class, and refuses the clash.
-- **Method security on a `final` class reads as a CGLIB proxy.**
-  `advice(c)` on a `@PreAuthorize` method of a `final` component lists the advice and says the bean is proxied by CGLIB, complete, also when the class implements an interface it is injected as.
-- **A security chain the configurer refuses gets rule rows.**
-  Rules after `anyRequest()` (`anyRequest().authenticated().requestMatchers("/a/**").permitAll()`), `authorizeRequests` and `authorizeHttpRequests` in one chain, and `hasRole("ROLE_ADMIN")` in the DSL give `trace` rows and rule answers as usual, complete.
+- **A statement shows only the diagnostics of the relations it reads.**
+  On Boot 4.2, `spring.mvc.pathmatch.matching-strategy=ant_path_matcher` is refused on `mvcPathMatching`, so a statement that reads only `handler` gives its rows, complete, with no `STARTUP_REFUSED`.
 
 ### Output of `bprobe`
 

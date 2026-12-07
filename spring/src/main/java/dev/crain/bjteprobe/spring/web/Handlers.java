@@ -30,6 +30,8 @@ import dev.crain.bjteprobe.spring.annotations.MergedAnnotation;
 import dev.crain.bjteprobe.spring.annotations.SpringAnnotations;
 import dev.crain.bjteprobe.spring.beans.Bean;
 import dev.crain.bjteprobe.spring.beans.BeanFacts;
+import dev.crain.bjteprobe.spring.beans.Enabled;
+import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.environment.ConfigFacts;
 import dev.crain.bjteprobe.spring.environment.Property;
 import dev.crain.bjteprobe.spring.environment.PropertyKey;
@@ -155,13 +157,17 @@ public final class Handlers {
                         ? PathMatching.mvcDialects(extraction) : PathMatching.webfluxDialects(extraction));
                 List<Fact<List<Part>>> stackPaths;
                 if (stack.value() == Stack.SERVLET) {
-                    servletPaths = servletPaths == null ? servletPaths(extraction) : servletPaths;
+                    if (servletPaths == null) {
+                        servletPaths = servletPaths(extraction);
+                        refusedServletPaths(extraction);
+                    }
                     stackPaths = servletPaths;
                 } else {
                     stackPaths = List.of(Fact.of(List.of()));
                 }
                 List<Fact<Optional<PathPrefix>>> choices = prefixChoices(type, stack.value(), prefixes, extraction);
                 Fact<?> label = label(bean, stack, handler.withTruth(handler.value() == Tri.TRUE ? handler.truth() : Tri.UNKNOWN));
+                Tri enabled = Enabled.of(bean.value(), extraction, List.of()).value();
                 for (Mapped method : methods(type, index, ref -> annotations.findAny(new Annotated.OnMethod(ref), requestMapping,
                         MergedAnnotations.Search.TYPE_HIERARCHY))) {
                     for (Fact<PathDialect> dialect : stackDialects) {
@@ -170,10 +176,58 @@ public final class Handlers {
                                 Handler row = row(bean.value(), type, stack.value(), method.invoked().ref(), typeMapping, method.mapping(),
                                         dialect.value(), choice.value(), servletPath.value(), rules);
                                 extraction.add(HANDLER, label(label, dialect, choice, servletPath).withValue(row));
+                                // Refused whichever servlet path applies: the readings are alternatives, the pattern the same.
+                                refusedPatterns(extraction, row, dialect.value(), label(label, dialect, choice).truth().and(enabled));
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * A pattern PathPatternParser rejects: {@code **} or a capture of the rest ({@code {*rest}}) before the end
+     * ("No more pattern data allowed after {*...} or ** pattern element"), which stops the application when Spring
+     * registers the mapping ({@code STARTUP_REFUSED}). Framework 5.3 combines a class's {@code /cls/**} with a method's
+     * {@code /m} into such a pattern; 6.0 on doesn't.
+     */
+    private static void refusedPatterns(Extraction extraction, Handler row, PathDialect dialect, Tri reached) {
+        if (dialect.kind() != PathDialect.Kind.PATH_PATTERN) {
+            return;
+        }
+        for (String pattern : row.patterns()) {
+            String[] segments = pattern.split("/", -1);
+            for (int i = 0; i < segments.length - 1; i++) {
+                if (segments[i].equals("**") || segments[i].startsWith("{*")) {
+                    StartupRefused.of(reached, "The mapping " + pattern + " of " + render(row.method()), "PathPatternParser rejects " + segments[i]
+                            + " before the end of a pattern (PatternParseException: No more pattern data allowed after {*...} or ** pattern element)",
+                            "if Spring maps it with a PathPatternParser", row.source()).ifPresent(extraction::diagnose);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * A {@code spring.mvc.servlet.path} Boot refuses ({@code STARTUP_REFUSED}): one with a wildcard ("Path must not
+     * contain wildcards"), or one that doesn't start with {@code /}, which makes the error page's location relative
+     * ("Error page location [sv/error] must start with a '/'"). For sure where the value applies (the last declaration in a
+     * document every profile reads), maybe where it is in a profile-specific document.
+     */
+    private static void refusedServletPaths(Extraction extraction) {
+        List<Property> declared = values(extraction, SpringBoot.MVC_SERVLET_PATH);
+        List<Property> everywhere = declared.stream().filter(property -> !property.document().profileSpecific()).toList();
+        for (Property property : declared) {
+            Tri applies = property.document().profileSpecific() ? Tri.UNKNOWN : Tri.of(property == everywhere.getLast());
+            String value = property.value().trim();
+            String what = property.key() + "=" + property.value() + " in " + property.document().render();
+            if (value.contains("*")) {
+                StartupRefused.of(applies, what, "Boot maps the DispatcherServlet at a path without wildcards (IllegalArgumentException: Path must "
+                        + "not contain wildcards)", "if that document applies", property.source()).ifPresent(extraction::diagnose);
+            } else if (!value.isEmpty() && !value.startsWith("/")) {
+                StartupRefused.of(applies, what, "the error page's location under it doesn't start with a / (IllegalArgumentException: Error page "
+                        + "location [" + value + "/error] must start with a '/')", "if that document applies", property.source()).ifPresent(extraction::diagnose);
             }
         }
     }

@@ -1,6 +1,7 @@
 package dev.crain.bjteprobe.spring.grammar;
 
 import dev.crain.bjteprobe.code.CodeIndex;
+import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.core.Applicability;
 import dev.crain.bjteprobe.core.Diagnostic;
 import dev.crain.bjteprobe.core.Evidence;
@@ -8,6 +9,7 @@ import dev.crain.bjteprobe.core.Fact;
 import dev.crain.bjteprobe.core.Location;
 import dev.crain.bjteprobe.core.Tri;
 import dev.crain.bjteprobe.core.VersionRange;
+import dev.crain.bjteprobe.dataflow.Val;
 import dev.crain.bjteprobe.dataflow.grammar.Effect;
 import dev.crain.bjteprobe.dataflow.grammar.Grammar;
 import dev.crain.bjteprobe.dataflow.grammar.Trace;
@@ -21,7 +23,12 @@ import dev.crain.bjteprobe.query.schema.FactStrategy;
 import dev.crain.bjteprobe.query.schema.Reads;
 import dev.crain.bjteprobe.query.schema.Family;
 import dev.crain.bjteprobe.query.schema.RelationDef;
+import dev.crain.bjteprobe.spring.beans.Bean;
+import dev.crain.bjteprobe.spring.beans.BeanFacts;
+import dev.crain.bjteprobe.spring.beans.Enabled;
+import dev.crain.bjteprobe.spring.beans.StartupRefused;
 import dev.crain.bjteprobe.spring.platform.SpringComponents;
+import dev.crain.bjteprobe.spring.vocabulary.SpringSecurity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -141,6 +148,9 @@ public final class GrammarFacts {
                 : null;
         Function<Symbol.MethodSym, Set<String>> names = method -> extraction.scan().vocabulary().resolve(method).names();
         for (Trace<S, E> trace : traces) {
+            if (grammar == HttpSecurityGrammar.GRAMMAR) {
+                refusedChains(extraction, trace);
+            }
             List<TraceStep<E>> rows = TraceStep.rows(extraction.scan(), grammar, trace);
             for (int at = 0; at < rows.size(); at++) {
                 Trace.Step<S, E> step = trace.steps().get(at);
@@ -227,6 +237,78 @@ public final class GrammarFacts {
             case Val.Call ignored -> "a method's result";
             default -> "an object";
         };
+    }
+
+    /**
+     * Chains the HttpSecurity configurers refuse while the bean method builds them, in every version with the methods
+     * ({@code STARTUP_REFUSED} on the chain): a rule after {@code anyRequest()} ({@code AbstractRequestMatcherRegistry},
+     * "Can't configure requestMatchers after anyRequest"); {@code authorizeRequests} and {@code authorizeHttpRequests}
+     * in one chain ("authorizeHttpRequests cannot be used in conjunction with authorizeRequests"); and a role given to
+     * {@code hasRole} or {@code hasAnyRole} that starts with {@code ROLE_} ("should not start with ROLE_"), which the
+     * SpEL {@code hasRole} accepts. An error where Spring builds the chain for sure (its bean is defined and enabled), and,
+     * for the role, no {@code GrantedAuthorityDefaults} bean may set another prefix; a warning otherwise.
+     */
+    private static <S extends Enum<S>, E extends Effect> void refusedChains(Extraction extraction, Trace<S, E> trace) {
+        java.util.SortedMap<Integer, List<Trace.Step<S, E>>> chains = new java.util.TreeMap<>();
+        trace.steps().forEach(step -> chains.computeIfAbsent(step.root(), root -> new ArrayList<>()).add(step));
+        chains.forEach((root, steps) -> {
+            Location at = TraceStep.location(trace.steps().get(root).site());
+            // Each API has a registry of its own: a rule is after anyRequest() only in the same one.
+            SecurityEffect.Api api = null;
+            Set<SecurityEffect.Api> anyRequest = new java.util.TreeSet<>();
+            Set<SecurityEffect.Api> apis = new java.util.TreeSet<>();
+            for (Trace.Step<S, E> step : steps) {
+                Effect effect = step.effect().orElse(null);
+                if (effect instanceof SecurityEffect.Authorize authorize) {
+                    api = authorize.api();
+                    apis.add(api);
+                } else if (effect instanceof SecurityEffect.AnyRequest && api != null) {
+                    anyRequest.add(api);
+                } else if (effect instanceof SecurityEffect.Match && api != null && anyRequest.remove(api)) {
+                    refused(extraction, trace, at, Tri.TRUE, step.method() + " after anyRequest() in " + CodeTypes.render(trace.method()),
+                            "Security refuses a rule after anyRequest() (IllegalStateException: Can't configure " + step.method()
+                                    + " after anyRequest)", TraceStep.location(step.site()));
+                } else if (effect instanceof SecurityEffect.Access access && (access.rule().equals("hasRole") || access.rule().equals("hasAnyRole"))) {
+                    for (Val arg : access.args()) {
+                        if (arg instanceof Val.Const constant && constant.value() instanceof String role && role.startsWith("ROLE_")) {
+                            refused(extraction, trace, at, rolePrefixSure(extraction), access.rule() + "(\"" + role + "\") in "
+                                    + CodeTypes.render(trace.method()), "Security refuses a role that starts with ROLE_ there, since it prepends "
+                                    + "the prefix itself (IllegalArgumentException: " + role + " should not start with ROLE_)", TraceStep.location(step.site()));
+                        }
+                    }
+                }
+            }
+            if (apis.size() > 1) {
+                refused(extraction, trace, at, Tri.TRUE, "authorizeRequests and authorizeHttpRequests in one chain in " + CodeTypes.render(trace.method()),
+                        "Security refuses the two together (IllegalStateException: authorizeHttpRequests cannot be used in conjunction with "
+                                + "authorizeRequests)", at);
+            }
+        });
+    }
+
+    /** TRUE where no {@code GrantedAuthorityDefaults} bean may set another role prefix than {@code ROLE_}, else UNKNOWN. */
+    private static Tri rolePrefixSure(Extraction extraction) {
+        Set<String> defaults = extraction.scan().vocabulary().resolve(SpringSecurity.GRANTED_AUTHORITY_DEFAULTS).names();
+        boolean may = extraction.rows(BeanFacts.BEAN).stream()
+                .anyMatch(row -> row.truth() != Tri.FALSE && defaults.contains(row.value().beanClass().binaryName()));
+        return may ? Tri.UNKNOWN : Tri.TRUE;
+    }
+
+    /** One refusal of a chain, an error or a warning by whether Spring builds the chain, and {@code shape}'s own certainty. */
+    private static <S extends Enum<S>, E extends Effect> void refused(Extraction extraction, Trace<S, E> trace, Location chain, Tri shape,
+            String what, String why, Location at) {
+        Tri built = Tri.UNKNOWN;
+        for (Fact<Bean> row : extraction.rows(BeanFacts.BEAN)) {
+            Bean bean = row.value();
+            boolean builds = bean.factoryMethod().map(trace.method()::equals).orElse(false)
+                    || bean.kind() != Bean.Kind.BEAN_METHOD && bean.beanClass().equals(trace.method().owner());
+            if (builds) {
+                built = row.truth().and(Enabled.of(bean, extraction, List.of()).value());
+                break;
+            }
+        }
+        StartupRefused.of(built.and(shape), what, why, "if Spring builds the chain" + (shape == Tri.TRUE ? "" : " and no GrantedAuthorityDefaults "
+                + "bean sets another role prefix"), at).ifPresent(diagnostic -> extraction.diagnose(TRACE, chain, diagnostic));
     }
 
     /**
