@@ -35,7 +35,6 @@ fixture.findings.loneconditional.LoneConditionalController#ignored() | GET,HEAD 
     because the answer differs between the values it may be, so whether every request GET,HEAD /lone-ignored/status (PATH_PATTERN) matches, oneof(GET /maybe-ignored/status (PATH_PATTERN) | GET /maybe-ignored/status (PATH_PATTERN); HEAD /maybe-ignored/status (PATH_PATTERN); GET /together-ignored/status (PATH_PATTERN); HEAD /together-ignored/status (PATH_PATTERN); /lone-ignored/** (PATH_PATTERN)) matches too isn't known @ -
     because the answer differs between the values it may be, so whether some request matches both oneof(GET /maybe-ignored/status (PATH_PATTERN) | GET /maybe-ignored/status (PATH_PATTERN); HEAD /maybe-ignored/status (PATH_PATTERN); GET /together-ignored/status (PATH_PATTERN); HEAD /together-ignored/status (PATH_PATTERN); /lone-ignored/** (PATH_PATTERN)) and GET,HEAD /lone-ignored/status (PATH_PATTERN) isn't known @ -
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -44,6 +43,7 @@ diagnostic INFO STOPPED_AT_MATCH: handlesAll's exists stopped at its first TRUE 
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: ignoredSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h
 where not ignoredAll(h.request) and not handled(h)
@@ -57,11 +57,11 @@ fixture.findings.ignoredtogether.TogetherIgnoredController#status() | GET,HEAD /
 fixture.findings.loneconditional.LoneConditionalController#ignored() | GET,HEAD /lone-ignored/status (PATH_PATTERN)  [UNKNOWN]
     because the answer differs between the values it may be, so whether every request GET,HEAD /lone-ignored/status (PATH_PATTERN) matches, oneof(GET /maybe-ignored/status (PATH_PATTERN) | GET /maybe-ignored/status (PATH_PATTERN); HEAD /maybe-ignored/status (PATH_PATTERN); GET /together-ignored/status (PATH_PATTERN); HEAD /together-ignored/status (PATH_PATTERN); /lone-ignored/** (PATH_PATTERN)) matches too isn't known @ -
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handled's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h, chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m) r
 where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and enabled(b) and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request) and handlesSome(c, b, h.request)
@@ -82,7 +82,6 @@ fixture.findings.loneconditional.LoneConditionalController#chain() | GET,HEAD /l
 fixture.findings.loneconditional.LoneConditionalController#ignored() | GET,HEAD /lone-ignored/status (PATH_PATTERN) | "catchAllChain" | /** (PATH_PATTERN) | "Access(authenticated)" | TRUE  [UNKNOWN]
     because the answer differs between the values it may be, so whether every request GET,HEAD /lone-ignored/status (PATH_PATTERN) matches, oneof(GET /maybe-ignored/status (PATH_PATTERN) | GET /maybe-ignored/status (PATH_PATTERN); HEAD /maybe-ignored/status (PATH_PATTERN); GET /together-ignored/status (PATH_PATTERN); HEAD /together-ignored/status (PATH_PATTERN); /lone-ignored/** (PATH_PATTERN)) matches too isn't known @ -
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -90,6 +89,7 @@ diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its fir
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h
 where (decidedBy(h, true) or unmatchedOpen(h, true)) and not decidedBy(h, false) and not unmatchedOpen(h, false)
@@ -97,13 +97,13 @@ select h.method, h.request
 orderedBy h.method
 -- 0 rows, complete: h.method | h.request
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: ruleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace m, trace r
@@ -121,7 +121,6 @@ orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
 "httpSecurity" | "loneChain" | /** (PATH_PATTERN) | "Access(authenticated)"  [UNKNOWN]
     because @Profile("dev"): the config files activate no profiles, so the runtime decides which are active @ f.f.l.LoneConditionalConfig#loneChain
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -129,6 +128,7 @@ diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its fir
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: someHandlerMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h, trace s

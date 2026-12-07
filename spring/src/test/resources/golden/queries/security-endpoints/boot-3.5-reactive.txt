@@ -44,7 +44,6 @@ fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reacti
     because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/search").and(queryParam("q", "all")), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveStaticRoutes:39
 fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-ping (PATH_PATTERN) | "applicationChain" | TRUE
     because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ f.w.r.ReactiveRouterConfig#reactiveOrderRoutes:32
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -52,18 +51,19 @@ diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its fir
 diagnostic INFO STOPPED_AT_MATCH: handlesAll's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h
 where not ignoredAll(h.request) and not handled(h)
 select h.method, h.request
 orderedBy h.method
 -- 0 rows, complete: h.method | h.request
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handled's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h, chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m) r
 where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and enabled(b) and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request) and handlesSome(c, b, h.request)
@@ -111,7 +111,6 @@ fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reacti
     because BUILDER.GET("/rx-orders-json", fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/rx-orders-json"), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#lambda$reactiveOrderRoutes$1:31
 fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-ping (PATH_PATTERN) | "applicationChain" | /rx-static/**, /rx-ping (PATH_PATTERN) | "Access(permitAll)" | TRUE
     because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ f.w.r.ReactiveRouterConfig#reactiveOrderRoutes:32
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -120,6 +119,7 @@ diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its firs
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h
 where (decidedBy(h, true) or unmatchedOpen(h, true)) and not decidedBy(h, false) and not unmatchedOpen(h, false)
@@ -132,7 +132,6 @@ fixture.webflux.routers.ReactiveOrderHandler#list(org.springframework.web.reacti
     because ROUTER.andRoute(RequestPredicates#GET("/search").RequestPredicate#and(RequestPredicates#queryParam("q", "all")), fn ReactiveOrderHandler#list(p0(orders))) => Route(GET("/search").and(queryParam("q", "all")), ReactiveOrderHandler::list) @ f.w.r.ReactiveRouterConfig#reactiveStaticRoutes:39
 fixture.webflux.routers.ReactiveRouterConfig#lambda$reactiveOrderRoutes$2(org.springframework.web.reactive.function.server.ServerRequest) | GET /rx-ping (PATH_PATTERN)
     because BUILDER.GET("/rx-ping", fn ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) => Route(GET("/rx-ping"), lambda ReactiveRouterConfig#lambda$reactiveOrderRoutes$2) @ f.w.r.ReactiveRouterConfig#reactiveOrderRoutes:32
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -141,6 +140,7 @@ diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its fir
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: ruleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace m, trace r
@@ -150,7 +150,6 @@ orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
 -- 2 rows, complete: c.grammar | b.name | m.request | r.effect
 "serverHttpSecurity" | "applicationChain" | GET /rx-api/stock (PATH_PATTERN) | "Access(permitAll)"
 "serverHttpSecurity" | "applicationChain" | /rx-reports/** (PATH_PATTERN) | "Access(hasRole, [\"ANALYST\"])"
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -158,6 +157,7 @@ diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its fir
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: someHandlerMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h, trace s

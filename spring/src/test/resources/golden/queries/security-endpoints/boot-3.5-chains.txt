@@ -16,7 +16,6 @@ fixture.chains.ChainsController#fieldedX() | GET,HEAD /fielded/x (PATH_PATTERN) 
 fixture.chains.ChainsController#fieldedY() | GET,HEAD /fielded/y (PATH_PATTERN) | "rest" | TRUE
 fixture.chains.ChainsController#open() | GET,HEAD /open/x (PATH_PATTERN) | "raw" | TRUE
 fixture.chains.ChainsController#other() | GET,HEAD /other (PATH_PATTERN) | "rest" | TRUE
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -24,18 +23,19 @@ diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its fir
 diagnostic INFO STOPPED_AT_MATCH: handlesAll's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h
 where not ignoredAll(h.request) and not handled(h)
 select h.method, h.request
 orderedBy h.method
 -- 0 rows, complete: h.method | h.request
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handled's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h, chainRoots() c, chainOf(c.method) b, matchersOf(c) m, rulesOf(m) r
 where (c.grammar == "httpSecurity" and h.stack == "SERVLET" or c.grammar == "serverHttpSecurity" and h.stack == "REACTIVE") and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and enabled(b) and chainMeets(c, h.request) and overlaps(m.request, h.request) and not earlierRuleCovers(m, h.request) and handlesSome(c, b, h.request)
@@ -47,13 +47,13 @@ fixture.chains.ChainsController#custom() | GET,HEAD /custom/x (PATH_PATTERN) | "
 fixture.chains.ChainsController#fieldedX() | GET,HEAD /fielded/x (PATH_PATTERN) | "rest" | /** (PATH_PATTERN) | "Access(permitAll)" | TRUE
 fixture.chains.ChainsController#fieldedY() | GET,HEAD /fielded/y (PATH_PATTERN) | "rest" | /** (PATH_PATTERN) | "Access(permitAll)" | TRUE
 fixture.chains.ChainsController#other() | GET,HEAD /other (PATH_PATTERN) | "rest" | /** (PATH_PATTERN) | "Access(permitAll)" | TRUE
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h
 where (decidedBy(h, true) or unmatchedOpen(h, true)) and not decidedBy(h, false) and not unmatchedOpen(h, false)
@@ -66,7 +66,6 @@ fixture.chains.ChainsController#fieldedY() | GET,HEAD /fielded/y (PATH_PATTERN)
 fixture.chains.ChainsController#open() | GET,HEAD /open/x (PATH_PATTERN)
 fixture.chains.ChainsController#other() | GET,HEAD /other (PATH_PATTERN)
 diagnostic INFO STOPPED_AT_MATCH: authorizes's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
@@ -74,6 +73,7 @@ diagnostic INFO STOPPED_AT_MATCH: decidedBy's exists stopped at its first TRUE r
 diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: ruleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: unmatchedOpen's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
@@ -82,13 +82,13 @@ where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverH
 select c.grammar, b.name, m.request, r.effect
 orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
 -- 0 rows, complete: c.grammar | b.name | m.request | r.effect
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierChainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: someHandlerMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from handler h, trace s

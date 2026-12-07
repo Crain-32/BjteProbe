@@ -123,6 +123,18 @@ class SecurityDefaultsTest {
                 QueryFile.run(scan, "security-defaults.query"));
     }
 
+    /**
+     * The overrides application: the GrantedAuthorityDefaults bean's @Bean method is overridden without @Bean, and
+     * Spring runs the override, so the role prefix is the override's PERM_, not the inherited method's ROLE_.
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void overriddenBeanMethodsMatchGolden(Fixture fixture) {
+        scan = FixtureScan.of(fixture, "overrides");
+        Golden.assertMatches("queries/security-defaults/" + fixture.name() + "-overrides.txt",
+                QueryFile.run(scan, "security-defaults.query"));
+    }
+
     /** 5.7 builds no matcher from strings; 6.5 decides from the servlets (Mvc for Boot's single DispatcherServlet); 7 always PathPattern. */
     @ParameterizedTest
     @FixtureSource

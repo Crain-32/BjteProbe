@@ -21,6 +21,14 @@ with domain spring {
     select s.method.name, s.index, s.effect
     orderedBy s.method.name, s.index
 
+    // The same refusal in an override of a @Bean method without @Bean: Spring runs the override, under the inherited
+    // method's condition, which application.properties turns off, so no chain is built and nothing is refused.
+    from trace s where s.grammar == "httpSecurity" and s.method.owner.name == "fixture.startup.OverriddenLateRuleConfig"
+        and (s.kind == "AnyRequest" or s.kind == "Match" or s.kind == "Access")
+    select s.method.name, s.index, s.effect
+    orderedBy s.index
+    from bean b, b.beanMethod d, b.factoryCode c where b.name == "overriddenChain" select b.name, d, c, enabled(b)
+
     // Mappings PathPatternParser rejects (** or {*rest} before the end; on Framework 5.3 a class's /cls/** with a
     // method's /m), and servlet paths and (Boot 4.2) a matching strategy Boot refuses.
     from handler h where h.type.name == "fixture.startup.PatternController" or h.type.name == "fixture.startup.ClassWildcardController"

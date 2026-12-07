@@ -51,6 +51,29 @@ diagnostic ERROR STARTUP_REFUSED: antMatchers after anyRequest() in fixture.star
 diagnostic ERROR STARTUP_REFUSED: hasRole("ROLE_ADMIN") in fixture.startup.RefusedChainsConfig#prefixedRoleChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a role that starts with ROLE_ there, since it prepends the prefix itself (IllegalArgumentException: ROLE_ADMIN should not start with ROLE_) @ f.s.RefusedChainsConfig#lambda$prefixedRoleChain$0:28
 diagnostic ERROR STARTUP_REFUSED: authorizeRequests and authorizeHttpRequests in one chain in fixture.startup.RefusedChainsConfig#mixedApisChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses the two together (IllegalStateException: authorizeHttpRequests cannot be used in conjunction with authorizeRequests) @ f.s.RefusedChainsConfig#mixedApisChain:39
 
+from trace s
+where s.grammar == "httpSecurity" and s.method.owner.name == "fixture.startup.OverriddenLateRuleConfig" and (s.kind == "AnyRequest" or s.kind == "Match" or s.kind == "Access")
+select s.method.name, s.index, s.effect
+orderedBy s.index
+-- 4 rows, complete: s.method.name | s.index | s.effect
+"overriddenChain" | 3 | "AnyRequest"
+"overriddenChain" | 4 | "Access(authenticated)"
+"overriddenChain" | 5 | "Match(ANT, [\"/overridden/open\"])"
+"overriddenChain" | 6 | "Access(permitAll)"
+diagnostic ERROR STARTUP_REFUSED: antMatchers after anyRequest() in fixture.startup.RefusedChainsConfig#lateRuleChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure antMatchers after anyRequest) @ f.s.RefusedChainsConfig#lambda$lateRuleChain$0:18
+diagnostic ERROR STARTUP_REFUSED: hasRole("ROLE_ADMIN") in fixture.startup.RefusedChainsConfig#prefixedRoleChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a role that starts with ROLE_ there, since it prepends the prefix itself (IllegalArgumentException: ROLE_ADMIN should not start with ROLE_) @ f.s.RefusedChainsConfig#lambda$prefixedRoleChain$0:28
+diagnostic ERROR STARTUP_REFUSED: authorizeRequests and authorizeHttpRequests in one chain in fixture.startup.RefusedChainsConfig#mixedApisChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses the two together (IllegalStateException: authorizeHttpRequests cannot be used in conjunction with authorizeRequests) @ f.s.RefusedChainsConfig#mixedApisChain:39
+
+from bean b, b.beanMethod d, b.factoryCode c
+where b.name == "overriddenChain"
+select b.name, d, c, enabled(b)
+-- 1 row, complete: b.name | d | c | enabled(b)
+"overriddenChain" | fixture.startup.BaseLateRuleConfig#overriddenChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | fixture.startup.OverriddenLateRuleConfig#overriddenChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+    because startup.overridden-chain=off, not on @ f.s.OverriddenLateRuleConfig#overriddenChain
+diagnostic ERROR STARTUP_REFUSED: The component fixture.startup.DollarOuter$$Inner, whose default name this Framework cuts at $$ to dollarOuter, the name of fixture.startup.DollarOuter stops the application from starting: the scanner refuses two components of one name (ConflictingBeanDefinitionException) @ f.s.DollarOuter$$Inner
+diagnostic ERROR STARTUP_REFUSED: @Bean("") on fixture.startup.EmptyNameConfig#unnamed stops the application from starting: this Framework refuses an empty bean name (IllegalArgumentException: Bean name must not be empty) @ f.s.EmptyNameConfig#unnamed
+diagnostic ERROR STARTUP_REFUSED: @Profile() on bean noProfile stops the application from starting: Spring requires at least one profile expression (IllegalArgumentException: Must specify at least one profile expression) @ f.s.NoProfileConfig#noProfile
+
 from handler h
 where h.type.name == "fixture.startup.PatternController" or h.type.name == "fixture.startup.ClassWildcardController"
 select h.method, h.patterns, h.request
