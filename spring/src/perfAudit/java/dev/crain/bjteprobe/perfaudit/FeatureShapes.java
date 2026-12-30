@@ -55,9 +55,9 @@ public final class FeatureShapes {
             def chainRoots() = from trace c
                 where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity") and c.outcome == "ROOT" and c.state == "HTTP"
                 select c
-            def beanMethodIs(b: Bean, m: Method) = exists b.beanMethod x where x == m
+            def madeBy(b: Bean, m: Method) = exists b.factoryCode x where x == m
             def chainOf(m: Method) = from bean b
-                where (b.class == SecurityFilterChain or b.class == SecurityWebFilterChain) and beanMethodIs(b, m)
+                where (b.class == SecurityFilterChain or b.class == SecurityWebFilterChain) and madeBy(b, m)
                     or b.class == WebSecurityConfigurerAdapter and m.owner == b.class and m.name == "configure"
                 select b
             def hasSecurityMatcher(root: Location) = exists trace s

@@ -14,13 +14,14 @@ def chainRoots() = from trace c
     where (c.grammar == "httpSecurity" or c.grammar == "serverHttpSecurity") and c.outcome == "ROOT"
         and c.state == "HTTP"
     select c
-// The chain bean a traced method builds: the SecurityFilterChain or SecurityWebFilterChain @Bean whose method it is
-// (helpers and customizer lambdas are part of their caller's trace, so its steps all have that method), or the Security
-// 5.x WebSecurityConfigurerAdapter whose configure(HttpSecurity) it is. A method no chain bean owns (a custom DSL's
+// The chain bean a traced method builds: the SecurityFilterChain or SecurityWebFilterChain @Bean whose code it is (the
+// @Bean method, or the override Spring runs where the configuration class overrides it without @Bean; helpers and
+// customizer lambdas are part of their caller's trace, so its steps all have that method), or the Security 5.x
+// WebSecurityConfigurerAdapter whose configure(HttpSecurity) it is. A method no chain bean owns (a custom DSL's
 // configure) has none.
-def beanMethodIs(b: Bean, m: Method) = exists b.beanMethod x where x == m
+def madeBy(b: Bean, m: Method) = exists b.factoryCode x where x == m
 def chainOf(m: Method) = from bean b
-    where (b.class == SecurityFilterChain or b.class == SecurityWebFilterChain) and beanMethodIs(b, m)
+    where (b.class == SecurityFilterChain or b.class == SecurityWebFilterChain) and madeBy(b, m)
         or b.class == WebSecurityConfigurerAdapter and m.owner == b.class and m.name == "configure"
     select b
 // Whether a chain has a securityMatcher: one without handles every request. Restricted to the chain (its root), so a

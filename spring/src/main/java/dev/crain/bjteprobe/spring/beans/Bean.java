@@ -1,5 +1,6 @@
 package dev.crain.bjteprobe.spring.beans;
 
+import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.GenericType;
 import dev.crain.bjteprobe.code.Hierarchy;
 import dev.crain.bjteprobe.code.MethodInfo;
@@ -78,6 +79,15 @@ public record Bean(StableId id, String name, Kind kind, TypeName beanClass, Opti
      */
     public static final MultiAttr<Bean, MethodRef> BEAN_METHOD = TYPE.many("beanMethod", CodeTypes.METHOD,
             (bean, facts) -> new Rows<>(bean.factoryMethod().map(Fact::of).stream().toList(), Completeness.COMPLETE, List.of(), List.of()));
+    /**
+     * {@code b.factoryCode}: the method whose code makes a {@link Kind#BEAN_METHOD} bean's object, one row ({@link
+     * #factoryCode}); none for any other bean. It is {@code b.beanMethod} unless the configuration class overrides that
+     * method without repeating {@code @Bean}, where it is the override Spring runs. A trace of the bean's code has this
+     * method ({@code from bean b, b.factoryCode m, trace s where s.method == m}).
+     */
+    public static final MultiAttr<Bean, MethodRef> FACTORY_CODE = TYPE.many("factoryCode", CodeTypes.METHOD,
+            (bean, facts) -> new Rows<>(bean.factoryCode(facts.scan().require(CodeIndex.class).hierarchy()).map(Fact::of).stream().toList(),
+                    Completeness.COMPLETE, List.of(), List.of()));
 
     public Bean {
         conditions = List.copyOf(conditions);

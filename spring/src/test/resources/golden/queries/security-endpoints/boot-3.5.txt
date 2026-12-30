@@ -1718,13 +1718,13 @@ fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servl
     because path("/internal/**").negate() isn't known, so whether some request matches both /admin/** (PATH_PATTERN) else unmapped /admin/** (ANT) and DELETE? /<?> (PATH_PATTERN) isn't known @ -
     because fixture.security.chained.ChainedSecurityConfig#legacy and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesAll's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
 
@@ -2046,13 +2046,13 @@ fixture.web.GreetingApiController#hello(java.lang.String) | GET,HEAD /hello/{who
 fixture.web.GreetingController#create(fixture.web.Greeting) | POST /greetings (PATH_PATTERN)
 fixture.web.GreetingController#greet(java.lang.String) | GET,HEAD /greetings/{name} (PATH_PATTERN)
 fixture.web.NamedController#create(java.lang.String) | POST /named/a (PATH_PATTERN)
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handled's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: ignoredAll's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
 
@@ -4943,13 +4943,13 @@ fixture.routers.RouterConfig#lambda$staticRoutes$0(org.springframework.web.servl
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
 
@@ -5395,13 +5395,13 @@ fixture.web.GreetingApiController#hello(java.lang.String) | GET,HEAD /hello/{who
 fixture.web.GreetingController#create(fixture.web.Greeting) | POST /greetings (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.web.GreetingController#greet(java.lang.String) | GET,HEAD /greetings/{name} (PATH_PATTERN)  [UNKNOWN]  [partial]
 fixture.web.NamedController#create(java.lang.String) | POST /named/a (PATH_PATTERN)  [UNKNOWN]  [partial]
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: decidedBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: ruleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
@@ -7261,12 +7261,12 @@ orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), m.index
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
     because fixture.security.dispatch.DispatcherSecurityConfig#dispatch and fixture.security.negated.NegatedSecurityConfig#accounts are registered by different classes, so Spring's registration order, which the scan doesn't know, decides between their equal orders @ -
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: earlierRuleCovers's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: handlesSome's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: someHandlerMeets's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31

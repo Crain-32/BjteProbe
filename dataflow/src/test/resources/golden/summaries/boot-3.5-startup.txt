@@ -1,3 +1,16 @@
+fixture.startup.BaseLateRuleConfig#<init>()V
+  call L9 this.Object#<init>()
+
+fixture.startup.BaseLateRuleConfig#overriddenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L13 p0(http).HttpSecurity#securityMatcher(String[]{0: "/overridden/**"})
+  call L13 p0(http).HttpSecurity#securityMatcher(String[]{0: "/overridden/**"}).HttpSecurity#authorizeHttpRequests(fn BaseLateRuleConfig#lambda$overriddenChain$0)
+  call L14 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.startup.BaseLateRuleConfig#lambda$overriddenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L13 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L13 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+
 fixture.startup.EmptyNameConfig#<init>()V
   call L11 this.Object#<init>()
 
@@ -49,6 +62,21 @@ fixture.startup.OverloadedBeanConfig$Ledger#kind()Ljava/lang/String;
 
 fixture.startup.OverloadedBeanConfig$LedgerClock#<init>()V
   call L33 this.Object#<init>()
+
+fixture.startup.OverriddenLateRuleConfig#<init>()V
+  call L13 this.BaseLateRuleConfig#<init>()
+
+fixture.startup.OverriddenLateRuleConfig#overriddenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L16 p0(http).HttpSecurity#securityMatcher(String[]{0: "/overridden/**"})
+  call L17 p0(http).HttpSecurity#securityMatcher(String[]{0: "/overridden/**"}).HttpSecurity#authorizeHttpRequests(fn OverriddenLateRuleConfig#lambda$overriddenChain$0)
+  call L18 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.startup.OverriddenLateRuleConfig#lambda$overriddenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L17 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L17 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+  call L17 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/overridden/open"})
+  call L17 p0(authz).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated().AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/overridden/open"}).AuthorizedUrl#permitAll()
 
 fixture.startup.PatternController#<init>()V
   call L12 this.Object#<init>()

@@ -44,6 +44,27 @@ orderedBy s.method.name, s.index
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.startup.RefusedChainsConfig#lateRuleChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.s.RefusedChainsConfig#lambda$lateRuleChain$0:18
 diagnostic ERROR STARTUP_REFUSED: hasRole("ROLE_ADMIN") in fixture.startup.RefusedChainsConfig#prefixedRoleChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a role that starts with ROLE_ there, since it prepends the prefix itself (IllegalArgumentException: ROLE_ADMIN should not start with ROLE_) @ f.s.RefusedChainsConfig#lambda$prefixedRoleChain$0:28
 
+from trace s
+where s.grammar == "httpSecurity" and s.method.owner.name == "fixture.startup.OverriddenLateRuleConfig" and (s.kind == "AnyRequest" or s.kind == "Match" or s.kind == "Access")
+select s.method.name, s.index, s.effect
+orderedBy s.index
+-- 4 rows, complete: s.method.name | s.index | s.effect
+"overriddenChain" | 3 | "AnyRequest"
+"overriddenChain" | 4 | "Access(authenticated)"
+"overriddenChain" | 5 | "Match(REQUEST, [\"/overridden/open\"])"
+"overriddenChain" | 6 | "Access(permitAll)"
+diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.startup.RefusedChainsConfig#lateRuleChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.s.RefusedChainsConfig#lambda$lateRuleChain$0:18
+diagnostic ERROR STARTUP_REFUSED: hasRole("ROLE_ADMIN") in fixture.startup.RefusedChainsConfig#prefixedRoleChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a role that starts with ROLE_ there, since it prepends the prefix itself (IllegalArgumentException: ROLE_ADMIN should not start with ROLE_) @ f.s.RefusedChainsConfig#lambda$prefixedRoleChain$0:28
+
+from bean b, b.beanMethod d, b.factoryCode c
+where b.name == "overriddenChain"
+select b.name, d, c, enabled(b)
+-- 1 row, complete: b.name | d | c | enabled(b)
+"overriddenChain" | fixture.startup.BaseLateRuleConfig#overriddenChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | fixture.startup.OverriddenLateRuleConfig#overriddenChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) | FALSE
+    because startup.overridden-chain=off, not on @ f.s.OverriddenLateRuleConfig#overriddenChain
+diagnostic ERROR STARTUP_REFUSED: @Profile() on bean noProfile stops the application from starting: Spring requires at least one profile expression (IllegalArgumentException: Must specify at least one profile expression) @ f.s.NoProfileConfig#noProfile
+diagnostic ERROR STARTUP_REFUSED: @Configuration class fixture.startup.OverloadedBeanConfig with overloaded @Bean methods ledger (OverloadedBeanConfig) stops the application from starting: Spring refuses overloaded @Bean methods of one name while enforceUniqueMethods is true (BeanDefinitionParsingException: contains overloaded @Bean methods with name 'ledger') @ f.s.OverloadedBeanConfig
+
 from handler h
 where h.type.name == "fixture.startup.PatternController" or h.type.name == "fixture.startup.ClassWildcardController"
 select h.method, h.patterns, h.request

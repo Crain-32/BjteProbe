@@ -1,3 +1,32 @@
+fixture.startup.BaseLateRuleConfig#<init>()V
+  params v0(this)
+  b0:
+    special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.startup.BaseLateRuleConfig#overriddenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/overridden/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.startup.BaseLateRuleConfig#lambda$overriddenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v6(v7)
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v10 = (org.springframework.security.web.SecurityFilterChain) v9
+    return v10
+
+fixture.startup.BaseLateRuleConfig#lambda$overriddenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    return
+
 fixture.startup.EmptyNameConfig#<init>()V
   params v0(this)
   b0:
@@ -101,6 +130,43 @@ fixture.startup.OverloadedBeanConfig$LedgerClock#<init>()V
   params v0(this)
   b0:
     special java.lang.Object#<init>()V on v0()
+    return
+
+fixture.startup.OverriddenLateRuleConfig#<init>()V
+  params v0(this)
+  b0:
+    special fixture.startup.BaseLateRuleConfig#<init>()V on v0()
+    return
+
+fixture.startup.OverriddenLateRuleConfig#overriddenChain(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  params v0(this) v1(http)
+  b0:
+    v2 = 1
+    v3 = newarray java.lang.String(v2)
+    v4 = 0
+    v5 = "/overridden/**"
+    v3[v4] = v5
+    v6 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v1(v3)
+    v7 = fn org.springframework.security.config.Customizer.customize -> static fixture.startup.OverriddenLateRuleConfig#lambda$overriddenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+    v8 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity; on v6(v7)
+    v9 = virtual org.springframework.security.config.annotation.web.builders.HttpSecurity#build()Ljava/lang/Object; on v1()
+    v10 = (org.springframework.security.web.SecurityFilterChain) v9
+    return v10
+
+fixture.startup.OverriddenLateRuleConfig#lambda$overriddenChain$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  params v0(authz)
+  b0:
+    v1 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#anyRequest()Ljava/lang/Object; on v0()
+    v2 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v1
+    v3 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#authenticated()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v2()
+    v4 = 1
+    v5 = newarray java.lang.String(v4)
+    v6 = 0
+    v7 = "/overridden/open"
+    v5[v6] = v7
+    v8 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry#requestMatchers([Ljava/lang/String;)Ljava/lang/Object; on v3(v5)
+    v9 = (org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl) v8
+    v10 = virtual org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl#permitAll()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; on v9()
     return
 
 fixture.startup.PatternController#<init>()V

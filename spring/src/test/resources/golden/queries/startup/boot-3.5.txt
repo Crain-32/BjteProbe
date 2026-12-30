@@ -21,6 +21,19 @@ orderedBy s.method.name, s.index
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
 
+from trace s
+where s.grammar == "httpSecurity" and s.method.owner.name == "fixture.startup.OverriddenLateRuleConfig" and (s.kind == "AnyRequest" or s.kind == "Match" or s.kind == "Access")
+select s.method.name, s.index, s.effect
+orderedBy s.index
+-- 0 rows, partial: s.method.name | s.index | s.effect
+diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
+diagnostic INFO TRACE_READ_PAST: httpSecurity: HTTP|CONFIGURER.and reads past requiresChannel, anyRequest, requiresSecure, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DslChainsConfig#channelChain:31
+
+from bean b, b.beanMethod d, b.factoryCode c
+where b.name == "overriddenChain"
+select b.name, d, c, enabled(b)
+-- 0 rows, complete: b.name | d | c | enabled(b)
+
 from handler h
 where h.type.name == "fixture.startup.PatternController" or h.type.name == "fixture.startup.ClassWildcardController"
 select h.method, h.patterns, h.request

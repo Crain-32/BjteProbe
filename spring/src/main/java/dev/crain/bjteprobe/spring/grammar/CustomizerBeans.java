@@ -1,6 +1,8 @@
 package dev.crain.bjteprobe.spring.grammar;
 
+import dev.crain.bjteprobe.code.CodeIndex;
 import dev.crain.bjteprobe.code.GenericType;
+import dev.crain.bjteprobe.code.Hierarchy;
 import dev.crain.bjteprobe.code.MethodRef;
 import dev.crain.bjteprobe.core.Applicability;
 import dev.crain.bjteprobe.core.Diagnostic;
@@ -113,7 +115,9 @@ public final class CustomizerBeans {
         reads.stream().filter(read -> !read.unread().isEmpty()).forEach(read -> doubts.add(read.unread()));
         Set<MethodRef> lambdas = new HashSet<>();
         ordered.forEach(read -> read.steps().forEach(step -> lambdas.add(step.method())));
-        Set<MethodRef> beanMethods = extraction.rows(BeanFacts.BEAN).stream().map(Fact::value).flatMap(bean -> bean.factoryMethod().stream())
+        Hierarchy hierarchy = extraction.scan().require(CodeIndex.class).hierarchy();
+        // The methods Spring runs to make the beans: an override of a @Bean method where the configuration class has one.
+        Set<MethodRef> beanMethods = extraction.rows(BeanFacts.BEAN).stream().map(Fact::value).flatMap(bean -> bean.factoryCode(hierarchy).stream())
                 .collect(Collectors.toSet());
         for (Trace<S, E> trace : traces) {
             if (!beanMethods.contains(trace.method()) || lambdas.contains(trace.method())) {
@@ -139,7 +143,8 @@ public final class CustomizerBeans {
     /** The rows of the chain a customizer bean's lambda traces, without its root; or why there are none. */
     private static <S extends Enum<S>, E extends Effect> Read read(Extraction extraction, TraceGrammar<S, E> grammar, S entered, String type, Bean bean,
             Map<MethodRef, Trace<S, E>> byMethod) {
-        Optional<Val> returned = bean.factoryMethod().flatMap(method -> SpringFlow.summaries(extraction).summary(method)).flatMap(Summary::returned);
+        Optional<Val> returned = bean.factoryCode(extraction.scan().require(CodeIndex.class).hierarchy()).flatMap(method -> SpringFlow.summaries(extraction).summary(method))
+                .flatMap(Summary::returned);
         if (!(returned.orElse(null) instanceof Val.Fn fn) || !byMethod.containsKey(fn.impl())) {
             return new Read(bean, List.of(), true, "the Customizer<" + type + "> bean " + bean.name() + " isn't a lambda or method reference the trace "
                     + "reads" + returned.map(value -> " (it is " + value.render() + ")").orElse(""));

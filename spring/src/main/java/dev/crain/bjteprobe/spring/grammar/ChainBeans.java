@@ -89,7 +89,8 @@ public final class ChainBeans {
             }
         }
         for (Bean bean : beansOf(extraction, code.get(), chainTypes)) {
-            MethodRef method = bean.factoryMethod().orElse(null);
+            // The code Spring runs to make the chain: an override of the @Bean method, where the configuration class has one.
+            MethodRef method = bean.factoryCode(code.get().hierarchy()).orElse(null);
             if (method == null || bean.kind() != Bean.Kind.BEAN_METHOD || rooted.contains(method)) {
                 continue;
             }

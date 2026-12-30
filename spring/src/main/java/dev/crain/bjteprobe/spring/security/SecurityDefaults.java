@@ -366,8 +366,9 @@ public final class SecurityDefaults {
                                 + "the config files don't decide", bean.source())));
                 continue;
             }
-            Optional<Val> returned = bean.factoryMethod().flatMap(method -> SpringFlow.summaries(extraction).summary(method))
-                    .flatMap(Summary::returned);
+            // The code Spring runs to make it: an override of the @Bean method, where the configuration class has one.
+            Optional<Val> returned = bean.factoryCode(extraction.scan().require(CodeIndex.class).hierarchy())
+                    .flatMap(method -> SpringFlow.summaries(extraction).summary(method)).flatMap(Summary::returned);
             if (returned.orElse(null) instanceof Val.Obj obj && obj.args().size() == 1 && obj.args().getFirst() instanceof Val.Const text
                     && text.value() instanceof String prefix) {
                 extraction.add(ROLE_PREFIX, Fact.of(new RolePrefix(prefix, Basis.DECLARED, bean.name(), bean.source()),

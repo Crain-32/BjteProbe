@@ -18,8 +18,8 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 "serverHttpSecurity" | "reactiveOpenChain" | FALSE | "permitAll" | TRUE
     because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: matchesBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
@@ -29,8 +29,8 @@ select c.grammar, b.name, enabled(b), m.index, hasSecurityMatcher(c.root)
 orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 -- 1 row, partial: c.grammar | b.name | enabled(b) | m.index | hasSecurityMatcher(c.root)
 "httpSecurity" | "fallbackChain" | TRUE | 5 | TRUE
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: matchesBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
@@ -96,7 +96,7 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 "serverHttpSecurity" | "reactiveOpenChain" | FALSE | PATH_PATTERN | UNKNOWN | ["/web/admin/**"] | /web/admin/** (PATH_PATTERN)
     because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from chainRoots() c, chainOf(c.method) b, trace e, trace m
@@ -120,7 +120,7 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
     because new InternalNetworkMatcher() isn't known, so whether every request /api/audit/** (PATH_PATTERN) matches, <?> (UNKNOWN) matches too isn't known @ f.r.ReactiveSecurityConfig#lambda$apiChain$0:39
     because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#apiChain
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
@@ -134,8 +134,8 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
     because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#webChain
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from chainValidation v, chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
@@ -143,8 +143,8 @@ where v.check == "ANY_REQUEST_LAST" and v.stack == "SERVLET" and c.grammar == "h
 select "refused at startup", c.grammar, b.name, e.name, hasSecurityMatcher(d.root), v.exception, v.source
 orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
 -- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | hasSecurityMatcher(d.root) | v.exception | v.source
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
@@ -152,8 +152,8 @@ where d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.r
 select "builds, later chains dead", c.grammar, b.name, enabled(b), e.name, enabled(e), hasSecurityMatcher(d.root)
 orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), not enabled(e), priorityOrdered(e), order(e), registered(e)
 -- 0 rows, complete: "builds, later chains dead" | c.grammar | b.name | enabled(b) | e.name | enabled(e) | hasSecurityMatcher(d.root)
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from chainValidation v, chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
@@ -161,7 +161,7 @@ where v.check == "DUPLICATE_MATCHERS" and v.stack == "SERVLET" and v.compares ==
 select "refused at startup", c.grammar, b.name, e.name, s.request, v.exception, v.source
 orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdered(e), order(e), registered(e)
 -- 0 rows, complete: "refused at startup" | c.grammar | b.name | e.name | s.request | v.exception | v.source
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21
 
 from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
@@ -175,6 +175,6 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
     because Boot deduces SERVLET from the classpath (Servlet present, ConfigurableWebApplicationContext present, WebMvcWebApplicationTypeDeducer present, DispatcherServlet present, WebFluxWebApplicationTypeDeducer absent, Mono present, DispatcherHandler present) @ o.s.b.WebApplicationType#deduce
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.ReactiveSecurityConfig#webChain
     because @ConditionalOnWebApplication(type=REACTIVE): spring.main.web-application-type is not set in the config files, so Boot's deduction decides: SERVLET @ f.r.f.ReactiveOpenChainConfig#reactiveOpenChain
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO TRACE_READ_PAST: httpSecurity: URLS.dispatcherTypeMatchers reads past withObjectPostProcessor, which the grammar doesn't recognise; what they configured is not traced, but none of them can set the chain's request matcher (matcherWriter), so its SecurityMatcher steps are complete @ f.s.d.DispatcherSecurityConfig#lambda$dispatch$0:21

@@ -20,8 +20,8 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 "httpSecurity" | "closedChain" | TRUE | "denyAll" | TRUE
 "httpSecurity" | "reportsAgainChain" | TRUE | "permitAll" | TRUE
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace m, trace r
 where m.root == c.root and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.kind == "AnyRequest" and r.root == m.root and (r.grammar == "httpSecurity" or r.grammar == "serverHttpSecurity") and r.kind == "Access" and r.matcher == m.index and r.rule == "permitAll" and matchesBefore(m.root, m.index)
@@ -29,7 +29,7 @@ select c.grammar, b.name, enabled(b), m.index, hasSecurityMatcher(c.root)
 orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 -- 0 rows, complete: c.grammar | b.name | enabled(b) | m.index | hasSecurityMatcher(c.root)
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from method m, m.annotation a, methodSecurityDefault d
 where d.governs == a.annotation and d.enabler == EnableMethodSecurity and not switchedOn(a.annotation)
@@ -63,7 +63,7 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
 -- 1 row, complete: c.grammar | b.name | enabled(b) | m.matcherKind | m.httpMethod | m.patterns | m.request
 "httpSecurity" | "openChain" | TRUE | REQUEST | UNKNOWN | ["/open/admin/**"] | /open/admin/** (PATH_PATTERN) else unmapped /open/admin/** (ANT)
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace e, trace m
 where e.root == c.root and (e.grammar == "httpSecurity" or e.grammar == "serverHttpSecurity") and e.kind == "Match" and (m.grammar == "httpSecurity" or m.grammar == "serverHttpSecurity") and m.root == e.root and m.kind == "Match" and e.index < m.index and covers(e.request, m.request)
@@ -71,7 +71,7 @@ select c.grammar, b.name, enabled(b), e.request, m.request
 orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b), m.index, e.index
 -- 0 rows, complete: c.grammar | b.name | enabled(b) | e.request | m.request
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
 where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and overlaps(s.request, t.request) and chainBefore(b, e)
@@ -85,8 +85,8 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
     because @Order(5) on fixture.findings.DuplicateMatchersConfig#reportsChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.f.DuplicateMatchersConfig#reportsChain
     because @Order(7) on fixture.findings.DuplicateMatchersConfig#reportsAgainChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.f.DuplicateMatchersConfig#reportsAgainChain
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainValidation v, chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
 where v.check == "ANY_REQUEST_LAST" and v.stack == "SERVLET" and c.grammar == "httpSecurity" and d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and enabled(b) and enabled(e) and chainBefore(b, e)
@@ -125,9 +125,9 @@ orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdere
     because OrderComparator.getOrder(Object) returns Ordered.LOWEST_PRECEDENCE for an object with no order @ o.s.c.OrderComparator#getOrder
     because the @Bean method returns p0(http).HttpSecurity#build(), declared to return O, which HttpSecurity binds to org.springframework.security.web.DefaultSecurityFilterChain @ f.f.l.LoneConditionalConfig#loneChain
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, chainRoots() d, chainOf(d.method) e
 where d.grammar == c.grammar and d.root != c.root and not hasSecurityMatcher(c.root) and chainBefore(b, e) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("ANY_REQUEST_LAST"))
@@ -142,9 +142,9 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
     because @Profile("dev"): the config files activate no profiles, so the runtime decides which are active @ f.f.l.LoneConditionalConfig#loneChain
     because WebSecurityFilterChainValidator throws UnreachableFilterChainException for a chain after one whose request matcher is an AnyRequestMatcher (no securityMatcher): the application doesn't start @ o.s.s.c.a.w.b.WebSecurityFilterChainValidator#checkForAnyRequestRequestMatcher
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: hasSecurityMatcher's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: refusedBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainValidation v, chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
@@ -157,9 +157,9 @@ orderedBy c.grammar, priorityOrdered(b), order(b), registered(b), priorityOrdere
     because @Order(3) on fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.f.DuplicateMatchersConfig#openChain
     because @Order(4) on fixture.findings.DuplicateMatchersConfig#closedChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.f.DuplicateMatchersConfig#closedChain
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBetween's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 
 from chainRoots() c, chainOf(c.method) b, trace s, chainRoots() d, chainOf(d.method) e, trace t
 where s.root == c.root and (s.grammar == "httpSecurity" or s.grammar == "serverHttpSecurity") and s.kind == "SecurityMatcher" and d.grammar == c.grammar and d.root != c.root and t.root == d.root and (t.grammar == "httpSecurity" or t.grammar == "serverHttpSecurity") and t.kind == "SecurityMatcher" and s.matcherKind == t.matcherKind and s.patterns == t.patterns and chainBefore(b, e) and covers(s.request, t.request) and covers(t.request, s.request) and not (c.grammar == "httpSecurity" and enabled(b) and enabled(e) and refusedBy("DUPLICATE_MATCHERS") and not chainBetween(c.grammar, b, e))
@@ -171,7 +171,7 @@ orderedBy c.grammar, not enabled(b), priorityOrdered(b), order(b), registered(b)
     because @Order(7) on fixture.findings.DuplicateMatchersConfig#reportsAgainChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.f.DuplicateMatchersConfig#reportsAgainChain
     because @Order(6) on fixture.findings.DuplicateMatchersConfig#auditChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) @ f.f.DuplicateMatchersConfig#auditChain
 diagnostic ERROR STARTUP_REFUSED: requestMatchers after anyRequest() in fixture.findings.DuplicateMatchersConfig#openChain(org.springframework.security.config.annotation.web.builders.HttpSecurity) stops the application from starting: Security refuses a rule after anyRequest() (IllegalStateException: Can't configure requestMatchers after anyRequest) @ f.f.DuplicateMatchersConfig#lambda$openChain$0:24
-diagnostic INFO STOPPED_AT_MATCH: beanMethodIs's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBefore's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: chainBetween's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
+diagnostic INFO STOPPED_AT_MATCH: madeBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -
 diagnostic INFO STOPPED_AT_MATCH: refusedBy's exists stopped at its first TRUE row: the rows after it weren't read, so their completeness and diagnostics aren't in this result @ -

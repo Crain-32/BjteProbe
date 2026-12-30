@@ -86,4 +86,17 @@ class EndpointQueriesTest {
         scan = FixtureScan.of(fixture, "chains");
         Golden.assertMatches("queries/security-endpoints/" + fixture.name() + "-chains.txt", QueryFile.run(scan, "security-endpoints.query"));
     }
+
+    /**
+     * The overrides application: chain beans (and, on Security 7, a Customizer<HttpSecurity> bean) whose @Bean methods
+     * are overridden without @Bean. Spring runs the overrides, so the chains are theirs: raw matches /open/**, api
+     * authenticates /api/**, and /custom/** is denied; the inherited methods' /base/** and permitAll are no chain's.
+     */
+    @ParameterizedTest
+    @FixtureSource
+    void overridesSecurityEndpointsMatchGolden(Fixture fixture) {
+        scan = FixtureScan.of(fixture, "overrides");
+        Golden.assertMatches("queries/security-endpoints/" + fixture.name() + "-overrides.txt",
+                QueryFile.run(scan, "security-endpoints.query"));
+    }
 }

@@ -59,6 +59,9 @@ fixture {
     sourceSet("chains", release = 11, standalone = true)
     // Security beans whose conditions are off (fixture.conditionaldefaults): its own scan, read by SecurityDefaultsTest.
     sourceSet("conditionaldefaults", release = 11, standalone = true)
+    // @Bean methods a configuration overrides without @Bean (fixture.overrides): its own scan, read by SecurityDefaultsTest
+    // and EndpointQueriesTest, so the main application's answers don't move.
+    sourceSet("overrides", release = 11, standalone = true)
 }
 
 dependencies {
@@ -131,6 +134,9 @@ dependencies {
     // The conditional defaults application (fixture.conditionaldefaults): MVC and Security only.
     "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-web")
     "conditionaldefaultsImplementation"("org.springframework.boot:spring-boot-starter-security")
+    // The overrides application (fixture.overrides): MVC and Security only.
+    "overridesImplementation"("org.springframework.boot:spring-boot-starter-web")
+    "overridesImplementation"("org.springframework.boot:spring-boot-starter-security")
 }
 
 // fixture.deep's Chain: 1000 calls one inside another, generated rather than written out.

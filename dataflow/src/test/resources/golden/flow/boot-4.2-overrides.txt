@@ -1,0 +1,95 @@
+fixture.overrides.BaseSecurityConfig#<init>()V
+  call L16 this.Object#<init>()
+
+fixture.overrides.BaseSecurityConfig#authorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+  returns new GrantedAuthorityDefaults("ROLE_")
+
+fixture.overrides.BaseSecurityConfig#raw()Lorg/springframework/security/web/SecurityFilterChain;
+  call L26 PathPatternRequestMatcher#withDefaults()
+  call L26 PathPatternRequestMatcher#withDefaults().Builder#matcher("/base/**")
+  returns new DefaultSecurityFilterChain(PathPatternRequestMatcher#withDefaults().Builder#matcher("/base/**"), Filter[]{})
+
+fixture.overrides.BaseSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L32 p0(http).HttpSecurity#securityMatcher(String[]{0: "/api/**"})
+  call L32 p0(http).HttpSecurity#securityMatcher(String[]{0: "/api/**"}).HttpSecurity#authorizeHttpRequests(fn BaseSecurityConfig#lambda$api$0)
+  call L33 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.overrides.BaseSecurityConfig#rest(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L39 p0(http).HttpSecurity#authorizeHttpRequests(fn BaseSecurityConfig#lambda$rest$0)
+  call L40 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.overrides.BaseSecurityConfig#denyCustom()Lorg/springframework/security/config/Customizer;
+  returns fn BaseSecurityConfig#lambda$denyCustom$0
+
+fixture.overrides.BaseSecurityConfig#lambda$denyCustom$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L46 p0(http).HttpSecurity#authorizeHttpRequests(fn BaseSecurityConfig#lambda$denyCustom$1)
+
+fixture.overrides.BaseSecurityConfig#lambda$denyCustom$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L46 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/base/**"})
+  call L46 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/base/**"}).AuthorizedUrl#denyAll()
+
+fixture.overrides.BaseSecurityConfig#lambda$rest$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L39 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L39 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.overrides.BaseSecurityConfig#lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L32 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L32 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#permitAll()
+
+fixture.overrides.OverridesApplication#<init>()V
+  call L11 this.Object#<init>()
+
+fixture.overrides.OverridesApplication#main([Ljava/lang/String;)V
+  call L13 SpringApplication#run(OverridesApplication.class, p0(args))
+
+fixture.overrides.OverridesController#<init>()V
+  call L7 this.Object#<init>()
+
+fixture.overrides.OverridesController#open()Ljava/lang/String;
+  returns "open"
+
+fixture.overrides.OverridesController#base()Ljava/lang/String;
+  returns "base"
+
+fixture.overrides.OverridesController#apiA()Ljava/lang/String;
+  returns "a"
+
+fixture.overrides.OverridesController#custom()Ljava/lang/String;
+  returns "custom"
+
+fixture.overrides.OverridesController#other()Ljava/lang/String;
+  returns "other"
+
+fixture.overrides.OverridingSecurityConfig#<init>()V
+  call L16 this.BaseSecurityConfig#<init>()
+
+fixture.overrides.OverridingSecurityConfig#authorityDefaults()Lorg/springframework/security/config/core/GrantedAuthorityDefaults;
+  returns new GrantedAuthorityDefaults("PERM_")
+
+fixture.overrides.OverridingSecurityConfig#raw()Lorg/springframework/security/web/SecurityFilterChain;
+  call L26 PathPatternRequestMatcher#withDefaults()
+  call L26 PathPatternRequestMatcher#withDefaults().Builder#matcher("/open/**")
+  returns new DefaultSecurityFilterChain(PathPatternRequestMatcher#withDefaults().Builder#matcher("/open/**"), Filter[]{})
+
+fixture.overrides.OverridingSecurityConfig#api(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;
+  call L32 p0(http).HttpSecurity#securityMatcher(String[]{0: "/api/**"})
+  call L32 p0(http).HttpSecurity#securityMatcher(String[]{0: "/api/**"}).HttpSecurity#authorizeHttpRequests(fn OverridingSecurityConfig#lambda$api$0)
+  call L33 p0(http).HttpSecurity#build()
+  returns p0(http).HttpSecurity#build()
+
+fixture.overrides.OverridingSecurityConfig#denyCustom()Lorg/springframework/security/config/Customizer;
+  returns fn OverridingSecurityConfig#lambda$denyCustom$0
+
+fixture.overrides.OverridingSecurityConfig#lambda$denyCustom$0(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)V
+  call L39 p0(http).HttpSecurity#authorizeHttpRequests(fn OverridingSecurityConfig#lambda$denyCustom$1)
+
+fixture.overrides.OverridingSecurityConfig#lambda$denyCustom$1(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L39 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/custom/**"})
+  call L39 p0(rules).AuthorizationManagerRequestMatcherRegistry#requestMatchers(String[]{0: "/custom/**"}).AuthorizedUrl#denyAll()
+
+fixture.overrides.OverridingSecurityConfig#lambda$api$0(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V
+  call L32 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest()
+  call L32 p0(rules).AuthorizationManagerRequestMatcherRegistry#anyRequest().AuthorizedUrl#authenticated()
+

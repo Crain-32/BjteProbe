@@ -146,8 +146,9 @@ select f, a.method, a.field, a.location
 with domain spring {
     from method m, m.parameters p, p.annotation a where m.owner == fixture.web.GreetingController
     select m, p.name, a.annotation, a.direct
-    // A WebSecurityCustomizer's lambda is traced as its own method; m.enclosing names the @Bean method that makes it.
-    from trace s, s.method.enclosing e, bean b, b.beanMethod bm
+    // A WebSecurityCustomizer's lambda is traced as its own method; m.enclosing names the method whose code makes it
+    // (b.factoryCode: the @Bean method, or the override of it Spring runs).
+    from trace s, s.method.enclosing e, bean b, b.factoryCode bm
     where s.grammar == "httpSecurity" and s.kind == "Ignore" and bm == e
     select s.location, s.method, e, b.name
 }

@@ -1,6 +1,7 @@
 package dev.crain.bjteprobe.spring.grammar;
 
 import dev.crain.bjteprobe.code.CodeIndex;
+import dev.crain.bjteprobe.code.Hierarchy;
 import dev.crain.bjteprobe.codequery.CodeTypes;
 import dev.crain.bjteprobe.core.Applicability;
 import dev.crain.bjteprobe.core.Diagnostic;
@@ -299,16 +300,16 @@ public final class GrammarFacts {
     /** One refusal of a chain, an error or a warning by whether Spring builds the chain, and {@code shape}'s own certainty. */
     private static <S extends Enum<S>, E extends Effect> void refused(Extraction extraction, Trace<S, E> trace, Location chain, Tri shape,
             String what, String why, Location at) {
-        Tri built = Tri.UNKNOWN;
-        for (Fact<Bean> row : extraction.rows(BeanFacts.BEAN)) {
-            Bean bean = row.value();
-            boolean builds = bean.factoryMethod().map(trace.method()::equals).orElse(false)
-                    || bean.kind() != Bean.Kind.BEAN_METHOD && bean.beanClass().equals(trace.method().owner());
-            if (builds) {
-                built = row.truth().and(Enabled.of(bean, extraction, List.of()).value());
-                break;
-            }
-        }
+        // The bean whose code the trace is: the @Bean method's, or the override of it Spring runs. Only where none is, an
+        // adapter's configure method, the bean of the method's own class: a @Bean method's configuration class is a
+        // bean too, but its conditions aren't the @Bean method's.
+        Hierarchy hierarchy = extraction.scan().require(CodeIndex.class).hierarchy();
+        List<Fact<Bean>> beans = extraction.rows(BeanFacts.BEAN);
+        Tri built = beans.stream().filter(row -> row.value().factoryCode(hierarchy).filter(trace.method()::equals).isPresent()).findFirst()
+                .or(() -> beans.stream().filter(row -> row.value().kind() != Bean.Kind.BEAN_METHOD
+                        && row.value().beanClass().equals(trace.method().owner())).findFirst())
+                .map(row -> row.truth().and(Enabled.of(row.value(), extraction, List.of()).value()))
+                .orElse(Tri.UNKNOWN);
         StartupRefused.of(built.and(shape), what, why, "if Spring builds the chain" + (shape == Tri.TRUE ? "" : " and no GrantedAuthorityDefaults "
                 + "bean sets another role prefix"), at).ifPresent(diagnostic -> extraction.diagnose(TRACE, chain, diagnostic));
     }

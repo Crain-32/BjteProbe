@@ -358,6 +358,11 @@ On a scan whose libraries are incomplete (a class directory, a plain jar), an an
 A class carrying one is a bean `[UNKNOWN]`; a component outside every package a readable component scan covers is `[UNKNOWN]` while such an annotation may declare another scan; `enabled(b)` is UNKNOWN where one may be a condition; and the five relations are partial, with an `UNREADABLE_ANNOTATIONS` warning naming the annotations.
 Where the libraries are complete, an annotation class the scan lacks is one the running application can't load either, and Spring ignores it.
 
+A `@Bean` method's bean names two methods: `b.beanMethod`, whose annotations define the bean, and `b.factoryCode`, whose code Spring runs to make its object.
+They differ where the configuration class overrides the inherited `@Bean` method without repeating `@Bean`: Spring still defines the bean from the inherited method, its conditions and order included, and calls the override.
+So the bean's code, and its trace, are the override's: join a trace to its bean with `b.factoryCode` (`from bean b, b.factoryCode m, trace s where s.method == m`), as `security-rules.query`'s `chainOf` does.
+The spring domain's own answers (`rolePrefix`, the chains, `Customizer<HttpSecurity>` beans, `STARTUP_REFUSED`) read the override too.
+
 **Injection.** `candidates(i)` is Spring's choice at an injection point, as `DefaultListableBeanFactory`, `QualifierAnnotationAutowireCandidateResolver` and `CommonAnnotationBeanPostProcessor` make it at the scan's Framework version: the beans of the point's type (generic type arguments in Spring's strict pass first, then its fallback pass), less `autowireCandidate = false` ones and those its qualifiers don't match; then, among several, the version's steps (`autowireRule`: `@Primary`, `@Fallback`, the parameter or field name, the qualifier value as a name, `@Priority`, including the version's `@Priority` tie rule).
 `@Resource` looks the name up first.
 Arrays, collections and maps are unwrapped as the version's `resolveMultipleBeans` does; `Optional` and providers by their type argument.
